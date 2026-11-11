@@ -150,8 +150,9 @@ Trimble CDN as in the demo app. Component details are checked against the update
 modifiers are not used.
 
 Shell: top navigation with Plan, Execute and Review tabs, a refresh status chip (last refresh, next refresh, forwarded
-count, limiter queue), a **Refresh now** button, and a settings drawer (interval reschedules the poller). Hash routes:
-`#/plan`, `#/execute`, `#/review`, `#/execute/<tripId>`.
+count, limiter queue), a **Refresh now** button, and a settings bottom banner (interval / default asset / units; Save
+reschedules the poller). The Settings header control toggles the banner; it is not a tall utility-panel drawer. Hash
+routes: `#/plan`, `#/execute`, `#/review`, `#/execute/<tripId>`.
 
 Folders:
 
@@ -334,7 +335,7 @@ Behavior confirmed against the live APIs, to save rediscovery:
 |-------|--------|
 | Modus WC 2.0 | `@trimble-oss/moduswebcomponents` served at `/vendor/modus/`; `defineCustomElements` with `resourcesUrl` `/vendor/modus/modus-wc/` |
 | Maps | Trimble Maps JS SDK **4.2.10** + Single Search add-on **2.1.0** from CDN; key from `GET /api/config` (`mapsApiKey`, never logged) |
-| Shell | Top bar: brand, Plan / Execute / Review tabs (hash routes), refresh chip + Refresh now (wired in §17), settings utility panel |
+| Shell | Top bar: brand (PER letters column-aligned over Plan / Execute / Review), tabs (hash routes), refresh chip + Refresh now (wired in §17), settings bottom banner (toggled from header) |
 | Plan tab | Left options + stops, full-height map with Single Search top-left, map-click reverse via `/api/reverse`, custom profiles only, Plan + Dispatch (`Test_PRE` default; Plan never sets `tspDriverId` — dispatch Modify drops Origin per D15 then assigns the asset), planned-trips drawer (dispatch / recalc / clear) |
 | Execute tab | Joined trip table (RR status), focus map/ETA, insert stop, Company Trips import, clear PER-* only (§18) |
 | Review | Filters, table + map, lazy gpspings, detail strip (§19) |

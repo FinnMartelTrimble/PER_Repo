@@ -156,9 +156,19 @@ function wireShell() {
     { label: "Kilometers", value: "kilometers" },
   ];
 
-  const panel = document.getElementById("settings-panel");
-  document.getElementById("btn-settings").addEventListener("click", () => {
-    panel.expanded = !panel.expanded;
+  const banner = document.getElementById("settings-banner");
+  const shell = document.getElementById("app");
+  const settingsBtn = document.getElementById("btn-settings");
+
+  function setSettingsOpen(open) {
+    banner.hidden = !open;
+    shell.classList.toggle("settings-open", open);
+    settingsBtn.setAttribute("button-aria-label", open ? "Close settings" : "Open settings");
+    settingsBtn.textContent = open ? "Close settings" : "Settings";
+  }
+
+  settingsBtn.addEventListener("click", () => {
+    setSettingsOpen(banner.hidden);
   });
 
   document.getElementById("btn-refresh-now").addEventListener("click", async () => {
@@ -211,7 +221,7 @@ function wireShell() {
         "Settings saved",
         `Interval ${saved.refreshIntervalSec}s · asset ${saved.defaultAssetId}`
       );
-      panel.expanded = false;
+      setSettingsOpen(false);
     } catch (err) {
       showToast("error", "Settings", err.message);
     }

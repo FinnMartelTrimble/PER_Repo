@@ -9,6 +9,7 @@
   --per-success: #0b7a45;
   --per-danger: #b42318;
   --per-header-h: 3.5rem;
+  --per-settings-h: 4.25rem;
   --per-plan-panel-w: 22.5rem;
   --per-drawer-h: 13.5rem;
 }
@@ -39,6 +40,10 @@ body {
   min-height: 100vh;
 }
 
+.app-shell.settings-open {
+  grid-template-rows: var(--per-header-h) 1fr var(--per-settings-h);
+}
+
 .app-header {
   display: grid;
   grid-template-columns: auto 1fr auto;
@@ -59,21 +64,31 @@ body {
 }
 
 .brand-text {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, auto));
+  column-gap: 0.55rem;
+  align-items: end;
+  line-height: 1.05;
+}
+
+.brand-col {
   display: flex;
   flex-direction: column;
-  line-height: 1.1;
+  align-items: center;
+  min-width: 0;
 }
 
 .brand-name {
   font-size: 1.15rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
 }
 
 .brand-sub {
-  font-size: 0.7rem;
+  font-size: 0.62rem;
   color: var(--per-muted);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 
 .main-tabs {
@@ -106,28 +121,79 @@ body {
   max-width: min(26rem, calc(100vw - 2rem));
 }
 
+.app-shell.settings-open .toast-host {
+  bottom: calc(var(--per-settings-h) + 0.75rem);
+}
+
 .toast-host modus-wc-alert {
   display: block;
 }
 
-.settings-panel {
-  --panel-width: 22rem;
+.settings-banner {
+  grid-row: 3;
+  border-top: 1px solid var(--per-line);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  z-index: 25;
+  min-height: 0;
 }
 
-.panel-header {
-  padding: 0.75rem 1rem;
+.settings-banner[hidden] {
+  display: none !important;
 }
 
 .settings-body {
   display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-  padding: 0.5rem 1rem 1.25rem;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.65rem 0.85rem;
+  height: 100%;
+  padding: 0.35rem 1rem;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
-.settings-actions {
-  display: flex;
-  justify-content: flex-end;
+.settings-label {
+  flex: 0 0 auto;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--per-muted);
+  white-space: nowrap;
+}
+
+.settings-field {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.settings-field-refresh {
+  width: 8.5rem;
+}
+
+.settings-field-asset {
+  width: 10.5rem;
+}
+
+.settings-field-units {
+  width: 8.5rem;
+}
+
+.settings-save {
+  flex: 0 0 auto;
+  align-self: center;
+  margin-top: 0.85rem;
+}
+
+.settings-hint {
+  flex: 1 1 10rem;
+  min-width: 8rem;
+  margin: 0.85rem 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hint {
@@ -758,6 +824,26 @@ body {
 
   .app-shell {
     grid-template-rows: auto 1fr;
+  }
+
+  .app-shell.settings-open {
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .settings-body {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 0.45rem 0.75rem 0.55rem;
+  }
+
+  .settings-hint {
+    flex-basis: 100%;
+    margin-top: 0;
+    white-space: normal;
+  }
+
+  .settings-save {
+    margin-top: 0.85rem;
   }
 
   .plan-view {

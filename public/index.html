@@ -24,9 +24,19 @@
       <header class="app-header">
         <div class="brand-block">
           <modus-wc-logo name="trimble"></modus-wc-logo>
-          <div class="brand-text">
-            <span class="brand-name">PER</span>
-            <span class="brand-sub">Plan · Execute · Review</span>
+          <div class="brand-text" aria-label="PER — Plan, Execute, Review">
+            <div class="brand-col">
+              <span class="brand-name" aria-hidden="true">P</span>
+              <span class="brand-sub">Plan</span>
+            </div>
+            <div class="brand-col">
+              <span class="brand-name" aria-hidden="true">E</span>
+              <span class="brand-sub">Execute</span>
+            </div>
+            <div class="brand-col">
+              <span class="brand-name" aria-hidden="true">R</span>
+              <span class="brand-sub">Review</span>
+            </div>
           </div>
         </div>
 
@@ -69,45 +79,49 @@
 
       <main id="view-root" class="view-root" aria-live="polite"></main>
 
-      <modus-wc-utility-panel
-        id="settings-panel"
-        class="settings-panel"
-        background-overlay
-        collapse-on-click-outside
+      <aside
+        id="settings-banner"
+        class="settings-banner"
+        hidden
+        aria-label="Settings"
       >
-        <div slot="header" class="panel-header">
-          <strong>Settings</strong>
-        </div>
         <div class="settings-body">
+          <span class="settings-label">Settings</span>
           <modus-wc-number-input
             id="setting-refresh"
-            label="Refresh interval (seconds)"
+            class="settings-field settings-field-refresh"
+            label="Refresh interval (s)"
+            size="sm"
             min="30"
             step="30"
             value="300"
           ></modus-wc-number-input>
           <modus-wc-text-input
             id="setting-asset"
+            class="settings-field settings-field-asset"
             label="Default dispatch asset"
+            size="sm"
             value="Test_PRE"
           ></modus-wc-text-input>
           <modus-wc-select
             id="setting-units"
+            class="settings-field settings-field-units"
             label="Units"
+            size="sm"
             value="miles"
           ></modus-wc-select>
-          <div class="settings-actions">
-            <modus-wc-button id="btn-save-settings" color="primary" size="sm"
-              >Save</modus-wc-button
-            >
-          </div>
-          <p class="hint">
-            RR is polled on this interval (default 300s). Use Refresh now in the
-            header to run a poll immediately. Status comes from Route Reporter
-            only — TM trip status is not shown on Execute.
+          <modus-wc-button
+            id="btn-save-settings"
+            class="settings-save"
+            color="primary"
+            size="sm"
+            >Save</modus-wc-button
+          >
+          <p class="hint settings-hint" title="RR is polled on this interval (default 300s). Use Refresh now in the header to run a poll immediately. Status comes from Route Reporter only — TM trip status is not shown on Execute.">
+            RR poll interval · Refresh now for immediate · RR status only
           </p>
         </div>
-      </modus-wc-utility-panel>
+      </aside>
 
       <div id="toast-host" class="toast-host" aria-live="assertive"></div>
     </div>
