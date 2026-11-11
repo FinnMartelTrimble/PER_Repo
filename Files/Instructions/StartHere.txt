@@ -1,0 +1,80 @@
+# Trimble PER 
+
+
+## Intro
+- Trimble maps has lots of different products, all essentially trying to accomplish the same task. Fundamentally, this task is the routing of large commercial vehicles. These products are all built on the same map data and routing logic, and are already integrated from a data design standpoint.
+- What we are aiming to do with PER is unify these products. PER stands for Plan, Execute, Review. These are the three phases of a route, unified into one login, one user interface, and one user experience. 
+
+## Products Used
+
+### Trip management 
+- This will be used for dispatching trips (in some cases), tracking trips as they are in progress, modifying them while they are in progress (inserting a stop)
+
+### PC Miler Web Services
+- This is a suite of endpoints used for routing, geocoding, POIs/locations. It will be mostly used in the PLAN module. See how to leverage it for planning at Files/Context/Demo_Apps/maps-demos/public/pcmws-tm-demo-mb2-cursor
+
+### NNSDK
+- This is the Native Navigation SDK
+- You will use it to construct basically a clone of Trimble CoPilot. The reason we need to use this and not out of the box CoPilot is there are certain callbacks we'll be exposing to PER that out of the box CoPilot does not expose. 
+- You can use the CoPilot user guide: https://learn.transportation.trimble.com/discover/drill-down/?q=3132&cl=s for your reconstruction. If you have trouble accessing it let me know.
+- In terms of using the SDK you can look at Files/Context/Demo_Apps/SE-Mobile-Demos/NavAndMMApp
+
+### Route Reporter
+- Route Reporter will be the "review" portion of PER. It already exists as an app. 
+- Recreate it as best you can using the route reporter APIs and the JavaScript maps SDK. 
+- You can use the RouteReporter user guide: https://learn.transportation.trimble.com/discover/drill-down/?q=3133&cl=s for your reconstruction. If you have trouble accessing it let me know.
+
+## Plan
+- For planning trips, there are two options. 
+
+### Option 1: URL Launch
+- If the trip was created outside of the PER app, it can still be captured into trip management as long as an external ID is passed on the URL launch.
+- Example flow: Driver Workflow app URL launches into NNSDK (with an external ID). PER can then use the trip management endpoint Trip Search, searching by "name". The "name" of the trip will correspond to the external ID that was passed by the Driver Workflow to NNSDK. This Trip Search can be used to pull the trip into the PER ecosystem.
+- This means there will need to be a way for PER to receive an array of external trip IDs, pass them to a batch trip search. Alternatively we could use Get Company Trips to retrieve all the company trips for the day and then filter out the ones already in the system. 
+
+### Option 2: Trip Management Plan Trip
+- We will plan the trip in a mapping module. When you open the module it starts with a fresh route (where you can set options) and a map.
+- It uses single search API for searching up location
+- When a user plans a trip, they enter all the relevant information (as shown in PCMWS sample app)
+- When they have finished entering the information, they have the option to either plan or dispatch the route
+- If they plan the route, it drops down to a pull out table in the Plan section they are currently in. They can go into that table, enter an asset ID and dispatch it at any time.
+- If they dispatch a route, they must enter an asset ID, and the route will be dispatched to the NNSDK on the driver tablet.
+- There is an example app which pretty much does all this functionality, you can use this as a starting basis. It is located at Files/Context/Demo_Apps/maps-demos/public/pcmws-tm-demo-mb2-cursor
+
+## Execute 
+
+### Native Nav SDK in driver navigation app
+- The trips will be executed on CoPilot, the turn by turn navigation app that lives on the drivers device.
+- However, we will be using a customized build of CoPilot using the Native Nav SDK in order to leverage callbacks that it exposes.
+- This version should be built similar to CoPilot, but with all the API communication that we will need for Trip Management
+- There is a sample app that shows how to use the NNSDK. Files/Context/Demo_Apps/SE-Mobile-Demos/NavAndMMApp
+- However, our navigation should functionally replicate CoPilot. CoPilot documentation is https://learn.transportation.trimble.com/discover/drill-down/?q=3132&cl=s
+
+
+### Execute module in back office app
+
+### Standard view
+- Standard view is a table of each route, with each column containing -> trip ID, asset ID, origin, destination, trip status, OOR miles, ETA, 
+- Click into an individual row to pull up map + position tracking and route modification
+
+#### Position Tracking with Trip Management
+- We want to use trip management to organize live GPS pings from Native Nav
+- In Native nav, there is a method located at Navigator.NavigationStatus.getLocation() which returns the GPS location of the driver
+- We will take that GPS ping and add it to the trip management endpoint updatePositions in order to store them
+- We can access the stored coordinates with the trip management endpoint Get GPS Coords
+- We can overlay those GPS cords returned from the GET request onto a map from the javascript maps SDK
+
+
+#### Status Tracking with Trip Management
+- Leverage callbacks in the NNSDK to be notified when trip status changes 
+- Use the Update Trip Status (v2) endpoint in Trip Management to automatically update trip status
+- Allow for manual overrides as well 
+
+#### Modification with Trip Management 
+- User can click on a trip in the table to focus it, open the web map and position tracking 
+- they can search the map using single search API, they can click on a location and add it to the route
+- this is added by a modify trip request. It inserts the stop at the index that the user designated. 
+
+## Review
+- Review is basically just an existing app -> CoPilot route reporter. The docs on this are at https://learn.transportation.trimble.com/discover/drill-down/?q=3133&cl=s
+- However, for the MVP we are building we'll have to use the APIs to reconstruct route reporter as best we can. There is a route reporter open API spec you can use. 

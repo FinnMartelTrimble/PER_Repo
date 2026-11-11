@@ -1,0 +1,61 @@
+On responses with a ? answer me
+
+## Risks
+1.) Ok lets not rebuild CoPilot. Let's assume we have a version which exposes the requested callbacks, and I'll get that build from the product management.
+2.) There's an entire route-reporter API documented in the PCMWS folder
+3.) I'll get these for you in next section
+4.) We can make it togglable when we plan the route. It will definitely be at an interval. There actually already might be a way to get them in five minute intervals from the route reporter API. I want you to check that in open api spec + the docs.
+5.) Yea I think latest wins and each change logged is a great solution.
+6.) We already have a system for this. It's a feature of trip management. 
+
+
+5.) 
+
+## Gaps in document
+1.) Authentication is entirely handled by account manager api. Open API specs are in the PCMWS folder. API key is fine for demo
+2.) That comes from Account Manager Service. A separate web portal you don't need to worry about. 
+3.) I agree that it's not a good idea, but that's how the integration between the two apps is already set up. That's above my paygrade. It still works fine and maybe I get them to change it down the line.
+4.) We could have a rerun but the re-calculate the route, that would be easy. Good idea cause of traffic. For two dispatchers and tablet offline, note it as a bug in some of bug documentation and we will fix later.
+5.) Trip Status is from Trip management API (and the Trip Management service receives trip updates from the callbacks in NNSDK), OOR miles comes from route reporter (I think trip management might have a way to get this as well, check on that first). ETA comes from the method ActiveGuidanceProgress.getremainingDuration() (take that value and calculate the ETA from an internal clock).
+6.) Route Reporter receives trip data directly from CoPilot, so all the data we need is already there. 
+7.) I mean ideal would be as many as exist. Lets say 100 to start, but there's no reason we can't scale this up. All these services are used disparately for millions of trucks, we're just unifying the workflow.
+Lets just add a clear trips button at the bottom for now. This will delete the trip from trip management and remove it from the UI.
+
+## Environment and Practical
+- We'll just use copilot and I'll get the alternate build.
+- Yea the app should be in the parent folder - PER
+
+## Suggestions 
+
+1.) I think we have everything we need with the APIs to build exactly what I described. All of this functionality already exists in different workflows/solutions, it's just a re-orchestration of it. 
+
+2.) I'll do this.
+
+3.) Lay out my options
+
+4.) Lay out my options
+
+5.) Cut the nav app piece. I will get a custom build of copilot from the dev team.
+
+## Questions
+1.) Demo for internal review at Trimble. I want to present it as a product idea. But it is kind of a radical shift business wise, so it needs to look and feel great so users can really imagine it from customer perspective and understand how much it would improve the customer experience.
+2.) Visualizing all your routes on the web map and being able to filter by date/time, asset ID, clicking into an individual trip and it zooms to it, all the other routes drop out, and you view additional details, and a table view.
+3.) I'll address this below.
+4.) I cannot get as spec files, best I can do is links. Maybe we webcrawl them? In any case get rid of the CoPilot one since we're just gonna use the custom build. 
+5.) Android is only mobile target. Again, dropping the nav app part though since we will be using a custom build of CoPilot that I will procure. 
+
+## Callbacks from NNSDK docs
+- Since you asked multiple times, I figured I'd address all at once right here.
+
+ETA comes from the method ActiveGuidanceProgress.getremainingDuration() (take that value and calculate the ETA from an internal clock).
+
+- The Trip Management API will be updated by the Navigator.RouteState values:
+INVALID 
+INITIALIZED 
+TRACKING 
+COMPLETE 
+OFF_ROUTE
+OFF_ROUTE_OFF_GRID 
+STALE 
+- Look at the trip management API and map these values
+

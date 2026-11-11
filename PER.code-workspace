@@ -1,0 +1,13 @@
+{
+  "folders": [
+    {
+      "name": "PER",
+      "path": "."
+    },
+    {
+      "name": "Base Environment",
+      "path": "../../Base_Environment"
+    }
+  ],
+  "settings": {}
+}

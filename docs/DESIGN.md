@@ -1,0 +1,268 @@
+# PER (Plan, Execute, Review): design
+
+Status: planning. No code exists. A first Plan build was made and then deleted so the design could be revisited; what it
+taught us is recorded in section 14.
+
+## 1. Purpose and audience
+
+A demo for internal review at Trimble. It shows one login and one UI covering the three phases of a route, built only by
+orchestrating APIs that already exist. It must look and feel like a finished product so a viewer can picture it as a
+customer. The visual standard is Trimble Modus Web Components 2.0.
+
+Out of scope: a custom navigation app (stock CoPilot is used), commercial and licensing questions, authentication beyond
+a single API key, multi-user accounts, hosting. Everything runs locally at no cost.
+
+## 2. Decisions already made
+
+| # | Decision |
+|---|----------|
+| D1 | Stock CoPilot runs the trip. There is no device-side code and no NNSDK callbacks. |
+| D2 | Route Reporter (RR) is the single source of truth for trip status. Stop-level status from Trip Management (TM) is a later addition. |
+| D3 | Live position comes from RR `POST /api/v2/gpspings`. |
+| D4 | PER forwards new RR pings into TM `POST /trip/gpsposition`. ETA and trip visuals come from TM. |
+| D5 | The two systems are joined on `TM trip name == RR externalTripId`. |
+| D6 | RR is polled every 5 minutes by default. The interval is a setting, and there is a Refresh now button. RR's polling cost is still unknown. |
+| D7 | Local Node server plus plain HTML and JavaScript front end. API key in `.env`. |
+| D8 | Last write wins. Every change PER makes is written to a change log. |
+| D9 | Order of work: Plan, then Execute, then Review. |
+| D10 | A GPS simulator, owned by the user, pushes fake pings to RR. PER ships no simulator. |
+| D11 | The clear trips button deletes a trip from TM and from the UI. It may only delete trips PER created (`tmsTripId` starts with `PER-`). |
+| D12 | Stop search uses the Single Search map add-on in the browser. |
+| D13 | Plan offers custom routing profiles only. Trimble default profiles are not pulled down (Known Issues #9). |
+| D14 | The default asset for dispatch is `Test_PRE`. The user loads the test data. |
+
+## 3. Systems and responsibilities
+
+| System | Used for | Direction |
+|--------|----------|-----------|
+| TM Plan Trip, Modify, Recalculate | Create routes, insert stops, traffic-aware recalculation | PER writes |
+| TM Get Trip, Route Path | Planned route geometry, stops, ETA per stop | PER reads |
+| TM Update Positions | Receive pings forwarded by PER (the bridge) | PER writes |
+| TM Company Trips | Discover trips created elsewhere (URL launch flow) | PER reads |
+| TM Delete Trip | Clear trips button (PER-created only) | PER writes |
+| RR Search, Get Trip | Status, distances, OOR miles, vehicle, times | PER reads |
+| RR GPS Pings | Live and historical breadcrumb | PER reads |
+| RR Road Events, Safety Events, Stops | Off-route flag, event list, stop detail | PER reads |
+| Single Search (map add-on) | Place search in Plan and in the Execute stop insert | Browser reads |
+| Custom Routing Profiles, Account Manager (assets) | Plan options and asset picker | PER reads |
+| Maps JS SDK 4.x and add-ons | All map rendering and the search add-on (CDN, as in the demo app) | Browser |
+
+## 4. Architecture
+
+```
+ CoPilot (stock) ──> Route Reporter <── GPS simulator
+                          │  ▲
+              poll (5 min)  │  │ status, OOR, pings
+                          ▼  │
+   Browser  <── SSE ──  PER server (localhost:3000)  ──>  Trip Management
+   (Modus UI,           │  poller · bridge · store          Plan / Modify / Recalc
+    Maps SDK)           │  rate limiter · API proxy         Update Positions (ETA)
+                        └─ data/per.json (change log, per-trip settings, cursors)
+```
+
+The browser talks to Trimble only for map tiles and the Single Search add-on, both of which use the maps key. The server
+proxies everything else, keeps the change log, and is the only component that polls.
+
+## 5. Data model
+
+PER stores very little. TM and RR own the data; PER stores only what neither does.
+
+`data/per.json`
+- `settings`: `refreshIntervalSec` (default 300), `units`, defaults for Plan.
+- `trips[alkTripId]`: `tmsTripId`, `name`, `assetId`, `createdAt`, `perCreated`.
+- `cursors[alkTripId]`: `lastForwardedPingNumber`, `lastForwardedAt`, `lastRrCopilotTripId`.
+- `changelog[]`: `{at, tripId, action, source, detail}`. Capped at 5000 rows.
+
+Joined trip view model (what the UI receives):
+
+```
+{ id, name,                       // TM alkTripId and TM name (also the RR externalTripId)
+  assetId,                        // TM tspDriverId
+  origin, destination, stops[],   // TM
+  status,                         // RR status, or "Awaiting CoPilot" when no RR trip matches
+  offRoute,                       // derived from RR road events
+  oorMiles,                       // RR oorDistance
+  eta, remainingMinutes,          // TM, next open stop and destination
+  plannedPath, actualPath,        // TM route path, RR pings
+  lastPingAt, stale }             // stale when lastPingAt is older than 3 refresh intervals
+```
+
+Join rule: `tm.name === rr.externalTripID`. If several RR trips share an externalTripId (RR allows this), take the one
+with the latest `startTime` as current and list the others as modified or child trips.
+
+## 6. Status model
+
+RR status values: `Planned`, `InProgress`, `Completed`, `Canceled`, `Modified`.
+
+- When an RR trip matches, show its status. This is the single source of truth.
+- When no RR trip matches yet, show "Awaiting CoPilot". This is not a TM status. It means PER has not seen the trip in
+  RR.
+- Off route: true when the latest RR road event for the trip is "Left Route" with no later "Rejoined Route".
+- No signal: when the newest ping is more than three refresh intervals old while the status is `InProgress`.
+- No manual status override. RR's API is read-only, and TM status is not displayed (D2). A dispatcher's actions are
+  limited to plan, dispatch, modify stops, recalculate and clear, and all of them go to the change log.
+
+## 7. Server design
+
+Nothing exists yet. Planned files: `server/trimble.js` (API clients), `server/store.js` (JSON store), `server/index.js`
+(routes, SSE, static), plus:
+
+1. `server/limiter.js`. A token bucket per RR endpoint: `gpspings` 1 per second, `search` 100 per minute, `trip` 5 per
+   second. All RR calls go through it.
+2. `server/join.js`. Pure functions: join TM and RR trips, derive off-route and stale flags, compute ETA from TM stops.
+3. `server/bridge.js`. For each in-progress trip: fetch RR pings, drop those at or before the stored cursor, convert, send
+   to TM `gpsposition` in time order, advance the cursor only after TM accepts them.
+4. `server/poller.js`. On the refresh timer or on demand: list known and company trips, search RR for them, run the
+   bridge for in-progress trips, refresh TM trips for ETA, then broadcast over SSE.
+5. Routes: routing profiles, assets, plan, dispatch, route path, stop insert, recalculate, clear, refresh now, RR trip
+   detail, settings, SSE, and `reverse` (reverse geocode for map clicks). There is no forward-search proxy because forward
+   search runs in the browser through the add-on (D12).
+
+Bridge details that matter:
+- RR ping `Timestamp` is local time with a separate `utcOffset` (for example `-0400`). Combine them into ISO-8601 with
+  offset before sending TM `deviceDT`.
+- RR `Direction` is a compass string (`NE`). TM `heading` is an integer. Convert to degrees or omit it.
+- TM requires lat and lon strings with at least 4 and ideally 6 decimals.
+- TM rejects pings outside the region set at planning time. Log the rejection and keep going.
+- RR speed units are not documented. Pass it through and check against the simulator.
+- RR `/api/v2/search` pages are 1-based in practice. Page 0 returns "Error fetching trips from database"; page 1 works. Check
+  `gpspings` paging against real data.
+- RR search accepts at most a 32-day range. Longer Review ranges are split into 32-day requests.
+
+Polling cost (D6): default 300 seconds, one search plus one `gpspings` call per in-progress trip. `gpspings` has no "since"
+parameter, so each call returns the whole trip. Cache by trip and only forward the difference. The cost is configurable and
+the number is pending from the RR product manager.
+
+Demo note: at 300 seconds, live updates look slow. The Refresh now control and the setting exist so you can tighten it
+while presenting.
+
+## 8. Front end design
+
+Plain HTML and ES modules, no bundler. Modus Web Components 2.0 (`@trimble-oss/moduswebcomponents`) is installed with npm
+and served by the local server. The Maps SDK and its add-ons (Single Search, plus any others we need) load from the
+Trimble CDN as in the demo app. Component details are checked against the updated Modus package before use. Route
+modifiers are not used.
+
+Shell: top navigation with Plan, Execute and Review tabs, a refresh status chip (last refresh, next refresh, Refresh
+now), and a settings drawer. Hash routes: `#/plan`, `#/execute`, `#/review`, `#/execute/<tripId>`.
+
+Folders:
+
+```
+public/
+  index.html
+  css/app.css          layout only, Modus tokens for everything else
+  js/app.js            shell and router
+  js/api.js            fetch wrapper and SSE client
+  js/map.js            shared map helpers (routes, markers, breadcrumb)
+  js/views/plan.js
+  js/views/execute.js
+  js/views/review.js
+```
+
+### 8.1 Plan (built first)
+
+- Full-height map with a left panel. The panel opens with a fresh route and the options.
+- Options: trip name (becomes the join key, defaults to a readable ID), planned start, custom routing profile (or the
+  account default when none is picked), OOC threshold.
+- Stops: search with the Single Search add-on, or click the map to add one (reverse geocoded for the label).
+  Labels keep everything Single Search returns: place name, street, city, state, country, county and ZIP, for example
+  `Trimble Inc, 10368 Westmoor Drive, Westminster, CO, US, Jefferson 80021`.
+- Search box (add-on behavior, from the SDK docs): `TrimbleMapsControl.SingleSearch` is a control added to the map with
+  `map.addControl(ctrl, "top-left")`, so the search box sits on the map, not in the stop list panel. Options in use:
+  `searchOption.region` (required, `NA`), `locationRelevance: "mapCenter"`, `hideResults: true`, `doneTypingInterval`
+  and `minSearchTextLength` (defaults 700 ms and 3), `searchOption.maxResults`. The `locationselected` event delivers
+  `evt.location`. PER adds the pin and stop itself, then calls `removeMarker()` so the control's own marker and popup
+  do not duplicate it (`markerConfig.exclusive`, `popupConfig.show` can also be tuned).
+- The add-on only does forward search. Map-click labels need a reverse geocode (Single Search REST with the query
+  `"lat,lon"`), so the server keeps one small `reverse` route. Drag to reorder, remove, set dwell time. The first
+  stop is the origin and the last is the destination.
+- Plan route: calls TM Plan Trip and draws the TM route path. A summary shows distance, duration, cost, tolls, and an ETA
+  per stop.
+- Two actions: Plan (keeps it in the planned trips drawer) and Dispatch (asks for an asset ID, default `Test_PRE`).
+- Planned trips drawer: table of planned trips. Each row can enter an asset ID and dispatch at any time, recalculate for
+  traffic, or be cleared.
+- Dispatch: TM Modify Trip with `tspDriverId`. CoPilot receives it through the existing TM connection.
+
+### 8.2 Execute
+
+- Standard view: table with trip ID, asset ID, origin, destination, status, OOR miles, ETA. Filters for status and asset.
+  Updated by SSE.
+- Trip focus (click a row): map with planned route, live breadcrumb and last position. Side panel with stops, ETA per stop,
+  OOR miles, off-route and no-signal flags, and the change log for the trip.
+- Modify: search or click the map, choose the index, and PER calls TM Modify Trip. TM forbids changing completed stops on
+  an in-progress trip, so the index choices are limited to stops after the current one. Recalculate afterwards.
+- Import (URL launch flow): trips that exist in TM but not in PER (created by a CoPilot URL launch, name equals the external
+  ID) are pulled in from TM Company Trips and listed.
+- Clear trips button at the bottom of the table. It acts only on PER-created trips and confirms first.
+
+### 8.3 Review
+
+- Filters: date range, asset or vehicle, status, has events.
+- Map view: all matching routes drawn together. Clicking a route zooms to it and removes the others. A detail panel shows
+  planned versus actual distance and duration, OOR miles, events (off-route, safety), stops and tolls.
+- Table view: same filters and rows, with a toggle between map and table.
+- Loading: the list comes from RR search (summary fields only). Route lines load lazily, because `gpspings` is limited
+  to 1 request per second. Visible trips load first and results are cached. Until a trip's pings arrive, draw a straight
+  origin-to-destination line.
+
+## 9. Error handling and observability
+
+- Every Trimble error becomes a clear message in the UI with the HTTP status. Nothing fails silently.
+- Server log lines for each poll: trips seen, pings forwarded, errors, duration.
+- Rate-limit waits are logged and shown in the refresh chip when the queue is long.
+- If RR is unreachable, the UI keeps the last data and marks it stale.
+
+## 10. Security and configuration
+
+- `.env` holds the API key and is not committed. The server listens on `127.0.0.1` only.
+- The Maps SDK needs a key in the browser, so `/api/config` returns it. A maps-only key would be better beyond the demo.
+- Clear and delete are restricted to PER-created trips on the server, not only in the UI.
+
+## 11. Testing
+
+- Pure logic is unit tested with `node:test`: join rule, off-route and no-signal derivation, ping conversion (time zone,
+  compass, decimals), limiter, cursor handling.
+- Manual end-to-end with the user's GPS simulator: plan, dispatch, run, watch Execute, then find it in Review.
+- A short test-trip checklist is kept in `docs/`.
+
+## 12. Build order
+
+| Step | Content | Result |
+|------|---------|--------|
+| 0 | Server foundation: Trimble API clients, store, routes, SSE | Plan, get, list, delete against live TM |
+| 1 | Plan module, plus routing profiles, assets, route path, recalculate | Plan and dispatch from the UI |
+| 2 | Poller, limiter, join, bridge, SSE | RR data and ETA flowing |
+| 3 | Execute: table, focus, modify, import, clear | Live operations view |
+| 4 | Review: filters, map, table, lazy route loading | History and analysis |
+| 5 | Polish, demo script, tests | Ready for the internal review |
+
+## 13. Open items and later work
+
+- Integrate stop-level status from TM later (D2).
+- Joining by name only works for URL launches. A route typed into CoPilot does not set `externalTripId`. Needs the CoPilot
+  product manager.
+- RR polling cost is unknown. Revisit the default interval when it is known.
+- Two dispatchers acting at once, and dispatch to an offline tablet, are in `Files/Instructions/KnownIssues.md`.
+- Hours of service and rest stops are available in TM Plan Trip but are not in the first version.
+- Trimble default routing profiles are not offered (Known Issues #9).
+
+## 14. Notes from the first Plan build (discarded)
+
+Behavior confirmed against the live APIs, to save rediscovery:
+
+- Dispatch is a TM Modify Trip that sets `tspDriverId`. The trip stays `Planned` in TM until CoPilot receives it. PER
+  labels a planned trip with an asset as "Dispatched" itself. This is only a Plan table label, not a status source (D2).
+- Custom routing profiles come from `GET https://api.trimblemaps.com/routing/v1/routingprofiles/?offset=0&limit=1000`
+  (response `data[]`) with a token from `POST /identity/v1/token`. Pass the choice to TM Plan Trip as
+  `routingProfile: {routingProfileId}`; TM echoes the ID and name back.
+- Assets come from Account Manager users with at least one assignment; `externalId` is the asset ID. This account has
+  `CPIK_Asset`, `NNSDK_Demo_Asset`, `Tablet` and `Test_PRE`.
+- TM Recalculate needs the origin as `currentLocation` and the current time.
+- TM Route Path (`routePath/latest`) returns a GeoJSON `MultiLineString`.
+- Single Search labels arrive as `<place>, <street>, <city>, <state>, US, <county> <ZIP>`. We keep them whole (section 8.1).
+- The add-on docs show SDK 4.2.10 with add-on 2.1.0; the first build used SDK 4.2.5. Use one SDK version for all pages.
+- Open for the first build: the exact fields on `evt.location` are not listed in the add-on docs. Log one and check
+  before mapping it to a stop (lat, lon, label, address).
+- The map loads with `TrimbleMaps.Map` and the `TRANSPORTATION` style, and uses `[lon, lat]` order throughout.
+- Test data: use asset `Test_PRE`; the user loads the data.
