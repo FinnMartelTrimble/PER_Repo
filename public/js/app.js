@@ -12,6 +12,7 @@ const TAB_ROUTES = ["plan", "execute", "review"];
 
 const state = {
   config: null,
+  pollHealth: null,
   viewCleanup: null,
   viewApi: null,
   route: "plan",
@@ -40,6 +41,31 @@ function setTabIndex(route) {
   const tabs = document.getElementById("main-tabs");
   const idx = Math.max(0, TAB_ROUTES.indexOf(route));
   tabs.activeTabIndex = idx;
+}
+
+function formatPollChip(health, summary) {
+  if (!health) return "Refresh: …";
+  if (health.inFlight) return "Refreshing…";
+  if (health.lastError) return `Poll error · ${health.lastError.slice(0, 48)}`;
+  const last = health.lastFinishedAt
+    ? new Date(health.lastFinishedAt).toLocaleTimeString()
+    : "—";
+  const next = health.nextRefreshAt
+    ? new Date(health.nextRefreshAt).toLocaleTimeString()
+    : "—";
+  const fwd = summary?.pingsForwarded;
+  const wait = health.limiterWaiting > 0 ? ` · queue ${health.limiterWaiting}` : "";
+  const fwdBit = fwd != null ? ` · fwd ${fwd}` : "";
+  return `Last ${last} · next ${next}${fwdBit}${wait}`;
+}
+
+function applyPollHealth(health, summary) {
+  const chip = document.getElementById("refresh-chip");
+  chip.label = formatPollChip(health, summary);
+  chip.hasError = Boolean(health?.lastError);
+  if (health?.refreshIntervalSec != null) {
+    state.config = { ...state.config, refreshIntervalSec: health.refreshIntervalSec };
+  }
 }
 
 async function renderRoute(route) {
@@ -100,6 +126,32 @@ function wireShell() {
     panel.expanded = !panel.expanded;
   });
 
+  document.getElementById("btn-refresh-now").addEventListener("click", async () => {
+    const btn = document.getElementById("btn-refresh-now");
+    btn.disabled = true;
+    applyPollHealth({ ...(state.pollHealth || {}), inFlight: true });
+    try {
+      const result = await configApi.refreshNow();
+      state.pollHealth = result.health || result;
+      applyPollHealth(state.pollHealth, result.summary);
+      if (result.ok === false) {
+        showToast("error", "Refresh failed", result.error || "Poll error");
+      } else {
+        const s = result.summary || {};
+        showToast(
+          "success",
+          "Refresh complete",
+          `TM ${s.tmTrips ?? 0} · RR ${s.rrTrips ?? 0} · forwarded ${s.pingsForwarded ?? 0}`
+        );
+      }
+      state.viewApi?.onPoll?.(result);
+    } catch (err) {
+      showToast("error", "Refresh", err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
   document.getElementById("btn-save-settings").addEventListener("click", async () => {
     try {
       const refreshIntervalSec = Number(document.getElementById("setting-refresh").value) || 300;
@@ -115,7 +167,15 @@ function wireShell() {
         defaultAssetId: saved.defaultAssetId,
         refreshIntervalSec: saved.refreshIntervalSec,
       };
-      showToast("success", "Settings saved", `Default asset ${saved.defaultAssetId}`);
+      if (saved.poll) {
+        state.pollHealth = saved.poll;
+        applyPollHealth(saved.poll);
+      }
+      showToast(
+        "success",
+        "Settings saved",
+        `Interval ${saved.refreshIntervalSec}s · asset ${saved.defaultAssetId}`
+      );
       panel.expanded = false;
     } catch (err) {
       showToast("error", "Settings", err.message);
@@ -125,6 +185,7 @@ function wireShell() {
 
 async function boot() {
   wireShell();
+  state.pollHealth = null;
 
   try {
     state.config = await configApi.get();
@@ -138,19 +199,34 @@ async function boot() {
     document.getElementById("setting-units").value = settings.units || "miles";
     state.config.defaultAssetId = settings.defaultAssetId || "Test_PRE";
     state.config.refreshIntervalSec = settings.refreshIntervalSec;
+
+    if (state.config.poll) {
+      state.pollHealth = state.config.poll;
+      applyPollHealth(state.pollHealth, state.pollHealth.lastSummary);
+    } else {
+      const poll = await configApi.poll();
+      state.pollHealth = poll.health;
+      applyPollHealth(state.pollHealth, state.pollHealth?.lastSummary);
+    }
   } catch (err) {
     showToast("error", "Config", err.message);
     state.config = { hasApiKey: false, mapsApiKey: null, defaultAssetId: "Test_PRE" };
   }
 
   connectSse((type, data) => {
-    const chip = document.getElementById("refresh-chip");
     if (type === "hello") {
-      chip.label = "SSE connected · poller next";
+      if (data.health) {
+        state.pollHealth = data.health;
+        applyPollHealth(data.health, data.health.lastSummary);
+      }
+    } else if (type === "poll") {
+      state.pollHealth = data.health || state.pollHealth;
+      applyPollHealth(state.pollHealth, data.summary);
+      state.viewApi?.onPoll?.(data);
     } else if (type === "trip") {
-      chip.label = `Trip event · ${data.action || "update"}`;
       state.viewApi?.onTripEvent?.(data);
     } else if (type === "error") {
+      const chip = document.getElementById("refresh-chip");
       chip.label = "SSE disconnected";
       chip.hasError = true;
     }

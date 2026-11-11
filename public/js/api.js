@@ -28,6 +28,7 @@ export function connectSse(onEvent) {
   const es = new EventSource("/api/events");
   es.addEventListener("hello", (e) => onEvent("hello", JSON.parse(e.data)));
   es.addEventListener("trip", (e) => onEvent("trip", JSON.parse(e.data)));
+  es.addEventListener("poll", (e) => onEvent("poll", JSON.parse(e.data)));
   es.onerror = () => onEvent("error", { message: "SSE connection error" });
   return es;
 }
@@ -55,6 +56,8 @@ export const configApi = {
   health: () => api("/api/health"),
   settings: () => api("/api/settings"),
   saveSettings: (body) => api("/api/settings", { method: "PUT", body }),
+  poll: () => api("/api/poll"),
+  refreshNow: () => api("/api/refresh", { method: "POST" }),
   profiles: () => api("/api/profiles"),
   assets: () => api("/api/assets"),
   reverse: (lat, lon) =>

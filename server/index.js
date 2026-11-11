@@ -1,5 +1,5 @@
 /**
- * PER local server — Plan UI + foundation (DESIGN.md §12 steps 0–1).
+ * PER local server — Plan UI + RR poller/bridge (DESIGN.md §12 steps 0–2).
  * Listens on 127.0.0.1 only. TRIMBLE_API_KEY from process.env; .env optional.
  */
 
@@ -12,6 +12,7 @@ import { config as loadEnv } from "dotenv";
 import * as store from "./store.js";
 import * as trimble from "./trimble.js";
 import { TrimbleError } from "./trimble.js";
+import * as poller from "./poller.js";
 
 // Optional .env — never required; missing file is fine.
 loadEnv({ path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".env") });
@@ -142,6 +143,7 @@ async function handleApi(req, res, url) {
       ok: true,
       hasApiKey: trimble.hasApiKey(),
       store: store.storePath(),
+      poll: poller.getPollHealth(),
     });
   }
 
@@ -153,6 +155,7 @@ async function handleApi(req, res, url) {
       mapsApiKey: key,
       defaultAssetId: store.getSettings().defaultAssetId || "Test_PRE",
       refreshIntervalSec: store.getSettings().refreshIntervalSec,
+      poll: poller.getPollHealth(),
     });
   }
 
@@ -162,7 +165,29 @@ async function handleApi(req, res, url) {
 
   if (pathname === "/api/settings" && method === "PUT") {
     const body = await readJson(req);
-    return sendJson(res, 200, store.updateSettings(body || {}));
+    const next = store.updateSettings(body || {});
+    // Interval change applies to the next poll schedule (D6).
+    const poll = poller.reschedulePoller();
+    store.appendChange({
+      tripId: null,
+      action: "settings",
+      source: "per",
+      detail: { refreshIntervalSec: next.refreshIntervalSec },
+    });
+    broadcast("poll", { at: new Date().toISOString(), health: poll, settings: next });
+    return sendJson(res, 200, { ...next, poll });
+  }
+
+  if (pathname === "/api/refresh" && method === "POST") {
+    const result = await poller.refreshNow();
+    return sendJson(res, result.ok === false ? 502 : 200, result);
+  }
+
+  if (pathname === "/api/poll" && method === "GET") {
+    return sendJson(res, 200, {
+      health: poller.getPollHealth(),
+      settings: store.getSettings(),
+    });
   }
 
   if (pathname === "/api/events" && method === "GET") {
@@ -171,7 +196,12 @@ async function handleApi(req, res, url) {
       "Cache-Control": "no-cache, no-transform",
       Connection: "keep-alive",
     });
-    res.write(`event: hello\ndata: ${JSON.stringify({ at: new Date().toISOString() })}\n\n`);
+    res.write(
+      `event: hello\ndata: ${JSON.stringify({
+        at: new Date().toISOString(),
+        health: poller.getPollHealth(),
+      })}\n\n`
+    );
     sseClients.add(res);
     req.on("close", () => sseClients.delete(res));
     return;
@@ -409,6 +439,9 @@ server.listen(PORT, HOST, () => {
   console.log(`[per] listening on http://${HOST}:${PORT}`);
   console.log(`[per] TRIMBLE_API_KEY: ${keyState}`);
   console.log(`[per] store: ${store.storePath()}`);
+  poller.startPoller({ broadcast });
+  // Kick an initial poll so the refresh chip has real health quickly.
+  poller.refreshNow().catch((err) => console.error("[per] initial poll", err.message));
 });
 
 export { server, broadcast };

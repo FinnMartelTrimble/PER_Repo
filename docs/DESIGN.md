@@ -1,8 +1,8 @@
 # PER (Plan, Execute, Review): design
 
-Status: Plan UI shipped (build order §12 steps 0–1). A first Plan build was made and then deleted so the design could be
-revisited; what it taught us is recorded in section 14. Section 15 records the server foundation; section 16 records the
-Plan UI.
+Status: Poller / RR→TM bridge shipped (build order §12 step 2). Plan UI is steps 0–1. A first Plan build was made and then
+deleted so the design could be revisited; what it taught us is recorded in section 14. Section 15 records the server
+foundation; section 16 the Plan UI; section 17 the poller/bridge.
 
 ## 1. Purpose and audience
 
@@ -105,21 +105,20 @@ RR status values: `Planned`, `InProgress`, `Completed`, `Canceled`, `Modified`.
 
 ## 7. Server design
 
-Shipped: `server/trimble.js` (TM + RR + Single Search + identity helpers), `server/store.js` (`data/per.json`),
-`server/index.js` (proxy routes including Plan dispatch / route-path / recalculate, SSE scaffolding, static `public/`
-plus `/vendor/modus/` for Modus WC 2.0). Still to add for later steps:
+Shipped (steps 0–2): `server/trimble.js` (TM + RR + Single Search + identity helpers), `server/store.js` (`data/per.json`),
+`server/limiter.js`, `server/join.js`, `server/bridge.js`, `server/poller.js`, `server/index.js` (Plan proxies + poller
+routes + SSE, static `public/` plus `/vendor/modus/` for Modus WC 2.0).
 
-1. `server/limiter.js`. A token bucket per RR endpoint: `gpspings` 1 per second, `search` 100 per minute, `trip` 5 per
-   second. All RR calls go through it.
-2. `server/join.js`. Pure functions: join TM and RR trips, derive off-route and stale flags, compute ETA from TM stops.
-3. `server/bridge.js`. For each in-progress trip: fetch RR pings, drop those at or before the stored cursor, convert, send
-   to TM `gpsposition` in time order, advance the cursor only after TM accepts them.
-4. `server/poller.js`. On the refresh timer or on demand: list known and company trips, search RR for them, run the
-   bridge for in-progress trips, refresh TM trips for ETA, then broadcast over SSE.
-5. Remaining Execute/Review routes: stop insert, clear (bulk), refresh now, RR trip detail. Plan already exposes
-   plan/get/list/delete/dispatch/route-path/recalculate, `reverse`, `/api/config`, `/api/events` (SSE), settings,
-   `/api/profiles` and `/api/assets`. There is no forward-search proxy because forward search runs in the browser
-   through the add-on (D12).
+1. `server/limiter.js` — token bucket per RR endpoint: `gpspings` 1/s, `search` 100/min, `trip` / `road_events` 5/s.
+2. `server/join.js` — join on `TM name === RR externalTripId`, RR status (or "Awaiting CoPilot"), off-route / stale,
+   ping → TM location conversion (offset, compass, decimals).
+3. `server/bridge.js` — for InProgress trips: fetch RR pings, cursor filter, `POST /trip/gpsposition`, advance cursor
+   only after accept; log region rejections and continue.
+4. `server/poller.js` — timer (default 300s) + `POST /api/refresh`; company+local TM universe, RR search, join, bridge,
+   SSE `poll` event with health + joined trips.
+5. Still to add for Execute/Review: stop insert, clear (bulk), RR trip detail routes, full Execute/Review UI. Plan already
+   exposes plan/get/list/delete/dispatch/route-path/recalculate, `reverse`, `/api/config`, `/api/events` (SSE), settings,
+   `/api/profiles`, `/api/assets`, plus `/api/refresh` and `/api/poll`.
 
 Bridge details that matter:
 - RR ping `Timestamp` is local time with a separate `utcOffset` (for example `-0400`). Combine them into ISO-8601 with
@@ -146,8 +145,9 @@ and served by the local server. The Maps SDK and its add-ons (Single Search, plu
 Trimble CDN as in the demo app. Component details are checked against the updated Modus package before use. Route
 modifiers are not used.
 
-Shell: top navigation with Plan, Execute and Review tabs, a refresh status chip (last refresh, next refresh, Refresh
-now), and a settings drawer. Hash routes: `#/plan`, `#/execute`, `#/review`, `#/execute/<tripId>`.
+Shell: top navigation with Plan, Execute and Review tabs, a refresh status chip (last refresh, next refresh, forwarded
+count, limiter queue), a **Refresh now** button, and a settings drawer (interval reschedules the poller). Hash routes:
+`#/plan`, `#/execute`, `#/review`, `#/execute/<tripId>`.
 
 Folders:
 
@@ -313,9 +313,8 @@ Behavior confirmed against the live APIs, to save rediscovery:
 
 ### Open for next tasks
 
-- Poller, limiter, join, bridge (RR → TM gpsposition); wire Refresh now on the shell chip.
-- Execute and Review UIs.
-- RR token expiry field when poller lands; cache currently assumes ~50 minutes.
+- Execute UI (table, focus, modify, import, clear) and Review UI.
+- End-to-end GPS forward once the user loads simulator pings on `Test_PRE` (Known Issues #12).
 
 ## 16. Plan UI (shipped)
 
@@ -325,7 +324,7 @@ Behavior confirmed against the live APIs, to save rediscovery:
 |-------|--------|
 | Modus WC 2.0 | `@trimble-oss/moduswebcomponents` served at `/vendor/modus/`; `defineCustomElements` with `resourcesUrl` `/vendor/modus/modus-wc/` |
 | Maps | Trimble Maps JS SDK **4.2.10** + Single Search add-on **2.1.0** from CDN; key from `GET /api/config` (`mapsApiKey`, never logged) |
-| Shell | Top bar: brand, Plan / Execute / Review tabs (hash routes), refresh chip (SSE placeholder until poller), settings utility panel |
+| Shell | Top bar: brand, Plan / Execute / Review tabs (hash routes), refresh chip + Refresh now (wired in §17), settings utility panel |
 | Plan tab | Left options + stops, full-height map with Single Search top-left, map-click reverse via `/api/reverse`, custom profiles only, Plan + Dispatch (`Test_PRE` default), planned-trips drawer (dispatch / recalc / clear) |
 | Execute / Review | Placeholder views until later build steps |
 
@@ -335,3 +334,37 @@ Behavior confirmed against the live APIs, to save rediscovery:
 - Plan with optional `routingProfileId` → route path Feature drawn on map → dispatch `Test_PRE` (re-GET confirms `tspDriverId`) → recalculate → delete.
 - Reverse geocode label for Arvada sample.
 - Browser Plan UI: map + Single Search top-left, map-click reverse stops, Plan/Dispatch/Clear. TM rejects `oocThreshold: 0` — UI omits the field unless the user sets a positive value.
+
+## 17. Poller / RR→TM bridge (shipped)
+
+### What exists
+
+| Piece | Notes |
+|-------|--------|
+| `server/limiter.js` | Token buckets; waits logged; stats on poll health |
+| `server/join.js` | Join key, status, off-route, stale, ping conversion (unit tested) |
+| `server/bridge.js` | Cursored RR `gpspings` → TM `gpsposition`; changelog on forward / reject |
+| `server/poller.js` | Interval + Refresh now; SSE `poll`; change log `poll` / `poll_error` |
+| Shell UI | Refresh chip (last / next / fwd / queue), **Refresh now** button, settings interval reschedules |
+
+### HTTP surface (added)
+
+- `POST /api/refresh` — run one poll now
+- `GET /api/poll` — poll health + settings
+- `GET /api/health` and `GET /api/config` include `poll`
+- SSE event `poll` with `{ summary, trips, health }`
+
+### Live checks in this slice
+
+- RR auth: `POST https://api.trimblemaps.com/identity/v2/token` → `access_token` (RR host identity path 404).
+- RR `POST /api/v2/search` page 1 returns `{ responseMessage, results, pageNumber, totalPages, totalTrips }` (0 trips in window on this account).
+- Search page 0 soft-error message confirmed (Known Issues #8).
+- Poller cycle: TM company list + RR search + join + changelog; `POST /api/refresh` and interval reschedule via settings.
+- Unit tests: join, limiter, cursor (`npm test`).
+- **Not verified live:** forwarding real GPS pings (no InProgress RR trips / pings on account — Known Issues #12). User must run the GPS simulator against a dispatched trip named to match `externalTripId`.
+
+### Setup extras
+
+- `npm test` — pure unit tests
+- `npm run smoke:rr` — RR token + search
+- `npm run smoke:bridge` — one poll cycle (forward count stays 0 without GPS data)

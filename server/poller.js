@@ -1,0 +1,384 @@
+/**
+ * RR poller (DESIGN.md §7 step / D6).
+ * On the refresh timer or on demand: list known + company trips, search RR,
+ * join, run the bridge for InProgress trips, refresh TM for ETA, broadcast SSE.
+ */
+
+import * as store from "./store.js";
+import * as trimble from "./trimble.js";
+import { acquire, limiterStats } from "./limiter.js";
+import {
+  indexRrByExternalId,
+  joinTrips,
+  buildJoinedTripView,
+  deriveOffRoute,
+  rrTripId,
+  rrExternalId,
+  rrStatus,
+  tmJoinName,
+} from "./join.js";
+import { bridgeTrip } from "./bridge.js";
+
+const RR_MAX_RANGE_DAYS = 32;
+
+let timer = null;
+let running = false;
+let broadcastFn = () => {};
+let started = false;
+
+const health = {
+  lastStartedAt: null,
+  lastFinishedAt: null,
+  lastDurationMs: null,
+  lastError: null,
+  lastSummary: null,
+  nextRefreshAt: null,
+  refreshIntervalSec: 300,
+  inFlight: false,
+};
+
+function defaultDateWindow(days = 7) {
+  const end = new Date();
+  const start = new Date(end.getTime() - days * 24 * 60 * 60 * 1000);
+  return { startDate: start.toISOString(), endDate: end.toISOString() };
+}
+
+function rrDateWindow(days = 7) {
+  const end = new Date();
+  const start = new Date(end.getTime() - Math.min(days, RR_MAX_RANGE_DAYS) * 24 * 60 * 60 * 1000);
+  return {
+    startDate: start.toISOString().slice(0, 10),
+    endDate: end.toISOString().slice(0, 10),
+  };
+}
+
+/** Paginate RR search (1-based pages; KnownIssues #8). */
+export async function searchAllRrTrips({ startDate, endDate, maxPages = 20 } = {}) {
+  const window = startDate && endDate ? { startDate, endDate } : rrDateWindow(7);
+  const trips = [];
+  let pageNumber = 1;
+  let totalPages = 1;
+
+  for (let i = 0; i < maxPages; i++) {
+    await acquire("search");
+    const resp = await trimble.rrSearch({
+      ...window,
+      pageNumber,
+    });
+    const msg = String(resp?.responseMessage || "");
+    if (/error fetching trips from database/i.test(msg)) {
+      throw new Error(`RR search page ${pageNumber}: ${msg}`);
+    }
+    const page = Array.isArray(resp?.results)
+      ? resp.results
+      : Array.isArray(resp)
+        ? resp
+        : [];
+    trips.push(...page);
+    totalPages = Number(resp?.totalPages) || 1;
+    if (pageNumber >= totalPages) break;
+    pageNumber += 1;
+  }
+  return { trips, window };
+}
+
+async function listTmCompanyTrips() {
+  const { startDate, endDate } = defaultDateWindow(7);
+  try {
+    const remote = await trimble.listCompanyTrips({
+      startDate,
+      endDate,
+      pageNumber: 1,
+      pageSize: 100,
+    });
+    return Array.isArray(remote) ? remote : [];
+  } catch (err) {
+    console.error("[poller] company trips failed:", err.message);
+    return [];
+  }
+}
+
+function mergeTmUniverse(localTrips, companyTrips) {
+  const byId = new Map();
+  for (const t of companyTrips || []) {
+    const id = t?.alkTripId != null ? String(t.alkTripId) : null;
+    if (!id) continue;
+    byId.set(id, { ...t });
+  }
+  for (const t of localTrips || []) {
+    const id = t?.alkTripId != null ? String(t.alkTripId) : null;
+    if (!id) continue;
+    const existing = byId.get(id) || {};
+    byId.set(id, {
+      ...existing,
+      ...t,
+      name: t.name || existing.name || "",
+      tmsTripId: t.tmsTripId || existing.tmsTripId,
+      tspDriverId: t.assetId || existing.tspDriverId,
+      alkTripId: id,
+    });
+  }
+  return [...byId.values()].filter((t) => tmJoinName(t));
+}
+
+async function fetchOffRouteFlag(trip) {
+  if (!trip.rr?.copilotTripId && !trip.rr?.externalTripId) return false;
+  try {
+    await acquire("road_events");
+    const body = { pageNumber: 0 };
+    if (trip.rr.copilotTripId) body.copilotTripId = String(trip.rr.copilotTripId);
+    else body.externalTripId = String(trip.rr.externalTripId);
+    let resp = await trimble.rrRoadEvents(body);
+    if (/error fetching/i.test(String(resp?.responseMessage || ""))) {
+      body.pageNumber = 1;
+      await acquire("road_events");
+      resp = await trimble.rrRoadEvents(body);
+    }
+    return deriveOffRoute(resp?.results || resp);
+  } catch (err) {
+    console.warn("[poller] road_events", trip.name, err.message);
+    return false;
+  }
+}
+
+function withDerivedFields(trip, { offRoute = false, lastPingAt = null } = {}) {
+  const refreshIntervalSec = store.getSettings().refreshIntervalSec || 300;
+  return buildJoinedTripView({
+    tmTrip: {
+      alkTripId: trip.id,
+      name: trip.name,
+      tspDriverId: trip.assetId,
+      stops: trip.stops,
+    },
+    localTrip: trip.id ? store.getTrip(trip.id) : null,
+    rrTrip: trip.rr
+      ? {
+          tripID: trip.rr.copilotTripId,
+          externalTripID: trip.rr.externalTripId,
+          status: trip.status === "Awaiting CoPilot" ? null : trip.status,
+          startTime: trip.rr.startTime,
+          oorDistance: trip.oorMiles,
+        }
+      : null,
+    rrSiblings: (trip.rr?.siblings || []).map((s) => ({
+      tripID: s.copilotTripId,
+      status: s.status,
+      startTime: s.startTime,
+    })),
+    offRoute,
+    lastPingAt: lastPingAt ?? trip.lastPingAt,
+    refreshIntervalSec,
+  });
+}
+
+/**
+ * One full poll cycle.
+ */
+export async function runPoll({ reason = "timer" } = {}) {
+  if (running) {
+    return { deferred: true, reason: "already_running", health: getPollHealth() };
+  }
+  running = true;
+  health.inFlight = true;
+  health.lastStartedAt = new Date().toISOString();
+  health.lastError = null;
+  const t0 = Date.now();
+
+  const summary = {
+    reason,
+    tmTrips: 0,
+    rrTrips: 0,
+    joined: 0,
+    awaitingCopilot: 0,
+    inProgress: 0,
+    bridged: 0,
+    pingsForwarded: 0,
+    errors: [],
+  };
+
+  let outcome;
+  let joinedForBroadcast = [];
+
+  try {
+    if (!trimble.hasApiKey()) {
+      throw new Error("TRIMBLE_API_KEY is not set");
+    }
+
+    const settings = store.getSettings();
+    health.refreshIntervalSec = settings.refreshIntervalSec || 300;
+
+    const local = store.listTrips();
+    const company = await listTmCompanyTrips();
+    const tmUniverse = mergeTmUniverse(local, company);
+    summary.tmTrips = tmUniverse.length;
+
+    // Refresh TM details for ETA on known trips (best-effort).
+    const detailed = [];
+    for (const t of tmUniverse) {
+      try {
+        const full = await trimble.getTrip(t.alkTripId);
+        detailed.push({ ...t, ...full, name: full?.name || t.name });
+      } catch (err) {
+        detailed.push(t);
+        summary.errors.push({ tripId: t.alkTripId, phase: "getTrip", error: err.message });
+      }
+    }
+
+    const { trips: rrTrips, window } = await searchAllRrTrips();
+    summary.rrTrips = rrTrips.length;
+    summary.rrWindow = window;
+    const rrIndex = indexRrByExternalId(rrTrips);
+
+    const joinedBase = joinTrips(detailed, rrIndex, {
+      refreshIntervalSec: health.refreshIntervalSec,
+    });
+    summary.joined = joinedBase.length;
+    summary.awaitingCopilot = joinedBase.filter((j) => j.status === "Awaiting CoPilot").length;
+    summary.inProgress = joinedBase.filter((j) => j.status === "InProgress").length;
+
+    const joined = [];
+    for (const trip of joinedBase) {
+      const offRoute = trip.rr ? await fetchOffRouteFlag(trip) : false;
+      let lastPingAt = null;
+
+      if (String(trip.status) === "InProgress" && trip.id) {
+        const localRec = store.getTrip(trip.id);
+        try {
+          const r = await bridgeTrip({
+            alkTripId: trip.id,
+            tmsTripId: localRec?.tmsTripId || trip.name,
+            name: trip.name,
+            copilotTripId: trip.rr?.copilotTripId || null,
+            status: trip.status,
+          });
+          summary.bridged += 1;
+          summary.pingsForwarded += r.forwarded || 0;
+          lastPingAt = r.lastPingAt;
+          if (r.error) summary.errors.push({ tripId: trip.id, phase: "bridge", error: r.error });
+        } catch (err) {
+          summary.errors.push({ tripId: trip.id, phase: "bridge", error: err.message });
+        }
+      }
+
+      joined.push(withDerivedFields(trip, { offRoute, lastPingAt }));
+    }
+    joinedForBroadcast = joined;
+
+    store.appendChange({
+      tripId: null,
+      action: "poll",
+      source: "poller",
+      detail: {
+        reason,
+        tmTrips: summary.tmTrips,
+        rrTrips: summary.rrTrips,
+        joined: summary.joined,
+        inProgress: summary.inProgress,
+        pingsForwarded: summary.pingsForwarded,
+        errorCount: summary.errors.length,
+      },
+    });
+
+    health.lastSummary = summary;
+    health.lastFinishedAt = new Date().toISOString();
+    health.lastDurationMs = Date.now() - t0;
+
+    console.log(
+      `[poller] ${reason} tm=${summary.tmTrips} rr=${summary.rrTrips} joined=${summary.joined} inProgress=${summary.inProgress} forwarded=${summary.pingsForwarded} ${health.lastDurationMs}ms`
+    );
+
+    outcome = { ok: true, summary, trips: joined };
+  } catch (err) {
+    health.lastError = err?.message || String(err);
+    health.lastFinishedAt = new Date().toISOString();
+    health.lastDurationMs = Date.now() - t0;
+    summary.errors.push({ phase: "poll", error: health.lastError });
+    health.lastSummary = summary;
+    console.error("[poller] failed:", health.lastError);
+    store.appendChange({
+      tripId: null,
+      action: "poll_error",
+      source: "poller",
+      detail: { reason, error: health.lastError },
+    });
+    outcome = { ok: false, error: health.lastError, summary };
+  } finally {
+    running = false;
+    health.inFlight = false;
+    scheduleNext();
+  }
+
+  const snap = getPollHealth();
+  broadcastFn("poll", {
+    at: health.lastFinishedAt,
+    summary,
+    trips: outcome?.ok ? joinedForBroadcast : undefined,
+    error: outcome?.error,
+    health: snap,
+  });
+  return { ...outcome, health: snap };
+}
+
+function clearTimer() {
+  if (timer) {
+    clearTimeout(timer);
+    timer = null;
+  }
+}
+
+function scheduleNext() {
+  clearTimer();
+  if (!started) {
+    health.nextRefreshAt = null;
+    return;
+  }
+  const sec = Math.max(30, Number(store.getSettings().refreshIntervalSec) || 300);
+  health.refreshIntervalSec = sec;
+  const next = Date.now() + sec * 1000;
+  health.nextRefreshAt = new Date(next).toISOString();
+  timer = setTimeout(() => {
+    runPoll({ reason: "timer" }).catch((err) => console.error("[poller]", err));
+  }, sec * 1000);
+  if (typeof timer.unref === "function") timer.unref();
+}
+
+export function startPoller({ broadcast } = {}) {
+  if (typeof broadcast === "function") broadcastFn = broadcast;
+  started = true;
+  scheduleNext();
+  console.log(
+    `[poller] started interval=${health.refreshIntervalSec || store.getSettings().refreshIntervalSec}s`
+  );
+  return getPollHealth();
+}
+
+export function stopPoller() {
+  started = false;
+  clearTimer();
+  health.nextRefreshAt = null;
+}
+
+/** Apply a new refresh interval (from settings) and reschedule. */
+export function reschedulePoller() {
+  if (!started) return getPollHealth();
+  scheduleNext();
+  return getPollHealth();
+}
+
+export function getPollHealth() {
+  const limiter = limiterStats();
+  const waiting = Object.values(limiter).reduce((n, b) => n + (b.waiting || 0), 0);
+  return {
+    ...health,
+    limiter,
+    limiterWaiting: waiting,
+    started,
+  };
+}
+
+export function refreshNow() {
+  return runPoll({ reason: "refresh_now" });
+}
+
+// Re-export small helpers used by routes/tests.
+export { rrTripId, rrExternalId, rrStatus };
