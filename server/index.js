@@ -735,6 +735,8 @@ async function handleApi(req, res, url) {
   if (pathname === "/api/execute/trips" && method === "GET") {
     let trips = poller.getLastJoinedTrips();
     if (searchParams.get("refresh") === "1") {
+      // refreshNow always enqueues a real poll (waits out in-flight work) so
+      // Execute never paints a stale "Awaiting CoPilot" from a deferred no-op.
       const result = await poller.refreshNow();
       if (result.ok === false) {
         return sendJson(res, 502, { error: result.error, summary: result.summary, trips });

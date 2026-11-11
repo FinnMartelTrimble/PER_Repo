@@ -65,6 +65,22 @@ async function main() {
     );
   }
 
+  // Concurrent refresh must wait/queue — never return deferred without trips (KnownIssues #17).
+  const started = poller.runPoll({ reason: "smoke_overlap" });
+  const refreshed = await poller.refreshNow();
+  assert(refreshed.deferred !== true, "refreshNow must not return deferred no-op");
+  assert(Array.isArray(refreshed.trips), "refreshNow must return trips[]");
+  assert(refreshed.ok === true || refreshed.ok === false, "refreshNow must return ok");
+  console.log(
+    "coalesced refresh ok=",
+    refreshed.ok,
+    "trips=",
+    refreshed.trips?.length,
+    "inProgress=",
+    refreshed.summary?.inProgress
+  );
+  await started.catch(() => {});
+
   const health = poller.getPollHealth();
   console.log(
     "health finished=",

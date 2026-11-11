@@ -44,7 +44,8 @@ export function rrStatus(rrTrip) {
 }
 
 export function tmJoinName(tmTrip) {
-  return pick(tmTrip, "name", "Name") || "";
+  // Company-trip summaries sometimes omit name but still carry tmsTripId (== join key).
+  return pick(tmTrip, "name", "Name", "tmsTripId", "TmsTripId") || "";
 }
 
 /**
@@ -283,21 +284,23 @@ function normalizeTmStops(stops) {
   if (!Array.isArray(stops)) return [];
   return stops.map((s, index) => {
     const coords = s?.location?.coords || s?.Location?.Coords || s?.coords || {};
-    const lat = coords.lat ?? coords.Lat;
-    const lon = coords.lon ?? coords.Lon;
+    // Accept already-normalized joined stops (lat/lon on the stop itself) as well as TM shapes.
+    const lat = coords.lat ?? coords.Lat ?? s.lat ?? s.Lat;
+    const lon = coords.lon ?? coords.Lon ?? s.lon ?? s.Lon;
     return {
       index,
       stopType: s.stopType || s.StopType || null,
       label:
         s.stopName ||
         s.StopName ||
+        s.label ||
         s.location?.address?.streetAddress ||
         s.Location?.Address?.StreetAddress ||
         null,
       lat: lat != null ? Number(lat) : null,
       lon: lon != null ? Number(lon) : null,
       eta: s.eta || s.ETA || s.arrivalTime || s.plannedArrivalTime || null,
-      status: s.stopStatus || s.StopStatus || null,
+      status: s.stopStatus || s.StopStatus || s.status || null,
     };
   });
 }

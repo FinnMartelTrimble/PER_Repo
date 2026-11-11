@@ -11,6 +11,8 @@ import {
   convertRrPingToTmLocation,
   joinTrips,
   pingNumberOf,
+  tmJoinName,
+  buildJoinedTripView,
 } from "../join.js";
 
 test("pickCurrentRrTrip uses latest startTime", () => {
@@ -135,4 +137,31 @@ test("joinTrips uses RR status not TM status", () => {
 
   const [waiting] = joinTrips([{ alkTripId: 2, name: "NO-MATCH", tripStatus: "Dispatched" }], rrIndex);
   assert.equal(waiting.status, "Awaiting CoPilot");
+});
+
+test("tmJoinName falls back to tmsTripId", () => {
+  assert.equal(tmJoinName({ tmsTripId: "PER-BAL-1" }), "PER-BAL-1");
+  assert.equal(tmJoinName({ name: "Named", tmsTripId: "PER-BAL-1" }), "Named");
+});
+
+test("buildJoinedTripView keeps lat/lon on already-normalized stops", () => {
+  const view = buildJoinedTripView({
+    tmTrip: {
+      alkTripId: 42,
+      name: "PER-NORM",
+      stops: [
+        { stopType: "Origin", label: "A", lat: 39.32, lon: -76.62, status: "Open" },
+        { stopType: "Destination", label: "B", lat: 39.4, lon: -76.71, status: "Open" },
+      ],
+    },
+    rrTrip: {
+      externalTripID: "PER-NORM",
+      tripID: "42_1",
+      status: "InProgress",
+      oorDistance: 0,
+    },
+  });
+  assert.equal(view.status, "InProgress");
+  assert.equal(view.origin.lat, 39.32);
+  assert.equal(view.destination.lon, -76.71);
 });
