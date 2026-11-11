@@ -364,6 +364,9 @@ export function mountPlan(root, ctx) {
         body.oocThreshold = ooc;
       }
 
+      // Plan keeps origin for preview/routing. Dispatch (D15) drops origin + sets asset —
+      // never put tspDriverId on Plan itself or CoPilot may receive Origin before the drop.
+      let dispatchAsset = null;
       if (dispatchAfter) {
         const asset =
           prompt("Dispatch asset ID", ctx.getConfig()?.defaultAssetId || "Test_PRE") || "";
@@ -371,7 +374,7 @@ export function mountPlan(root, ctx) {
           ctx.showToast("info", "Dispatch canceled", "No asset provided.");
           return;
         }
-        body.tspDriverId = asset.trim();
+        dispatchAsset = asset.trim();
       }
 
       const result = await tripsApi.plan(body);
@@ -380,14 +383,9 @@ export function mountPlan(root, ctx) {
       renderSummary(result.trip);
       await loadRoutePath(result.trip.alkTripId);
 
-      if (dispatchAfter && body.tspDriverId) {
-        // Plan already sent tspDriverId; still record via dispatch route if needed for store label.
-        try {
-          await tripsApi.dispatch(result.trip.alkTripId, body.tspDriverId);
-        } catch {
-          /* plan already included driver; store upsert may have asset */
-        }
-        ctx.showToast("success", "Dispatched", `${name} → ${body.tspDriverId}`);
+      if (dispatchAfter && dispatchAsset) {
+        await tripsApi.dispatch(result.trip.alkTripId, dispatchAsset);
+        ctx.showToast("success", "Dispatched", `${name} → ${dispatchAsset}`);
       } else {
         ctx.showToast("success", "Planned", `${name} (${result.trip.alkTripId})`);
       }

@@ -32,6 +32,7 @@ a single API key, multi-user accounts, hosting. Everything runs locally at no co
 | D12 | Stop search uses the Single Search map add-on in the browser. |
 | D13 | Plan offers custom routing profiles only. Trimble default profiles are not pulled down (Known Issues #9). |
 | D14 | The default asset for dispatch is `Test_PRE`. The user loads the test data. |
+| D15 | On CoPilot dispatch, PER silently drops the planned Origin stop. CoPilot uses device GPS as the trip start; dispatching Origin would yield GPS → Origin → Destination. Plan UI still uses Origin for preview/routing; only the Modify payload for dispatch omits it (destination and any real intermediate stops remain). |
 
 ## 3. Systems and responsibilities
 
@@ -188,7 +189,7 @@ public/
 - Two actions: Plan (keeps it in the planned trips drawer) and Dispatch (asks for an asset ID, default `Test_PRE`).
 - Planned trips drawer: table of planned trips. Each row can enter an asset ID and dispatch at any time, recalculate for
   traffic, or be cleared.
-- Dispatch: TM Modify Trip with `tspDriverId`. CoPilot receives it through the existing TM connection.
+- Dispatch: TM Modify Trip with `tspDriverId` and stops that omit the planned Origin (D15). CoPilot receives it through the existing TM connection and starts from device GPS.
 
 ### 8.2 Execute (shipped)
 
@@ -264,8 +265,10 @@ public/
 
 Behavior confirmed against the live APIs, to save rediscovery:
 
-- Dispatch is a TM Modify Trip that sets `tspDriverId`. The trip stays `Planned` in TM until CoPilot receives it. PER
-  labels a planned trip with an asset as "Dispatched" itself. This is only a Plan table label, not a status source (D2).
+- Dispatch is a TM Modify Trip that sets `tspDriverId` and replaces stops without the planned Origin (D15). The trip
+  stays `Planned` in TM until CoPilot receives it. PER labels a planned trip with an asset as "Dispatched" itself. This
+  is only a Plan table label, not a status source (D2). After dispatch, TM/Execute show destination (and intermediates)
+  only — the Plan-time Origin is gone from the trip record.
 - Custom routing profiles come from `GET https://api.trimblemaps.com/routing/v1/routingprofiles/?offset=0&limit=1000`
   (response `data[]`) with a token from `POST /identity/v1/token`. Pass the choice to TM Plan Trip as
   `routingProfile: {routingProfileId}`; TM echoes the ID and name back.
@@ -280,7 +283,8 @@ Behavior confirmed against the live APIs, to save rediscovery:
   `ResultType`. PER maps those into stops and calls `removeMarker()` so the control marker does not duplicate ours.
 - The map loads with `TrimbleMaps.Map` and the `TRANSPORTATION` style, and uses `[lon, lat]` order throughout.
 - Test data: use asset `Test_PRE`; the user loads the data.
-- TM Modify (dispatch) often returns `{ success, message }` only — re-GET the trip to read `tspDriverId`.
+- TM Modify (dispatch) often returns `{ success, message }` only — re-GET the trip to read `tspDriverId` / stops.
+- TM Modify accepts a single Destination stop (and Work+Destination with no Origin). Confirmed for D15.
 
 ## 15. Server foundation (shipped) and setup
 
@@ -331,14 +335,14 @@ Behavior confirmed against the live APIs, to save rediscovery:
 | Modus WC 2.0 | `@trimble-oss/moduswebcomponents` served at `/vendor/modus/`; `defineCustomElements` with `resourcesUrl` `/vendor/modus/modus-wc/` |
 | Maps | Trimble Maps JS SDK **4.2.10** + Single Search add-on **2.1.0** from CDN; key from `GET /api/config` (`mapsApiKey`, never logged) |
 | Shell | Top bar: brand, Plan / Execute / Review tabs (hash routes), refresh chip + Refresh now (wired in §17), settings utility panel |
-| Plan tab | Left options + stops, full-height map with Single Search top-left, map-click reverse via `/api/reverse`, custom profiles only, Plan + Dispatch (`Test_PRE` default), planned-trips drawer (dispatch / recalc / clear) |
+| Plan tab | Left options + stops, full-height map with Single Search top-left, map-click reverse via `/api/reverse`, custom profiles only, Plan + Dispatch (`Test_PRE` default; Plan never sets `tspDriverId` — dispatch Modify drops Origin per D15 then assigns the asset), planned-trips drawer (dispatch / recalc / clear) |
 | Execute tab | Joined trip table (RR status), focus map/ETA, insert stop, Company Trips import, clear PER-* only (§18) |
 | Review | Filters, table + map, lazy gpspings, detail strip (§19) |
 
 ### Live checks in this slice
 
 - Custom profiles list (`data[]`, 19 on this account) and assets including `Test_PRE`.
-- Plan with optional `routingProfileId` → route path Feature drawn on map → dispatch `Test_PRE` (re-GET confirms `tspDriverId`) → recalculate → delete.
+- Plan with optional `routingProfileId` → route path Feature drawn on map → dispatch `Test_PRE` (re-GET confirms `tspDriverId`, Origin dropped per D15) → recalculate → delete.
 - Reverse geocode label for Arvada sample.
 - Browser Plan UI: map + Single Search top-left, map-click reverse stops, Plan/Dispatch/Clear. TM rejects `oocThreshold: 0` — UI omits the field unless the user sets a positive value.
 
