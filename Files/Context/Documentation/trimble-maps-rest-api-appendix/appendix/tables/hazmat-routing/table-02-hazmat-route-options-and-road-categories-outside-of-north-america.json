@@ -1,0 +1,304 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/hazmat-routing/",
+  "table_id": "table-02-hazmat-route-options-and-road-categories-outside-of-north-america",
+  "title": "Hazmat route options and road categories - Outside of North America",
+  "heading_context": [
+    "Hazmat Routing",
+    "Hazmat route options and road categories - Outside of North America"
+  ],
+  "caption": null,
+  "headers": [
+    "Hazmat Routing Category",
+    "General",
+    "Caustic",
+    "Explosives",
+    "Flammable",
+    "Inhalants",
+    "Radioactive",
+    "Detailed Route Report",
+    "Hazmat Map Legend"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "Hazmat Routing Category": "None",
+      "General": "no change",
+      "Caustic": "no change",
+      "Explosives": "no change",
+      "Flammable": "no change",
+      "Inhalants": "no change",
+      "Radioactive": "no change",
+      "Detailed Route Report": null,
+      "Hazmat Map Legend": "None"
+    },
+    {
+      "Hazmat Routing Category": "Designated",
+      "General": "favor",
+      "Caustic": "favor",
+      "Explosives": "favor",
+      "Flammable": "favor",
+      "Inhalants": "favor",
+      "Radioactive": "favor",
+      "Detailed Route Report": null,
+      "Hazmat Map Legend": "Desig/Pref/Alt"
+    },
+    {
+      "Hazmat Routing Category": "Prohibited",
+      "General": "avoid",
+      "Caustic": "avoid",
+      "Explosives": "avoid",
+      "Flammable": "avoid",
+      "Inhalants": "avoid",
+      "Radioactive": "avoid",
+      "Detailed Route Report": "Prohibited",
+      "Hazmat Map Legend": "Prohibited"
+    },
+    {
+      "Hazmat Routing Category": "Restricted",
+      "General": "discourage",
+      "Caustic": "discourage",
+      "Explosives": "discourage",
+      "Flammable": "discourage",
+      "Inhalants": "discourage",
+      "Radioactive": "discourage",
+      "Detailed Route Report": "Restricted",
+      "Hazmat Map Legend": "Restricted"
+    },
+    {
+      "Hazmat Routing Category": "Harmful to Water Prohibited (AF and EU only)",
+      "General": "no change",
+      "Caustic": "no change",
+      "Explosives": "no change",
+      "Flammable": "no change",
+      "Inhalants": "no change",
+      "Radioactive": "no change",
+      "Detailed Route Report": "Harmful to Water Prohib.",
+      "Hazmat Map Legend": "Some Cmds Prohib"
+    },
+    {
+      "Hazmat Routing Category": "Explosive Designated",
+      "General": "no change",
+      "Caustic": "no change",
+      "Explosives": "favor",
+      "Flammable": "no change",
+      "Inhalants": "no change",
+      "Radioactive": "no change",
+      "Detailed Route Report": null,
+      "Hazmat Map Legend": "Desig Expl"
+    },
+    {
+      "Hazmat Routing Category": "Inhalant Designated",
+      "General": "no change",
+      "Caustic": "no change",
+      "Explosives": "no change",
+      "Flammable": "no change",
+      "Inhalants": "favor",
+      "Radioactive": "no change",
+      "Detailed Route Report": null,
+      "Hazmat Map Legend": "Desig Inhal"
+    },
+    {
+      "Hazmat Routing Category": "Explosive & Inhalant Designated",
+      "General": "no change",
+      "Caustic": "no change",
+      "Explosives": "favor",
+      "Flammable": "no change",
+      "Inhalants": "favor",
+      "Radioactive": "no change",
+      "Detailed Route Report": null,
+      "Hazmat Map Legend": "Desig/Pref/Alt"
+    },
+    {
+      "Hazmat Routing Category": "Tunnel & Prohibited",
+      "General": "avoid",
+      "Caustic": "avoid",
+      "Explosives": "avoid",
+      "Flammable": "avoid",
+      "Inhalants": "avoid",
+      "Radioactive": "avoid",
+      "Detailed Route Report": "Prohibited Tunnel",
+      "Hazmat Map Legend": "Prohibited"
+    },
+    {
+      "Hazmat Routing Category": "Tunnel & Restricted",
+      "General": "discourage",
+      "Caustic": "discourage",
+      "Explosives": "avoid",
+      "Flammable": "avoid",
+      "Inhalants": "avoid",
+      "Radioactive": "avoid",
+      "Detailed Route Report": "Restricted Tunnel",
+      "Hazmat Map Legend": "Restricted"
+    },
+    {
+      "Hazmat Routing Category": "Tunnel & Large Explosive, Inhalant, and Flammable Prohibited (EU only)",
+      "General": "no change",
+      "Caustic": "no change",
+      "Explosives": "no change",
+      "Flammable": "no change",
+      "Inhalants": "no change",
+      "Radioactive": "no change",
+      "Detailed Route Report": "Many Cmds Prohib.",
+      "Hazmat Map Legend": "Some Cmds Prohib"
+    },
+    {
+      "Hazmat Routing Category": "Tunnel & Large Explosive and Inhalant Prohibited (EU and ME only)",
+      "General": "no change",
+      "Caustic": "no change",
+      "Explosives": "no change",
+      "Flammable": "no change",
+      "Inhalants": "no change",
+      "Radioactive": "no change",
+      "Detailed Route Report": "Expl. & Inhal. Prohib.",
+      "Hazmat Map Legend": "Some Cmds Prohib"
+    },
+    {
+      "Hazmat Routing Category": "Caustic, Explosive, Flammable & Radioactive Prohibited",
+      "General": "no change",
+      "Caustic": "avoid",
+      "Explosives": "avoid",
+      "Flammable": "avoid",
+      "Inhalants": "no change",
+      "Radioactive": "avoid",
+      "Detailed Route Report": "Many Cmds Prohib.",
+      "Hazmat Map Legend": "Some Cmds Prohib"
+    },
+    {
+      "Hazmat Routing Category": "Explosive Restricted",
+      "General": "no change",
+      "Caustic": "no change",
+      "Explosives": "discourage",
+      "Flammable": "no change",
+      "Inhalants": "no change",
+      "Radioactive": "no change",
+      "Detailed Route Report": "Explosive Restricted",
+      "Hazmat Map Legend": "Restricted"
+    },
+    {
+      "Hazmat Routing Category": "Tunnel & Very Large Explosive Prohibited (EU only)",
+      "General": "no change",
+      "Caustic": "no change",
+      "Explosives": "no change",
+      "Flammable": "no change",
+      "Inhalants": "no change",
+      "Radioactive": "no change",
+      "Detailed Route Report": "Explosive Restricted",
+      "Hazmat Map Legend": "Some Cmds Prohib"
+    },
+    {
+      "Hazmat Routing Category": "Explosive & Flammable Prohibited (AS, EU, and SA only)",
+      "General": "no change",
+      "Caustic": "no change",
+      "Explosives": "avoid",
+      "Flammable": "avoid",
+      "Inhalants": "no change",
+      "Radioactive": "no change",
+      "Detailed Route Report": "Expl. & Flam. Prohib.",
+      "Hazmat Map Legend": "Some Cmds Prohib"
+    },
+    {
+      "Hazmat Routing Category": "Radioactive Designated",
+      "General": "no change",
+      "Caustic": "no change",
+      "Explosives": "no change",
+      "Flammable": "no change",
+      "Inhalants": "no change",
+      "Radioactive": "favor",
+      "Detailed Route Report": null,
+      "Hazmat Map Legend": "Desig Rad"
+    },
+    {
+      "Hazmat Routing Category": "Radioactive Prohibited, Explosive Restricted",
+      "General": "no change",
+      "Caustic": "no change",
+      "Explosives": "discourage",
+      "Flammable": "no change",
+      "Inhalants": "no change",
+      "Radioactive": "avoid",
+      "Detailed Route Report": "Rad. Prohib., Expl. Restr.",
+      "Hazmat Map Legend": "Some Cmds Prohib"
+    },
+    {
+      "Hazmat Routing Category": "Radioactive Prohibited",
+      "General": "no change",
+      "Caustic": "no change",
+      "Explosives": "no change",
+      "Flammable": "no change",
+      "Inhalants": "no change",
+      "Radioactive": "avoid",
+      "Detailed Route Report": "Radioactive Prohibited",
+      "Hazmat Map Legend": "Some Cmds Prohib"
+    },
+    {
+      "Hazmat Routing Category": "Escort Needed",
+      "General": "no change",
+      "Caustic": "no change",
+      "Explosives": "no change",
+      "Flammable": "no change",
+      "Inhalants": "no change",
+      "Radioactive": "no change",
+      "Detailed Route Report": "Escort",
+      "Hazmat Map Legend": "None"
+    },
+    {
+      "Hazmat Routing Category": "Explosive and Flammable & Harmful to Water Prohibited (EU Only)",
+      "General": "no change",
+      "Caustic": "no change",
+      "Explosives": "avoid",
+      "Flammable": "avoid",
+      "Inhalants": "no change",
+      "Radioactive": "no change",
+      "Detailed Route Report": "Many Cmds Prohib.",
+      "Hazmat Map Legend": "Some Cmds Prohib"
+    },
+    {
+      "Hazmat Routing Category": "Explosives, Inhalant & Radioactive Designated",
+      "General": "no change",
+      "Caustic": "no change",
+      "Explosives": "favor",
+      "Flammable": "no change",
+      "Inhalants": "favor",
+      "Radioactive": "favor",
+      "Detailed Route Report": null,
+      "Hazmat Map Legend": "Desig/Pref/Alt"
+    },
+    {
+      "Hazmat Routing Category": "Radioactive & Explosive Designated",
+      "General": "no change",
+      "Caustic": "no change",
+      "Explosives": "favor",
+      "Flammable": "no change",
+      "Inhalants": "no change",
+      "Radioactive": "favor",
+      "Detailed Route Report": null,
+      "Hazmat Map Legend": "Desig/Pref/Alt"
+    },
+    {
+      "Hazmat Routing Category": "Radioactive & Explosive Prohibited",
+      "General": "no change",
+      "Caustic": "no change",
+      "Explosives": "avoid",
+      "Flammable": "no change",
+      "Inhalants": "no change",
+      "Radioactive": "avoid",
+      "Detailed Route Report": "Rad. & Expl. Prohib.",
+      "Hazmat Map Legend": "Some Cmds Prohib"
+    },
+    {
+      "Hazmat Routing Category": "Radioactive & Explosive Restricted",
+      "General": "no change",
+      "Caustic": "no change",
+      "Explosives": "discourage",
+      "Flammable": "no change",
+      "Inhalants": "no change",
+      "Radioactive": "discourage",
+      "Detailed Route Report": "Rad. & Expl. Restr.",
+      "Hazmat Map Legend": "Restricted"
+    }
+  ],
+  "notes": [
+    "Applies to Africa (AF), Asia (AS), Europe (EU), Middle East (ME), Oceania (OC), and South America (SA) – unless otherwise noted"
+  ],
+  "extracted_at": "2026-11-03T23:38:39.942Z"
+}

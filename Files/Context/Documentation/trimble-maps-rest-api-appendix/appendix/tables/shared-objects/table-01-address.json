@@ -1,0 +1,94 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/shared-objects/",
+  "table_id": "table-01-address",
+  "title": "Address",
+  "heading_context": [
+    "Common Objects",
+    "Address"
+  ],
+  "caption": null,
+  "headers": [
+    "Data Element",
+    "Description",
+    "Data Type",
+    "Value/Example"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "Data Element": "StreetAddress",
+      "Description": "The house number and street name",
+      "Data Type": "string",
+      "Value/Example": "495 Walker Road"
+    },
+    {
+      "Data Element": "City",
+      "Description": "The name of the city",
+      "Data Type": "string",
+      "Value/Example": "Endicott"
+    },
+    {
+      "Data Element": "State",
+      "Description": "The two letter state abbreviation",
+      "Data Type": "string",
+      "Value/Example": "NY"
+    },
+    {
+      "Data Element": "Zip",
+      "Description": "The postal code or zip",
+      "Data Type": "string",
+      "Value/Example": "13760"
+    },
+    {
+      "Data Element": "County",
+      "Description": "The county or jurisdiction.",
+      "Data Type": "string",
+      "Value/Example": "Broome"
+    },
+    {
+      "Data Element": "Country",
+      "Description": "The name of the country",
+      "Data Type": "string",
+      "Value/Example": "United States"
+    },
+    {
+      "Data Element": "SPLC",
+      "Description": "The Standard Point Location code to use in place of street/city/state/zip",
+      "Data Type": "string",
+      "Value/Example": "656972001"
+    },
+    {
+      "Data Element": "CountryPostalFilter",
+      "Description": "The postal code filter, which is used to filter ZIP codes by country. Use 0-us when the ZIP code is within the US, use 1-em when the ZIP code is in Mexico and use 2-both when the ZIP code is in both countries and results from both countries are desired. This parameter is for North America only and is ignored for stops in other regions. Default is 0-us.",
+      "Data Type": "Enum",
+      "Value/Example": "0 - US\n1 - EM (Mexico)\n2 - Both"
+    },
+    {
+      "Data Element": "AbbreviationFormat",
+      "Description": "The abbreviation format for the country code. It also applies to state abbreviations in Mexico. Default is FIPS.",
+      "Data Type": "Enum",
+      "Value/Example": "FIPS\nISO2\nISO3\nGENC2\nGENC3"
+    },
+    {
+      "Data Element": "StateName",
+      "Description": "The full name of the state.",
+      "Data Type": "string",
+      "Value/Example": "Pennsylvania"
+    },
+    {
+      "Data Element": "StateAbbreviation",
+      "Description": "Abbreviated state code corresponding to requested format.",
+      "Data Type": "string",
+      "Value/Example": "PA"
+    },
+    {
+      "Data Element": "CountryAbbreviation",
+      "Description": "Abbreviated country code corresponding to requested format.",
+      "Data Type": "string",
+      "Value/Example": "CA"
+    }
+  ],
+  "notes": [],
+  "extracted_at": "2026-11-03T23:38:24.316Z"
+}

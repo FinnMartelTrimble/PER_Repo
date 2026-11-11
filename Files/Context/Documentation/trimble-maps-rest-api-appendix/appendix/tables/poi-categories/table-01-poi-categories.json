@@ -1,0 +1,228 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/poi-categories/",
+  "table_id": "table-01-poi-categories",
+  "title": "POI Categories",
+  "heading_context": [
+    "POI Categories",
+    "POI Categories"
+  ],
+  "caption": null,
+  "headers": [
+    "Member name",
+    "Value"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "Member name": "All",
+      "Value": "0"
+    },
+    {
+      "Member name": "City",
+      "Value": "1"
+    },
+    {
+      "Member name": "Zip",
+      "Value": "2"
+    },
+    {
+      "Member name": "Place",
+      "Value": "4"
+    },
+    {
+      "Member name": "Airport",
+      "Value": "8"
+    },
+    {
+      "Member name": "Automotive",
+      "Value": "16"
+    },
+    {
+      "Member name": "WeighStation",
+      "Value": "32"
+    },
+    {
+      "Member name": "Dining",
+      "Value": "64"
+    },
+    {
+      "Member name": "Education",
+      "Value": "128"
+    },
+    {
+      "Member name": "Emergency",
+      "Value": "256"
+    },
+    {
+      "Member name": "Government",
+      "Value": "512"
+    },
+    {
+      "Member name": "Gas",
+      "Value": "1024"
+    },
+    {
+      "Member name": "Lodging",
+      "Value": "2048"
+    },
+    {
+      "Member name": "Parks",
+      "Value": "4096"
+    },
+    {
+      "Member name": "Retail",
+      "Value": "8192"
+    },
+    {
+      "Member name": "RVServices",
+      "Value": "16384"
+    },
+    {
+      "Member name": "SportsRec",
+      "Value": "32768"
+    },
+    {
+      "Member name": "Travel",
+      "Value": "65536"
+    },
+    {
+      "Member name": "TruckServices",
+      "Value": "131072"
+    },
+    {
+      "Member name": "Attractions",
+      "Value": "262144"
+    },
+    {
+      "Member name": "OilAndGas",
+      "Value": "524288"
+    },
+    {
+      "Member name": "AutoDealership",
+      "Value": "1048576"
+    },
+    {
+      "Member name": "Bank",
+      "Value": "2097152"
+    },
+    {
+      "Member name": "BridgesAndTunnels",
+      "Value": "4194304"
+    },
+    {
+      "Member name": "BusTaxiLimo",
+      "Value": "8388608"
+    },
+    {
+      "Member name": "CATScales",
+      "Value": "16777216"
+    },
+    {
+      "Member name": "CityHall",
+      "Value": "33554432"
+    },
+    {
+      "Member name": "DieselExhaustFluid",
+      "Value": "67108864"
+    },
+    {
+      "Member name": "Entertainment",
+      "Value": "134217728"
+    },
+    {
+      "Member name": "EventFacility",
+      "Value": "268435456"
+    },
+    {
+      "Member name": "FerryTerminal",
+      "Value": "536870912"
+    },
+    {
+      "Member name": "GeographicFeature",
+      "Value": "1073741824"
+    },
+    {
+      "Member name": "GroceryStore",
+      "Value": "2147483648"
+    },
+    {
+      "Member name": "GuestHouse",
+      "Value": "4294967296"
+    },
+    {
+      "Member name": "HighwayExit",
+      "Value": "8589934592"
+    },
+    {
+      "Member name": "IntermodalRampLarge",
+      "Value": "17179869184"
+    },
+    {
+      "Member name": "IntermodalRampMedium",
+      "Value": "34359738368"
+    },
+    {
+      "Member name": "IntermodalRampSmall",
+      "Value": "68719476736"
+    },
+    {
+      "Member name": "LCVLot",
+      "Value": "137438953472"
+    },
+    {
+      "Member name": "Marina",
+      "Value": "274877906944"
+    },
+    {
+      "Member name": "Municipal",
+      "Value": "549755813888"
+    },
+    {
+      "Member name": "HighwayIntersection",
+      "Value": "1099511627776"
+    },
+    {
+      "Member name": "Other",
+      "Value": "2199023255552"
+    },
+    {
+      "Member name": "Parking",
+      "Value": "4398046511104"
+    },
+    {
+      "Member name": "PlaceOfWorship",
+      "Value": "8796093022208"
+    },
+    {
+      "Member name": "PoliceStation",
+      "Value": "17592186044416"
+    },
+    {
+      "Member name": "RailwayStation",
+      "Value": "35184372088832"
+    },
+    {
+      "Member name": "RentACar",
+      "Value": "70368744177664"
+    },
+    {
+      "Member name": "RestArea",
+      "Value": "140737488355328"
+    },
+    {
+      "Member name": "ATM",
+      "Value": "281474976710656"
+    },
+    {
+      "Member name": "DistributionCenter",
+      "Value": "562949953421312"
+    },
+    {
+      "Member name": "IntermodalRamp",
+      "Value": "1125899906842624"
+    }
+  ],
+  "notes": [],
+  "extracted_at": "2026-11-03T23:38:43.028Z"
+}

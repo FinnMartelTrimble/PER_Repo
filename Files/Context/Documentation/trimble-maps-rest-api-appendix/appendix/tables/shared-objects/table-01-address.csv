@@ -1,0 +1,19 @@
+Data Element,Description,Data Type,Value/Example
+StreetAddress,The house number and street name,string,495 Walker Road
+City,The name of the city,string,Endicott
+State,The two letter state abbreviation,string,NY
+Zip,The postal code or zip,string,13760
+County,The county or jurisdiction.,string,Broome
+Country,The name of the country,string,United States
+SPLC,The Standard Point Location code to use in place of street/city/state/zip,string,656972001
+CountryPostalFilter,"The postal code filter, which is used to filter ZIP codes by country. Use 0-us when the ZIP code is within the US, use 1-em when the ZIP code is in Mexico and use 2-both when the ZIP code is in both countries and results from both countries are desired. This parameter is for North America only and is ignored for stops in other regions. Default is 0-us.",Enum,"0 - US
+1 - EM (Mexico)
+2 - Both"
+AbbreviationFormat,The abbreviation format for the country code. It also applies to state abbreviations in Mexico. Default is FIPS.,Enum,"FIPS
+ISO2
+ISO3
+GENC2
+GENC3"
+StateName,The full name of the state.,string,Pennsylvania
+StateAbbreviation,Abbreviated state code corresponding to requested format.,string,PA
+CountryAbbreviation,Abbreviated country code corresponding to requested format.,string,CA

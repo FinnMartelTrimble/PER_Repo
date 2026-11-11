@@ -1,0 +1,106 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/vehicle-type/",
+  "table_id": "table-02-europe",
+  "title": "Europe",
+  "heading_context": [
+    "VehicleType Limits",
+    "Europe"
+  ],
+  "caption": null,
+  "headers": [
+    "Vehicle Type",
+    "Value Type",
+    "Weight",
+    "Weight per Axle Group",
+    "Height",
+    "Width",
+    "Length"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "Vehicle Type": "Light Duty",
+      "Value Type": "Minimum",
+      "Weight": "2.0 t",
+      "Weight per Axle Group": "1.0 t",
+      "Height": "1.0 m",
+      "Width": "2.0 m",
+      "Length": "4.0 m"
+    },
+    {
+      "Vehicle Type": null,
+      "Value Type": "Default",
+      "Weight": "7.49 t",
+      "Weight per Axle Group": "5.0 t",
+      "Height": "3.5 m",
+      "Width": "2.4 m",
+      "Length": "8.0 m"
+    },
+    {
+      "Vehicle Type": null,
+      "Value Type": "Maximum",
+      "Weight": "7.5 t",
+      "Weight per Axle Group": "7.5 t",
+      "Height": "3.8 m",
+      "Width": "2.5 m",
+      "Length": "10.0 m"
+    },
+    {
+      "Vehicle Type": "Medium Duty",
+      "Value Type": "Minimum",
+      "Weight": "7.5 t",
+      "Weight per Axle Group": "1.0 t",
+      "Height": "2.0 m",
+      "Width": "2.0 m",
+      "Length": "5.0 m"
+    },
+    {
+      "Vehicle Type": null,
+      "Value Type": "Default",
+      "Weight": "11.99 t",
+      "Weight per Axle Group": "10.0 t",
+      "Height": "3.8 m",
+      "Width": "2.55 m",
+      "Length": "10.0 m"
+    },
+    {
+      "Vehicle Type": null,
+      "Value Type": "Maximum",
+      "Weight": "20.0 t",
+      "Weight per Axle Group": "15.0 t",
+      "Height": "5.0 m",
+      "Width": "3.0 m",
+      "Length": "20.0 m"
+    },
+    {
+      "Vehicle Type": "Heavy Duty",
+      "Value Type": "Minimum",
+      "Weight": "20.0 t",
+      "Weight per Axle Group": "1.0 t",
+      "Height": "2.0 m",
+      "Width": "2.0 m",
+      "Length": "5.0 m"
+    },
+    {
+      "Vehicle Type": null,
+      "Value Type": "Default",
+      "Weight": "40.0 t",
+      "Weight per Axle Group": "11.5 t",
+      "Height": "4.0 m",
+      "Width": "2.55 m",
+      "Length": "16.5 m"
+    },
+    {
+      "Vehicle Type": null,
+      "Value Type": "Maximum",
+      "Weight": "60.0 t",
+      "Weight per Axle Group": "20.0 t",
+      "Height": "5.0 m",
+      "Width": "3.0 m",
+      "Length": "25.0 m"
+    }
+  ],
+  "notes": [],
+  "extracted_at": "2026-11-03T23:38:37.232Z"
+}

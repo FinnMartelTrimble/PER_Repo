@@ -1,0 +1,72 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/default-trip-costs/",
+  "table_id": "table-01-default-trip-costs-u-s-dollars",
+  "title": "Default trip costs (U.S. dollars)",
+  "heading_context": [
+    "Default Trip Costs",
+    "Default trip costs (U.S. dollars)"
+  ],
+  "caption": null,
+  "headers": [
+    "Parameter",
+    "Description",
+    "Default Value (U.S. Customary)",
+    "Default Value (Metric)"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "Parameter": "GET: fuelEconLoad\nPOST: FuelEconomyLoaded",
+      "Description": "Fuel efficiency (distance units per fuel unit) when loaded",
+      "Default Value (U.S. Customary)": "6.7 miles/gallon",
+      "Default Value (Metric)": "2.85 km/liter"
+    },
+    {
+      "Parameter": "GET: fuelEconEmpty\nPOST: FuelEconomyEmpty",
+      "Description": "Fuel efficiency (distance units per fuel unit) when empty",
+      "Default Value (U.S. Customary)": "6.7 miles/gallon",
+      "Default Value (Metric)": "2.85 km/liter"
+    },
+    {
+      "Parameter": "GET: costPerFuelUnit\nPOST: PricePerFuelUnit",
+      "Description": "Cost per fuel unit",
+      "Default Value (U.S. Customary)": "$5.64/gallon",
+      "Default Value (Metric)": "$1.49/liter"
+    },
+    {
+      "Parameter": "GET: costGHG\nPOST: GreenHouseGas",
+      "Description": "Greenhouse gas emissions (CO₂) per fuel unit",
+      "Default Value (U.S. Customary)": "22.4 lbs/gallon",
+      "Default Value (Metric)": "2.68 kgs/liter"
+    },
+    {
+      "Parameter": "GET: costMaintLoad\nPOST: OtherCostPerDistUnitLoaded",
+      "Description": "Maintenance cost per distance unit when loaded",
+      "Default Value (U.S. Customary)": "$0.25/mile",
+      "Default Value (Metric)": "$0.16/km"
+    },
+    {
+      "Parameter": "GET: costMaintEmpty\nPOST: OtherCostPerDistanceUnitEmpty",
+      "Description": "Maintenance cost per distance unit when empty",
+      "Default Value (U.S. Customary)": "$0.25/mile",
+      "Default Value (Metric)": "$0.16/km"
+    },
+    {
+      "Parameter": "GET: costTimeLoad\nPOST: CostTimeLoaded",
+      "Description": "Labor cost per hour when loaded",
+      "Default Value (U.S. Customary)": "$60.24",
+      "Default Value (Metric)": "$60.24"
+    },
+    {
+      "Parameter": "GET: costTimeEmpty\nPOST: CostTimeEmpty",
+      "Description": "Labor cost per hour when empty",
+      "Default Value (U.S. Customary)": "$60.24",
+      "Default Value (Metric)": "$60.24"
+    }
+  ],
+  "notes": [
+    "(For Current and PCM40)"
+  ],
+  "extracted_at": "2026-11-03T23:38:29.129Z"
+}

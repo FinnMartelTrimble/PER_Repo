@@ -1,0 +1,1198 @@
+# CoPilot Native Nav SDK documentation
+
+- Source: https://developer.trimblemaps.com/copilot-native-nav-sdk/api
+- Crawled at: 2026-11-04T00:03:59.520Z
+- Discovered: 1008
+- Fetched: 791
+- Converted: 618
+- Skipped: 356
+- Failed: 34
+
+Fetched counts pages opened in this run. Converted pages were written to Markdown. Skipped includes pages reused from an earlier crawl, robots.txt exclusions, non-HTML responses, and access blocks. Failed pages could not be rendered or extracted. The list below includes every successfully saved page in this bundle.
+
+## Pages
+
+- [CoPilot Native Nav SDK](pages/index.md)
+- [Android SDK](pages/android-sdk/index.md)
+  - custom-navigation-ui
+    - [Headless navigation](pages/android-sdk/custom-navigation-ui/headless-navigation/index.md)
+  - getting-started
+    - [Permissions & auth](pages/android-sdk/getting-started/permissions-and-auth/index.md)
+    - [Project setup](pages/android-sdk/getting-started/project-setup/index.md)
+  - guides
+    - [Customize the vehicle profile](pages/android-sdk/guides/customizing-the-vehicle-profile/index.md)
+    - [Simulate navigation](pages/android-sdk/guides/simulate-navigation/index.md)
+  - tutorials
+    - [Quick navigation](pages/android-sdk/tutorials/quick-navigation/index.md)
+- [API](pages/api/index.md)
+  - reference
+    - trimblemaps-navigation-android
+      - [libnavigation-base](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/index.md)
+        - [All Classes](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/allclasses.md)
+        - com
+          - trimblemaps
+            - navigation
+              - base
+                - formatter
+                  - [DistanceFormatter](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/formatter/DistanceFormatter.md)
+                  - [Package com.trimblemaps.navigation.base.formatter](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/formatter/package-summary.md)
+                  - [ValueFormatter](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/formatter/ValueFormatter.md)
+                - internal
+                  - accounts
+                    - [Package com.trimblemaps.navigation.base.internal.accounts](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/internal/accounts/package-summary.md)
+                    - [SkuTokenProvider](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/internal/accounts/SkuTokenProvider.md)
+                    - [UrlSkuTokenProvider](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/internal/accounts/UrlSkuTokenProvider.md)
+                  - extensions
+                    - [ContextEx](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/internal/extensions/ContextEx.md)
+                    - [LocaleEx](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/internal/extensions/LocaleEx.md)
+                    - [Package com.trimblemaps.navigation.base.internal.extensions](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/internal/extensions/package-summary.md)
+                    - [RouteRefreshExKt](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/internal/extensions/RouteRefreshExKt.md)
+                    - [TrimbleMapsRouteOptionsUtils](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/internal/extensions/TrimbleMapsRouteOptionsUtils.md)
+                  - [Package com.trimblemaps.navigation.base.internal](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/internal/package-summary.md)
+                  - time
+                    - [Package com.trimblemaps.navigation.base.internal.time](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/internal/time/package-summary.md)
+                    - [TimeFormatter](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/internal/time/TimeFormatter.md)
+                  - [VoiceUnit](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/internal/VoiceUnit.md)
+                  - [Type](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/internal/VoiceUnit.Type.md)
+                - metrics
+                  - [DirectionsMetrics](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/metrics/DirectionsMetrics.md)
+                  - [MetricEvent](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/metrics/MetricEvent.md)
+                  - [Metric](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/metrics/MetricEvent.Metric.md)
+                  - [MetricsObserver](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/metrics/MetricsObserver.md)
+                  - [MetricsReporter](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/metrics/MetricsReporter.md)
+                  - [NavigationMetrics](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/metrics/NavigationMetrics.md)
+                  - [Package com.trimblemaps.navigation.base.metrics](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/metrics/package-summary.md)
+                - model
+                  - [Expected](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/model/Expected.md)
+                  - [Failure](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/model/Expected.Failure.md)
+                  - [Success](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/model/Expected.Success.md)
+                  - [Package com.trimblemaps.navigation.base.model](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/model/package-summary.md)
+                - options
+                  - [DeviceProfile](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/options/DeviceProfile.md)
+                  - [Builder](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/options/DeviceProfile.Builder.md)
+                  - [DeviceType](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/options/DeviceType.md)
+                  - [EHorizonOptions](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/options/EHorizonOptions.md)
+                  - [Builder](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/options/EHorizonOptions.Builder.md)
+                  - [NavigationOptions](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/options/NavigationOptions.md)
+                  - [Builder](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/options/NavigationOptions.Builder.md)
+                  - [Package com.trimblemaps.navigation.base.options](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/options/package-summary.md)
+                  - [RouteRefreshOptions](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/options/RouteRefreshOptions.md)
+                  - [Builder](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/options/RouteRefreshOptions.Builder.md)
+                - [Package com.trimblemaps.navigation.base](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/package-summary.md)
+                - route
+                  - [Package com.trimblemaps.navigation.base.route](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/route/package-summary.md)
+                  - [Router](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/route/Router.md)
+                  - [Callback](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/route/Router.Callback.md)
+                  - [RouteRefreshCallback](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/route/RouteRefreshCallback.md)
+                  - [RouteRefreshError](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/route/RouteRefreshError.md)
+                - speed
+                  - model
+                    - [Package com.trimblemaps.navigation.base.speed.model](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/speed/model/package-summary.md)
+                    - [SpeedLimit](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/speed/model/SpeedLimit.md)
+                    - [SpeedLimitSign](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/speed/model/SpeedLimitSign.md)
+                    - [SpeedLimitUnit](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/speed/model/SpeedLimitUnit.md)
+                - [TimeFormat](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/TimeFormat.md)
+                - [Type](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/TimeFormat.Type.md)
+                - [TimeZoneFormat](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/TimeZoneFormat.md)
+                - trip
+                  - model
+                    - alert
+                      - [CountryBorderCrossingAdminInfo](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/CountryBorderCrossingAdminInfo.md)
+                      - [Builder](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/CountryBorderCrossingAdminInfo.Builder.md)
+                      - [CountryBorderCrossingAlert](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/CountryBorderCrossingAlert.md)
+                      - [Builder](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/CountryBorderCrossingAlert.Builder.md)
+                      - [IncidentAlert](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/IncidentAlert.md)
+                      - [Builder](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/IncidentAlert.Builder.md)
+                      - [IncidentCongestion](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/IncidentCongestion.md)
+                      - [Builder](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/IncidentCongestion.Builder.md)
+                      - [IncidentImpact](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/IncidentImpact.md)
+                      - [Impact](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/IncidentImpact.Impact.md)
+                      - [IncidentInfo](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/IncidentInfo.md)
+                      - [Builder](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/IncidentInfo.Builder.md)
+                      - [IncidentType](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/IncidentType.md)
+                      - [Package com.trimblemaps.navigation.base.trip.model.alert](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/package-summary.md)
+                      - [RestrictedAreaAlert](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/RestrictedAreaAlert.md)
+                      - [Builder](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/RestrictedAreaAlert.Builder.md)
+                      - [RestStopAlert](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/RestStopAlert.md)
+                      - [Builder](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/RestStopAlert.Builder.md)
+                      - [RestStopType](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/RestStopType.md)
+                      - [RouteAlert](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/RouteAlert.md)
+                      - [RouteAlertGeometry](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/RouteAlertGeometry.md)
+                      - [Builder](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/RouteAlertGeometry.Builder.md)
+                      - [RouteAlertType](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/RouteAlertType.md)
+                      - [RouteAlertUtils](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/RouteAlertUtils.md)
+                      - [TollCollectionAlert](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/TollCollectionAlert.md)
+                      - [Builder](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/TollCollectionAlert.Builder.md)
+                      - [TollCollectionType](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/TollCollectionType.md)
+                      - [TunnelEntranceAlert](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/TunnelEntranceAlert.md)
+                      - [Builder](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/TunnelEntranceAlert.Builder.md)
+                      - [TunnelInfo](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/TunnelInfo.md)
+                      - [Builder](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/TunnelInfo.Builder.md)
+                      - [UpcomingRouteAlert](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/UpcomingRouteAlert.md)
+                      - [Builder](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/UpcomingRouteAlert.Builder.md)
+                    - [Package com.trimblemaps.navigation.base.trip.model](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/package-summary.md)
+                    - [RouteLegProgress](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/RouteLegProgress.md)
+                    - [Builder](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/RouteLegProgress.Builder.md)
+                    - [RouteProgress](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/RouteProgress.md)
+                    - [Builder](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/RouteProgress.Builder.md)
+                    - [RouteProgressState](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/RouteProgressState.md)
+                    - [RouteStepProgress](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/RouteStepProgress.md)
+                    - [Builder](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/RouteStepProgress.Builder.md)
+                  - notification
+                    - [NotificationAction](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/notification/NotificationAction.md)
+                    - [Package com.trimblemaps.navigation.base.trip.notification](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/notification/package-summary.md)
+                    - [TripNotification](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/notification/TripNotification.md)
+        - index-files
+          - [A-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/index-files/index-1.md)
+          - [K-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/index-files/index-10.md)
+          - [L-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/index-files/index-11.md)
+          - [M-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/index-files/index-12.md)
+          - [N-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/index-files/index-13.md)
+          - [O-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/index-files/index-14.md)
+          - [R-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/index-files/index-15.md)
+          - [S-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/index-files/index-16.md)
+          - [T-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/index-files/index-17.md)
+          - [U-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/index-files/index-18.md)
+          - [V-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/index-files/index-19.md)
+          - [B-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/index-files/index-2.md)
+          - [W-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/index-files/index-20.md)
+          - [C-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/index-files/index-3.md)
+          - [D-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/index-files/index-4.md)
+          - [E-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/index-files/index-5.md)
+          - [F-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/index-files/index-6.md)
+          - [G-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/index-files/index-7.md)
+          - [H-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/index-files/index-8.md)
+          - [I-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-base/index-files/index-9.md)
+      - [libnavigation-core 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/index.md)
+        - [All Classes](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/allclasses.md)
+        - com
+          - trimblemaps
+            - navigation
+              - core
+                - arrival
+                  - [ArrivalController 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/arrival/ArrivalController.md)
+                  - [ArrivalObserver 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/arrival/ArrivalObserver.md)
+                  - [ArrivalOptions 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/arrival/ArrivalOptions.md)
+                  - [Builder 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/arrival/ArrivalOptions.Builder.md)
+                  - [AutoArrivalController 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/arrival/AutoArrivalController.md)
+                  - [Package com.trimblemaps.navigation.core.arrival](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/arrival/package-summary.md)
+                - directions
+                  - session
+                    - [Package com.trimblemaps.navigation.core.directions.session](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/directions/session/package-summary.md)
+                    - [RoutesObserver 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/directions/session/RoutesObserver.md)
+                    - [RoutesRequestCallback 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/directions/session/RoutesRequestCallback.md)
+                - fasterroute
+                  - [FasterRouteObserver 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/fasterroute/FasterRouteObserver.md)
+                  - [Package com.trimblemaps.navigation.core.fasterroute](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/fasterroute/package-summary.md)
+                - internal
+                  - formatter
+                    - [Package com.trimblemaps.navigation.core.internal.formatter](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/internal/formatter/package-summary.md)
+                    - [TrimbleMapsDistanceFormatter 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/internal/formatter/TrimbleMapsDistanceFormatter.md)
+                    - [Builder 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/internal/formatter/TrimbleMapsDistanceFormatter.Builder.md)
+                  - telemetry
+                    - [CachedNavigationFeedbackEvent 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/internal/telemetry/CachedNavigationFeedbackEvent.md)
+                    - [Package com.trimblemaps.navigation.core.internal.telemetry](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/internal/telemetry/package-summary.md)
+                    - [TrimbleMapsNavigationFeedbackCache 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/internal/telemetry/TrimbleMapsNavigationFeedbackCache.md)
+                  - utils
+                    - [CachedNavigationFeedbackEventEx 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/internal/utils/CachedNavigationFeedbackEventEx.md)
+                    - [InternalUtilsKt 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/internal/utils/InternalUtilsKt.md)
+                    - [Package com.trimblemaps.navigation.core.internal.utils](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/internal/utils/package-summary.md)
+                - [NativeLibraryLoader 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/NativeLibraryLoader.md)
+                - [NativeTrip 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/NativeTrip.md)
+                - [Companion 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/NativeTrip.Companion.md)
+                - navigator
+                  - [OnboardMapDataListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/navigator/OnboardMapDataListener.md)
+                  - [OnboardMapDownloadStatusListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/navigator/OnboardMapDownloadStatusListener.md)
+                  - [OnboardMapDownloadStatusType 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/navigator/OnboardMapDownloadStatusType.md)
+                  - [Package com.trimblemaps.navigation.core.navigator](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/navigator/package-summary.md)
+                - [Package com.trimblemaps.navigation.core](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/package-summary.md)
+                - replay
+                  - history
+                    - [CustomEventMapper 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/history/CustomEventMapper.md)
+                    - [Package com.trimblemaps.navigation.core.replay.history](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/history/package-summary.md)
+                    - [ReplayEventBase 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/history/ReplayEventBase.md)
+                    - [ReplayEventGetStatus 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/history/ReplayEventGetStatus.md)
+                    - [ReplayEventLocation 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/history/ReplayEventLocation.md)
+                    - [ReplayEvents 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/history/ReplayEvents.md)
+                    - [ReplayEventsObserver 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/history/ReplayEventsObserver.md)
+                    - [ReplayEventUpdateLocation 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/history/ReplayEventUpdateLocation.md)
+                    - [ReplayHistoryDTO 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/history/ReplayHistoryDTO.md)
+                    - [ReplayHistoryMapper 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/history/ReplayHistoryMapper.md)
+                    - [ReplaySetRoute 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/history/ReplaySetRoute.md)
+                  - [Package com.trimblemaps.navigation.core.replay](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/package-summary.md)
+                  - [ReplayLocationEngine 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/ReplayLocationEngine.md)
+                  - route
+                    - [Package com.trimblemaps.navigation.core.replay.route](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/route/package-summary.md)
+                    - [ReplayProgressObserver 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/route/ReplayProgressObserver.md)
+                    - [ReplayRouteMapper 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/route/ReplayRouteMapper.md)
+                    - [ReplayRouteOptions 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/route/ReplayRouteOptions.md)
+                    - [Builder 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/route/ReplayRouteOptions.Builder.md)
+                  - [TrimbleMapsReplayer 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/TrimbleMapsReplayer.md)
+                - reroute
+                  - [Package com.trimblemaps.navigation.core.reroute](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/reroute/package-summary.md)
+                  - [RerouteController 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/reroute/RerouteController.md)
+                  - [RerouteStateObserver 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/reroute/RerouteController.RerouteStateObserver.md)
+                  - [RoutesCallback 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/reroute/RerouteController.RoutesCallback.md)
+                  - [RerouteState 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/reroute/RerouteState.md)
+                  - [Failed 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/reroute/RerouteState.Failed.md)
+                  - [FetchingRoute 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/reroute/RerouteState.FetchingRoute.md)
+                  - [Idle 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/reroute/RerouteState.Idle.md)
+                  - [Interrupted 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/reroute/RerouteState.Interrupted.md)
+                  - [RouteFetched 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/reroute/RerouteState.RouteFetched.md)
+                - [Rounding 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/Rounding.md)
+                - [Increment 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/Rounding.Increment.md)
+                - sensors
+                  - [Package com.trimblemaps.navigation.core.sensors](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/sensors/package-summary.md)
+                  - [SensorEventEmitter 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/sensors/SensorEventEmitter.md)
+                  - [SensorOptions 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/sensors/SensorOptions.md)
+                  - [Builder 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/sensors/SensorOptions.Builder.md)
+                - telemetry
+                  - events
+                    - [AppMetadata 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/telemetry/events/AppMetadata.md)
+                    - [Builder 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/telemetry/events/AppMetadata.Builder.md)
+                    - [FeedbackEvent 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/telemetry/events/FeedbackEvent.md)
+                    - [Description 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/telemetry/events/FeedbackEvent.Description.md)
+                    - [Source 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/telemetry/events/FeedbackEvent.Source.md)
+                    - [Type 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/telemetry/events/FeedbackEvent.Type.md)
+                    - [Package com.trimblemaps.navigation.core.telemetry.events](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/telemetry/events/package-summary.md)
+                - [TrimbleMapsNavigation 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/TrimbleMapsNavigation.md)
+                - [TrimbleMapsNavigationProvider 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/TrimbleMapsNavigationProvider.md)
+                - [TrimbleMapsTrip 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/TrimbleMapsTrip.md)
+                - [TrimbleMapsTripProvider 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/TrimbleMapsTripProvider.md)
+                - trip
+                  - model
+                    - eh
+                      - [Edge 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/model/eh/Edge.md)
+                      - [EHorizon 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/model/eh/EHorizon.md)
+                      - [EHorizonPosition 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/model/eh/EHorizonPosition.md)
+                      - [EHorizonResultType 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/model/eh/EHorizonResultType.md)
+                      - [FunctionalRoadClass 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/model/eh/FunctionalRoadClass.md)
+                      - [NameInfo 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/model/eh/NameInfo.md)
+                      - [Package com.trimblemaps.navigation.core.trip.model.eh](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/model/eh/package-summary.md)
+                    - [Package com.trimblemaps.navigation.core.trip.model](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/model/package-summary.md)
+                    - [TripStatus 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/model/TripStatus.md)
+                    - [TripStop 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/model/TripStop.md)
+                    - [TripStopKt 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/model/TripStopKt.md)
+                    - [TripStopStatus 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/model/TripStopStatus.md)
+                  - session
+                    - [BannerInstructionsObserver 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/session/BannerInstructionsObserver.md)
+                    - [EHorizonObserver 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/session/EHorizonObserver.md)
+                    - [LocationObserver 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/session/LocationObserver.md)
+                    - [MapMatcherResult 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/session/MapMatcherResult.md)
+                    - [MapMatcherResultObserver 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/session/MapMatcherResultObserver.md)
+                    - [OffRouteObserver 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/session/OffRouteObserver.md)
+                    - [Package com.trimblemaps.navigation.core.trip.session](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/session/package-summary.md)
+                    - [RouteAlertsObserver 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/session/RouteAlertsObserver.md)
+                    - [RouteProgressObserver 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/session/RouteProgressObserver.md)
+                    - [RouteRestrictionObserver 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/session/RouteRestrictionObserver.md)
+                    - [TripSessionState 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/session/TripSessionState.md)
+                    - [TripSessionStateObserver 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/session/TripSessionStateObserver.md)
+                    - [TunnelObserver 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/session/TunnelObserver.md)
+                    - [VoiceInstructionsObserver 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/session/VoiceInstructionsObserver.md)
+                - [TripDirectionsObserver 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/TripDirectionsObserver.md)
+                - [TripObserver 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/TripObserver.md)
+                - [TripOptions 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/TripOptions.md)
+                - [TripOptionsKt 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/TripOptionsKt.md)
+                - [TripOptionsObserver 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/TripOptionsObserver.md)
+        - index-files
+          - [A-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/index-files/index-1.md)
+          - [L-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/index-files/index-10.md)
+          - [M-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/index-files/index-11.md)
+          - [N-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/index-files/index-12.md)
+          - [O-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/index-files/index-13.md)
+          - [P-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/index-files/index-14.md)
+          - [R-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/index-files/index-15.md)
+          - [S-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/index-files/index-16.md)
+          - [T-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/index-files/index-17.md)
+          - [U-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/index-files/index-18.md)
+          - [V-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/index-files/index-19.md)
+          - [B-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/index-files/index-2.md)
+          - [C-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/index-files/index-3.md)
+          - [D-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/index-files/index-4.md)
+          - [E-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/index-files/index-5.md)
+          - [F-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/index-files/index-6.md)
+          - [G-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/index-files/index-7.md)
+          - [H-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/index-files/index-8.md)
+          - [I-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-core/index-files/index-9.md)
+      - [libnavigation-metrics](pages/api/reference/trimblemaps-navigation-android/libnavigation-metrics/index.md)
+        - com
+          - trimblemaps
+            - navigation
+              - metrics
+                - internal
+                  - event
+                    - [NavigationAppUserTurnstileEvent](pages/api/reference/trimblemaps-navigation-android/libnavigation-metrics/com/trimblemaps/navigation/metrics/internal/event/NavigationAppUserTurnstileEvent.md)
+                    - [Package com.trimblemaps.navigation.metrics.internal.event](pages/api/reference/trimblemaps-navigation-android/libnavigation-metrics/com/trimblemaps/navigation/metrics/internal/event/package-summary.md)
+                - [Package com.trimblemaps.navigation.metrics](pages/api/reference/trimblemaps-navigation-android/libnavigation-metrics/com/trimblemaps/navigation/metrics/package-summary.md)
+                - [TrimbleMapsMetricsReporter](pages/api/reference/trimblemaps-navigation-android/libnavigation-metrics/com/trimblemaps/navigation/metrics/TrimbleMapsMetricsReporter.md)
+        - index-files
+          - [A-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-metrics/index-files/index-1.md)
+          - [C-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-metrics/index-files/index-2.md)
+          - [D-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-metrics/index-files/index-3.md)
+          - [G-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-metrics/index-files/index-4.md)
+          - [I-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-metrics/index-files/index-5.md)
+          - [N-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-metrics/index-files/index-6.md)
+          - [R-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-metrics/index-files/index-7.md)
+          - [S-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-metrics/index-files/index-8.md)
+          - [T-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-metrics/index-files/index-9.md)
+      - [libnavigation-router](pages/api/reference/trimblemaps-navigation-android/libnavigation-router/index.md)
+        - com
+          - trimblemaps
+            - navigation
+              - route
+                - internal
+                  - hybrid
+                    - [Package com.trimblemaps.navigation.route.internal.hybrid](pages/api/reference/trimblemaps-navigation-android/libnavigation-router/com/trimblemaps/navigation/route/internal/hybrid/package-summary.md)
+                    - [TrimbleMapsHybridRouter](pages/api/reference/trimblemaps-navigation-android/libnavigation-router/com/trimblemaps/navigation/route/internal/hybrid/TrimbleMapsHybridRouter.md)
+                  - offboard
+                    - [Package com.trimblemaps.navigation.route.internal.offboard](pages/api/reference/trimblemaps-navigation-android/libnavigation-router/com/trimblemaps/navigation/route/internal/offboard/package-summary.md)
+                    - [TrimbleMapsOffboardRouter](pages/api/reference/trimblemaps-navigation-android/libnavigation-router/com/trimblemaps/navigation/route/internal/offboard/TrimbleMapsOffboardRouter.md)
+                  - onboard
+                    - [Package com.trimblemaps.navigation.route.internal.onboard](pages/api/reference/trimblemaps-navigation-android/libnavigation-router/com/trimblemaps/navigation/route/internal/onboard/package-summary.md)
+                    - [TrimbleMapsOnboardRouter](pages/api/reference/trimblemaps-navigation-android/libnavigation-router/com/trimblemaps/navigation/route/internal/onboard/TrimbleMapsOnboardRouter.md)
+                    - [NativeRouterCallback](pages/api/reference/trimblemaps-navigation-android/libnavigation-router/com/trimblemaps/navigation/route/internal/onboard/TrimbleMapsOnboardRouter.NativeRouterCallback.md)
+        - index-files
+          - [C-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-router/index-files/index-1.md)
+          - [D-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-router/index-files/index-2.md)
+          - [G-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-router/index-files/index-3.md)
+          - [O-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-router/index-files/index-4.md)
+          - [S-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-router/index-files/index-5.md)
+          - [T-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-router/index-files/index-6.md)
+      - [libnavigation-ui 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index.md)
+        - [All Classes](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/allclasses.md)
+        - com
+          - trimblemaps
+            - navigation
+              - ui
+                - alert
+                  - [AlertView 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/alert/AlertView.md)
+                  - [Package com.trimblemaps.navigation.ui.alert](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/alert/package-summary.md)
+                - alternateroute
+                  - [AlternateRouteAlertBottomSheet 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/alternateroute/AlternateRouteAlertBottomSheet.md)
+                  - [OnAcceptListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/alternateroute/AlternateRouteAlertBottomSheet.OnAcceptListener.md)
+                  - [OnDismissListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/alternateroute/AlternateRouteAlertBottomSheet.OnDismissListener.md)
+                  - [Package com.trimblemaps.navigation.ui.alternateroute](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/alternateroute/package-summary.md)
+                - [AlternateRouteAlertBottomSheetCallback 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/AlternateRouteAlertBottomSheetCallback.md)
+                - arrival
+                  - [ArrivalBottomSheet 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/arrival/ArrivalBottomSheet.md)
+                  - [OnCancelListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/arrival/ArrivalBottomSheet.OnCancelListener.md)
+                  - [OnCompleteListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/arrival/ArrivalBottomSheet.OnCompleteListener.md)
+                  - [OnProceedListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/arrival/ArrivalBottomSheet.OnProceedListener.md)
+                  - [ArrivalDialog 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/arrival/ArrivalDialog.md)
+                  - [OnCancelListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/arrival/ArrivalDialog.OnCancelListener.md)
+                  - [OnCompleteListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/arrival/ArrivalDialog.OnCompleteListener.md)
+                  - [OnProceedListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/arrival/ArrivalDialog.OnProceedListener.md)
+                  - [Package com.trimblemaps.navigation.ui.arrival](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/arrival/package-summary.md)
+                - [ArrivalBottomSheetButtonCallback 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/ArrivalBottomSheetButtonCallback.md)
+                - [ArrivalBottomSheetCallback 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/ArrivalBottomSheetCallback.md)
+                - camera
+                  - [Camera 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/camera/Camera.md)
+                  - [CameraUpdateMode 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/camera/CameraUpdateMode.md)
+                  - [CustomDynamicCamera 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/camera/CustomDynamicCamera.md)
+                  - [DynamicCamera 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/camera/DynamicCamera.md)
+                  - [NavigationCamera 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/camera/NavigationCamera.md)
+                  - [TrackingMode 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/camera/NavigationCamera.TrackingMode.md)
+                  - [NavigationCameraUpdate 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/camera/NavigationCameraUpdate.md)
+                  - [OnTrackingModeChangedListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/camera/OnTrackingModeChangedListener.md)
+                  - [OnTrackingModeTransitionListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/camera/OnTrackingModeTransitionListener.md)
+                  - [Package com.trimblemaps.navigation.ui.camera](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/camera/package-summary.md)
+                  - [RouteInformation 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/camera/RouteInformation.md)
+                  - [SimpleCamera 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/camera/SimpleCamera.md)
+                - cancel
+                  - [CancelBottomSheet 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/cancel/CancelBottomSheet.md)
+                  - [OnCancelTripListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/cancel/CancelBottomSheet.OnCancelTripListener.md)
+                  - [OnClearStopListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/cancel/CancelBottomSheet.OnClearStopListener.md)
+                  - [Package com.trimblemaps.navigation.ui.cancel](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/cancel/package-summary.md)
+                - [CancelBottomSheetCallback 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/CancelBottomSheetCallback.md)
+                - [CancelNavigationButton 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/CancelNavigationButton.md)
+                - feedback
+                  - [FeedbackBottomSheet 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/feedback/FeedbackBottomSheet.md)
+                  - [FeedbackBottomSheetListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/feedback/FeedbackBottomSheetListener.md)
+                  - [FeedbackItem 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/feedback/FeedbackItem.md)
+                  - [NavigationFeedbackOptions 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/feedback/NavigationFeedbackOptions.md)
+                  - [Builder 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/feedback/NavigationFeedbackOptions.Builder.md)
+                  - [Package com.trimblemaps.navigation.ui.feedback](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/feedback/package-summary.md)
+                - [FeedbackButton 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/FeedbackButton.md)
+                - instruction
+                  - [GuidanceViewImageProvider 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/instruction/GuidanceViewImageProvider.md)
+                  - [OnGuidanceImageDownload 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/instruction/GuidanceViewImageProvider.OnGuidanceImageDownload.md)
+                  - [GuidanceViewListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/instruction/GuidanceViewListener.md)
+                  - [InstructionLoader 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/instruction/InstructionLoader.md)
+                  - [InstructionView 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/instruction/InstructionView.md)
+                  - maneuver
+                    - [ManeuverView 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/instruction/maneuver/ManeuverView.md)
+                    - [Package com.trimblemaps.navigation.ui.instruction.maneuver](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/instruction/maneuver/package-summary.md)
+                  - [NavigationAlertView 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/instruction/NavigationAlertView.md)
+                  - [NavigationArrivalView 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/instruction/NavigationArrivalView.md)
+                  - [Package com.trimblemaps.navigation.ui.instruction](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/instruction/package-summary.md)
+                  - turnlane
+                    - [Package com.trimblemaps.navigation.ui.instruction.turnlane](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/instruction/turnlane/package-summary.md)
+                    - [TurnLaneView 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/instruction/turnlane/TurnLaneView.md)
+                - internal
+                  - feedback
+                    - [FeedbackArrivalFragment 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/feedback/FeedbackArrivalFragment.md)
+                    - [FeedbackDetailsFragment 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/feedback/FeedbackDetailsFragment.md)
+                    - [FeedbackFlowListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/feedback/FeedbackFlowListener.md)
+                    - [Package com.trimblemaps.navigation.ui.internal.feedback](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/feedback/package-summary.md)
+                  - instruction
+                    - [InstructionModel 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/instruction/InstructionModel.md)
+                    - [Package com.trimblemaps.navigation.ui.internal.instruction](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/instruction/package-summary.md)
+                    - turnlane
+                      - [Package com.trimblemaps.navigation.ui.internal.instruction.turnlane](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/instruction/turnlane/package-summary.md)
+                      - [TurnLaneAdapter 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/instruction/turnlane/TurnLaneAdapter.md)
+                      - [TurnLaneDrawableMap 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/instruction/turnlane/TurnLaneDrawableMap.md)
+                      - [TurnLaneViewData 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/instruction/turnlane/TurnLaneViewData.md)
+                  - [NavigationContract 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/NavigationContract.md)
+                  - [View 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/NavigationContract.View.md)
+                  - [Package com.trimblemaps.navigation.ui.internal](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/package-summary.md)
+                  - [ResourceHelper 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/ResourceHelper.md)
+                  - route
+                    - [MapRouteSourceProvider 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/route/MapRouteSourceProvider.md)
+                    - [Package com.trimblemaps.navigation.ui.internal.route](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/route/package-summary.md)
+                    - [RouteConstants 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/route/RouteConstants.md)
+                    - [RouteLayerProvider 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/route/RouteLayerProvider.md)
+                  - summary
+                    - [InstructionListAdapter 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/summary/InstructionListAdapter.md)
+                    - [Package com.trimblemaps.navigation.ui.internal.summary](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/summary/package-summary.md)
+                  - [ThemeSwitcher 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/ThemeSwitcher.md)
+                  - utils
+                    - [BitmapEncodeOptions 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/utils/BitmapEncodeOptions.md)
+                    - [Builder 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/utils/BitmapEncodeOptions.Builder.md)
+                    - [BitmapEncodeOptionsKt 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/utils/BitmapEncodeOptionsKt.md)
+                    - [MapImageUtils 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/utils/MapImageUtils.md)
+                    - [MapUtils 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/utils/MapUtils.md)
+                    - [Package com.trimblemaps.navigation.ui.internal.utils](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/utils/package-summary.md)
+                    - [ViewUtils 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/utils/ViewUtils.md)
+                - listeners
+                  - [BannerInstructionsListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/listeners/BannerInstructionsListener.md)
+                  - [FeedbackListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/listeners/FeedbackListener.md)
+                  - [InstructionListListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/listeners/InstructionListListener.md)
+                  - [NavigationListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/listeners/NavigationListener.md)
+                  - [NavigationViewButtonsListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/listeners/NavigationViewButtonsListener.md)
+                  - [Package com.trimblemaps.navigation.ui.listeners](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/listeners/package-summary.md)
+                  - [SpeechAnnouncementListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/listeners/SpeechAnnouncementListener.md)
+                - map
+                  - building
+                    - [BuildingExtrusionHighlightLayer 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/map/building/BuildingExtrusionHighlightLayer.md)
+                    - [BuildingFootprintHighlightLayer 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/map/building/BuildingFootprintHighlightLayer.md)
+                    - [Package com.trimblemaps.navigation.ui.map.building](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/map/building/package-summary.md)
+                  - [NavigationTrimbleMapsMap 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/map/NavigationTrimbleMapsMap.md)
+                  - [Builder 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/map/NavigationTrimbleMapsMap.Builder.md)
+                  - [OnboardDataListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/map/OnboardDataListener.md)
+                  - [OnWayNameChangedListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/map/OnWayNameChangedListener.md)
+                  - [Package com.trimblemaps.navigation.ui.map](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/map/package-summary.md)
+                  - [WayNameView 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/map/WayNameView.md)
+                - [NavigationButton 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/NavigationButton.md)
+                - [NavigationConstants 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/NavigationConstants.md)
+                - [NavigationView 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/NavigationView.md)
+                - [NavigationViewModel 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/NavigationViewModel.md)
+                - [RouteRefreshInfo 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/NavigationViewModel.RouteRefreshInfo.md)
+                - [NavigationViewOptions 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/NavigationViewOptions.md)
+                - [Builder 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/NavigationViewOptions.Builder.md)
+                - [OnNavigationReadyCallback 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/OnNavigationReadyCallback.md)
+                - [Package com.trimblemaps.navigation.ui](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/package-summary.md)
+                - puck
+                  - [Package com.trimblemaps.navigation.ui.puck](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/puck/package-summary.md)
+                  - [PuckDrawableSupplier 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/puck/PuckDrawableSupplier.md)
+                - [RecenterButton 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/RecenterButton.md)
+                - restrictedroute
+                  - [Package com.trimblemaps.navigation.ui.restrictedroute](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/restrictedroute/package-summary.md)
+                  - [RestrictedRouteAlertBottomSheet 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/restrictedroute/RestrictedRouteAlertBottomSheet.md)
+                  - [OnOkListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/restrictedroute/RestrictedRouteAlertBottomSheet.OnOkListener.md)
+                - [RestrictedRouteAlertBottomSheetCallback 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/RestrictedRouteAlertBottomSheetCallback.md)
+                - route
+                  - [IdentifiableRoute 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/route/IdentifiableRoute.md)
+                  - [MapRouteBubble 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/route/MapRouteBubble.md)
+                  - [MapRouteEtaBubbles 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/route/MapRouteEtaBubbles.md)
+                  - [MapRouteLineInitializedCallback 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/route/MapRouteLineInitializedCallback.md)
+                  - [NavigationMapRoute 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/route/NavigationMapRoute.md)
+                  - [Builder 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/route/NavigationMapRoute.Builder.md)
+                  - [OnRouteSelectionChangeListener 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/route/OnRouteSelectionChangeListener.md)
+                  - [Package com.trimblemaps.navigation.ui.route](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/route/package-summary.md)
+                  - [RouteLineLayerIds 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/route/RouteLineLayerIds.md)
+                  - [RouteStyleDescriptor 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/route/RouteStyleDescriptor.md)
+                - [Route2d3dOverviewButton 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/Route2d3dOverviewButton.md)
+                - [Route2d3dOverviewClickCallback 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/Route2d3dOverviewClickCallback.md)
+                - [RouteOverviewButton 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/RouteOverviewButton.md)
+                - [SoundButton 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/SoundButton.md)
+                - speedlimit
+                  - api
+                    - [Package com.trimblemaps.navigation.ui.speedlimit.api](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/speedlimit/api/package-summary.md)
+                    - [SpeedLimitApi 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/speedlimit/api/SpeedLimitApi.md)
+                  - model
+                    - [Package com.trimblemaps.navigation.ui.speedlimit.model](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/speedlimit/model/package-summary.md)
+                    - [SpeedLimitFormatter 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/speedlimit/model/SpeedLimitFormatter.md)
+                    - [UpdateSpeedLimitError 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/speedlimit/model/UpdateSpeedLimitError.md)
+                    - [UpdateSpeedLimitValue 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/speedlimit/model/UpdateSpeedLimitValue.md)
+                - summary
+                  - [Package com.trimblemaps.navigation.ui.summary](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/summary/package-summary.md)
+                  - [SummaryBottomSheet 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/summary/SummaryBottomSheet.md)
+                  - [SummaryModel 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/summary/SummaryModel.md)
+                - voice
+                  - [NavigationSpeechPlayer 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/voice/NavigationSpeechPlayer.md)
+                  - [Package com.trimblemaps.navigation.ui.voice](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/voice/package-summary.md)
+                  - [SpeechPlayer 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/voice/SpeechPlayer.md)
+                  - [SpeechPlayerProvider 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/voice/SpeechPlayerProvider.md)
+                  - [VoiceInstructionLoader 2.2 API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/voice/VoiceInstructionLoader.md)
+        - [Deprecated API](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/deprecated.md)
+        - index-files
+          - [A-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-1.md)
+          - [J-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-10.md)
+          - [K-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-11.md)
+          - [L-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-12.md)
+          - [M-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-13.md)
+          - [N-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-14.md)
+          - [O-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-15.md)
+          - [P-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-16.md)
+          - [R-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-17.md)
+          - [S-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-18.md)
+          - [T-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-19.md)
+          - [B-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-2.md)
+          - [U-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-20.md)
+          - [V-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-21.md)
+          - [W-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-22.md)
+          - [Z-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-23.md)
+          - [C-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-3.md)
+          - [D-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-4.md)
+          - [E-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-5.md)
+          - [F-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-6.md)
+          - [G-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-7.md)
+          - [H-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-8.md)
+          - [I-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/index-9.md)
+      - [libnavigation-utils](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/index.md)
+        - [All Classes](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/allclasses.md)
+        - com
+          - trimblemaps
+            - navigation
+              - utils
+                - internal
+                  - [AsyncExKt](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/AsyncExKt.md)
+                  - [ConnectivityStatusProvider](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/ConnectivityStatusProvider.md)
+                  - [ConstantsKt](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/ConstantsKt.md)
+                  - [JobControl](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/JobControl.md)
+                  - maneuver
+                    - [ManeuverIconDrawer](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/maneuver/ManeuverIconDrawer.md)
+                    - [ManeuverIconHelper](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/maneuver/ManeuverIconHelper.md)
+                    - [ManeuversStyleKit](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/maneuver/ManeuversStyleKit.md)
+                    - [ResizingBehavior](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/maneuver/ManeuversStyleKit.ResizingBehavior.md)
+                    - [Package com.trimblemaps.navigation.utils.internal.maneuver](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/maneuver/package-summary.md)
+                  - [NetworkStatus](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/NetworkStatus.md)
+                  - [NetworkStatusChange](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/NetworkStatusChange.md)
+                  - [NetworkStatusService](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/NetworkStatusService.md)
+                  - [NullUtils](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/NullUtils.md)
+                  - [Package com.trimblemaps.navigation.utils.internal](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/package-summary.md)
+                  - [PrimitivesEx](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/PrimitivesEx.md)
+                  - [ThreadController](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/ThreadController.md)
+                  - [ThreadControllerKt](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/ThreadControllerKt.md)
+                  - [Time](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/Time.md)
+                  - [SystemImpl](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/Time.SystemImpl.md)
+                  - [TrimbleMapsTimer](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/TrimbleMapsTimer.md)
+                - [NavigationException](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/NavigationException.md)
+                - [Package com.trimblemaps.navigation.utils](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/package-summary.md)
+        - index-files
+          - [A-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/index-files/index-1.md)
+          - [P-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/index-files/index-10.md)
+          - [R-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/index-files/index-11.md)
+          - [S-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/index-files/index-12.md)
+          - [T-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/index-files/index-13.md)
+          - [V-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/index-files/index-14.md)
+          - [C-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/index-files/index-2.md)
+          - [D-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/index-files/index-3.md)
+          - [F-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/index-files/index-4.md)
+          - [G-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/index-files/index-5.md)
+          - [I-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/index-files/index-6.md)
+          - [J-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/index-files/index-7.md)
+          - [M-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/index-files/index-8.md)
+          - [N-index](pages/api/reference/trimblemaps-navigation-android/libnavigation-util/index-files/index-9.md)
+      - [libnavigation-navigator](pages/api/reference/trimblemaps-navigation-android/libnavigator/index.md)
+        - [All Classes](pages/api/reference/trimblemaps-navigation-android/libnavigator/allclasses.md)
+        - com
+          - trimblemaps
+            - navigation
+              - navigator
+                - internal
+                  - [Package com.trimblemaps.navigation.navigator.internal](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigation/navigator/internal/package-summary.md)
+                  - [RouteInitInfo](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigation/navigator/internal/RouteInitInfo.md)
+                  - [TrimbleMapsNativeNavigator](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigation/navigator/internal/TrimbleMapsNativeNavigator.md)
+                  - [Companion](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigation/navigator/internal/TrimbleMapsNativeNavigator.Companion.md)
+                  - [TrimbleNativeNavigatorImpl](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigation/navigator/internal/TrimbleNativeNavigatorImpl.md)
+                  - [TripStatus](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigation/navigator/internal/TripStatus.md)
+            - navigator
+              - [ActiveGuidanceGeometryEncoding](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/ActiveGuidanceGeometryEncoding.md)
+              - [ActiveGuidanceInfo](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/ActiveGuidanceInfo.md)
+              - [ActiveGuidanceMode](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/ActiveGuidanceMode.md)
+              - [ActiveGuidanceOptions](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/ActiveGuidanceOptions.md)
+              - [ActiveGuidanceProgress](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/ActiveGuidanceProgress.md)
+              - [BannerComponent](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/BannerComponent.md)
+              - [BannerComponentSubType](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/BannerComponentSubType.md)
+              - [BannerInstruction](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/BannerInstruction.md)
+              - [BannerSection](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/BannerSection.md)
+              - [ElectronicHorizon](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/ElectronicHorizon.md)
+              - [ElectronicHorizonEdge](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/ElectronicHorizonEdge.md)
+              - [ElectronicHorizonObserver](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/ElectronicHorizonObserver.md)
+              - [ElectronicHorizonOptions](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/ElectronicHorizonOptions.md)
+              - [ElectronicHorizonResultType](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/ElectronicHorizonResultType.md)
+              - [FixLocation](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/FixLocation.md)
+              - [FRC](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/FRC.md)
+              - [GraphPosition](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/GraphPosition.md)
+              - [MapMatch](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/MapMatch.md)
+              - [MapMatcherOutput](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/MapMatcherOutput.md)
+              - [NavigationStatus](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/NavigationStatus.md)
+              - [NavigatorConfig](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/NavigatorConfig.md)
+              - [Package com.trimblemaps.navigator](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/package-summary.md)
+              - [PollingConfig](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/PollingConfig.md)
+              - [RecordUtils](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/RecordUtils.md)
+              - [RoadNameInfo](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/RoadNameInfo.md)
+              - [RoadObjectDistanceInfo](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/RoadObjectDistanceInfo.md)
+              - [RouteAlert](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/RouteAlert.md)
+              - [RouteAlertAdminInfo](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/RouteAlertAdminInfo.md)
+              - [RouteAlertBorderCrossingInfo](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/RouteAlertBorderCrossingInfo.md)
+              - [RouteAlertIncidentCongestionInfo](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/RouteAlertIncidentCongestionInfo.md)
+              - [RouteAlertIncidentInfo](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/RouteAlertIncidentInfo.md)
+              - [RouteAlertIncidentType](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/RouteAlertIncidentType.md)
+              - [RouteAlertServiceAreaInfo](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/RouteAlertServiceAreaInfo.md)
+              - [RouteAlertServiceAreaType](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/RouteAlertServiceAreaType.md)
+              - [RouteAlertTollCollectionInfo](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/RouteAlertTollCollectionInfo.md)
+              - [RouteAlertTollCollectionType](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/RouteAlertTollCollectionType.md)
+              - [RouteAlertTunnelInfo](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/RouteAlertTunnelInfo.md)
+              - [RouteAlertType](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/RouteAlertType.md)
+              - [RouteInfo](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/RouteInfo.md)
+              - [RouterResult](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/RouterResult.md)
+              - [RouteState](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/RouteState.md)
+              - [SensorData](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/SensorData.md)
+              - [SensorType](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/SensorType.md)
+              - [SpeedLimit](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/SpeedLimit.md)
+              - [SpeedLimitSign](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/SpeedLimitSign.md)
+              - [SpeedLimitUnit](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/SpeedLimitUnit.md)
+              - [TileEndpointConfiguration](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/TileEndpointConfiguration.md)
+              - [TilesConfig](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/TilesConfig.md)
+              - [UpcomingRouteAlert](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/UpcomingRouteAlert.md)
+              - [VoiceInstruction](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/VoiceInstruction.md)
+              - [Waypoint](pages/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/Waypoint.md)
+        - index-files
+          - [A-index](pages/api/reference/trimblemaps-navigation-android/libnavigator/index-files/index-1.md)
+          - [K-index](pages/api/reference/trimblemaps-navigation-android/libnavigator/index-files/index-10.md)
+          - [M-index](pages/api/reference/trimblemaps-navigation-android/libnavigator/index-files/index-11.md)
+          - [N-index](pages/api/reference/trimblemaps-navigation-android/libnavigator/index-files/index-12.md)
+          - [O-index](pages/api/reference/trimblemaps-navigation-android/libnavigator/index-files/index-13.md)
+          - [P-index](pages/api/reference/trimblemaps-navigation-android/libnavigator/index-files/index-14.md)
+          - [R-index](pages/api/reference/trimblemaps-navigation-android/libnavigator/index-files/index-15.md)
+          - [S-index](pages/api/reference/trimblemaps-navigation-android/libnavigator/index-files/index-16.md)
+          - [T-index](pages/api/reference/trimblemaps-navigation-android/libnavigator/index-files/index-17.md)
+          - [U-index](pages/api/reference/trimblemaps-navigation-android/libnavigator/index-files/index-18.md)
+          - [V-index](pages/api/reference/trimblemaps-navigation-android/libnavigator/index-files/index-19.md)
+          - [B-index](pages/api/reference/trimblemaps-navigation-android/libnavigator/index-files/index-2.md)
+          - [W-index](pages/api/reference/trimblemaps-navigation-android/libnavigator/index-files/index-20.md)
+          - [C-index](pages/api/reference/trimblemaps-navigation-android/libnavigator/index-files/index-3.md)
+          - [E-index](pages/api/reference/trimblemaps-navigation-android/libnavigator/index-files/index-4.md)
+          - [F-index](pages/api/reference/trimblemaps-navigation-android/libnavigator/index-files/index-5.md)
+          - [G-index](pages/api/reference/trimblemaps-navigation-android/libnavigator/index-files/index-6.md)
+          - [H-index](pages/api/reference/trimblemaps-navigation-android/libnavigator/index-files/index-7.md)
+          - [I-index](pages/api/reference/trimblemaps-navigation-android/libnavigator/index-files/index-8.md)
+          - [J-index](pages/api/reference/trimblemaps-navigation-android/libnavigator/index-files/index-9.md)
+      - [libnavigation-notification](pages/api/reference/trimblemaps-navigation-android/libtrip-notification/index.md)
+        - com
+          - trimblemaps
+            - navigation
+              - trip
+                - notification
+                  - internal
+                    - [Package com.trimblemaps.navigation.trip.notification.internal](pages/api/reference/trimblemaps-navigation-android/libtrip-notification/com/trimblemaps/navigation/trip/notification/internal/package-summary.md)
+                    - [TrimbleMapsTripNotification](pages/api/reference/trimblemaps-navigation-android/libtrip-notification/com/trimblemaps/navigation/trip/notification/internal/TrimbleMapsTripNotification.md)
+                    - [Companion](pages/api/reference/trimblemaps-navigation-android/libtrip-notification/com/trimblemaps/navigation/trip/notification/internal/TrimbleMapsTripNotification.Companion.md)
+        - index-files
+          - [C-index](pages/api/reference/trimblemaps-navigation-android/libtrip-notification/index-files/index-1.md)
+          - [G-index](pages/api/reference/trimblemaps-navigation-android/libtrip-notification/index-files/index-2.md)
+          - [O-index](pages/api/reference/trimblemaps-navigation-android/libtrip-notification/index-files/index-3.md)
+          - [S-index](pages/api/reference/trimblemaps-navigation-android/libtrip-notification/index-files/index-4.md)
+          - [T-index](pages/api/reference/trimblemaps-navigation-android/libtrip-notification/index-files/index-5.md)
+          - [U-index](pages/api/reference/trimblemaps-navigation-android/libtrip-notification/index-files/index-6.md)
+    - trimblemaps-plugins-android
+      - plugin-annotation
+        - [All Classes and Interfaces](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/allclasses-index.md)
+        - [All Packages](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/allpackages-index.md)
+        - com
+          - trimblemaps
+            - mapsdk
+              - plugins
+                - annotation
+                  - [Class Annotation<T extends com.trimblemaps.geojson.Geometry>](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/Annotation.md)
+                  - [Class AnnotationManager<L extends com.trimblemaps.mapsdk.style.layers.Layer,T extends Annotation,S extends Options<T>,D extends OnAnnotationDragListener<T>,U extends OnAnnotationClickListener<T>,V extends OnAnnotationLongClickListener<T>>](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/AnnotationManager.md)
+                  - [Class Circle](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/Circle.md)
+                  - [Class CircleManager](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/CircleManager.md)
+                  - [Class CircleOptions](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/CircleOptions.md)
+                  - [Class Fill](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/Fill.md)
+                  - [Class FillManager](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/FillManager.md)
+                  - [Class FillOptions](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/FillOptions.md)
+                  - [Class Line](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/Line.md)
+                  - [Class LineManager](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/LineManager.md)
+                  - [Class LineOptions](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/LineOptions.md)
+                  - [Interface OnAnnotationClickListener<T extends Annotation>](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/OnAnnotationClickListener.md)
+                  - [Interface OnAnnotationDragListener<T extends Annotation>](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/OnAnnotationDragListener.md)
+                  - [Interface OnAnnotationLongClickListener<T extends Annotation>](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/OnAnnotationLongClickListener.md)
+                  - [Interface OnCircleClickListener](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/OnCircleClickListener.md)
+                  - [Interface OnCircleDragListener](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/OnCircleDragListener.md)
+                  - [Interface OnCircleLongClickListener](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/OnCircleLongClickListener.md)
+                  - [Interface OnFillClickListener](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/OnFillClickListener.md)
+                  - [Interface OnFillDragListener](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/OnFillDragListener.md)
+                  - [Interface OnFillLongClickListener](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/OnFillLongClickListener.md)
+                  - [Interface OnLineClickListener](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/OnLineClickListener.md)
+                  - [Interface OnLineDragListener](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/OnLineDragListener.md)
+                  - [Interface OnLineLongClickListener](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/OnLineLongClickListener.md)
+                  - [Interface OnSymbolClickListener](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/OnSymbolClickListener.md)
+                  - [Interface OnSymbolDragListener](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/OnSymbolDragListener.md)
+                  - [Interface OnSymbolLongClickListener](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/OnSymbolLongClickListener.md)
+                  - [Class Options<T extends Annotation>](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/Options.md)
+                  - [Package com.trimblemaps.mapsdk.plugins.annotation](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/package-summary.md)
+                  - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.annotation](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/package-tree.md)
+                  - [Class Symbol](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/Symbol.md)
+                  - [Class SymbolManager](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/SymbolManager.md)
+                  - [Class SymbolOptions](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/com/trimblemaps/mapsdk/plugins/annotation/SymbolOptions.md)
+        - [JavaDoc Help](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/help-doc.md)
+        - [Index](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/index-all.md)
+        - [Hierarchy For All Packages](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/overview-tree.md)
+        - [Search](pages/api/reference/trimblemaps-plugins-android/plugin-annotation/search.md)
+      - plugin-markerview
+        - [All Classes and Interfaces](pages/api/reference/trimblemaps-plugins-android/plugin-markerview/allclasses-index.md)
+        - [All Packages](pages/api/reference/trimblemaps-plugins-android/plugin-markerview/allpackages-index.md)
+        - com
+          - trimblemaps
+            - mapsdk
+              - plugins
+                - markerview
+                  - [Class MarkerView](pages/api/reference/trimblemaps-plugins-android/plugin-markerview/com/trimblemaps/mapsdk/plugins/markerview/MarkerView.md)
+                  - [Interface MarkerView.OnPositionUpdateListener](pages/api/reference/trimblemaps-plugins-android/plugin-markerview/com/trimblemaps/mapsdk/plugins/markerview/MarkerView.OnPositionUpdateListener.md)
+                  - [Class MarkerViewManager](pages/api/reference/trimblemaps-plugins-android/plugin-markerview/com/trimblemaps/mapsdk/plugins/markerview/MarkerViewManager.md)
+                  - [Package com.trimblemaps.mapsdk.plugins.markerview](pages/api/reference/trimblemaps-plugins-android/plugin-markerview/com/trimblemaps/mapsdk/plugins/markerview/package-summary.md)
+                  - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.markerview](pages/api/reference/trimblemaps-plugins-android/plugin-markerview/com/trimblemaps/mapsdk/plugins/markerview/package-tree.md)
+        - [JavaDoc Help](pages/api/reference/trimblemaps-plugins-android/plugin-markerview/help-doc.md)
+        - [Index](pages/api/reference/trimblemaps-plugins-android/plugin-markerview/index-all.md)
+        - [Hierarchy For All Packages](pages/api/reference/trimblemaps-plugins-android/plugin-markerview/overview-tree.md)
+        - [Search](pages/api/reference/trimblemaps-plugins-android/plugin-markerview/search.md)
+      - [Trimble MAPS Android Places Plugin 0.13.0-SNAPSHOT](pages/api/reference/trimblemaps-plugins-android/plugin-places/index.md)
+        - [All Classes and Interfaces](pages/api/reference/trimblemaps-plugins-android/plugin-places/allclasses-index.md)
+        - [All Packages](pages/api/reference/trimblemaps-plugins-android/plugin-places/allpackages-index.md)
+        - com
+          - trimblemaps
+            - mapsdk
+              - plugins
+                - places
+                  - autocomplete
+                    - data
+                      - converter
+                        - [Package com.trimblemaps.mapsdk.plugins.places.autocomplete.data.converter](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/data/converter/package-summary.md)
+                        - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.places.autocomplete.data.converter](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/data/converter/package-tree.md)
+                        - [Class TrimbleMapsLocationConverter](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/data/converter/TrimbleMapsLocationConverter.md)
+                      - dao
+                        - [Package com.trimblemaps.mapsdk.plugins.places.autocomplete.data.dao](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/data/dao/package-summary.md)
+                        - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.places.autocomplete.data.dao](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/data/dao/package-tree.md)
+                        - [Interface SearchHistoryDao](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/data/dao/SearchHistoryDao.md)
+                      - entity
+                        - [Package com.trimblemaps.mapsdk.plugins.places.autocomplete.data.entity](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/data/entity/package-summary.md)
+                        - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.places.autocomplete.data.entity](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/data/entity/package-tree.md)
+                        - [Class SearchHistoryEntity](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/data/entity/SearchHistoryEntity.md)
+                      - [Package com.trimblemaps.mapsdk.plugins.places.autocomplete.data](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/data/package-summary.md)
+                      - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.places.autocomplete.data](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/data/package-tree.md)
+                      - [Class SearchHistoryDatabase](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/data/SearchHistoryDatabase.md)
+                    - [Class DataRepository](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/DataRepository.md)
+                    - model
+                      - [Package com.trimblemaps.mapsdk.plugins.places.autocomplete.model](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/model/package-summary.md)
+                      - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.places.autocomplete.model](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/model/package-tree.md)
+                      - [Class PlaceOptions](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/model/PlaceOptions.md)
+                      - [Class PlaceOptions.Builder](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/model/PlaceOptions.Builder.md)
+                      - [Interface SearchHistory](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/model/SearchHistory.md)
+                    - [Package com.trimblemaps.mapsdk.plugins.places.autocomplete](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/package-summary.md)
+                    - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.places.autocomplete](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/package-tree.md)
+                    - [Class PlaceAutocomplete](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/PlaceAutocomplete.md)
+                    - [Class PlaceAutocomplete.IntentBuilder](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/PlaceAutocomplete.IntentBuilder.md)
+                    - ui
+                      - [Interface AdditionalInfoShownListener](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/AdditionalInfoShownListener.md)
+                      - [Class CategoryAwareTrimbleMapsLocation](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/CategoryAwareTrimbleMapsLocation.md)
+                      - [Class CategoryListAdapter](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/CategoryListAdapter.md)
+                      - [Class CategoryListMapView](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/CategoryListMapView.md)
+                      - [Class CategoryListView](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/CategoryListView.md)
+                      - [Class CategoryView](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/CategoryView.md)
+                      - [Interface CategoryView.CategoryListVisibilityListener](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/CategoryView.CategoryListVisibilityListener.md)
+                      - [Interface CategoryView.CategorySelectedListener](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/CategoryView.CategorySelectedListener.md)
+                      - [Interface MenuIconClickListener](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/MenuIconClickListener.md)
+                      - [Package com.trimblemaps.mapsdk.plugins.places.autocomplete.ui](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/package-summary.md)
+                      - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.places.autocomplete.ui](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/package-tree.md)
+                      - [Class PlaceAutocompleteActivity](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/PlaceAutocompleteActivity.md)
+                      - [Class PlaceAutocompleteButton](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/PlaceAutocompleteButton.md)
+                      - [Class PlaceAutocompleteFragment](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/PlaceAutocompleteFragment.md)
+                      - [Interface PlaceAutocompleteFragment.OnLoadedListener](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/PlaceAutocompleteFragment.OnLoadedListener.md)
+                      - [Interface PlaceAutocompleteFragment.PoiCategorySelectedListener](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/PlaceAutocompleteFragment.PoiCategorySelectedListener.md)
+                      - [Interface PlaceSelectionListener](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/PlaceSelectionListener.md)
+                      - [Class PoiListBottomSheet](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/PoiListBottomSheet.md)
+                      - [Interface PoisResponseListener](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/PoisResponseListener.md)
+                      - [Class ResultCardView](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/ResultCardView.md)
+                      - [Interface ResultClickCallback](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/ResultClickCallback.md)
+                      - [Class ResultItemDecoration](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/ResultItemDecoration.md)
+                      - [Class ResultView](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/ResultView.md)
+                      - [Class SearchResultAdapter](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/SearchResultAdapter.md)
+                      - [Class SearchView](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/SearchView.md)
+                      - [Interface SearchView.BackButtonListener](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/SearchView.BackButtonListener.md)
+                      - [Interface SearchView.FocusListener](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/SearchView.FocusListener.md)
+                      - [Interface SearchView.QueryListener](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/SearchView.QueryListener.md)
+                      - [Interface SettingsClickListener](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/ui/SettingsClickListener.md)
+                    - viewmodel
+                      - [Package com.trimblemaps.mapsdk.plugins.places.autocomplete.viewmodel](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/viewmodel/package-summary.md)
+                      - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.places.autocomplete.viewmodel](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/viewmodel/package-tree.md)
+                      - [Class PlaceAutocompleteViewModel](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/viewmodel/PlaceAutocompleteViewModel.md)
+                      - [Class PlaceAutocompleteViewModel.Factory](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/autocomplete/viewmodel/PlaceAutocompleteViewModel.Factory.md)
+                  - common
+                    - model
+                      - [Interface BasePlaceOptions](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/common/model/BasePlaceOptions.md)
+                      - [Package com.trimblemaps.mapsdk.plugins.places.common.model](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/common/model/package-summary.md)
+                      - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.places.common.model](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/common/model/package-tree.md)
+                    - [Package com.trimblemaps.mapsdk.plugins.places.common](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/common/package-summary.md)
+                    - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.places.common](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/common/package-tree.md)
+                    - [Class PlaceConstants](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/common/PlaceConstants.md)
+                    - utils
+                      - [Class CameraUtils](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/common/utils/CameraUtils.md)
+                      - [Class ColorUtils](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/common/utils/ColorUtils.md)
+                      - [Class GeocodingUtils](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/common/utils/GeocodingUtils.md)
+                      - [Class KeyboardUtils](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/common/utils/KeyboardUtils.md)
+                      - [Package com.trimblemaps.mapsdk.plugins.places.common.utils](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/common/utils/package-summary.md)
+                      - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.places.common.utils](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/common/utils/package-tree.md)
+                      - [Class PlaceDetails](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/common/utils/PlaceDetails.md)
+                      - [Class UnitLocale](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/common/utils/UnitLocale.md)
+                  - picker
+                    - model
+                      - [Package com.trimblemaps.mapsdk.plugins.places.picker.model](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/picker/model/package-summary.md)
+                      - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.places.picker.model](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/picker/model/package-tree.md)
+                      - [Class PlacePickerOptions](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/picker/model/PlacePickerOptions.md)
+                      - [Class PlacePickerOptions.Builder](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/picker/model/PlacePickerOptions.Builder.md)
+                    - [Package com.trimblemaps.mapsdk.plugins.places.picker](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/picker/package-summary.md)
+                    - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.places.picker](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/picker/package-tree.md)
+                    - [Class PlacePicker](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/picker/PlacePicker.md)
+                    - [Class PlacePicker.IntentBuilder](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/picker/PlacePicker.IntentBuilder.md)
+                    - ui
+                      - [Class AmenitiesAdapter](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/picker/ui/AmenitiesAdapter.md)
+                      - [Class Amenity](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/picker/ui/Amenity.md)
+                      - [Class CurrentPlaceSelectionBottomSheet](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/picker/ui/CurrentPlaceSelectionBottomSheet.md)
+                      - [Interface CurrentPlaceSelectionBottomSheet.OnBackClickListener](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/picker/ui/CurrentPlaceSelectionBottomSheet.OnBackClickListener.md)
+                      - [Interface CurrentPlaceSelectionBottomSheet.OnPlaceChosenListener](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/picker/ui/CurrentPlaceSelectionBottomSheet.OnPlaceChosenListener.md)
+                      - [Interface CurrentPlaceSelectionBottomSheet.OnRecenterClickListener](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/picker/ui/CurrentPlaceSelectionBottomSheet.OnRecenterClickListener.md)
+                      - [Interface CurrentPlaceSelectionBottomSheet.OnSatelliteBtnClickListener](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/picker/ui/CurrentPlaceSelectionBottomSheet.OnSatelliteBtnClickListener.md)
+                      - [Class CustomGridView](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/picker/ui/CustomGridView.md)
+                      - [Package com.trimblemaps.mapsdk.plugins.places.picker.ui](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/picker/ui/package-summary.md)
+                      - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.places.picker.ui](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/picker/ui/package-tree.md)
+                      - [Class PlacePickerActivity](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/picker/ui/PlacePickerActivity.md)
+                    - viewmodel
+                      - [Package com.trimblemaps.mapsdk.plugins.places.picker.viewmodel](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/picker/viewmodel/package-summary.md)
+                      - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.places.picker.viewmodel](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/picker/viewmodel/package-tree.md)
+                      - [Class PlacePickerViewModel](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/picker/viewmodel/PlacePickerViewModel.md)
+                  - searchflow
+                    - model
+                      - [Class FacilityDetails](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/model/FacilityDetails.md)
+                      - [Package com.trimblemaps.mapsdk.plugins.places.searchflow.model](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/model/package-summary.md)
+                      - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.places.searchflow.model](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/model/package-tree.md)
+                      - [Class SearchFlowOptions](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/model/SearchFlowOptions.md)
+                      - [Class SearchFlowOptions.Builder](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/model/SearchFlowOptions.Builder.md)
+                    - [Package com.trimblemaps.mapsdk.plugins.places.searchflow](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/package-summary.md)
+                    - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.places.searchflow](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/package-tree.md)
+                    - [Class SearchFlow](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/SearchFlow.md)
+                    - [Class SearchFlow.IntentBuilder](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/SearchFlow.IntentBuilder.md)
+                    - [Class TrimblePlacesPlugin](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/TrimblePlacesPlugin.md)
+                    - [Class TrimblePlacesPlugin.PlacesData](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/TrimblePlacesPlugin.PlacesData.md)
+                    - [Class TrimblePlacesPlugin.PlacesGatesData](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/TrimblePlacesPlugin.PlacesGatesData.md)
+                    - ui
+                      - [Interface DwellTimeListener](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/ui/DwellTimeListener.md)
+                      - [Interface FacilityDetailsListener](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/ui/FacilityDetailsListener.md)
+                      - [Interface FacilityDetailsPhoneCallListener](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/ui/FacilityDetailsPhoneCallListener.md)
+                      - [Package com.trimblemaps.mapsdk.plugins.places.searchflow.ui](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/ui/package-summary.md)
+                      - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.places.searchflow.ui](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/ui/package-tree.md)
+                      - [Interface PlaceDetailsListener](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/ui/PlaceDetailsListener.md)
+                      - [Class SearchFlowActivity](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/ui/SearchFlowActivity.md)
+                      - [Class SearchFlowFragment](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/ui/SearchFlowFragment.md)
+                      - [Interface SearchFlowFragment.OnLoadedListener](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/ui/SearchFlowFragment.OnLoadedListener.md)
+                      - [Class SearchFlowFragment.StopDetailsData](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/ui/SearchFlowFragment.StopDetailsData.md)
+                    - viewmodel
+                      - [Package com.trimblemaps.mapsdk.plugins.places.searchflow.viewmodel](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/viewmodel/package-summary.md)
+                      - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.places.searchflow.viewmodel](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/viewmodel/package-tree.md)
+                      - [Class SearchFlowViewModel](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/viewmodel/SearchFlowViewModel.md)
+                      - [Class SearchFlowViewModel.Factory](pages/api/reference/trimblemaps-plugins-android/plugin-places/com/trimblemaps/mapsdk/plugins/places/searchflow/viewmodel/SearchFlowViewModel.Factory.md)
+        - [Constant Field Values](pages/api/reference/trimblemaps-plugins-android/plugin-places/constant-values.md)
+        - [JavaDoc Help](pages/api/reference/trimblemaps-plugins-android/plugin-places/help-doc.md)
+        - [Index](pages/api/reference/trimblemaps-plugins-android/plugin-places/index-all.md)
+        - [Hierarchy For All Packages](pages/api/reference/trimblemaps-plugins-android/plugin-places/overview-tree.md)
+        - [Search](pages/api/reference/trimblemaps-plugins-android/plugin-places/search.md)
+      - [Trimble MAPS Android POIs along the route Plugin 0.13.0-SNAPSHOT](pages/api/reference/trimblemaps-plugins-android/plugin-pois/index.md)
+        - [All Classes and Interfaces](pages/api/reference/trimblemaps-plugins-android/plugin-pois/allclasses-index.md)
+        - [All Packages](pages/api/reference/trimblemaps-plugins-android/plugin-pois/allpackages-index.md)
+        - com
+          - trimblemaps
+            - navigation
+              - plugins
+                - poisonroute
+                  - autocomplete
+                    - ui
+                      - [Package com.trimblemaps.navigation.plugins.poisonroute.autocomplete.ui](pages/api/reference/trimblemaps-plugins-android/plugin-pois/com/trimblemaps/navigation/plugins/poisonroute/autocomplete/ui/package-summary.md)
+                      - [Hierarchy For Package com.trimblemaps.navigation.plugins.poisonroute.autocomplete.ui](pages/api/reference/trimblemaps-plugins-android/plugin-pois/com/trimblemaps/navigation/plugins/poisonroute/autocomplete/ui/package-tree.md)
+                      - [Class PoisOnRouteAutocompleteFragment](pages/api/reference/trimblemaps-plugins-android/plugin-pois/com/trimblemaps/navigation/plugins/poisonroute/autocomplete/ui/PoisOnRouteAutocompleteFragment.md)
+                    - viewmodel
+                      - [Package com.trimblemaps.navigation.plugins.poisonroute.autocomplete.viewmodel](pages/api/reference/trimblemaps-plugins-android/plugin-pois/com/trimblemaps/navigation/plugins/poisonroute/autocomplete/viewmodel/package-summary.md)
+                      - [Hierarchy For Package com.trimblemaps.navigation.plugins.poisonroute.autocomplete.viewmodel](pages/api/reference/trimblemaps-plugins-android/plugin-pois/com/trimblemaps/navigation/plugins/poisonroute/autocomplete/viewmodel/package-tree.md)
+                      - [Class PoisOnRouteAutocompleteViewModel](pages/api/reference/trimblemaps-plugins-android/plugin-pois/com/trimblemaps/navigation/plugins/poisonroute/autocomplete/viewmodel/PoisOnRouteAutocompleteViewModel.md)
+                      - [Class PoisOnRouteAutocompleteViewModel.Factory](pages/api/reference/trimblemaps-plugins-android/plugin-pois/com/trimblemaps/navigation/plugins/poisonroute/autocomplete/viewmodel/PoisOnRouteAutocompleteViewModel.Factory.md)
+                  - model
+                    - [Package com.trimblemaps.navigation.plugins.poisonroute.model](pages/api/reference/trimblemaps-plugins-android/plugin-pois/com/trimblemaps/navigation/plugins/poisonroute/model/package-summary.md)
+                    - [Hierarchy For Package com.trimblemaps.navigation.plugins.poisonroute.model](pages/api/reference/trimblemaps-plugins-android/plugin-pois/com/trimblemaps/navigation/plugins/poisonroute/model/package-tree.md)
+                    - [Class PoisOnRouteOptions](pages/api/reference/trimblemaps-plugins-android/plugin-pois/com/trimblemaps/navigation/plugins/poisonroute/model/PoisOnRouteOptions.md)
+                    - [Class PoisOnRouteOptions.Builder](pages/api/reference/trimblemaps-plugins-android/plugin-pois/com/trimblemaps/navigation/plugins/poisonroute/model/PoisOnRouteOptions.Builder.md)
+                  - ui
+                    - [Package com.trimblemaps.navigation.plugins.poisonroute.ui](pages/api/reference/trimblemaps-plugins-android/plugin-pois/com/trimblemaps/navigation/plugins/poisonroute/ui/package-summary.md)
+                    - [Hierarchy For Package com.trimblemaps.navigation.plugins.poisonroute.ui](pages/api/reference/trimblemaps-plugins-android/plugin-pois/com/trimblemaps/navigation/plugins/poisonroute/ui/package-tree.md)
+                    - [Class PoisOnRouteActivity](pages/api/reference/trimblemaps-plugins-android/plugin-pois/com/trimblemaps/navigation/plugins/poisonroute/ui/PoisOnRouteActivity.md)
+                    - [Interface PoisOnRouteCallback](pages/api/reference/trimblemaps-plugins-android/plugin-pois/com/trimblemaps/navigation/plugins/poisonroute/ui/PoisOnRouteCallback.md)
+                    - [Class PoisOnRouteFragment](pages/api/reference/trimblemaps-plugins-android/plugin-pois/com/trimblemaps/navigation/plugins/poisonroute/ui/PoisOnRouteFragment.md)
+                    - [Interface PoisResponseListener](pages/api/reference/trimblemaps-plugins-android/plugin-pois/com/trimblemaps/navigation/plugins/poisonroute/ui/PoisResponseListener.md)
+                  - viewmodel
+                    - [Package com.trimblemaps.navigation.plugins.poisonroute.viewmodel](pages/api/reference/trimblemaps-plugins-android/plugin-pois/com/trimblemaps/navigation/plugins/poisonroute/viewmodel/package-summary.md)
+                    - [Hierarchy For Package com.trimblemaps.navigation.plugins.poisonroute.viewmodel](pages/api/reference/trimblemaps-plugins-android/plugin-pois/com/trimblemaps/navigation/plugins/poisonroute/viewmodel/package-tree.md)
+                    - [Class PoisOnRouteViewModel](pages/api/reference/trimblemaps-plugins-android/plugin-pois/com/trimblemaps/navigation/plugins/poisonroute/viewmodel/PoisOnRouteViewModel.md)
+                    - [Class PoisOnRouteViewModel.Factory](pages/api/reference/trimblemaps-plugins-android/plugin-pois/com/trimblemaps/navigation/plugins/poisonroute/viewmodel/PoisOnRouteViewModel.Factory.md)
+        - [Constant Field Values](pages/api/reference/trimblemaps-plugins-android/plugin-pois/constant-values.md)
+        - [JavaDoc Help](pages/api/reference/trimblemaps-plugins-android/plugin-pois/help-doc.md)
+        - [Index](pages/api/reference/trimblemaps-plugins-android/plugin-pois/index-all.md)
+        - [Hierarchy For All Packages](pages/api/reference/trimblemaps-plugins-android/plugin-pois/overview-tree.md)
+        - [Search](pages/api/reference/trimblemaps-plugins-android/plugin-pois/search.md)
+      - plugin-route
+        - [All Classes and Interfaces](pages/api/reference/trimblemaps-plugins-android/plugin-route/allclasses-index.md)
+        - [All Packages](pages/api/reference/trimblemaps-plugins-android/plugin-route/allpackages-index.md)
+        - com
+          - trimblemaps
+            - mapsdk
+              - plugins
+                - route
+                  - [Package com.trimblemaps.mapsdk.plugins.route](pages/api/reference/trimblemaps-plugins-android/plugin-route/com/trimblemaps/mapsdk/plugins/route/package-summary.md)
+                  - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.route](pages/api/reference/trimblemaps-plugins-android/plugin-route/com/trimblemaps/mapsdk/plugins/route/package-tree.md)
+                  - [Class Route](pages/api/reference/trimblemaps-plugins-android/plugin-route/com/trimblemaps/mapsdk/plugins/route/Route.md)
+                  - [Class Route.Builder](pages/api/reference/trimblemaps-plugins-android/plugin-route/com/trimblemaps/mapsdk/plugins/route/Route.Builder.md)
+                  - [Class RouteBubble](pages/api/reference/trimblemaps-plugins-android/plugin-route/com/trimblemaps/mapsdk/plugins/route/RouteBubble.md)
+                  - [Class RouteBubble.BubbleData](pages/api/reference/trimblemaps-plugins-android/plugin-route/com/trimblemaps/mapsdk/plugins/route/RouteBubble.BubbleData.md)
+                  - [Class RouteConstants](pages/api/reference/trimblemaps-plugins-android/plugin-route/com/trimblemaps/mapsdk/plugins/route/RouteConstants.md)
+                  - [Class RoutePlugin](pages/api/reference/trimblemaps-plugins-android/plugin-route/com/trimblemaps/mapsdk/plugins/route/RoutePlugin.md)
+                  - [Interface RouteRequestCallback](pages/api/reference/trimblemaps-plugins-android/plugin-route/com/trimblemaps/mapsdk/plugins/route/RouteRequestCallback.md)
+                  - [Interface RouteSelectedListener](pages/api/reference/trimblemaps-plugins-android/plugin-route/com/trimblemaps/mapsdk/plugins/route/RouteSelectedListener.md)
+        - [Constant Field Values](pages/api/reference/trimblemaps-plugins-android/plugin-route/constant-values.md)
+        - [JavaDoc Help](pages/api/reference/trimblemaps-plugins-android/plugin-route/help-doc.md)
+        - [Index](pages/api/reference/trimblemaps-plugins-android/plugin-route/index-all.md)
+        - [Hierarchy For All Packages](pages/api/reference/trimblemaps-plugins-android/plugin-route/overview-tree.md)
+        - [Search](pages/api/reference/trimblemaps-plugins-android/plugin-route/search.md)
+      - plugin-scalebar
+        - [All Classes and Interfaces](pages/api/reference/trimblemaps-plugins-android/plugin-scalebar/allclasses-index.md)
+        - [All Packages](pages/api/reference/trimblemaps-plugins-android/plugin-scalebar/allpackages-index.md)
+        - com
+          - trimblemaps
+            - mapsdk
+              - plugins
+                - scalebar
+                  - [Package com.trimblemaps.mapsdk.plugins.scalebar](pages/api/reference/trimblemaps-plugins-android/plugin-scalebar/com/trimblemaps/mapsdk/plugins/scalebar/package-summary.md)
+                  - [Hierarchy For Package com.trimblemaps.mapsdk.plugins.scalebar](pages/api/reference/trimblemaps-plugins-android/plugin-scalebar/com/trimblemaps/mapsdk/plugins/scalebar/package-tree.md)
+                  - [Class ScaleBarOptions](pages/api/reference/trimblemaps-plugins-android/plugin-scalebar/com/trimblemaps/mapsdk/plugins/scalebar/ScaleBarOptions.md)
+                  - [Class ScaleBarOptions.LocaleUnitResolver](pages/api/reference/trimblemaps-plugins-android/plugin-scalebar/com/trimblemaps/mapsdk/plugins/scalebar/ScaleBarOptions.LocaleUnitResolver.md)
+                  - [Class ScaleBarPlugin](pages/api/reference/trimblemaps-plugins-android/plugin-scalebar/com/trimblemaps/mapsdk/plugins/scalebar/ScaleBarPlugin.md)
+                  - [Class ScaleBarWidget](pages/api/reference/trimblemaps-plugins-android/plugin-scalebar/com/trimblemaps/mapsdk/plugins/scalebar/ScaleBarWidget.md)
+        - [Constant Field Values](pages/api/reference/trimblemaps-plugins-android/plugin-scalebar/constant-values.md)
+        - [JavaDoc Help](pages/api/reference/trimblemaps-plugins-android/plugin-scalebar/help-doc.md)
+        - [Index](pages/api/reference/trimblemaps-plugins-android/plugin-scalebar/index-all.md)
+        - [Hierarchy For All Packages](pages/api/reference/trimblemaps-plugins-android/plugin-scalebar/overview-tree.md)
+        - [Search](pages/api/reference/trimblemaps-plugins-android/plugin-scalebar/search.md)
+- [iOS SDK](pages/ios-sdk/index.md)
+  - getting-started
+    - [Permissions & auth](pages/ios-sdk/getting-started/permissions-and-auth/index.md)
+    - [Project setup](pages/ios-sdk/getting-started/project-setup/index.md)
+  - guides
+    - [Customize the vehicle profile](pages/ios-sdk/guides/customizing-the-vehicle-profile/index.md)
+    - [Simulate navigation](pages/ios-sdk/guides/simulate-navigation/index.md)
+  - tutorials
+    - [Quick navigation](pages/ios-sdk/tutorials/quick-navigation/index.md)
+- react-native-navigation-sdk
+  - [All-in-One UI](pages/react-native-navigation-sdk/all-in-one/index.md)
+  - [Getting started (React Native Navigation SDK)](pages/react-native-navigation-sdk/getting-started/index.md)
+  - [Headless navigation](pages/react-native-navigation-sdk/headless-navigation/index.md)
+  - [Navigation events](pages/react-native-navigation-sdk/navigation-events/index.md)
+  - [Permissions and location](pages/react-native-navigation-sdk/permissions-and-location/index.md)
+  - [Routing profiles](pages/react-native-navigation-sdk/routing-profiles/index.md)
+  - [Simulate navigation](pages/react-native-navigation-sdk/simulate-navigation/index.md)
+  - [Trip preview](pages/react-native-navigation-sdk/trip-preview/index.md)
+  - [Turn-by-turn navigation](pages/react-native-navigation-sdk/turn-by-turn-navigation/index.md)
+- [Release Notes](pages/release-notes/index.md)
+
+## Not saved
+
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-account/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-authorization/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-avoid-favors/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-core/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-directions-models/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-directions-refresh-models/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-directions-refresh/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-directions/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-dwell-time/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-geocoding/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-geojson/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-get-configurations/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-get-fleet-routing-profiles/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-models/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-ping-home/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-places/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-poi/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-product-offering/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-routing-profile-custom/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-routing-profile-models/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-routing-profile/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-trip-management/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services-turf/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-java/services/index.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/com/trimblemaps/navigation/base/TimeFormat.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/formatter/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/internal/accounts/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/internal/extensions/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/internal/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/internal/time/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/metrics/com/trimblemaps/navigation/base/metrics/MetricEvent.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/metrics/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/model/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/options/com/trimblemaps/navigation/base/options/DeviceProfile.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/options/com/trimblemaps/navigation/base/options/EHorizonOptions.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/options/com/trimblemaps/navigation/base/options/NavigationOptions.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/options/com/trimblemaps/navigation/base/options/RouteRefreshOptions.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/options/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/options/TODO — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/route/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/speed/model/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/speed/model/TODO — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/alert/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/com/trimblemaps/navigation/base/trip/model/RouteLegProgress.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/com/trimblemaps/navigation/base/trip/model/RouteProgress.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/com/trimblemaps/navigation/base/trip/model/RouteStepProgress.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/model/TODO — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/notification/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/com/trimblemaps/navigation/base/trip/notification/TODO — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/deprecated.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/index-files/package-summary.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/index-files/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/overview-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/package-summary.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-base/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/arrival/com/trimblemaps/navigation/core/arrival/ArrivalOptions.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/arrival/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/directions/session/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/fasterroute/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/internal/formatter/com/trimblemaps/navigation/core/internal/formatter/TrimbleMapsDistanceFormatter.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/internal/formatter/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/internal/telemetry/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/internal/utils/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/navigator/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/navigator/TODO — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/history/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/route/com/trimblemaps/navigation/core/replay/route/ReplayRouteOptions.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/replay/route/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/reroute/com/trimblemaps/navigation/core/reroute/RerouteController.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/reroute/com/trimblemaps/navigation/core/reroute/RerouteState.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/reroute/com/trimblemaps/navigation/core/TrimbleMapsNavigation.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/reroute/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/sensors/com/trimblemaps/navigation/core/sensors/SensorOptions.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/sensors/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/telemetry/events/com/trimblemaps/navigation/core/telemetry/events/AppMetadata.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/telemetry/events/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/model/eh/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/model/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/model/TODO — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/session/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/com/trimblemaps/navigation/core/trip/session/TODO — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/deprecated.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/index-files/package-summary.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/index-files/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/overview-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/package-summary.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-core/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-metrics/allclasses.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-metrics/com/trimblemaps/navigation/metrics/internal/event/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-metrics/com/trimblemaps/navigation/metrics/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-metrics/deprecated.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-metrics/index-files/package-summary.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-metrics/index-files/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-metrics/overview-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-metrics/package-summary.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-metrics/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-router/allclasses.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-router/com/trimblemaps/navigation/route/internal/hybrid/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-router/com/trimblemaps/navigation/route/internal/offboard/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-router/com/trimblemaps/navigation/route/internal/onboard/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-router/deprecated.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-router/index-files/package-summary.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-router/index-files/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-router/overview-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-router/package-summary.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-router/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/alert/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/alternateroute/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/arrival/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/camera/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/camera/TODO — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/cancel/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/feedback/com/trimblemaps/navigation/ui/feedback/NavigationFeedbackOptions.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/feedback/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/instruction/maneuver/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/instruction/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/instruction/turnlane/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/feedback/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/instruction/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/instruction/turnlane/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/route/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/summary/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/internal/utils/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/listeners/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/map/building/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/map/com/trimblemaps/navigation/ui/map/NavigationTrimbleMapsMap.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/map/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/puck/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/restrictedroute/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/route/com/trimblemaps/navigation/ui/route/NavigationMapRoute.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/route/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/speedlimit/api/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/speedlimit/model/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/summary/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/com/trimblemaps/navigation/ui/voice/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/package-summary.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/index-files/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/overview-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/package-summary.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-ui/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/maneuver/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/maneuver/TODO — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/internal/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-util/com/trimblemaps/navigation/utils/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-util/deprecated.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-util/index-files/package-summary.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-util/index-files/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-util/overview-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-util/package-summary.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigation-util/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigation/navigator/internal/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigator/com/trimblemaps/navigator/TODO — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigator/deprecated.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigator/index-files/package-summary.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigator/index-files/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigator/overview-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigator/package-summary.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libnavigator/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libtrip-notification/allclasses.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libtrip-notification/com/trimblemaps/navigation/trip/notification/internal/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libtrip-notification/deprecated.html — failed: Rendered page did not contain enough documentation text
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libtrip-notification/index-files/package-summary.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libtrip-notification/index-files/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libtrip-notification/overview-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libtrip-notification/package-summary.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.
+- https://developer.trimblemaps.com/copilot-native-nav-sdk/api/reference/trimblemaps-navigation-android/libtrip-notification/package-tree.html — skipped: Access blocked (HTTP 403). The crawler does not bypass access controls.

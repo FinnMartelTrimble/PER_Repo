@@ -1,0 +1,2831 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Account Manager API",
+    "version": "0.1.0",
+    "description": "A RESTful API that provides endpoints for managing Trimble CoPilot licenses and licensed assets.<p><h2>Test the API</h2><p>With your API key, you can make calls to the Account Manager API directly from the endpoints detailed on this site:\n\n1. Pass your API key to the **Authenticate** endpoint to retrieve a JSON Web Token (JWT).\n2. Copy that token, and select the **Authentication** tab.\n3. In the **api-token** field, enter the token in the format **bearer {token}**.\n4. Select **Set**. This sets the Authentication header for all subsequent API calls made from this site.\n5. Enter the required parameters for each endpoint, which are marked with an asterisk.\n6. Click **Try** to see the response."
+  },
+  "servers": [
+    {
+      "url": "https://accounts-api.trimblemaps.com/api/v1"
+    },
+    {
+      "url": "https://accounts-api.az.trimblemaps.com/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "Bearer": []
+    }
+  ],
+  "paths": {
+    "/authenticate": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Authenticate Account Manager",
+        "security": [],
+        "description": "Authenticates a user with the provided API key and returns a JSON Web Token (JWT). Include this JWT in the **Request Headers > Authorization** parameter of subsequent API calls in the format **Bearer {token}**.\n\nThe `alias` parameter is optional and only required for Trimble Maps partners authenticating on behalf of their customers. Omit it when authenticating for your own fleet.",
+        "operationId": "authenticate_account_manager",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_authenticate_account_manager_authenticate_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "token": "token_populated_here",
+                  "expires": "date"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "This API Key doesn't have access."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users": {
+      "post": {
+        "tags": ["Asset"],
+        "summary": "Create Asset",
+        "description": "Creates an asset when given the information listed as parameters for this request. `externalId` is the only required field. It is used as the **Username** to log in to CoPilot.\n                      \nAn **Asset** could be:\n                      \n- equipment mounted in a vehicle.\n                      \n- a mobile device that may be used by different people at different times\n                      \n- a driver with a company assigned device or a personal device.\n                      \n For further inquiry on assets, check this page: [Assets](https://learn.transportation.trimble.com/discover/result/?sub=LC/public/accountmanageronlinehelp/&tl=Account-Manager-Assets-Licenses-Add-Assign&q=246714)",
+        "operationId": "create_asset",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_create_asset_users_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "data": {
+                    "id": 0
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "errors": [
+                      {
+                        "message": "Asset already exists.",
+                        "errorCode": -1201
+                      }
+                    ]
+                  },
+                  {
+                    "message": "Invalid parameters.",
+                    "detail": "The ExternalId field is required."
+                  },
+                  {
+                    "errors": [
+                      {
+                        "message": "User externalId(s) should not have leading and/or trailing spaces.",
+                        "detail": "string",
+                        "errorCode": -1522
+                      }
+                    ]
+                  },
+                  {
+                    "message": "Invalid parameters.",
+                    "detail": "Invalid email format."
+                  },
+                  {
+                    "message": "Invalid parameters.",
+                    "detail": "Invalid externalId format."
+                  },
+                  {
+                    "message": "Invalid parameters.",
+                    "detail": "Invalid phone number format."
+                  }
+                ]
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      },
+      "get": {
+        "tags": ["Asset"],
+        "summary": "Get All Assets",
+        "description": "Retrieves all assets information in the account with optional pagination with default limit and offset values defined below.",
+        "operationId": "get_all_assets",
+        "parameters": [
+          {
+            "name": "offSet",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "The number of items to skip before starting to collect the result set.  \n  \n **Example:** `offSet=10`",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "The number of items to skip before starting to collect the result set.  \n  \n **Example:** `offSet=10`"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "The number of items to return.  \n  \n **Example:** `limit=10`",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "The number of items to return.  \n  \n **Example:** `limit=10`"
+          },
+          {
+            "name": "sortExpression",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Sort the result set by a specific field.  \n  \n **Example:** `sortExpression=vehicleId`",
+              "title": "Sortexpression"
+            },
+            "description": "Sort the result set by a specific field.  \n  \n **Example:** `sortExpression=vehicleId`"
+          },
+          {
+            "name": "sortDirection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Sort the result set in ascending or descending order.  \n  \n **Example:** `sortDirection=asc`",
+              "title": "Sortdirection"
+            },
+            "description": "Sort the result set in ascending or descending order.  \n  \n **Example:** `sortDirection=asc`"
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Search for a specific asset.  \n  \n **Example:** `query=assetName`",
+              "title": "Query"
+            },
+            "description": "Search for a specific asset.  \n  \n **Example:** `query=assetName`"
+          },
+          {
+            "name": "userStatus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Filter the result set by user status. With values 0 - All, 1 - Invited and 2 - Uninvited  \n  \n **Example:** `userStatus=Uninvited`",
+              "title": "Userstatus"
+            },
+            "description": "Filter the result set by user status. With values 0 - All, 1 - Invited and 2 - Uninvited  \n  \n **Example:** `userStatus=Uninvited`"
+          },
+          {
+            "name": "productLastActiveStatus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Filter the result set by product last active status. With values 0 - All, 1 - Active and 2 - Inactive  \n  \n **Example:** `productLastActiveStatus=Active`",
+              "title": "Productlastactivestatus"
+            },
+            "description": "Filter the result set by product last active status. With values 0 - All, 1 - Active and 2 - Inactive  \n  \n **Example:** `productLastActiveStatus=Active`"
+          },
+          {
+            "name": "assetIds",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Filter the result set by asset IDs.  \n  \n **Example:** `assetIds=[\"1234\", \"5678\"]`",
+              "title": "Assetids"
+            },
+            "description": "Filter the result set by asset IDs.  \n  \n **Example:** `assetIds=[\"1234\", \"5678\"]`"
+          },
+          {
+            "name": "productId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "Filter the result set by product ID.  \n  \n **Example:** `productId=1234`",
+              "title": "Productid"
+            },
+            "description": "Filter the result set by product ID.  \n  \n **Example:** `productId=1234`"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "offset": 0,
+                  "limit": 0,
+                  "size": 0,
+                  "unfilteredSize": 0,
+                  "first": {
+                    "href": "string"
+                  },
+                  "previous": {
+                    "href": "string"
+                  },
+                  "next": {
+                    "href": "string"
+                  },
+                  "last": {
+                    "href": "string"
+                  },
+                  "data": [
+                    {
+                      "id": 0,
+                      "externalId": "string",
+                      "email": "string",
+                      "firstName": "string",
+                      "lastName": "string",
+                      "phoneNumber": "string",
+                      "assignments": [
+                        {
+                          "addons": ["string", "string"],
+                          "firstActivation": "date",
+                          "lastActivity": "date",
+                          "onboardEmailSent": "date",
+                          "onboardSMSSent": "date",
+                          "productAccountId": 0,
+                          "productId": 0,
+                          "productName": "string"
+                        }
+                      ],
+                      "vehicles": [
+                        {
+                          "vehicleId": 0,
+                          "externalId": "string",
+                          "vehicleDeviceId": "string",
+                          "vehicleName": "string",
+                          "modifiedOn": "date",
+                          "isActive": true
+                        }
+                      ],
+                      "externalName": "string",
+                      "linkedExternalId": "string"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "type": "https://tools.ietf.org/html/rfc7231#section-6.5.4",
+                    "title": "Not Found",
+                    "status": 404,
+                    "traceId": "string"
+                  },
+                  {
+                    "message": "Invalid parameters.",
+                    "detail": "Invalid externalId format"
+                  }
+                ]
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/users/import": {
+      "post": {
+        "tags": ["Asset"],
+        "summary": "Create Multiple Assets",
+        "description": "Creates multiple assets when given the information listed as parameters for this request. `externalId` is the only required field. It is used as the **Username** to log in to CoPilot.\n                      \nAn **Asset** could be:\n                      \n- equipment mounted in a vehicle.\n                      \n- a mobile device that may be used by different people at different times\n                      \n- a driver with a company assigned device or a personal device.\n                      \n For further inquiry on assets, check this page: [Assets](https://learn.transportation.trimble.com/discover/result/?sub=LC/public/accountmanageronlinehelp/&tl=Account-Manager-Assets-Licenses-Add-Assign&q=246714)",
+        "operationId": "CreateAssets",
+        "requestBody": {
+          "description": "The assets",
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{externalId}": {
+      "get": {
+        "tags": ["Asset"],
+        "summary": "Get Asset",
+        "description": "Retrieves asset's information through `externalId`",
+        "operationId": "get_asset",
+        "parameters": [
+          {
+            "name": "externalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 320,
+              "description": "External ID for Asset",
+              "title": "Externalid"
+            },
+            "description": "External ID for Asset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "data": [
+                    {
+                      "id": 0,
+                      "externalId": "string",
+                      "email": "string",
+                      "firstName": "string",
+                      "lastName": "string",
+                      "phoneNumber": "string",
+                      "assignments": [
+                        {
+                          "addons": ["string", "string"],
+                          "firstActivation": "date",
+                          "lastActivity": "date",
+                          "onboardEmailSent": "date",
+                          "onboardSMSSent": "date",
+                          "productAccountId": 0,
+                          "productId": 0,
+                          "productName": "string"
+                        }
+                      ],
+                      "vehicles": [
+                        {
+                          "vehicleId": 0,
+                          "externalId": "string",
+                          "vehicleDeviceId": "string",
+                          "vehicleName": "string",
+                          "modifiedOn": "date",
+                          "isActive": true
+                        }
+                      ],
+                      "externalName": "string",
+                      "linkedExternalId": "string"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "type": "https://tools.ietf.org/html/rfc7231#section-6.5.4",
+                    "title": "Not Found",
+                    "status": 404,
+                    "traceId": "string"
+                  },
+                  {
+                    "message": "Invalid parameters.",
+                    "detail": "Invalid externalId format"
+                  }
+                ]
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      },
+      "put": {
+        "tags": ["Asset"],
+        "summary": "Update Asset",
+        "description": "Updates asset's information for the specified `externalId`.",
+        "operationId": "update_asset",
+        "parameters": [
+          {
+            "name": "externalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 320,
+              "description": "External ID for Asset",
+              "title": "Externalid"
+            },
+            "description": "External ID for Asset"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_update_asset_users__externalId__put"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "data": {
+                    "success": true
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "message": "Invalid parameters.",
+                    "detail": "The ExternalId field is required."
+                  },
+                  {
+                    "errors": [
+                      {
+                        "message": "User cannot be found.",
+                        "errorCode": -1009
+                      }
+                    ]
+                  },
+                  {
+                    "message": "Invalid parameters.",
+                    "detail": "The field ExternalId must be a string or array type with a maximum length of '320'."
+                  },
+                  {
+                    "errors": [
+                      {
+                        "message": "User externalId(s) should not have leading and/or trailing spaces.",
+                        "detail": "string",
+                        "errorCode": -1522
+                      }
+                    ]
+                  },
+                  {
+                    "message": "Invalid parameters.",
+                    "detail": "Invalid email format."
+                  },
+                  {
+                    "message": "Invalid parameters.",
+                    "detail": "Invalid externalId format."
+                  },
+                  {
+                    "message": "Invalid parameters.",
+                    "detail": "Invalid phone number format."
+                  }
+                ]
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Asset"],
+        "summary": "Delete Asset",
+        "description": "This endpoint removes the asset when provided `externalId`",
+        "operationId": "delete_asset",
+        "parameters": [
+          {
+            "name": "externalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 320,
+              "description": "External ID for Asset",
+              "title": "Externalid"
+            },
+            "description": "External ID for Asset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "data": {
+                    "success": true
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "data": {
+                      "success": true,
+                      "errorCode": -1009,
+                      "errorMessage": "User cannot be found."
+                    }
+                  },
+                  {
+                    "message": "Invalid parameters.",
+                    "detail": "Invalid externalId format."
+                  }
+                ]
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/license/{productId}": {
+      "post": {
+        "tags": ["License"],
+        "summary": "Assign License To Asset",
+        "description": "Assigns a license to an asset in account management.",
+        "operationId": "assign_license_to_asset",
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Product ID. To assign a license to an asset, first retrieve the available product IDs in your account:\n1. Authenticate and make a GET request to `https://accounts-api.trimblemaps.com/api/v1/summary`.\n2. Get the `productId` you want to assign to an asset.\n3. Use that ID when assigning a license.",
+              "title": "Productid"
+            },
+            "description": "Product ID. To assign a license to an asset, first retrieve the available product IDs in your account:\n1. Authenticate and make a GET request to `https://accounts-api.trimblemaps.com/api/v1/summary`.\n2. Get the `productId` you want to assign to an asset.\n3. Use that ID when assigning a license."
+          },
+          {
+            "name": "addons",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/AddonOptions"
+              },
+              "description": "The list of addons associated with the product. This is a query parameter and should be passed in the URL in the format `?addons=addon1&addons=addon2`. (e.g., `?addons=TripManagement&addons=Weather`)",
+              "title": "Addons"
+            },
+            "description": "The list of addons associated with the product. This is a query parameter and should be passed in the URL in the format `?addons=addon1&addons=addon2`. (e.g., `?addons=TripManagement&addons=Weather`)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetAssignmentModel",
+                "description": "Asset for Assignment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "item1": true,
+                  "item2": 111111
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "string",
+                  "detail": "string",
+                  "errorCode": 0
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["License"],
+        "summary": "Unassign License From Asset",
+        "description": "Unassigns a license to an asset in account management.",
+        "operationId": "unassign_license_from_asset",
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Product ID. To unassign a license to an asset, first retrieve the available product IDs in your account:\n1. Authenticate and make a GET request to `https://accounts-api.trimblemaps.com/api/v1/summary`.\n2. Get the `productId` you want to unassign from an asset.\n3. Use that ID when unassigning a license.",
+              "title": "Productid"
+            },
+            "description": "Product ID. To unassign a license to an asset, first retrieve the available product IDs in your account:\n1. Authenticate and make a GET request to `https://accounts-api.trimblemaps.com/api/v1/summary`.\n2. Get the `productId` you want to unassign from an asset.\n3. Use that ID when unassigning a license."
+          },
+          {
+            "name": "addons",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/AddonOptions"
+              },
+              "description": "The list of addons associated with the product. This is a query parameter and should be passed in the URL in the format `?addons=addon1&addons=addon2`. (e.g., `?addons=TripManagement&addons=Weather`)",
+              "title": "Addons"
+            },
+            "description": "The list of addons associated with the product. This is a query parameter and should be passed in the URL in the format `?addons=addon1&addons=addon2`. (e.g., `?addons=TripManagement&addons=Weather`)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetAssignmentModel",
+                "description": "Asset for Assignment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "item1": true,
+                  "item2": 1
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "string",
+                  "detail": "string",
+                  "errorCode": 0
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/license/{productId}/bulk": {
+      "post": {
+        "tags": ["License"],
+        "summary": "Assign Multiple Assets To License",
+        "description": "Assigns multiple assets to a license in account management.",
+        "operationId": "assign_multiple_assets_to_license",
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Product ID. To assign a license to an asset, first retrieve the available product IDs in your account:\n1. Authenticate and make a GET request to `https://accounts-api.trimblemaps.com/api/v1/summary`.\n2. Get the `productId` you want to assign to an asset.\n3. Use that ID when assigning a license.",
+              "title": "Productid"
+            },
+            "description": "Product ID. To assign a license to an asset, first retrieve the available product IDs in your account:\n1. Authenticate and make a GET request to `https://accounts-api.trimblemaps.com/api/v1/summary`.\n2. Get the `productId` you want to assign to an asset.\n3. Use that ID when assigning a license."
+          },
+          {
+            "name": "addons",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/AddonOptions"
+              },
+              "description": "The list of addons associated with the product. This is a query parameter and should be passed in the URL in the format `?addons=addon1&addons=addon2`. (e.g., `?addons=TripManagement&addons=Weather`)",
+              "title": "Addons"
+            },
+            "description": "The list of addons associated with the product. This is a query parameter and should be passed in the URL in the format `?addons=addon1&addons=addon2`. (e.g., `?addons=TripManagement&addons=Weather`)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AssetAssignmentModel"
+                },
+                "description": "List of Assets for Assignment",
+                "title": "Assets"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "success": true,
+                  "message": "Success",
+                  "licensesAssigned": 1,
+                  "licensesUpdated": 0,
+                  "licensesNotProcessed": []
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "string",
+                  "detail": "string",
+                  "errorCode": 0
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["License"],
+        "summary": "Unassign Multiple Assets From License",
+        "description": "Unassigns multiple assets to a license in account management.",
+        "operationId": "unassign_multiple_assets_from_license",
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Product ID. To unassign a license to an asset, first retrieve the available product IDs in your account:\n1. Authenticate and make a GET request to `https://accounts-api.trimblemaps.com/api/v1/summary`.\n2. Get the `productId` you want to unassign from an asset.\n3. Use that ID when unassigning a license.",
+              "title": "Productid"
+            },
+            "description": "Product ID. To unassign a license to an asset, first retrieve the available product IDs in your account:\n1. Authenticate and make a GET request to `https://accounts-api.trimblemaps.com/api/v1/summary`.\n2. Get the `productId` you want to unassign from an asset.\n3. Use that ID when unassigning a license."
+          },
+          {
+            "name": "addons",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/AddonOptions"
+              },
+              "description": "The list of addons associated with the product. This is a query parameter and should be passed in the URL in the format `?addons=addon1&addons=addon2`. (e.g., `?addons=TripManagement&addons=Weather`)",
+              "title": "Addons"
+            },
+            "description": "The list of addons associated with the product. This is a query parameter and should be passed in the URL in the format `?addons=addon1&addons=addon2`. (e.g., `?addons=TripManagement&addons=Weather`)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AssetAssignmentModel"
+                },
+                "description": "List of Assets for Assignment",
+                "title": "Assets"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "item1": true,
+                  "item2": 1
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "string",
+                  "detail": "string",
+                  "errorCode": 0
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/company": {
+      "get": {
+        "tags": ["Company"],
+        "summary": "Get Company",
+        "description": "Gets a fleet's information by its alias or externalAccountId",
+        "operationId": "get_company",
+        "parameters": [
+          {
+            "name": "alias",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "The alias assigned by Trimble MAPS at the time the fleet's account was created.",
+              "title": "Alias"
+            },
+            "description": "The alias assigned by Trimble MAPS at the time the fleet's account was created."
+          },
+          {
+            "name": "externalAccountId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "The externalAccountId assigned by Trimble MAPS at the time the fleet's account was created.",
+              "title": "Externalaccountid"
+            },
+            "description": "The externalAccountId assigned by Trimble MAPS at the time the fleet's account was created."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "accountId": 0,
+                  "name": "string",
+                  "alias": "string",
+                  "dotNumber": "string",
+                  "externalAccountId": "string",
+                  "companyType": "None",
+                  "companyInfo": {
+                    "name": "string",
+                    "title": "string",
+                    "email": "string",
+                    "phone": "string",
+                    "address": {
+                      "streetAddress": "string",
+                      "extendedAddress": "string",
+                      "streetNumber": 0,
+                      "streetName": "string",
+                      "city": "string",
+                      "county": "string",
+                      "state": {
+                        "name": "string",
+                        "abbreviation": "string"
+                      },
+                      "country": {
+                        "name": "string",
+                        "abbreviation": "string"
+                      },
+                      "postalCode": "string"
+                    }
+                  },
+                  "businessProducts": {
+                    "mobileProducts": [
+                      {
+                        "productAccountId": 0,
+                        "productId": 0,
+                        "productName": "string",
+                        "licenses": 100000,
+                        "active": true,
+                        "addons": ["Weather"],
+                        "expirationDate": "2024-07-03T20:18:58.026Z",
+                        "purchaseOrderNumber": "string"
+                      }
+                    ],
+                    "webProducts": [
+                      {
+                        "productId": 0,
+                        "productName": "string"
+                      }
+                    ]
+                  },
+                  "expirationDate": "2024-07-03T20:18:58.026Z",
+                  "testingAccount": true,
+                  "purchaseOrderHistory": [
+                    {
+                      "product": {
+                        "productId": 0,
+                        "productName": "string"
+                      },
+                      "purchaseOrders": [
+                        {
+                          "id": 0,
+                          "allocationType": 0,
+                          "productId": 0,
+                          "productName": "string",
+                          "purchaseCount": 0,
+                          "purchaseOrderNumber": "string",
+                          "purchaseDate": "2024-07-03T20:18:58.026Z"
+                        }
+                      ]
+                    }
+                  ],
+                  "found": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "type": "string",
+                  "title": "string",
+                  "status": 0,
+                  "detail": "string",
+                  "instance": "string",
+                  "additionalProp1": "string",
+                  "additionalProp2": "string",
+                  "additionalProp3": "string"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "type": "string",
+                  "title": "string",
+                  "status": 0,
+                  "detail": "string",
+                  "instance": "string",
+                  "additionalProp1": "string",
+                  "additionalProp2": "string",
+                  "additionalProp3": "string"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/company/externalid/{externalId}": {
+      "get": {
+        "tags": ["Company"],
+        "summary": "Get Company By Id",
+        "description": "Retrieve a company by external ID",
+        "operationId": "get_company_by_id",
+        "parameters": [
+          {
+            "name": "externalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "External Account Id",
+              "title": "Externalid"
+            },
+            "description": "External Account Id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "accountId": 0,
+                  "name": "string",
+                  "alias": "string",
+                  "dotNumber": "string",
+                  "externalAccountId": "string",
+                  "companyType": "None",
+                  "companyInfo": {
+                    "name": "string",
+                    "title": "string",
+                    "email": "string",
+                    "phone": "string",
+                    "address": {
+                      "streetAddress": "string",
+                      "extendedAddress": "string",
+                      "streetNumber": 0,
+                      "streetName": "string",
+                      "city": "string",
+                      "county": "string",
+                      "state": {
+                        "name": "string",
+                        "abbreviation": "string"
+                      },
+                      "country": {
+                        "name": "string",
+                        "abbreviation": "string"
+                      },
+                      "postalCode": "string"
+                    }
+                  },
+                  "businessProducts": {
+                    "mobileProducts": [
+                      {
+                        "productAccountId": 0,
+                        "productId": 0,
+                        "productName": "string",
+                        "licenses": 100000,
+                        "active": true,
+                        "addons": ["Weather"],
+                        "expirationDate": "2024-07-03T20:19:51.998Z",
+                        "purchaseOrderNumber": "string"
+                      }
+                    ],
+                    "webProducts": [
+                      {
+                        "productId": 0,
+                        "productName": "string"
+                      }
+                    ]
+                  },
+                  "expirationDate": "2024-07-03T20:19:51.998Z",
+                  "testingAccount": true,
+                  "purchaseOrderHistory": [
+                    {
+                      "product": {
+                        "productId": 0,
+                        "productName": "string"
+                      },
+                      "purchaseOrders": [
+                        {
+                          "id": 0,
+                          "allocationType": 0,
+                          "productId": 0,
+                          "productName": "string",
+                          "purchaseCount": 0,
+                          "purchaseOrderNumber": "string",
+                          "purchaseDate": "2024-07-03T20:19:51.998Z"
+                        }
+                      ]
+                    }
+                  ],
+                  "found": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {}
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/company-list": {
+      "get": {
+        "tags": ["Company"],
+        "summary": "Get Company List",
+        "description": "### Partner Only  \n  \nUsed by a Trimble MAPS partner to get a list of their accounts.",
+        "operationId": "get_company_list",
+        "parameters": [
+          {
+            "name": "UserStatus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/UserStatusModel",
+              "description": "(optional) Filter by the user's invited status"
+            },
+            "description": "(optional) Filter by the user's invited status"
+          },
+          {
+            "name": "ProductLastActiveStatus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ProductLastActiveStatusModel",
+              "description": "(optional) Filter by the user's associated product assignment last active status"
+            },
+            "description": "(optional) Filter by the user's associated product assignment last active status"
+          },
+          {
+            "name": "AssetIds",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "(optional) Filter by asset ids",
+              "title": "Assetids"
+            },
+            "description": "(optional) Filter by asset ids"
+          },
+          {
+            "name": "ProductId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "\n**Product IDs**:\n* 1 - CoPilot Truck with ActiveTraffic - North America (Annual)\n* 2 - MileOn\n* 3 - CoPilot Truck with ActiveTraffic - Europe (Annual)\n* 4 - CoPilot Truck EU with Traffic\n* 5 - CoPilot Truck\n* 6 - CoPilot Truck Professional with ActiveTraffic\n* 7 - CoPilot Mid-size Truck with ActiveTraffic\n* 8 - CoPilot Bus with ActiveTraffic - North America (Annual)\n",
+              "title": "Productid"
+            },
+            "description": "\n**Product IDs**:\n* 1 - CoPilot Truck with ActiveTraffic - North America (Annual)\n* 2 - MileOn\n* 3 - CoPilot Truck with ActiveTraffic - Europe (Annual)\n* 4 - CoPilot Truck EU with Traffic\n* 5 - CoPilot Truck\n* 6 - CoPilot Truck Professional with ActiveTraffic\n* 7 - CoPilot Mid-size Truck with ActiveTraffic\n* 8 - CoPilot Bus with ActiveTraffic - North America (Annual)\n"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "href": "string",
+                  "offset": 0,
+                  "limit": 0,
+                  "size": 0,
+                  "first": {
+                    "href": "string"
+                  },
+                  "next": {
+                    "href": "string"
+                  },
+                  "last": {
+                    "href": "string"
+                  },
+                  "data": [
+                    {
+                      "name": "string",
+                      "alias": "string"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          }
+        }
+      }
+    },
+    "/summary": {
+      "get": {
+        "tags": ["Company"],
+        "summary": "Returns information about the products assigned to your company's account. This API can be used to retrieve the productId associated with your products.",
+        "operationId": "GetAccountSummary",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSummary"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSummary"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reseller/reports/licenses": {
+      "get": {
+        "tags": ["Report"],
+        "summary": "Used by a Trimble Maps partner to get a report of all licenses and their usage across all of their accounts.",
+        "operationId": "GetConsumptionReportForPartnerByPartner",
+        "parameters": [
+          {
+            "name": "Offset",
+            "in": "query",
+            "schema": {
+              "maximum": 99999,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "Limit",
+            "in": "query",
+            "schema": {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "SortExpression",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SortDirection",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Query",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ProductId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountLicenseAllocationPagedCollection"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountLicenseAllocationPagedCollection"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountLicenseAllocationPagedCollection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reseller/reports/users": {
+      "get": {
+        "tags": ["Report"],
+        "summary": "Returns a report of license usage by user.",
+        "operationId": "GetUserAssignments",
+        "parameters": [
+          {
+            "name": "Offset",
+            "in": "query",
+            "schema": {
+              "maximum": 99999,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "Limit",
+            "in": "query",
+            "schema": {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "SortExpression",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SortDirection",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserLicenseAssignmentPagedCollection"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserLicenseAssignmentPagedCollection"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserLicenseAssignmentPagedCollection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reseller/reports/licensesummary": {
+      "get": {
+        "tags": ["Report"],
+        "summary": "Returns the partner license summary",
+        "operationId": "GetLicenseSummary",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerLicenseSummary"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerLicenseSummary"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerLicenseSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reseller/reports/licenses/csvfile": {
+      "get": {
+        "tags": ["Report"],
+        "summary": "Returns a PartnerLicenseReport.csv file containing a header and a list of all the accounts/licenses",
+        "operationId": "GetLicenseReportCSV",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "Bearer": {
+        "type": "apiKey",
+        "description": "Use the Bearer scheme format: \"Bearer {token}\" to enter the JWT token from the Authenticate endpoint. ",
+        "name": "Authorization",
+        "in": "header"
+      }
+    },
+    "schemas": {
+      "Link": {
+        "type": "object",
+        "properties": {
+          "href": {
+            "type": "string",
+            "nullable": true
+          },
+          "method": {
+            "type": "string",
+            "default": "GET",
+            "nullable": true
+          },
+          "routeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "routeValues": {
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProductAddonEnum": {
+        "enum": ["Weather", "ITS", "TripManagement", "HOS", "CoPilotAIAgent"],
+        "type": "string",
+        "format": ""
+      },
+      "ProductAddonDetail": {
+        "type": "object",
+        "properties": {
+          "addon": {
+            "$ref": "#/components/schemas/ProductAddonEnum"
+          },
+          "expirationDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DeviceVehicleStatusModel": {
+        "type": "object",
+        "properties": {
+          "vehicleId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "externalId": {
+            "type": "string",
+            "nullable": true
+          },
+          "vehicleDeviceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "vehicleName": {
+            "type": "string",
+            "nullable": true
+          },
+          "modifiedOn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProductAssetAssignment": {
+        "type": "object",
+        "properties": {
+          "assignmentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "applicationId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "assetId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "productId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "productAccountId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "addons": {
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductAddonEnum"
+            },
+            "nullable": true
+          },
+          "addonsWithExpiration": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductAddonDetail"
+            },
+            "nullable": true
+          },
+          "onboardEmailSent": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "onboardSMSSent": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "firstActivation": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastActivity": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "User": {
+        "required": ["externalId"],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "accountId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "externalId": {
+            "maxLength": 320,
+            "minLength": 1,
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 320,
+            "pattern": "^([\\w!#$%&'*+\\/=?^_`{|}~.-]+)@((\\[[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.)|(([\\w-]+\\.)+))([a-zA-Z]{2,24}|[0-9]{1,3})(\\]?)$",
+            "type": "string",
+            "nullable": true
+          },
+          "firstName": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "lastName": {
+            "maxLength": 100,
+            "type": "string",
+            "nullable": true
+          },
+          "phoneNumber": {
+            "maxLength": 20,
+            "pattern": "(^((\\+\\d{1,3}[\\s\\-\\.]?)|(\\d{1,3}[\\s\\-\\.]))?((\\(\\d{3}\\)[\\s\\-\\.]?)|(\\d{3})[\\s\\-\\.]?)(\\d{3}[\\s\\-\\.]?)(\\d{1,4})(\\s?((ext[:\\.]?)|x)(\\s?\\d+))?$)|(^\\d{11,15}$)|(^\\+\\d{14,15}$)",
+            "type": "string",
+            "nullable": true
+          },
+          "isDeleted": {
+            "type": "boolean"
+          },
+          "assignments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductAssetAssignment"
+            },
+            "nullable": true
+          },
+          "vehicles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviceVehicleStatusModel"
+            },
+            "nullable": true
+          },
+          "externalName": {
+            "maxLength": 320,
+            "type": "string",
+            "nullable": true
+          },
+          "linkedExternalId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LicenseHistory": {
+        "type": "object",
+        "properties": {
+          "productAccountId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "productId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "addons": {
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductAddonEnum"
+            },
+            "nullable": true
+          },
+          "activated": {
+            "type": "boolean"
+          },
+          "activationDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastConnected": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserApplicationRole": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "applicationId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "userLogin": {
+            "type": "string",
+            "nullable": true
+          },
+          "firstName": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastName": {
+            "type": "string",
+            "nullable": true
+          },
+          "roleName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "BusinessApplicationModel": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "applicationName": {
+            "type": "string",
+            "nullable": true
+          },
+          "applicationDisplayName": {
+            "type": "string",
+            "nullable": true
+          },
+          "users": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserApplicationRole"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MapUpdateFrequencyInfo": {
+        "type": "object",
+        "properties": {
+          "recurringUpdatesPerYear": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "updateTimeframe": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "AccountProducts": {
+        "type": "object",
+        "properties": {
+          "rowNum": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "accountId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "productAccountId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "alias": {
+            "type": "string",
+            "nullable": true
+          },
+          "accountName": {
+            "type": "string",
+            "nullable": true
+          },
+          "purchaseDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "expirationDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "active": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "numberOfLicenses": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "assignedLicenses": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "productId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "applicationId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "customerType": {
+            "type": "string",
+            "nullable": true
+          },
+          "mapUpdateFrequency": {
+            "$ref": "#/components/schemas/MapUpdateFrequencyInfo"
+          },
+          "addons": {
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductAddonEnum"
+            },
+            "nullable": true
+          },
+          "availableLicenses": {
+            "type": "integer",
+            "format": "int32",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CompanyType": {
+        "enum": [
+          "None",
+          "Other",
+          "PayingCustomer",
+          "Partner",
+          "Trial",
+          "InternalTest"
+        ],
+        "type": "string",
+        "format": ""
+      },
+      "IntegrationProperty": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "nullable": true
+          },
+          "propertyName": {
+            "type": "string",
+            "nullable": true
+          },
+          "protected": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ELDPartnerType": {
+        "type": "object",
+        "properties": {
+          "eldPartnerTypeId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "eldPartnerTypeDescription": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PartnerPurchaseOrderConfiguration": {
+        "type": "object",
+        "properties": {
+          "displayed": {
+            "type": "boolean"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Coord": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "format": "double"
+          },
+          "lon": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AccountSummary": {
+        "type": "object",
+        "properties": {
+          "companyName": {
+            "type": "string",
+            "nullable": true
+          },
+          "companyCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "companyType": {
+            "$ref": "#/components/schemas/CompanyType"
+          },
+          "externalAccountId": {
+            "type": "string",
+            "nullable": true
+          },
+          "partnerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "partnerId": {
+            "type": "string",
+            "nullable": true
+          },
+          "partnerEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "partnerPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "partnerPurchaseOrderConfiguration": {
+            "$ref": "#/components/schemas/PartnerPurchaseOrderConfiguration"
+          },
+          "eldPartnerType": {
+            "$ref": "#/components/schemas/ELDPartnerType"
+          },
+          "partnerIntegrationCredentials": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntegrationProperty"
+            },
+            "nullable": true
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountProducts"
+            },
+            "nullable": true
+          },
+          "webProducts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BusinessApplicationModel"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProductAllocation": {
+        "type": "object",
+        "properties": {
+          "productAccountId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "productId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "totalUsers": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalLicenses": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "assignedLicenses": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "activatedLicenses": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "addons": {
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductAddonEnum"
+            },
+            "nullable": true
+          },
+          "mapUpdateFrequency": {
+            "$ref": "#/components/schemas/MapUpdateFrequencyInfo"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "expirationDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserLicenseAssignment": {
+        "type": "object",
+        "properties": {
+          "externalId": {
+            "type": "string",
+            "nullable": true
+          },
+          "firstName": {
+            "type": "string",
+            "nullable": true
+          },
+          "lastName": {
+            "type": "string",
+            "nullable": true
+          },
+          "licenses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LicenseHistory"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProductLicenseSummary": {
+        "type": "object",
+        "properties": {
+          "productAccountId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "productId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "productName": {
+            "type": "string",
+            "nullable": true
+          },
+          "addons": {
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductAddonEnum"
+            },
+            "nullable": true
+          },
+          "totalAllocatedLicenses": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "totalAssignedLicenses": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "totalActivatedLicenses": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "mapUpdateFrequency": {
+            "$ref": "#/components/schemas/MapUpdateFrequencyInfo"
+          },
+          "expirationDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "AccountLicenseAllocation": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "alias": {
+            "type": "string",
+            "nullable": true
+          },
+          "accountName": {
+            "type": "string",
+            "nullable": true
+          },
+          "externalAccountId": {
+            "type": "string",
+            "nullable": true
+          },
+          "externalAccountName": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          },
+          "activationDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "expirationDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "accountType": {
+            "type": "string",
+            "nullable": true
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductAllocation"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "AccountSettingsModel": {
+        "properties": {
+          "automaticInvitation": {
+            "type": "boolean",
+            "title": "Automaticinvitation",
+            "description": "Send invitations automatically on product assignment or not."
+          },
+          "allowTripCreationByDriver": {
+            "type": "boolean",
+            "title": "Allowtripcreationbydriver",
+            "description": "Indicates whether driver can create trips or not."
+          },
+          "enableMapManagement": {
+            "type": "boolean",
+            "title": "Enablemapmanagement",
+            "description": "Enable round robin map management."
+          },
+          "shareDataAnonymously": {
+            "type": "boolean",
+            "title": "Sharedataanonymously",
+            "description": "Indicates whether a company can share data anonymously."
+          },
+          "shareTripData": {
+            "type": "boolean",
+            "title": "Sharetripdata",
+            "description": "Indicates whether a company can share trip data."
+          },
+          "allowSMS": {
+            "type": "boolean",
+            "title": "Allowsms",
+            "description": "Indicates whether a company is allowed to send SMS."
+          },
+          "isFleetOnlyVersion": {
+            "type": "boolean",
+            "title": "Isfleetonlyversion",
+            "description": "Indicates whether the account is FleetPortal version only."
+          },
+          "partnerIntegrationSync": {
+            "type": "boolean",
+            "title": "Partnerintegrationsync",
+            "description": "Indicates whether a company sync with integrated partner"
+          }
+        },
+        "type": "object",
+        "title": "AccountSettingsModel"
+      },
+      "AddonOptions": {
+        "type": "string",
+        "enum": ["Weather", "ITS", "TripManagement", "HOS"],
+        "title": "AddonOptions"
+      },
+      "AssetAssignmentModel": {
+        "properties": {
+          "externalId": {
+            "type": "string",
+            "title": "",
+            "description": "External ID for Asset"
+          }
+        },
+        "type": "object",
+        "required": ["externalId"],
+        "title": "AssetAssignmentModel"
+      },
+      "Body_authenticate_account_manager_authenticate_post": {
+        "properties": {
+          "apiKey": {
+            "type": "string",
+            "title": "Apikey",
+            "description": "API Key provided by Trimble MAPS"
+          },
+          "alias": {
+            "type": "string",
+            "title": "Alias",
+            "description": "Optional 6-12 character account alias used to authenticate a partner with a particular account"
+          }
+        },
+        "type": "object",
+        "required": ["apiKey"],
+        "title": "Body_authenticate_account_manager_authenticate_post"
+      },
+      "Body_create_asset_users_post": {
+        "properties": {
+          "externalId": {
+            "type": "string",
+            "maxLength": 320,
+            "title": "Externalid",
+            "description": "Username/Vehicle ID.  \n  \nThe ID can be a full email address such as user@companyname.com. Otherwise, it can only include the following characters: A-Za-z0-9-_=+*#! .,()`~?.  \n  \n**Note:** You cannot change this once it is created"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 320,
+            "title": "Email",
+            "description": "Email"
+          },
+          "firstName": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Firstname",
+            "description": "First Name"
+          },
+          "lastName": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Lastname",
+            "description": "Last Name"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "maxLength": 20,
+            "title": "Phonenumber",
+            "description": "Phone Number.  \n  \n**Format**: Country Code (if international), Area Code (with or without parentheses), Local Number, Extension (if applicable)"
+          }
+        },
+        "type": "object",
+        "required": ["externalId"],
+        "title": "Body_create_asset_users_post"
+      },
+      "Body_update_asset_users__externalId__put": {
+        "properties": {
+          "externalId": {
+            "type": "string",
+            "title": "ExternalId",
+            "description": "External ID"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 320,
+            "title": "Email",
+            "description": "Email"
+          },
+          "firstName": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Firstname",
+            "description": "First Name"
+          },
+          "lastName": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Lastname",
+            "description": "Last Name"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "maxLength": 20,
+            "title": "Phonenumber",
+            "description": "Phone Number"
+          }
+        },
+        "type": "object",
+        "required": ["externalId"],
+        "title": "Body_update_asset_users__externalId__put"
+      },
+      "ProductLastActiveStatusModel": {
+        "type": "string",
+        "enum": ["All", "Active", "NotActive"],
+        "title": "ProductLastActiveStatusModel"
+      },
+      "UserStatusModel": {
+        "type": "string",
+        "enum": ["All", "Invited", "Uninvited"],
+        "title": "UserStatusModel"
+      },
+      "AccountLicenseAllocationPagedCollection": {
+        "type": "object",
+        "properties": {
+          "href": {
+            "type": "string",
+            "nullable": true
+          },
+          "method": {
+            "type": "string",
+            "default": "GET",
+            "nullable": true
+          },
+          "routeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "routeValues": {
+            "nullable": true
+          },
+          "self": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountLicenseAllocation"
+            },
+            "nullable": true
+          },
+          "dateCollected": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unfilteredSize": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "first": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "next": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "last": {
+            "$ref": "#/components/schemas/Link"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UserLicenseAssignmentPagedCollection": {
+        "type": "object",
+        "properties": {
+          "href": {
+            "type": "string",
+            "nullable": true
+          },
+          "method": {
+            "type": "string",
+            "default": "GET",
+            "nullable": true
+          },
+          "routeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "routeValues": {
+            "nullable": true
+          },
+          "self": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserLicenseAssignment"
+            },
+            "nullable": true
+          },
+          "dateCollected": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unfilteredSize": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "first": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "next": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "last": {
+            "$ref": "#/components/schemas/Link"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PartnerLicenseSummary": {
+        "type": "object",
+        "properties": {
+          "totalAllocatedLicenses": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "totalAssignedLicenses": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "totalActivatedLicenses": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "productLicenseSummary": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductLicenseSummary"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": {}
+      }
+    }
+  }
+}

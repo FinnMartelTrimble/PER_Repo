@@ -1,0 +1,10 @@
+Vehicle Type,Value Type,Weight,Weight per Axle Group,Height,Width,Length
+Light Duty,Minimum,"1,500 lbs",800 lbs,5 ft 0 in,5 ft 0 in,8 ft 0 in
+,Default,"8,500 lbs","7,500 lbs",7 ft 0 in,8 ft 0 in,20 ft 0 in
+,Maximum,"10,000 lbs","9,000 lbs",12 ft 0 in,8 ft 0 in,26 ft 0 in
+Medium Duty,Minimum,"10,000 lbs",800 lbs,5 ft 0 in,5 ft 0 in,8 ft 0 in
+,Default,"26,000 lbs","19,000 lbs",13 ft 6 in,8 ft 0 in,26 ft 0 in
+,Maximum,"26,010 lbs","20,000 lbs",13 ft 6 in,8 ft 0 in,40 ft 0 in
+Heavy Duty,Minimum,"26,000 lbs",800 lbs,5 ft 0 in,5 ft 0 in,8 ft 0 in
+,Default,"80,000 lbs","34,000 lbs",13 ft 6 in,8 ft 0 in,48 ft 0 in
+,Maximum,"156,750 lbs","45,000 lbs",15 ft 0 in,8 ft 6 in,70 ft 0 in

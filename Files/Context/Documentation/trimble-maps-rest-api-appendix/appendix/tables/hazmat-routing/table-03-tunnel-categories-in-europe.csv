@@ -1,0 +1,26 @@
+Hazmat Routing Category,EU Harmful to Water,None,"EU Tunnel B, C, D, E","EU Tunnel C, D, E","EU Tunnel D, E",EU Tunnel E
+None,no change,no change,no change,no change,no change,no change
+Designated,no change,no change,no change,no change,no change,no change
+Prohibited,avoid,no change,no change,no change,no change,no change
+Restricted,no change,no change,no change,no change,no change,no change
+Harmful to Water Prohibited,avoid,no change,no change,no change,no change,no change
+Explosive Designated,no change,no change,no change,no change,no change,no change
+Inhalant Designated,no change,no change,no change,no change,no change,no change
+Explosive & Inhalant Designated,no change,no change,no change,no change,no change,no change
+Tunnel & Prohibited,no change,no change,avoid,avoid,avoid,avoid
+Tunnel & Restricted,no change,no change,no change,no change,no change,no change
+"Tunnel & Large Explosive, Inhalant, and Flammable Prohibited",no change,no change,avoid,avoid,avoid,no change
+Tunnel & Large Explosive and Inhalant Prohibited,no change,no change,avoid,avoid,no change,no change
+"Caustic, Explosive, Flammable & Radioactive Prohibited",no change,no change,no change,no change,no change,no change
+Explosive Restricted,no change,no change,no change,no change,no change,no change
+Tunnel & Very Large Explosive Prohibited,no change,no change,avoid,no change,no change,no change
+Explosive & Flammable Prohibited,no change,no change,no change,no change,no change,no change
+Radioactive Designated,no change,no change,no change,no change,no change,no change
+"Radioactive Prohibited, Explosive Restricted",no change,no change,no change,no change,no change,no change
+Radioactive Prohibited,no change,no change,no change,no change,no change,no change
+Escort Needed,no change,no change,no change,no change,no change,no change
+Explosive and Flammable & Harmful to Water Prohibited,avoid,no change,no change,no change,no change,no change
+"Explosives, Inhalant & Radioactive Designated",no change,no change,no change,no change,no change,no change
+Radioactive & Explosive Designated,no change,no change,no change,no change,no change,no change
+Radioactive & Explosive Prohibited,no change,no change,no change,no change,no change,no change
+Radioactive & Explosive Restricted,no change,no change,no change,no change,no change,no change

@@ -1,0 +1,252 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/hazmat-routing/",
+  "table_id": "table-03-tunnel-categories-in-europe",
+  "title": "Tunnel categories in Europe",
+  "heading_context": [
+    "Hazmat Routing",
+    "Tunnel categories in Europe"
+  ],
+  "caption": null,
+  "headers": [
+    "Hazmat Routing Category",
+    "EU Harmful to Water",
+    "None",
+    "EU Tunnel B, C, D, E",
+    "EU Tunnel C, D, E",
+    "EU Tunnel D, E",
+    "EU Tunnel E"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "Hazmat Routing Category": "None",
+      "EU Harmful to Water": "no change",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "no change",
+      "EU Tunnel C, D, E": "no change",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Designated",
+      "EU Harmful to Water": "no change",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "no change",
+      "EU Tunnel C, D, E": "no change",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Prohibited",
+      "EU Harmful to Water": "avoid",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "no change",
+      "EU Tunnel C, D, E": "no change",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Restricted",
+      "EU Harmful to Water": "no change",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "no change",
+      "EU Tunnel C, D, E": "no change",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Harmful to Water Prohibited",
+      "EU Harmful to Water": "avoid",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "no change",
+      "EU Tunnel C, D, E": "no change",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Explosive Designated",
+      "EU Harmful to Water": "no change",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "no change",
+      "EU Tunnel C, D, E": "no change",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Inhalant Designated",
+      "EU Harmful to Water": "no change",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "no change",
+      "EU Tunnel C, D, E": "no change",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Explosive & Inhalant Designated",
+      "EU Harmful to Water": "no change",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "no change",
+      "EU Tunnel C, D, E": "no change",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Tunnel & Prohibited",
+      "EU Harmful to Water": "no change",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "avoid",
+      "EU Tunnel C, D, E": "avoid",
+      "EU Tunnel D, E": "avoid",
+      "EU Tunnel E": "avoid"
+    },
+    {
+      "Hazmat Routing Category": "Tunnel & Restricted",
+      "EU Harmful to Water": "no change",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "no change",
+      "EU Tunnel C, D, E": "no change",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Tunnel & Large Explosive, Inhalant, and Flammable Prohibited",
+      "EU Harmful to Water": "no change",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "avoid",
+      "EU Tunnel C, D, E": "avoid",
+      "EU Tunnel D, E": "avoid",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Tunnel & Large Explosive and Inhalant Prohibited",
+      "EU Harmful to Water": "no change",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "avoid",
+      "EU Tunnel C, D, E": "avoid",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Caustic, Explosive, Flammable & Radioactive Prohibited",
+      "EU Harmful to Water": "no change",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "no change",
+      "EU Tunnel C, D, E": "no change",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Explosive Restricted",
+      "EU Harmful to Water": "no change",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "no change",
+      "EU Tunnel C, D, E": "no change",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Tunnel & Very Large Explosive Prohibited",
+      "EU Harmful to Water": "no change",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "avoid",
+      "EU Tunnel C, D, E": "no change",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Explosive & Flammable Prohibited",
+      "EU Harmful to Water": "no change",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "no change",
+      "EU Tunnel C, D, E": "no change",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Radioactive Designated",
+      "EU Harmful to Water": "no change",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "no change",
+      "EU Tunnel C, D, E": "no change",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Radioactive Prohibited, Explosive Restricted",
+      "EU Harmful to Water": "no change",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "no change",
+      "EU Tunnel C, D, E": "no change",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Radioactive Prohibited",
+      "EU Harmful to Water": "no change",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "no change",
+      "EU Tunnel C, D, E": "no change",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Escort Needed",
+      "EU Harmful to Water": "no change",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "no change",
+      "EU Tunnel C, D, E": "no change",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Explosive and Flammable & Harmful to Water Prohibited",
+      "EU Harmful to Water": "avoid",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "no change",
+      "EU Tunnel C, D, E": "no change",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Explosives, Inhalant & Radioactive Designated",
+      "EU Harmful to Water": "no change",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "no change",
+      "EU Tunnel C, D, E": "no change",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Radioactive & Explosive Designated",
+      "EU Harmful to Water": "no change",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "no change",
+      "EU Tunnel C, D, E": "no change",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Radioactive & Explosive Prohibited",
+      "EU Harmful to Water": "no change",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "no change",
+      "EU Tunnel C, D, E": "no change",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    },
+    {
+      "Hazmat Routing Category": "Radioactive & Explosive Restricted",
+      "EU Harmful to Water": "no change",
+      "None": "no change",
+      "EU Tunnel B, C, D, E": "no change",
+      "EU Tunnel C, D, E": "no change",
+      "EU Tunnel D, E": "no change",
+      "EU Tunnel E": "no change"
+    }
+  ],
+  "notes": [
+    "In addition to the HazMatType or HazMatTypes parameters, ADR hazmat tunnel restriction codes can be set for routing in Europe with the tunnelCategory or tunnelCategories parameters."
+  ],
+  "extracted_at": "2026-11-03T23:38:39.942Z"
+}

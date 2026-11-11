@@ -1,0 +1,4769 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Fleet API",
+    "version": "0.1.0",
+    "description": "A RESTful API that provides endpoints to update most of Account Manager's Fleet Settings. It can be used to automate tasks including:\n\n1. Entering vehicles and drivers into Account Manager.\n2. Creating vehicle and driver groups.\n3. Creating configuration profiles.\n4. Assigning avoid/favor sets and map sets\n5. Assigning defaults for sets\n\n## Test the API\n\nWith your API key, you can make calls to the Fleet API directly from the endpoints detailed on this site:\n\n1. Pass your API key to the **Authenticate** endpoint to retrieve a JSON Web Token (JWT).\n2. Copy that token, and select the **Authentication** tab.\n3. In the **api-token** field, enter the token in the format **bearer {token}**.\n4. Select **Set**. This sets the Authentication header for all subsequent API calls made from this site.\n5. Enter the required parameters for each endpoint, which are marked with an asterisk.\n6. Click **Try** to see the response."
+  },
+  "servers": [
+    {
+      "url": "https://fleets.trimblemaps.com/api/assets/v1/"
+    },
+    {
+      "url": "https://fleets.az.trimblemaps.com/api/assets/v1/"
+    }
+  ],
+  "security": [
+    {
+      "Bearer": []
+    }
+  ],
+  "paths": {
+    "/accounts/authenticate": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Authenticate Fleet Account",
+        "description": "Authenticates a user with the provided API key and returns a JSON Web Token (JWT). Include this JWT in the **Request Headers > Authorization** parameter of subsequent API calls in the format **bearer {token}**.\n\nThe `accountId` parameter is optional and only required for Trimble Maps partners authenticating on behalf of their customers. Omit it when authenticating for your own fleet.",
+        "operationId": "authenticate_fleet_account_accounts_authenticate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_authenticate_fleet_account_accounts_authenticate_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "token": "token_generated_here",
+                  "expires": "date"
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "example": { "message": "Invalid API key", "errorCode": -2400 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/vehicles": {
+      "post": {
+        "tags": ["Vehicles"],
+        "summary": "Create Vehicle",
+        "description": "This endpoint creates a list of vehicles in the fleet configuration",
+        "operationId": "create_vehicle_vehicles_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/VehicleModel" },
+                "description": "List of Vehicle IDs",
+                "title": "Vehicles"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "data": [
+                    {
+                      "id": 0,
+                      "name": "string",
+                      "vehicleId": "string",
+                      "modifiedOn": "date"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "data": [],
+                    "error": {
+                      "message": "The request finished without adding duplicate vehicle ids",
+                      "detail": "string",
+                      "errorCode": -3200
+                    }
+                  },
+                  {
+                    "data": [],
+                    "error": {
+                      "message": "Number of items in request should not be more than 50",
+                      "detail": "string",
+                      "errorCode": -3300
+                    }
+                  },
+                  {
+                    "data": [],
+                    "error": {
+                      "message": "Failed to add vehicle(s)",
+                      "detail": "string",
+                      "errorCode": -3902
+                    }
+                  },
+                  {
+                    "message": "Validation Failed",
+                    "errors": [
+                      { "errorMessage": "Invalid format for VehicleId." }
+                    ]
+                  }
+                ]
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      },
+      "get": {
+        "tags": ["Vehicles"],
+        "summary": "Get All Vehicles",
+        "description": "This endpoint retrieves all vehicles from the fleet configuration with optional pagination with default limit and offset values defined below.",
+        "operationId": "get__all_vehicles_vehicles_get",
+        "parameters": [
+          {
+            "name": "offSet",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "The number of items to skip before starting to collect the result set.  \n  \n **Example:** `offSet=10`",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "The number of items to skip before starting to collect the result set.  \n  \n **Example:** `offSet=10`"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "The number of items to return.  \n  \n **Example:** `limit=10`",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "The number of items to return.  \n  \n **Example:** `limit=10`"
+          },
+          {
+            "name": "sortExpression",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Sort the result set by a specific field.  \n  \n **Example:** `sortExpression=vehicleId`",
+              "title": "Sortexpression"
+            },
+            "description": "Sort the result set by a specific field.  \n  \n **Example:** `sortExpression=vehicleId`"
+          },
+          {
+            "name": "sortDirection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Sort the result set in ascending or descending order.  \n  \n **Example:** `sortDirection=asc`",
+              "title": "Sortdirection"
+            },
+            "description": "Sort the result set in ascending or descending order.  \n  \n **Example:** `sortDirection=asc`"
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Search for a specific vehicle group.  \n  \n **Example:** `query=vehicleName`",
+              "title": "Query"
+            },
+            "description": "Search for a specific vehicle group.  \n  \n **Example:** `query=vehicleName`"
+          },
+          {
+            "name": "vehicleGroupStatus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "Filter the result set by vehicle group status. Value must be 0 - default, 1 - vehicles with groups, or 2 - vehicles with no groups \n  \n **Example:** `vehicleGroupStatus=1`",
+              "title": "Vehiclegroupstatus"
+            },
+            "description": "Filter the result set by vehicle group status. Value must be 0 - default, 1 - vehicles with groups, or 2 - vehicles with no groups \n  \n **Example:** `vehicleGroupStatus=1`"
+          },
+          {
+            "name": "vehicleGroupName",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Filter the result set by vehicle group name.  \n  \n **Example:** `vehicleGroupName=groupName`",
+              "title": "Vehiclegroupname"
+            },
+            "description": "Filter the result set by vehicle group name.  \n  \n **Example:** `vehicleGroupName=groupName`"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "href": "string",
+                  "method": "GET",
+                  "routeName": "string",
+                  "routeValues": "string",
+                  "self": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  },
+                  "data": [
+                    {
+                      "id": 0,
+                      "name": "string",
+                      "vehicleId": "string",
+                      "modifiedOn": "2024-09-08T06:30:58.384Z",
+                      "vehicleGroups": [
+                        {
+                          "id": 0,
+                          "name": "string",
+                          "numberOfVehicles": 0,
+                          "numberOfRoutingProfiles": 0,
+                          "numberOfMapSets": 0,
+                          "numberOfPlaceSets": 0,
+                          "numberOfRouteModifiers": 0,
+                          "oorEmailIsEnabled": true,
+                          "oorEmail": "string",
+                          "modifiedOn": "2024-09-08T06:30:58.384Z",
+                          "hasConfigurationSettings": true,
+                          "hasSpeedCoachingProfile": true,
+                          "criticalMapUpdateVersion": 0
+                        }
+                      ],
+                      "accountId": 0,
+                      "assets": [
+                        {
+                          "vehicleId": 0,
+                          "deviceId": "string",
+                          "isActive": true,
+                          "modifiedOn": "2024-09-08T06:30:58.384Z"
+                        }
+                      ]
+                    }
+                  ],
+                  "dateCollected": "2024-09-08T06:30:58.384Z",
+                  "offset": 0,
+                  "limit": 0,
+                  "size": 0,
+                  "unfilteredSize": 0,
+                  "first": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  },
+                  "previous": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  },
+                  "next": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  },
+                  "last": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Customer integration type does not allow this operation.",
+                  "detail": "",
+                  "errorCode": -9948
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Vehicles"],
+        "summary": "Update Vehicle",
+        "description": "This endpoint updates a list of vehicles when given their `vehicleIds`.",
+        "operationId": "update_vehicle_vehicles_put",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/VehicleModel" },
+                "description": "List of Vehicles that need to be updated",
+                "title": "Vehicles"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "data": [
+                    {
+                      "id": 0,
+                      "name": "string",
+                      "vehicleId": "string",
+                      "modifiedOn": "string"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "data": [],
+                    "error": {
+                      "message": "The request finished without updating non-existent vehicles",
+                      "detail": "string",
+                      "errorCode": -3500
+                    }
+                  },
+                  {
+                    "data": [],
+                    "error": {
+                      "message": "Number of items in request should not be more than <int>",
+                      "detail": "string",
+                      "errorCode": -3300
+                    }
+                  },
+                  {
+                    "message": "Validation Failed",
+                    "errors": [
+                      { "errorMessage": "Invalid format for VehicleId." }
+                    ]
+                  }
+                ]
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Vehicles"],
+        "summary": "Delete Vehicle",
+        "description": "This endpoint deletes the vehicle from the fleet configuration.",
+        "operationId": "delete_vehicle_vehicles_delete",
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 320,
+              "description": "Vehicle ID",
+              "title": "Vehicleid"
+            },
+            "description": "Vehicle ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully deleted vehicle with Id: string",
+                  "data": true
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "data": false,
+                    "errors": [
+                      {
+                        "message": "Vehicle not found with this id",
+                        "errorCode": -3600
+                      }
+                    ]
+                  },
+                  {
+                    "message": "Validation Failed",
+                    "errors": [
+                      { "errorMessage": "Invalid format for VehicleId." }
+                    ]
+                  },
+                  {
+                    "data": [],
+                    "error": {
+                      "message": "Failed to delete vehicle",
+                      "detail": "string",
+                      "errorCode": -3901
+                    }
+                  }
+                ]
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/vehicles/{vehicleId}": {
+      "get": {
+        "tags": ["Vehicles"],
+        "summary": "Get Vehicle",
+        "description": "This endpoint retrieves the vehicle information when given the `vehicleId`. Also `vehicleId` will not return a list of all vehicles.",
+        "operationId": "get_vehicle_vehicles__vehicleId__get",
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "description": "Vehicle ID",
+              "title": "Vehicleid"
+            },
+            "description": "Vehicle ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "vehicleId": "string",
+                  "deviceStatus": "string",
+                  "lastConnected": "string",
+                  "id": 0,
+                  "name": "string",
+                  "dataVersion": "string",
+                  "appVersion": "string",
+                  "modifiedOn": "date",
+                  "assets": [
+                    {
+                      "vehicleId": 0,
+                      "deviceId": "string",
+                      "isActive": true,
+                      "modifiedOn": "2024-09-08T06:30:58.384Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": [
+                  { "message": "vehicle not found with id string" },
+                  { "message": "vehicle cannot be null or empty" },
+                  {
+                    "message": "Validation Failed",
+                    "errors": [
+                      { "errorMessage": "Invalid format for VehicleId." }
+                    ]
+                  }
+                ]
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/vehiclegroups": {
+      "post": {
+        "tags": ["Vehicle Groups"],
+        "summary": "Create Vehicle Groups",
+        "description": "Creates a list of vehicle groups in the fleet configuration.",
+        "operationId": "create_vehicle_group_vehiclegroups_post",
+        "parameters": [
+          {
+            "name": "assignDefaultRoutingProfiles",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Assign default configuration profile to all vehicle groups created in the request.  \n  \n **Example:** `assignDefaultRoutingProfiles=true`",
+              "default": false,
+              "title": "Assigndefaultroutingprofiles"
+            },
+            "description": "Assign default configuration profile to all vehicle groups created in the request.  \n  \n **Example:** `assignDefaultRoutingProfiles=true`"
+          },
+          {
+            "name": "assignDefaultConfigProfiles",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Assign default configuration profile to all vehicle groups created in the request.  \n  \n **Example:** `assignDefaultConfigProfiles=true`",
+              "default": false,
+              "title": "Assigndefaultconfigprofiles"
+            },
+            "description": "Assign default configuration profile to all vehicle groups created in the request.  \n  \n **Example:** `assignDefaultConfigProfiles=true`"
+          },
+          {
+            "name": "assignDefaultMapsets",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Assign default map set to all vehicle groups created in the request.  \n  \n **Example:** `assignDefaultMapsets=true`",
+              "default": false,
+              "title": "Assigndefaultmapsets"
+            },
+            "description": "Assign default map set to all vehicle groups created in the request.  \n  \n **Example:** `assignDefaultMapsets=true`"
+          },
+          {
+            "name": "assignDefaultRouteModifiers",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Assign default route modifiers to all vehicle groups created in the request.  \n  \n **Example:** `assignDefaultRouteModifiers=true`",
+              "default": false,
+              "title": "Assigndefaultroutemodifiers"
+            },
+            "description": "Assign default route modifiers to all vehicle groups created in the request.  \n  \n **Example:** `assignDefaultRouteModifiers=true`"
+          },
+          {
+            "name": "assignDefaultCustomPlaces",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Assign default custom places to all vehicle groups created in the request.  \n  \n **Example:** `assignDefaultCustomPlaces=true`",
+              "default": false,
+              "title": "Assigndefaultcustomplaces"
+            },
+            "description": "Assign default custom places to all vehicle groups created in the request.  \n  \n **Example:** `assignDefaultCustomPlaces=true`"
+          },
+          {
+            "name": "assignDefaultSpeedCoachingProfiles",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Assign default speed coaching profile to all vehicle groups created in the request.  \n  \n **Example:** `assignDefaultSpeedCoachingProfiles=true`",
+              "default": false,
+              "title": "Assigndefaultspeedcoachingprofiles"
+            },
+            "description": "Assign default speed coaching profile to all vehicle groups created in the request.  \n  \n **Example:** `assignDefaultSpeedCoachingProfiles=true`"
+          },
+          {
+            "name": "assignAllDefaults",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Assign all defaults to all vehicle groups created in the request.  \n  \n **Example:** `assignAllDefaults=true`",
+              "default": false,
+              "title": "Assignalldefaults"
+            },
+            "description": "Assign all defaults to all vehicle groups created in the request.  \n  \n **Example:** `assignAllDefaults=true`"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/VehicleGroupModel" },
+                "title": "Vehiclegroupnames"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully added all vehicle groups to the account.",
+                  "data": [
+                    {
+                      "vehicleGroupId": 0,
+                      "vehicleGroupName": "string",
+                      "modifiedOn": "date"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "message": "The following vehicle groups failed to insert due to key duplication: { Name = string, Id = 0 }",
+                    "data": [],
+                    "error": {
+                      "message": "The vehicle group name is already in use in this account",
+                      "detail": "Vehicle group insertion failed due to key duplication",
+                      "errorItems": [
+                        {
+                          "vehicleGroupId": 0,
+                          "vehicleGroupName": "string",
+                          "modifiedOn": "date"
+                        }
+                      ],
+                      "errorCode": -9003
+                    }
+                  },
+                  {
+                    "message": "Accounts are limited to <int> distinct vehicle groups at a time",
+                    "errorCode": -9005
+                  }
+                ]
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      },
+      "get": {
+        "tags": ["Vehicle Groups"],
+        "summary": "Get All Vehicle Groups",
+        "description": "This endpoint retrieves all vehicle groups from the fleet configuration with optional pagination with default limit and offset values defined below.",
+        "operationId": "get__all_vehicle_groups_vehiclegroups_get",
+        "parameters": [
+          {
+            "name": "offSet",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "The number of items to skip before starting to collect the result set.  \n  \n **Example:** `offSet=10`",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "The number of items to skip before starting to collect the result set.  \n  \n **Example:** `offSet=10`"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "The number of items to return.  \n  \n **Example:** `limit=10`",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "The number of items to return.  \n  \n **Example:** `limit=10`"
+          },
+          {
+            "name": "sortExpression",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Sort the result set by a specific field.  \n  \n **Example:** `sortExpression=vehicleGroupName`",
+              "title": "Sortexpression"
+            },
+            "description": "Sort the result set by a specific field.  \n  \n **Example:** `sortExpression=vehicleGroupName`"
+          },
+          {
+            "name": "sortDirection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Sort the result set in ascending or descending order.  \n  \n **Example:** `sortDirection=asc` or `sortDirection=desc`",
+              "title": "Sortdirection"
+            },
+            "description": "Sort the result set in ascending or descending order.  \n  \n **Example:** `sortDirection=asc` or `sortDirection=desc`"
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Search for a specific vehicle group.  \n  \n **Example:** `query=vehicleGroupName`",
+              "title": "Query"
+            },
+            "description": "Search for a specific vehicle group.  \n  \n **Example:** `query=vehicleGroupName`"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "href": "string",
+                  "method": "GET",
+                  "routeName": "string",
+                  "routeValues": "string",
+                  "self": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  },
+                  "data": [
+                    {
+                      "id": 0,
+                      "name": "string",
+                      "numberOfVehicles": 0,
+                      "numberOfRoutingProfiles": 0,
+                      "numberOfMapSets": 0,
+                      "numberOfPlaceSets": 0,
+                      "numberOfRouteModifiers": 0,
+                      "oorEmailIsEnabled": true,
+                      "oorEmail": "string",
+                      "modifiedOn": "2024-09-08T04:47:38.827Z",
+                      "hasConfigurationSettings": true,
+                      "hasSpeedCoachingProfile": true,
+                      "criticalMapUpdateVersion": 0
+                    }
+                  ],
+                  "dateCollected": "2024-09-08T04:47:38.827Z",
+                  "offset": 0,
+                  "limit": 0,
+                  "size": 0,
+                  "unfilteredSize": 0,
+                  "first": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  },
+                  "previous": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  },
+                  "next": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  },
+                  "last": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" }
+        }
+      }
+    },
+    "/vehiclegroups/{vehicleGroupId}": {
+      "get": {
+        "tags": ["Vehicle Groups"],
+        "summary": "Get Vehicle Group",
+        "description": "This endpoint retrieves the vehicle group from the fleet configuration using the `vehicleGroupId` that was generated in `vehicle`. Also `vehicleGroupId` will not return a list of all vehicle groups.",
+        "operationId": "get_vehicle_group_vehiclegroups__vehicleGroupId__get",
+        "parameters": [
+          {
+            "name": "vehicleGroupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Vehicle Group ID",
+              "title": "Vehiclegroupid"
+            },
+            "description": "Vehicle Group ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "vehicleGroupId": 0,
+                  "vehicleGroupName": "string",
+                  "modifiedOn": "date"
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "There is no vehicle group that matches the search parameters in this account",
+                  "errorCode": -9004
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      },
+      "put": {
+        "tags": ["Vehicle Groups"],
+        "summary": "Update Vehicle Group",
+        "description": "This endpoint updates the vehicle group in the fleet configuration.",
+        "operationId": "update_vehicle_group_vehiclegroups__vehicleGroupId__put",
+        "parameters": [
+          {
+            "name": "vehicleGroupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Vehicle Group ID",
+              "title": "Vehiclegroupid"
+            },
+            "description": "Vehicle Group ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [{ "$ref": "#/components/schemas/VehicleGroupModel" }],
+                "description": "Vehicle Group to be Updated. Note: '|' is a restricted character.",
+                "title": "Vehiclegroup"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully updated vehicle group",
+                  "data": true
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "The vehicle group name is already in use in this account",
+                  "errorCode": -9003
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "There is no vehicle group that matches the search parameters in this account",
+                  "errorCode": -9004
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Vehicle Groups"],
+        "summary": "Delete Vehicle Group",
+        "description": "This endpoint removes the vehicle group from the fleet configuration.",
+        "operationId": "delete_vehicle_group_vehiclegroups__vehicleGroupId__delete",
+        "parameters": [
+          {
+            "name": "vehicleGroupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Vehicle Group ID",
+              "title": "Vehiclegroupid"
+            },
+            "description": "Vehicle Group ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully deleted vehicle group",
+                  "data": true
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "There is no vehicle group that matches the search parameters in this account",
+                  "errorCode": -9004
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/drivers": {
+      "post": {
+        "tags": ["Drivers"],
+        "summary": "Create Driver",
+        "description": "This endpoint creates a driver in the fleet configuration",
+        "operationId": "create_driver_drivers_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/DriverModel" },
+                "description": "List of Drivers to be Created",
+                "title": "Drivers"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "data": [
+                    {
+                      "id": 0,
+                      "name": "string",
+                      "driverId": "string",
+                      "modifiedOn": "date"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "data": [],
+                    "error": {
+                      "message": "The request finished without adding duplicate driver ids",
+                      "detail": "string",
+                      "errorCode": -1200
+                    }
+                  },
+                  {
+                    "data": [],
+                    "error": {
+                      "message": "Number of items in request should not be more than <int>",
+                      "detail": "string",
+                      "errorCode": -1300
+                    }
+                  },
+                  {
+                    "data": [],
+                    "error": {
+                      "message": "Failed to add driver(s)",
+                      "detail": "string",
+                      "errorCode": -1902
+                    }
+                  },
+                  {
+                    "message": "Validation Failed",
+                    "errors": [
+                      { "errorMessage": "Invalid format for DriverId." }
+                    ]
+                  }
+                ]
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      },
+      "get": {
+        "tags": ["Drivers"],
+        "summary": "Get  All Drivers",
+        "description": "This endpoint retrieves all drivers from the fleet configuration with optional pagination with default limit and offset values defined below.",
+        "operationId": "get__all_drivers_drivers_get",
+        "parameters": [
+          {
+            "name": "offSet",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "The number of items to skip before starting to collect the result set.  \n  \n **Example:** `offSet=10`",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "The number of items to skip before starting to collect the result set.  \n  \n **Example:** `offSet=10`"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "The number of items to return.  \n  \n **Example:** `limit=10`",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "The number of items to return.  \n  \n **Example:** `limit=10`"
+          },
+          {
+            "name": "sortExpression",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Sort the result set by a specific field.  \n  \n **Example:** `sortExpression=driverId`",
+              "title": "Sortexpression"
+            },
+            "description": "Sort the result set by a specific field.  \n  \n **Example:** `sortExpression=driverId`"
+          },
+          {
+            "name": "sortDirection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Sort the result set in ascending or descending order.  \n  \n **Example:** `sortDirection=asc` or `sortDirection=desc`",
+              "title": "Sortdirection"
+            },
+            "description": "Sort the result set in ascending or descending order.  \n  \n **Example:** `sortDirection=asc` or `sortDirection=desc`"
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Search for a specific driver.  \n  \n **Example:** `query=driverName`",
+              "title": "Query"
+            },
+            "description": "Search for a specific driver.  \n  \n **Example:** `query=driverName`"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "href": "string",
+                  "method": "GET",
+                  "routeName": "string",
+                  "routeValues": "string",
+                  "self": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  },
+                  "data": [
+                    {
+                      "id": 0,
+                      "name": "string",
+                      "driverId": "string",
+                      "driverStatus": 1,
+                      "modifiedOn": "2024-09-08T06:23:59.951Z",
+                      "accountId": 0,
+                      "driverGroups": [
+                        {
+                          "id": 0,
+                          "name": "string",
+                          "numberOfDrivers": 0,
+                          "modifiedOn": "2024-09-08T06:23:59.951Z"
+                        }
+                      ]
+                    }
+                  ],
+                  "dateCollected": "2024-09-08T06:23:59.951Z",
+                  "offset": 0,
+                  "limit": 0,
+                  "size": 0,
+                  "unfilteredSize": 0,
+                  "first": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  },
+                  "previous": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  },
+                  "next": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  },
+                  "last": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "API Key does not support this action.",
+                  "detail": "",
+                  "errorCode": -2200
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Drivers"],
+        "summary": "Update Driver",
+        "description": "This endpoint updates the driver's name in the fleet configuration'",
+        "operationId": "update_driver_drivers_put",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/DriverModel" },
+                "description": "List of Drivers to be Created",
+                "title": "Drivers"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "data": [
+                    {
+                      "id": 0,
+                      "name": "string",
+                      "driverId": "string",
+                      "modifiedOn": "date"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "data": [],
+                    "error": {
+                      "message": "The request finished without updating non-existent drivers",
+                      "detail": "string",
+                      "errorCode": -1500
+                    }
+                  },
+                  {
+                    "data": [],
+                    "error": {
+                      "message": "Number of items in request should not be more than <int>",
+                      "detail": "string",
+                      "errorCode": -1300
+                    }
+                  },
+                  {
+                    "message": "Validation Failed",
+                    "errors": [
+                      { "errorMessage": "Invalid format for DriverId." }
+                    ]
+                  }
+                ]
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Drivers"],
+        "summary": "Delete Driver",
+        "description": "This endpoint removes driver from the fleet configuration",
+        "operationId": "delete_driver_drivers_delete",
+        "parameters": [
+          {
+            "name": "driverId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 250,
+              "description": "Driver ID",
+              "title": "Driverid"
+            },
+            "description": "Driver ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": { "schema": {}, "example": { "data": true } }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "data": false,
+                    "errors": [
+                      {
+                        "message": "Driver not found with this id",
+                        "errorCode": -1600
+                      }
+                    ]
+                  },
+                  {
+                    "data": [],
+                    "error": {
+                      "message": "Failed to delete driver(s)",
+                      "detail": "string",
+                      "errorCode": -1901
+                    }
+                  },
+                  {
+                    "message": "Validation Failed",
+                    "errors": [
+                      { "errorMessage": "Invalid format for DriverId." }
+                    ]
+                  }
+                ]
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/drivers/{driverId}": {
+      "get": {
+        "tags": ["Drivers"],
+        "summary": "Get Driver",
+        "description": "This endpoint retrieves the specified driver in the fleet configuration. Also `driverId` will not return a list of all drivers.",
+        "operationId": "get_driver_drivers__driverId__get",
+        "parameters": [
+          {
+            "name": "driverId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 250,
+              "description": "Driver ID",
+              "title": "Driverid"
+            },
+            "description": "Driver ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "id": 0,
+                  "name": "string",
+                  "driverId": "string",
+                  "modifiedOn": "date"
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Driver not found with this id",
+                  "errorCode": -1600
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/driver/assign-groups": {
+      "post": {
+        "tags": ["Drivers"],
+        "summary": "Create Driver And Assign To Driver Groups",
+        "description": "This endpoint creates a driver and assigns it to a list of existing driver groups in a single call. Note: This endpoint only supports a single driver in the payload.",
+        "operationId": "create_driver_and_assign_to_driver_groups_driver_assign_groups_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/DriverWithDriverGroupsModel" }
+                ],
+                "description": "Driver to be created with driver groups",
+                "title": "Driver"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Driver created and assigned to the following drivergroups.",
+                  "data": {
+                    "id": 0,
+                    "driverId": "string",
+                    "driverName": "string",
+                    "assignedDriverGroups": [0, 1, 2]
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "The request finished without adding duplicate driver ids.",
+                  "errorCode": -1200
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/driverGroups": {
+      "post": {
+        "tags": ["Driver Groups"],
+        "summary": "Create Driver Group",
+        "description": "This endpoint creates a driver group in the fleet configuration.",
+        "operationId": "create_driver_group_driverGroups_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/DriverGroupModel" },
+                "description": "List of Driver Groups to be created",
+                "title": "Drivergroupnames"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully added all driver groups to the account.",
+                  "data": [
+                    {
+                      "driverGroupId": 0,
+                      "driverGroupName": "string",
+                      "modifiedOn": "date"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "The following driver groups failed to insert due to key duplication: string",
+                  "data": [],
+                  "error": {
+                    "message": "The driver group name is already in use in this account",
+                    "detail": "Driver group insertion failed due to key duplication",
+                    "errorItems": [
+                      { "driverGroupId": 0, "driverGroupName": "string" }
+                    ],
+                    "errorCode": -9103
+                  }
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      },
+      "get": {
+        "tags": ["Driver Groups"],
+        "summary": "Get  All Driver Groups",
+        "description": "This endpoint retrieves all driver groups from the fleet configuration with optional pagination with default limit and offset values defined below.",
+        "operationId": "get__all_driver_groups_driverGroups_get",
+        "parameters": [
+          {
+            "name": "offSet",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "The number of items to skip before starting to collect the result set.  \n  \n **Example:** `offSet=10`",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "The number of items to skip before starting to collect the result set.  \n  \n **Example:** `offSet=10`"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "The number of items to return.  \n  \n **Example:** `limit=10`",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "The number of items to return.  \n  \n **Example:** `limit=10`"
+          },
+          {
+            "name": "sortExpression",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Sort the result set by a specific field.  \n  \n **Example:** `sortExpression=driverGroupName`",
+              "title": "Sortexpression"
+            },
+            "description": "Sort the result set by a specific field.  \n  \n **Example:** `sortExpression=driverGroupName`"
+          },
+          {
+            "name": "sortDirection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Sort the result set in ascending or descending order.  \n  \n **Example:** `sortDirection=asc` or `sortDirection=desc`",
+              "title": "Sortdirection"
+            },
+            "description": "Sort the result set in ascending or descending order.  \n  \n **Example:** `sortDirection=asc` or `sortDirection=desc`"
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Search for a specific driver group.  \n  \n **Example:** `query=driverGroupName`",
+              "title": "Query"
+            },
+            "description": "Search for a specific driver group.  \n  \n **Example:** `query=driverGroupName`"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "href": "string",
+                  "method": "GET",
+                  "routeName": "string",
+                  "routeValues": "string",
+                  "self": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  },
+                  "data": [
+                    {
+                      "id": 0,
+                      "name": "string",
+                      "numberOfDrivers": 0,
+                      "modifiedOn": "2024-09-08T06:38:24.324Z"
+                    }
+                  ],
+                  "dateCollected": "2024-09-08T06:38:24.324Z",
+                  "offset": 0,
+                  "limit": 0,
+                  "size": 0,
+                  "unfilteredSize": 0,
+                  "first": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  },
+                  "previous": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  },
+                  "next": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  },
+                  "last": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" }
+        }
+      }
+    },
+    "/driverGroups/{driverGroupId}": {
+      "get": {
+        "tags": ["Driver Groups"],
+        "summary": "Get Driver Group",
+        "description": "This endpoint retrieves a driver group from the fleet configuration. Also `driverGroupId` will not return a list of all vehicle groups.",
+        "operationId": "get_driver_group_driverGroups__driverGroupId__get",
+        "parameters": [
+          {
+            "name": "driverGroupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Driver Group ID",
+              "title": "Drivergroupid"
+            },
+            "description": "Driver Group ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "driverGroupId": 0,
+                  "driverGroupName": "string",
+                  "modifiedOn": "date"
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "There is no driver group that matches the search parameters in this account",
+                  "errorCode": -9104
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      },
+      "put": {
+        "tags": ["Driver Groups"],
+        "summary": "Update Driver Group",
+        "description": "This endpoint updates a driver group in the fleet configuration",
+        "operationId": "update_driver_group_driverGroups__driverGroupId__put",
+        "parameters": [
+          {
+            "name": "driverGroupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Driver Group ID",
+              "title": "Drivergroupid"
+            },
+            "description": "Driver Group ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [{ "$ref": "#/components/schemas/DriverGroupModel" }],
+                "description": "Driver Group",
+                "title": "Drivergroup"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully updated driver group.",
+                  "data": true
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "The driver group name is already in use in this account",
+                  "data": false,
+                  "error": {
+                    "message": "The driver group name is already in use in this account",
+                    "detail": "Driver group update failed due to duplicate name string",
+                    "errorCode": -9103
+                  }
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "There is no driver group that matches the search parameters in this account",
+                  "errorCode": -9104
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Driver Groups"],
+        "summary": "Delete Driver Group",
+        "description": "This endpoint removes a driver group from the fleet configuration",
+        "operationId": "delete_driver_group_driverGroups__driverGroupId__delete",
+        "parameters": [
+          {
+            "name": "driverGroupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Driver Group ID",
+              "title": "Drivergroupid"
+            },
+            "description": "Driver Group ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully deleted driver group",
+                  "data": true
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "There is no driver group that matches the search parameters in this account",
+                  "errorCode": -9104
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/configurationProfiles": {
+      "post": {
+        "tags": ["Configuration Profiles"],
+        "summary": "Create Configuration Profile",
+        "description": "Creates a configuration profile in the fleet configuration.  \n    \n  \n**Configuration Profiles** include compliance and driver accessibility settings and set how often Configure Fleet Settings are synced with CoPilot.  \n    \n  \n For further information on how configuration profiles work, check this out: [Configuration Profiles](https://support.copilotpro.com/en/support/solutions/articles/19000151982-account-manager-configuration-profiles)",
+        "operationId": "create_configuration_profile_configurationProfiles_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ConfigurationProfileModel"
+                },
+                "description": "List of Configuration Profiles",
+                "title": "Configurationprofiles"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "data": [
+                    {
+                      "id": 0,
+                      "name": "string",
+                      "isVehicleGroupDefault": false,
+                      "availableUpdatesSyncInterval": 0,
+                      "syncIntervalConfigurationSettings": 0,
+                      "syncIntervalSpeedCoachingProfiles": 0,
+                      "syncIntervalTemporaryRoadClosures": 0,
+                      "syncIntervalRoutingProfiles": 0,
+                      "syncIntervalAvoidFavors": 0,
+                      "syncIntervalCustomPlaces": 0,
+                      "outOfRouteThreshold": 0,
+                      "distanceUnits": "string",
+                      "allowRoutingProfileEditing": false,
+                      "forceRoutingProfileSelection": false,
+                      "displayMapReporting": false,
+                      "modifiedBy": "",
+                      "numberOfAssignedGroups": 0,
+                      "overrideSettings": []
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "data": [],
+                    "error": {
+                      "message": "A configuration profile with this name already exists.",
+                      "detail": "string",
+                      "errorCode": -9913
+                    }
+                  },
+                  {
+                    "message": "Accounts are limited to <int> distinct configuration profiles at a time",
+                    "errorCode": -9912
+                  },
+                  {
+                    "message": "Invalid whitelisted config.",
+                    "errorCode": -10035
+                  },
+                  {
+                    "message": "Invalid whitelisted config data type.",
+                    "errorCode": -10036
+                  }
+                ]
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      },
+      "get": {
+        "tags": ["Configuration Profiles"],
+        "summary": "Get  All Configuration Profiles",
+        "description": "This endpoint retrieves all configuration profiles from the fleet configuration with optional pagination with default limit and offset values defined below.",
+        "operationId": "get__all_configuration_profiles_configurationProfiles_get",
+        "parameters": [
+          {
+            "name": "offSet",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "The number of items to skip before starting to collect the result set.  \n  \n **Example:** `offSet=10`",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "The number of items to skip before starting to collect the result set.  \n  \n **Example:** `offSet=10`"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "The number of items to return.  \n  \n **Example:** `limit=10`",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "The number of items to return.  \n  \n **Example:** `limit=10`"
+          },
+          {
+            "name": "sortExpression",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Sort the result set by a specific field.  \n  \n **Example:** `sortExpression=id`",
+              "title": "Sortexpression"
+            },
+            "description": "Sort the result set by a specific field.  \n  \n **Example:** `sortExpression=id`"
+          },
+          {
+            "name": "sortDirection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Sort the result set in ascending or descending order.  \n  \n **Example:** `sortDirection=asc` or `sortDirection=desc`",
+              "title": "Sortdirection"
+            },
+            "description": "Sort the result set in ascending or descending order.  \n  \n **Example:** `sortDirection=asc` or `sortDirection=desc`"
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Search for a specific configuration profiles.  \n  \n **Example:** `query=configurationProfileName`",
+              "title": "Query"
+            },
+            "description": "Search for a specific configuration profiles.  \n  \n **Example:** `query=configurationProfileName`"
+          },
+          {
+            "name": "isDefault",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "boolean" }, { "type": "null" }],
+              "description": "Filter by Default Configuration Profile. \n  \n **Example:** `isDefault=true`",
+              "title": "Isdefault"
+            },
+            "description": "Filter by Default Configuration Profile. \n  \n **Example:** `isDefault=true`"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "href": "string",
+                  "method": "GET",
+                  "routeName": "string",
+                  "routeValues": "string",
+                  "self": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  },
+                  "data": [
+                    {
+                      "id": 0,
+                      "name": "string",
+                      "isVehicleGroupDefault": true,
+                      "availableUpdatesSyncInterval": 1440,
+                      "syncIntervalConfigurationSettings": 0,
+                      "syncIntervalSpeedCoachingProfiles": 0,
+                      "syncIntervalTemporaryRoadClosures": 0,
+                      "syncIntervalRoutingProfiles": 0,
+                      "syncIntervalAvoidFavors": 0,
+                      "syncIntervalCustomPlaces": 0,
+                      "outOfRouteThreshold": 32767,
+                      "distanceUnits": 0,
+                      "allowRoutingProfileEditing": true,
+                      "forceRoutingProfileSelection": true,
+                      "displayMapReporting": true,
+                      "allowAlternateRoutes": true,
+                      "overrideSettings": [
+                        {
+                          "group": "string",
+                          "key": "string",
+                          "value": "string"
+                        }
+                      ],
+                      "modifiedBy": "string",
+                      "numberOfAssignedGroups": 0
+                    }
+                  ],
+                  "dateCollected": "2024-09-09T13:29:15.728Z",
+                  "offset": 0,
+                  "limit": 0,
+                  "size": 0,
+                  "unfilteredSize": 0,
+                  "first": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  },
+                  "previous": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  },
+                  "next": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  },
+                  "last": {
+                    "href": "string",
+                    "method": "GET",
+                    "routeName": "string",
+                    "routeValues": "string"
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" }
+        }
+      }
+    },
+    "/configurationProfiles/{configurationProfileId}": {
+      "get": {
+        "tags": ["Configuration Profiles"],
+        "summary": "Get Configuration Profile",
+        "description": "This endpoint retrieves the configuration profile from the fleet configuration.",
+        "operationId": "get_configuration_profile_configurationProfiles__configurationProfileId__get",
+        "parameters": [
+          {
+            "name": "configurationProfileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Configuration Profile ID",
+              "title": "Configurationprofileid"
+            },
+            "description": "Configuration Profile ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "id": 0,
+                  "name": "string",
+                  "isVehicleGroupDefault": false,
+                  "availableUpdatesSyncInterval": 0,
+                  "syncIntervalConfigurationSettings": 0,
+                  "syncIntervalSpeedCoachingProfiles": 0,
+                  "syncIntervalTemporaryRoadClosures": 0,
+                  "syncIntervalRoutingProfiles": 0,
+                  "syncIntervalAvoidFavors": 0,
+                  "syncIntervalCustomPlaces": 0,
+                  "outOfRouteThreshold": 0,
+                  "distanceUnits": "string",
+                  "allowRoutingProfileEditing": false,
+                  "forceRoutingProfileSelection": false,
+                  "displayMapReporting": false,
+                  "modifiedBy": "",
+                  "numberOfAssignedGroups": 0,
+                  "overrideSettings": []
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "There is no configuration profile that matches the search parameters in this account",
+                  "errorCode": -9910
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      },
+      "put": {
+        "tags": ["Configuration Profiles"],
+        "summary": "Update Configuration Profile",
+        "description": "This endpoint updates the configuration profile in the fleet configuration.",
+        "operationId": "update_configuration_profile_configurationProfiles__configurationProfileId__put",
+        "parameters": [
+          {
+            "name": "configurationProfileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Configuration Profile ID",
+              "title": "Configurationprofileid"
+            },
+            "description": "Configuration Profile ID"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Body_update_configuration_profile_configurationProfiles__configurationProfileId__put"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "data": {
+                    "id": 0,
+                    "name": "string",
+                    "isVehicleGroupDefault": false,
+                    "availableUpdatesSyncInterval": 0,
+                    "syncIntervalConfigurationSettings": 0,
+                    "syncIntervalSpeedCoachingProfiles": 0,
+                    "syncIntervalTemporaryRoadClosures": 0,
+                    "syncIntervalRoutingProfiles": 0,
+                    "syncIntervalAvoidFavors": 0,
+                    "syncIntervalCustomPlaces": 0,
+                    "outOfRouteThreshold": 0,
+                    "distanceUnits": "string",
+                    "allowRoutingProfileEditing": false,
+                    "forceRoutingProfileSelection": false,
+                    "displayMapReporting": false,
+                    "modifiedBy": "",
+                    "numberOfAssignedGroups": 0,
+                    "overrideSettings": []
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "A configuration profile with this name already exists.",
+                  "errorCode": -9913
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "There is no configuration profile that matches the search parameters in this account",
+                  "errorCode": -9910
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Configuration Profiles"],
+        "summary": "Delete Configuration Profile",
+        "description": "This endpoint removes the configuration from the fleet configuration.",
+        "operationId": "delete_configuration_profile_configurationProfiles__configurationProfileId__delete",
+        "parameters": [
+          {
+            "name": "configurationProfileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Configuration Profile ID",
+              "title": "Configurationprofileid"
+            },
+            "description": "Configuration Profile ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": { "schema": {}, "example": { "data": true } }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": false,
+                  "error": {
+                    "message": "There is no configuration profile that matches the search parameters in this account",
+                    "errorCode": -9910
+                  }
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/company": {
+      "post": {
+        "tags": ["Company"],
+        "summary": "Retrieve Device Information",
+        "description": "Retrieves information about a device or a list of devices.",
+        "operationId": "retrieve_device_information_company_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceInformationRequestModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "",
+                  "data": [
+                    {
+                      "deviceId": "int",
+                      "id": 0,
+                      "name": "string",
+                      "osType": "string",
+                      "osVersion": "string",
+                      "deviceModel": "string",
+                      "dataVersion": "string",
+                      "appVersion": "string",
+                      "installedMapRegions": "string",
+                      "modifiedOn": "date",
+                      "lastConnected": "date",
+                      "lastCommunicationRequest": "string",
+                      "address": {
+                        "streetAddress": "string",
+                        "city": "string",
+                        "state": "string",
+                        "stateName": "string",
+                        "zip": "string",
+                        "county": "string",
+                        "country": "string"
+                      },
+                      "coords": { "lat": 0.0, "lon": 0.0 },
+                      "lastStoredTimeStamp": "date"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Number of items in request should not be more than 2000",
+                  "errorCode": -3301
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/company/mapsetSettings": {
+      "get": {
+        "tags": ["Company", "Map Sets"],
+        "summary": "Get Map Set Settings",
+        "description": "Retrieves the map set settings and limitations for the account. This includes whether map sets are enabled and the maximum number of map regions that can be assigned to a single map set.",
+        "operationId": "get_map_set_settings_company_mapsetSettings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "isMapSetEnabled": true,
+                  "maxMapSetAssignments": 10
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" }
+        }
+      }
+    },
+    "/avoidfavorsets": {
+      "get": {
+        "tags": ["Avoid Favor Sets"],
+        "summary": "Get All Avoid Favor Sets",
+        "description": "Retrieves all avoid favor sets in the account.",
+        "operationId": "get_all_avoid_favor_sets_avoidfavorsets_get",
+        "parameters": [
+          {
+            "name": "offSet",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "The number of items to skip before starting to collect the result set.  \n  \n **Example:** `offSet=10`",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "The number of items to skip before starting to collect the result set.  \n  \n **Example:** `offSet=10`"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "The number of items to return.  \n  \n **Example:** `limit=10`",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "The number of items to return.  \n  \n **Example:** `limit=10`"
+          },
+          {
+            "name": "sortExpression",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Sort the result set by a specific field.  \n  \n **Example:** `sortExpression=name`",
+              "title": "Sortexpression"
+            },
+            "description": "Sort the result set by a specific field.  \n  \n **Example:** `sortExpression=name`"
+          },
+          {
+            "name": "sortDirection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Sort the result set in ascending or descending order.  \n  \n **Example:** `sortDirection=asc` or `sortDirection=desc`",
+              "title": "Sortdirection"
+            },
+            "description": "Sort the result set in ascending or descending order.  \n  \n **Example:** `sortDirection=asc` or `sortDirection=desc`"
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Search for a specific avoid favor set.  \n  \n **Example:** `query=avoidFavorSetName`",
+              "title": "Query"
+            },
+            "description": "Search for a specific avoid favor set.  \n  \n **Example:** `query=avoidFavorSetName`"
+          },
+          {
+            "name": "includeDefaultClosure",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Whether or not to include the default closure set.  \n  \n **Example:** `includeDefaultClosure=true`",
+              "default": false,
+              "title": "Includedefaultclosure"
+            },
+            "description": "Whether or not to include the default closure set.  \n  \n **Example:** `includeDefaultClosure=true`"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "href": "string",
+                  "offset": 0,
+                  "limit": 0,
+                  "size": 0,
+                  "first": { "href": "string" },
+                  "next": { "href": "string" },
+                  "last": { "href": "string" },
+                  "data": [
+                    {
+                      "setId": 0,
+                      "name": "string",
+                      "vehicleGroups": [
+                        {
+                          "id": 0,
+                          "name": "string",
+                          "numberOfVehicles": 0,
+                          "numberOfRoutingProfiles": 0,
+                          "numberOfMapSets": 0,
+                          "numberOfPlaceSets": 0,
+                          "numberOfRouteModifiers": 0,
+                          "oorEmailIsEnabled": true,
+                          "oorEmail": "string",
+                          "modifiedOn": "2024-09-08T04:47:38.827Z",
+                          "hasConfigurationSettings": true,
+                          "hasSpeedCoachingProfile": true,
+                          "criticalMapUpdateVersion": 0
+                        }
+                      ],
+                      "isDefault": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" }
+        }
+      }
+    },
+    "/mapsets/availableregions": {
+      "get": {
+        "tags": ["Map Sets"],
+        "summary": "Get Available Regions",
+        "description": "Retrieves all available map regions that can be assigned to custom map sets. The regions are organized hierarchically by Full Region > Major Region > Minor Region. Use the mapsetId values from this response when creating or updating custom map sets.",
+        "operationId": "get_available_regions_mapsets_availableregions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "regionDetails": {
+                    "mapsetId": 1,
+                    "name": "North America",
+                    "description": "Maps covering North America",
+                    "isEnabled": true
+                  },
+                  "fullRegions": [
+                    {
+                      "regionDetails": {
+                        "mapsetId": 10,
+                        "name": "United States",
+                        "description": "Complete United States coverage",
+                        "isEnabled": true
+                      },
+                      "majorRegions": [
+                        {
+                          "regionDetails": {
+                            "mapsetId": 100,
+                            "name": "West",
+                            "description": "Western United States",
+                            "isEnabled": true
+                          },
+                          "minorRegions": [
+                            {
+                              "mapsetId": 1001,
+                              "name": "California",
+                              "description": "California state map",
+                              "isEnabled": true
+                            },
+                            {
+                              "mapsetId": 1002,
+                              "name": "Oregon",
+                              "description": "Oregon state map",
+                              "isEnabled": true
+                            },
+                            {
+                              "mapsetId": 1003,
+                              "name": "Washington",
+                              "description": "Washington state map",
+                              "isEnabled": true
+                            }
+                          ]
+                        },
+                        {
+                          "regionDetails": {
+                            "mapsetId": 101,
+                            "name": "East",
+                            "description": "Eastern United States",
+                            "isEnabled": true
+                          },
+                          "minorRegions": [
+                            {
+                              "mapsetId": 1010,
+                              "name": "New York",
+                              "description": "New York state map",
+                              "isEnabled": true
+                            },
+                            {
+                              "mapsetId": 1011,
+                              "name": "Pennsylvania",
+                              "description": "Pennsylvania state map",
+                              "isEnabled": true
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "regionDetails": {
+                        "mapsetId": 20,
+                        "name": "Canada",
+                        "description": "Complete Canada coverage",
+                        "isEnabled": true
+                      },
+                      "majorRegions": [
+                        {
+                          "regionDetails": {
+                            "mapsetId": 200,
+                            "name": "Eastern Canada",
+                            "description": "Eastern Canadian provinces",
+                            "isEnabled": true
+                          },
+                          "minorRegions": [
+                            {
+                              "mapsetId": 2001,
+                              "name": "Ontario",
+                              "description": "Ontario province map",
+                              "isEnabled": true
+                            },
+                            {
+                              "mapsetId": 2002,
+                              "name": "Quebec",
+                              "description": "Quebec province map",
+                              "isEnabled": true
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" }
+        }
+      }
+    },
+    "/mapsets": {
+      "get": {
+        "tags": ["Map Sets"],
+        "summary": "Get All Map Sets",
+        "description": "Retrieves all custom map sets for the account with optional pagination, sorting, and searching.",
+        "operationId": "get_all_map_sets_mapsets_get",
+        "parameters": [
+          {
+            "name": "offSet",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "The number of items to skip before starting to collect the result set.  \n  \n **Example:** `offSet=10`",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "The number of items to skip before starting to collect the result set.  \n  \n **Example:** `offSet=10`"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "The number of items to return.  \n  \n **Example:** `limit=10`",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "The number of items to return.  \n  \n **Example:** `limit=10`"
+          },
+          {
+            "name": "sortExpression",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Sort the result set by a specific field.  \n  \n **Example:** `sortExpression=name`, `sortExpression=totalNumberOfGroups`, or `sortExpression=isDefault`",
+              "title": "Sortexpression"
+            },
+            "description": "Sort the result set by a specific field.  \n  \n **Example:** `sortExpression=name`, `sortExpression=totalNumberOfGroups`, or `sortExpression=isDefault`"
+          },
+          {
+            "name": "sortDirection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Sort the result set in ascending or descending order. Field sorted by depends on sortExpression parameter.  \n  \n **Example:** `sortDirection=asc` or `sortDirection=desc`",
+              "title": "Sortdirection"
+            },
+            "description": "Sort the result set in ascending or descending order. Field sorted by depends on sortExpression parameter.  \n  \n **Example:** `sortDirection=asc` or `sortDirection=desc`"
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Search for a specific map set by name.  \n  \n **Example:** `query=West Coast`",
+              "title": "Query"
+            },
+            "description": "Search for a specific map set by name.  \n  \n **Example:** `query=West Coast`"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "offset": 0,
+                  "limit": 20,
+                  "size": 2,
+                  "unfilteredSize": 2,
+                  "first": { "href": "string" },
+                  "last": { "href": "string" },
+                  "data": [
+                    {
+                      "customMapsetId": 348042,
+                      "customMapsetName": "West Coast Maps",
+                      "mapRegions": [
+                        { "mapsetId": 1001, "mapsetName": "California" },
+                        { "mapsetId": 1002, "mapsetName": "Oregon" },
+                        { "mapsetId": 1003, "mapsetName": "Washington" }
+                      ],
+                      "vehicleGroups": [
+                        {
+                          "vehicleGroupId": 12345,
+                          "vehicleGroupName": "West Coast Fleet"
+                        }
+                      ],
+                      "modifiedOn": "2025-01-15T10:30:00Z",
+                      "defaultMapset": false
+                    },
+                    {
+                      "customMapsetId": 348043,
+                      "customMapsetName": "East Coast Maps",
+                      "mapRegions": [
+                        { "mapsetId": 1010, "mapsetName": "New York" },
+                        { "mapsetId": 1011, "mapsetName": "Pennsylvania" }
+                      ],
+                      "vehicleGroups": [],
+                      "modifiedOn": "2025-01-14T08:15:00Z",
+                      "defaultMapset": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" }
+        }
+      },
+      "post": {
+        "tags": ["Map Sets"],
+        "summary": "Create Map Set",
+        "description": "Creates a new custom map set with the specified map regions. Use the /mapsets/availableregions endpoint to get valid map region IDs.  \n  \n**Note:** This endpoint does not assign vehicle groups. Use the Assign Map Set To Vehicle Groups endpoint after creation.  \n  \n**Default Map Set:** Setting `defaultMapset` to `true` will make this map set the default for the account. A default map set will be automatically assigned to newly created vehicle groups when `assignDefaultMapsets=true` or `assignAllDefaults=true` is passed during vehicle group creation. Only one map set can be the default at a time. Call the /company/mapsetsettings endpoint to check whether map sets are enabled for your account as well as the maximum number of map regions that can be assigned to a single map set.",
+        "operationId": "create_map_set_mapsets_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/CustomMapSetCreateModel" }
+                ],
+                "description": "The custom map set to create.",
+                "title": "Mapset"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully created map set",
+                  "data": {
+                    "customMapsetId": 348044,
+                    "customMapsetName": "New Regional Maps",
+                    "modifiedOn": "2025-01-20T14:00:00Z",
+                    "defaultMapset": false
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "message": "The request to create custom mapset failed",
+                    "errorCode": -7002
+                  },
+                  {
+                    "message": "A custom mapset with the supplied name already exists in account",
+                    "errorCode": -7012
+                  },
+                  {
+                    "message": "Request has duplicate mapset ids",
+                    "errorCode": -7017
+                  },
+                  {
+                    "message": "Cannot assign more than 10 map region(s)",
+                    "errorCode": -7018
+                  },
+                  {
+                    "message": "All map regions do not belong to the same pan region",
+                    "errorCode": -7019
+                  },
+                  {
+                    "message": "Invalid custom map set request. There are one or more map regions which fall under a parent map region.",
+                    "errorCode": -7020
+                  }
+                ]
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/mapsets/{mapsetId}": {
+      "get": {
+        "tags": ["Map Sets"],
+        "summary": "Get Map Set",
+        "description": "Retrieves a specific custom map set by its ID, including assigned map regions and vehicle groups.",
+        "operationId": "get_map_set_mapsets__mapsetId__get",
+        "parameters": [
+          {
+            "name": "mapsetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "The ID of the custom map set to retrieve.",
+              "title": "Mapsetid"
+            },
+            "description": "The ID of the custom map set to retrieve."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "customMapsetId": 348042,
+                  "customMapsetName": "West Coast Maps",
+                  "mapRegions": [
+                    { "mapsetId": 1001, "mapsetName": "California" },
+                    { "mapsetId": 1002, "mapsetName": "Oregon" },
+                    { "mapsetId": 1003, "mapsetName": "Washington" }
+                  ],
+                  "vehicleGroups": [
+                    {
+                      "vehicleGroupId": 12345,
+                      "vehicleGroupName": "West Coast Fleet"
+                    }
+                  ],
+                  "modifiedOn": "2025-01-15T10:30:00Z",
+                  "defaultMapset": false
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Could not find a custom mapset with supplied id",
+                  "detail": "348042",
+                  "errorCode": -7008
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      },
+      "put": {
+        "tags": ["Map Sets"],
+        "summary": "Update Map Set",
+        "description": "Updates an existing custom map set. You can change the name, map regions, and default status.  \n  \n**Default Map Set:** Setting `defaultMapset` to `true` will make this map set the default for the account. A default map set will be automatically assigned to newly created vehicle groups when `assignDefaultMapsets=true` or `assignAllDefaults=true` is passed during vehicle group creation. Only one map set can be the default at a time.",
+        "operationId": "update_map_set_mapsets__mapsetId__put",
+        "parameters": [
+          {
+            "name": "mapsetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "The ID of the custom map set to update.",
+              "title": "Mapsetid"
+            },
+            "description": "The ID of the custom map set to update."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/CustomMapSetUpdateModel" }
+                ],
+                "description": "The updated map set data.",
+                "title": "Mapset"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully updated mapset with the supplied id",
+                  "data": {
+                    "customMapsetId": 348042,
+                    "customMapsetName": "Updated West Coast Maps",
+                    "modifiedOn": "2025-01-20T15:30:00Z",
+                    "defaultMapset": false
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "message": "Request has duplicate mapset ids",
+                    "errorCode": -7017
+                  },
+                  {
+                    "message": "Could not find a custom mapset with supplied id",
+                    "detail": "348042",
+                    "errorCode": -7008
+                  },
+                  {
+                    "message": "A custom mapset with the supplied name already exists in account",
+                    "errorCode": -7012
+                  },
+                  {
+                    "message": "Cannot assign more than 10 map region(s)",
+                    "errorCode": -7018
+                  },
+                  {
+                    "message": "All map regions do not belong to the same pan region",
+                    "errorCode": -7019
+                  },
+                  {
+                    "message": "Too many map sets assigned to vehicle",
+                    "errorCode": -7011
+                  },
+                  {
+                    "message": "The request to update the custom mapset failed",
+                    "errorCode": -7003
+                  }
+                ]
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Map Sets"],
+        "summary": "Delete Map Set",
+        "description": "Deletes a custom map set.  \n  \n**Important:** Before deleting a map set, you must first unassign it from all vehicle groups. Use the Assign Map Set To Vehicle Groups endpoint with an empty array to remove all vehicle group assignments before deletion.",
+        "operationId": "delete_map_set_mapsets__mapsetId__delete",
+        "parameters": [
+          {
+            "name": "mapsetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "The ID of the custom map set to delete.",
+              "title": "Mapsetid"
+            },
+            "description": "The ID of the custom map set to delete."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "data": "Successfully deleted custom mapset with Id: 348042"
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "message": "Could not find a custom mapset with supplied id",
+                    "detail": "348042",
+                    "errorCode": -7008
+                  },
+                  {
+                    "message": "Custom mapset with the supplied id is deleted",
+                    "detail": "348042",
+                    "errorCode": -7009
+                  },
+                  {
+                    "data": false,
+                    "errors": [
+                      {
+                        "message": "Cannot delete custom mapset as it has one or more vehicle group assigned",
+                        "errorCode": -7010
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/mapsets/{mapsetId}/vehiclegroups/assignment": {
+      "put": {
+        "tags": ["Map Sets"],
+        "summary": "Assign Map Set To Vehicle Groups",
+        "description": "Updates the vehicle group assignments for a custom map set. This replaces all existing vehicle group assignments with the provided list. Pass an empty array to unassign all vehicle groups from this map set.  \n  \n**Important:** The assignment will fail if any vehicle in the newly assigned vehicle group(s) would exceed the maximum allowed number of map set regions in total. When this occurs, error code `-7011` (Too many map sets assigned to vehicle) is returned, along with the list of affected vehicle IDs.",
+        "operationId": "assign_map_set_to_vehicle_groups_mapsets__mapsetId__vehiclegroups_assignment_put",
+        "parameters": [
+          {
+            "name": "mapsetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "The ID of the custom map set.",
+              "title": "Mapsetid"
+            },
+            "description": "The ID of the custom map set."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": { "type": "integer" },
+                "description": "List of vehicle group IDs to assign to this map set. Pass an empty array to unassign all vehicle groups.",
+                "title": "Vehiclegroupids"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully added vehicle groups to the custom map set",
+                  "data": [12345, 12346, 12347]
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "message": "Failed adding vehicle groups to the custom map set",
+                    "data": [12345],
+                    "error": {
+                      "message": "The request finished without adding non-existent vehicle group ids to the custom mapset",
+                      "detail": "12346, 12347",
+                      "errorCode": -7013
+                    }
+                  },
+                  {
+                    "message": "The assignment could not be made because the following devices would have too many carved sets assigned.",
+                    "data": [],
+                    "error": {
+                      "message": "Too many map sets assigned to vehicle",
+                      "detail": "V001, V002",
+                      "errorCode": -7011
+                    }
+                  }
+                ]
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/vehiclegroups/{vehicleGroupId}/vehicles/assign": {
+      "post": {
+        "tags": ["Assignments"],
+        "summary": "Assign Vehicle",
+        "description": "Assigns vehicles to a vehicle group. A maximum of **50** vehicles may be assigned to vehicle group in a single request.",
+        "operationId": "assign_vehicle_vehiclegroups__vehicleGroupId__vehicles_assign_post",
+        "parameters": [
+          {
+            "name": "vehicleGroupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Vehicle Group ID",
+              "title": "Vehiclegroupid"
+            },
+            "description": "Vehicle Group ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [{ "$ref": "#/components/schemas/VehicleListModel" }],
+                "description": "Vehicles",
+                "title": "Vehicles"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully added the following vehicles to group 0: string",
+                  "data": ["string"]
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "The following vehicles do not exist in the account: string",
+                  "error": {
+                    "message": "The request finished without updating non-existent vehicles",
+                    "errorCode": -3500
+                  }
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "There is no vehicle group that matches the search parameters in this account (GroupId: 0)",
+                  "error": {
+                    "message": "There is no vehicle group that matches the search parameters in this account",
+                    "errorCode": -9004
+                  }
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/vehiclegroups/{vehicle_group_id}/vehicles/unassign": {
+      "post": {
+        "tags": ["Assignments"],
+        "summary": "Unassign Vehicle",
+        "description": "Unassigns vehicles from a vehicle group.",
+        "operationId": "unassign_vehicle_vehiclegroups__vehicle_group_id__vehicles_unassign_post",
+        "parameters": [
+          {
+            "name": "vehicleGroupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Vehicle Group ID",
+              "title": "Vehiclegroupid"
+            },
+            "description": "Vehicle Group ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [{ "$ref": "#/components/schemas/VehicleListModel" }],
+                "description": "List of Vehicles",
+                "title": "Vehicles"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully removed the following vehicles from group 0: string",
+                  "data": ["string"]
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "The following vehicles do not exist in the account: string",
+                  "error": {
+                    "message": "The request finished without updating non-existent vehicles",
+                    "errorCode": -3500
+                  }
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "There is no vehicle group that matches the search parameters in this account (GroupId: 0)",
+                  "error": {
+                    "message": "There is no vehicle group that matches the search parameters in this account",
+                    "errorCode": -9004
+                  }
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/vehiclegroups/{vehicle_group_id}/routingProfiles/assign": {
+      "post": {
+        "tags": ["Assignments"],
+        "summary": "Assign Routing Profile",
+        "description": "Assigns vehicle routing profiles to a vehicle group.  \n  \nA **Vehicle Routing Profile** is collection of settings that ensure the routing algorithm knows the type of vehicle being driven so it can apply all physical and legal road restrictions when generating the route.",
+        "operationId": "assign_routing_profile_vehiclegroups__vehicle_group_id__routingProfiles_assign_post",
+        "parameters": [
+          {
+            "name": "vehicleGroupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Vehicle Group ID",
+              "title": "Vehiclegroupid"
+            },
+            "description": "Vehicle Group ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/RoutingProfileListModel" }
+                ],
+                "description": "Routing Profiles",
+                "title": "Routingprofiles"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully added the following routing profiles: 0",
+                  "data": true
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Routing profile assignment failed",
+                  "detail": "These routing profile IDs are not valid or not associated with this account: 0",
+                  "errorCode": -9010
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "There is no vehicle group that matches the search parameters in this account",
+                  "errorCode": -9004
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/vehiclegroups/{vehicleGroupId}/routingProfiles/unassign": {
+      "post": {
+        "tags": ["Assignments"],
+        "summary": "Unassign Routing Profile",
+        "description": "Unassigns routing profiles from a vehicle group.",
+        "operationId": "unassign_routing_profile_vehiclegroups__vehicleGroupId__routingProfiles_unassign_post",
+        "parameters": [
+          {
+            "name": "vehicleGroupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Vehicle Group ID",
+              "title": "Vehiclegroupid"
+            },
+            "description": "Vehicle Group ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/RoutingProfileListModel" }
+                ],
+                "description": "List of Routing Profiles",
+                "title": "Routingprofiles"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully removed the following routing profiles: 0",
+                  "data": true
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Routing profile assignment failed",
+                  "detail": "These routing profile IDs are not valid or not associated with this account: 0",
+                  "errorCode": -9010
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "There is no vehicle group that matches the search parameters in this account",
+                  "errorCode": -9004
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/vehiclegroups/{vehicleGroupId}/avoidFavorSets/assign": {
+      "post": {
+        "tags": ["Assignments"],
+        "summary": "Assign Avoid Favor Set",
+        "description": "Assigns avoid favor sets to a vehicle group.  \n  \n**Avoid Favor Sets** are a collection that uses avoid and favor for routing. **Avoid** are route modifiers that increase the cost to traverse any given link, while **Favors** are route modifiers that decrease the cost to traverse any given link.",
+        "operationId": "assign_avoid_favor_set_vehiclegroups__vehicleGroupId__avoidFavorSets_assign_post",
+        "parameters": [
+          {
+            "name": "vehicleGroupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Vehicle Group ID",
+              "title": "Vehiclegroupid"
+            },
+            "description": "Vehicle Group ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/AvoidFavorSetListModel" }
+                ],
+                "description": "Avoid Favor Sets",
+                "title": "Avoidfavorsets"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully assigned the following avoid favor sets to group 0: 0",
+                  "data": [0]
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": [
+                  { "message": "Vehicle group does not exist" },
+                  {
+                    "message": "No avoid favor sets were assigned to group 1494954. The following avoid favor sets do not exist in the account: 0",
+                    "data": [0]
+                  }
+                ]
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/vehiclegroups/{vehicleGroupId}/avoidFavorSets/unassign": {
+      "post": {
+        "tags": ["Assignments"],
+        "summary": "Unassign Avoid Favor Set",
+        "description": "Unassigns avoid favor sets from a vehicle group.",
+        "operationId": "unassign_avoid_favor_set_vehiclegroups__vehicleGroupId__avoidFavorSets_unassign_post",
+        "parameters": [
+          {
+            "name": "vehicleGroupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Vehicle Group ID",
+              "title": "Vehiclegroupid"
+            },
+            "description": "Vehicle Group ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/AvoidFavorSetListModel" }
+                ],
+                "description": "Avoid Favor Sets",
+                "title": "Avoidfavorsets"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully unassigned the following avoid favor sets from group 0: 0",
+                  "data": [0]
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": [
+                  { "message": "Vehicle group does not exist" },
+                  {
+                    "message": "No avoid favor sets were unassigned to group 0. The following avoid favor sets do not exist in the account: 0",
+                    "data": [0]
+                  }
+                ]
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/vehiclegroups/{vehicleGroupId}/customPlaceSets/assign": {
+      "post": {
+        "tags": ["Assignments"],
+        "summary": "Assign Place Set",
+        "description": "Assigns custom place sets to a vehicle group.  \n  \n**Custom Place Sets** are a collection of custom places that are point of interests on a map.",
+        "operationId": "assign_place_set_vehiclegroups__vehicleGroupId__customPlaceSets_assign_post",
+        "parameters": [
+          {
+            "name": "vehicleGroupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Vehicle Group ID",
+              "title": "Vehiclegroupid"
+            },
+            "description": "Vehicle Group ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/CustomPlaceSetListModel" }
+                ],
+                "description": "Custom Place Sets",
+                "title": "Customplacesets"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully assigned the following place sets to group 0: 0",
+                  "data": [0]
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": [
+                  { "message": "Vehicle group does not exist" },
+                  {
+                    "message": "No place sets were assigned to group 0. The following place sets do not exist in the account: 0",
+                    "data": [0]
+                  }
+                ]
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/vehiclegroups/{vehicleGroupId}/customPlaceSets/unassign": {
+      "post": {
+        "tags": ["Assignments"],
+        "summary": "Unassign Place Set",
+        "description": "Unassigns custom place sets from a vehicle group.",
+        "operationId": "unassign_place_set_vehiclegroups__vehicleGroupId__customPlaceSets_unassign_post",
+        "parameters": [
+          {
+            "name": "vehicleGroupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Vehicle Group ID",
+              "title": "Vehiclegroupid"
+            },
+            "description": "Vehicle Group ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/CustomPlaceSetListModel" }
+                ],
+                "description": "Custom Place Sets",
+                "title": "Customplacesets"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully unassigned the following place sets to group 0: 0",
+                  "data": [0]
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": [
+                  { "message": "Vehicle group does not exist" },
+                  {
+                    "message": "No place sets were unassigned to group 1494954. The following place sets do not exist in the account: 0",
+                    "data": [0]
+                  }
+                ]
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/vehiclegroups/{vehicleGroupId}/mapsets": {
+      "put": {
+        "tags": ["Assignments"],
+        "summary": "Assign Or Unassign Map Set",
+        "description": "Assigns/Unassigns map sets to/from a vehicle group.  \n  \n**Custom Map Sets** are a collection of custom maps of regions such as North America or Europe.",
+        "operationId": "assign_or_unassign_map_set_vehiclegroups__vehicleGroupId__mapsets_put",
+        "parameters": [
+          {
+            "name": "vehicleGroupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Vehicle Group ID",
+              "title": "Vehiclegroupid"
+            },
+            "description": "Vehicle Group ID"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/Body_assign_or_unassign_map_set_vehiclegroups__vehicleGroupId__mapsets_put"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": { "schema": {}, "example": { "data": true } }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Invalid map ids were supplied.",
+                  "errorCode": -9975
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": false,
+                  "errors": [
+                    {
+                      "message": "One or more vehicle groups do not exist in the account",
+                      "errorCode": -7021
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/driverGroups/{driverGroupId}/assign": {
+      "post": {
+        "tags": ["Assignments"],
+        "summary": "Assign Driver",
+        "description": "Assigns drivers to a driver group. A maximum of **50** drivers can be assigned to a group in a single request.",
+        "operationId": "assign_driver_driverGroups__driverGroupId__assign_post",
+        "parameters": [
+          {
+            "name": "driverGroupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Driver Group ID",
+              "title": "Drivergroupid"
+            },
+            "description": "Driver Group ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [{ "$ref": "#/components/schemas/DriverListModel" }],
+                "description": "Drivers",
+                "title": "Drivers"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Driver groups were assigned successfully.",
+                  "data": { "driverIds": ["string"] }
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "No valid drivers were provided in the request."
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "There is no driver group that matches the search parameters in this account",
+                  "errorCode": -9104
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/driverGroups/{driverGroupId}/unassign": {
+      "post": {
+        "tags": ["Assignments"],
+        "summary": "Unassign Driver",
+        "description": "Unassigns drivers from a driver group.",
+        "operationId": "unassign_driver_driverGroups__driverGroupId__unassign_post",
+        "parameters": [
+          {
+            "name": "driverGroupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Driver Group ID",
+              "title": "Drivergroupid"
+            },
+            "description": "Driver Group ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [{ "$ref": "#/components/schemas/DriverListModel" }],
+                "description": "Drivers",
+                "title": "Drivers"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Driver groups were assigned successfully.",
+                  "data": { "driverIds": ["string"] }
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "No valid drivers were provided in the request."
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "There is no driver group that matches the search parameters in this account",
+                  "errorCode": -9104
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/configurationprofiles/{configurationProfileId}/vehiclegroups/assign": {
+      "post": {
+        "tags": ["Assignments"],
+        "summary": "Assign Configuration Profile",
+        "description": "Assigns vehicle groups to a configuration profile.",
+        "operationId": "assign_configuration_profile_configurationprofiles__configurationProfileId__vehiclegroups_assign_post",
+        "parameters": [
+          {
+            "name": "configurationProfileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Configuration Profile ID",
+              "title": "Configurationprofileid"
+            },
+            "description": "Configuration Profile ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/VehicleGroupListModel" }
+                ],
+                "description": "Vehicle Groups",
+                "title": "Vehiclegroups"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully associated the following vehicle groups to configuration profile: 0",
+                  "data": [0]
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "No vehicle groups are associated with configuration profile. The following vehicle groups do not exist in the account: 0",
+                  "data": []
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "There is no configuration profile that matches the search parameters in this account",
+                  "errorCode": -9910
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/configurationprofiles/{configurationProfileId}/vehiclegroups/unassign": {
+      "post": {
+        "tags": ["Assignments"],
+        "summary": "Unassign Configuration Profile",
+        "description": "Unassigns vehicle groups from a configuration profile.",
+        "operationId": "unassign_configuration_profile_configurationprofiles__configurationProfileId__vehiclegroups_unassign_post",
+        "parameters": [
+          {
+            "name": "configurationProfileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Configuration Profile ID",
+              "title": "Configurationprofileid"
+            },
+            "description": "Configuration Profile ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/VehicleGroupListModel" }
+                ],
+                "description": "Vehicle Group ID",
+                "title": "Vehiclegroups"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully removed the following vehicle groups to the configuration profile: 0",
+                  "data": [0]
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "No vehicle groups are associated with configuration profile. The following vehicle groups do not exist in the account: 0",
+                  "data": []
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "There is no configuration profile that matches the search parameters in this account",
+                  "errorCode": -9910
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/configurationProfiles/{configurationProfileId}/default/{isDefault}": {
+      "put": {
+        "tags": ["Defaults"],
+        "summary": "Set Configuration Profile",
+        "description": "This endpoint sets a configuration profile as a default or not",
+        "operationId": "set_configuration_profile_configurationProfiles__configurationProfileId__default__isDefault__put",
+        "parameters": [
+          {
+            "name": "configurationProfileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Configuration Profile ID",
+              "title": "Configurationprofileid"
+            },
+            "description": "Configuration Profile ID"
+          },
+          {
+            "name": "isDefault",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "boolean",
+              "description": "Default",
+              "title": "Isdefault"
+            },
+            "description": "Default"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully updated default configuration profile",
+                  "data": true
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "There is no configuration profile that matches the search parameters in this account",
+                  "errorCode": -9910
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/customPlaceSets/{customPlaceSetId}/default/{isDefault}": {
+      "put": {
+        "tags": ["Defaults"],
+        "summary": "Set Place Set",
+        "description": "This endpoint sets a custom place set as a default or not.",
+        "operationId": "set_place_set_customPlaceSets__customPlaceSetId__default__isDefault__put",
+        "parameters": [
+          {
+            "name": "customPlaceSetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Custom Place Set ID",
+              "title": "Customplacesetid"
+            },
+            "description": "Custom Place Set ID"
+          },
+          {
+            "name": "isDefault",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "boolean",
+              "description": "Default",
+              "title": "Isdefault"
+            },
+            "description": "Default"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully updated the custom placeset default value",
+                  "data": true
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "message": "There is no place set that matches the search parameters in this account",
+                    "detail": "No place set found with id : 0",
+                    "errorCode": -9920
+                  },
+                  {
+                    "message": "Failed to mark set as default, custom place set with id 0 is a default set",
+                    "data": false
+                  },
+                  {
+                    "message": "Failed to mark set as not default, custom place set with id 0 is not a default set",
+                    "data": false
+                  }
+                ]
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/mapsets/{customMapSetId}": {
+      "put": {
+        "tags": ["Defaults"],
+        "summary": "Set Map Set",
+        "description": "This endpoint sets a custom map set as a default or not.  \n  \n**Default Map Set:** A default map set will be automatically assigned to newly created vehicle groups when `assignDefaultMapsets=true` or `assignAllDefaults=true` is passed during vehicle group creation. Only one map set can be the default at a time.",
+        "operationId": "set_map_set_mapsets__customMapSetId__put",
+        "parameters": [
+          {
+            "name": "customMapSetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Custom Map Set ID",
+              "title": "Custommapsetid"
+            },
+            "description": "Custom Map Set ID"
+          },
+          {
+            "name": "isDefault",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "boolean",
+              "description": "Default",
+              "title": "Isdefault"
+            },
+            "description": "Default"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully updated mapset with the supplied id",
+                  "data": {
+                    "customMapsetId": 0,
+                    "customMapsetName": "string",
+                    "modifiedOn": "string",
+                    "defaultMapset": false
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Could not find a custom mapset with supplied id",
+                  "errorCode": -7008
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      }
+    },
+    "/avoidFavorSets/{avoidFavorSetId}/default/{isDefault}": {
+      "put": {
+        "tags": ["Defaults"],
+        "summary": "Set Avoid Favor Set",
+        "description": "This endpoint sets an avoid favor set as a default or not",
+        "operationId": "set_avoid_favor_set_avoidFavorSets__avoidFavorSetId__default__isDefault__put",
+        "parameters": [
+          {
+            "name": "avoidFavorSetId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Avoid Favor Set ID",
+              "title": "Avoidfavorsetid"
+            },
+            "description": "Avoid Favor Set ID"
+          },
+          {
+            "name": "isDefault",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "boolean",
+              "description": "Default",
+              "title": "Isdefault"
+            },
+            "description": "Default"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {},
+                "example": {
+                  "message": "Successfully updated the avoid favor set default value",
+                  "data": true
+                }
+              }
+            }
+          },
+          "401": { "description": "Unauthorized" },
+          "403": { "description": "Forbidden" },
+          "500": { "description": "Internal Server Error" },
+          "422": { "description": "Unprocessable Entity" },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "message": "Failed to update the avoid favor set default value",
+                    "errorCode": -9924
+                  },
+                  {
+                    "message": "There is no avoid favor set that matches the search parameters in this account",
+                    "detail": "No avoid favor set found with id: 0",
+                    "errorCode": -9923
+                  }
+                ]
+              }
+            },
+            "description": "Bad Request"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AvoidFavorSetListModel": {
+        "properties": {
+          "avoidFavorSetIds": {
+            "items": { "type": "integer" },
+            "type": "array",
+            "title": "Avoidfavorsetids",
+            "description": "List of Avoid Favor Set IDs"
+          }
+        },
+        "type": "object",
+        "required": ["avoidFavorSetIds"],
+        "title": "AvoidFavorSetListModel"
+      },
+      "Body_assign_or_unassign_map_set_vehiclegroups__vehicleGroupId__mapsets_put": {
+        "properties": {
+          "add": {
+            "items": { "type": "integer" },
+            "type": "array",
+            "title": "Add",
+            "description": "Custom Map Set IDs to be added"
+          },
+          "remove": {
+            "items": { "type": "integer" },
+            "type": "array",
+            "title": "Remove",
+            "description": "Custom Map Set IDs to be removed"
+          }
+        },
+        "type": "object",
+        "title": "Body_assign_or_unassign_map_set_vehiclegroups__vehicleGroupId__mapsets_put"
+      },
+      "Body_authenticate_fleet_account_accounts_authenticate_post": {
+        "properties": {
+          "apiKey": {
+            "type": "string",
+            "title": "Apikey",
+            "description": "API Key provided by Trimble MAPS"
+          },
+          "accountId": {
+            "type": "string",
+            "title": "Accountid",
+            "description": "Account ID"
+          }
+        },
+        "type": "object",
+        "required": ["apiKey"],
+        "title": "Body_authenticate_fleet_account_accounts_authenticate_post"
+      },
+      "Body_update_configuration_profile_configurationProfiles__configurationProfileId__put": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Name",
+            "description": "Updated Configuration Profile Name"
+          },
+          "fleetSyncInterval": {
+            "type": "integer",
+            "maximum": 24.0,
+            "minimum": 3.0,
+            "title": "Fleetsyncinterval",
+            "description": "Updated Fleet Sync Interval (Hours)"
+          },
+          "outOfRouteThreshold": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Outofroutethreshold",
+            "description": "Updated Out of Route Threshold (Miles)"
+          },
+          "allowRoutingProfileEditing": {
+            "type": "boolean",
+            "title": "Allowroutingprofileediting",
+            "description": "Allow Routing Profile Editing"
+          },
+          "forceRoutingProfileSelection": {
+            "type": "boolean",
+            "title": "Forceroutingprofileselection",
+            "description": "Force Routing Profile Selection"
+          },
+          "displayMapReporting": {
+            "type": "boolean",
+            "title": "Displaymapreporting",
+            "description": "Display Map Reporting"
+          },
+          "overrideSettings": {
+            "items": { "$ref": "#/components/schemas/OverrideSettingModel" },
+            "type": "array",
+            "title": "Overridesettings",
+            "description": "List of Override Settings Value"
+          }
+        },
+        "type": "object",
+        "title": "Body_update_configuration_profile_configurationProfiles__configurationProfileId__put"
+      },
+      "ConfigurationProfileModel": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Name",
+            "description": "Configuration Profile Name"
+          },
+          "fleetSyncInterval": {
+            "type": "integer",
+            "maximum": 24.0,
+            "minimum": 3.0,
+            "title": "Fleetsyncinterval",
+            "description": "Fleet Sync Interval (Hours)"
+          },
+          "outOfRouteThreshold": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Outofroutethreshold",
+            "description": "Out of Route Threshold (Miles)"
+          },
+          "allowRoutingProfileEditing": {
+            "type": "boolean",
+            "title": "Allowroutingprofileediting",
+            "description": "Allow Routing Profile Editing"
+          },
+          "forceRoutingProfileSelection": {
+            "type": "boolean",
+            "title": "Forceroutingprofileselection",
+            "description": "Force Routing Profile Selection"
+          },
+          "displayMapReporting": {
+            "type": "boolean",
+            "title": "Displaymapreporting",
+            "description": "Display Map Reporting"
+          },
+          "overrideSettings": {
+            "items": { "$ref": "#/components/schemas/OverrideSettingModel" },
+            "type": "array",
+            "title": "Overridesettings",
+            "description": "Override Settings"
+          }
+        },
+        "type": "object",
+        "required": ["name", "fleetSyncInterval", "outOfRouteThreshold"],
+        "title": "ConfigurationProfileModel"
+      },
+      "CustomMapSetCreateModel": {
+        "properties": {
+          "customMapsetName": {
+            "type": "string",
+            "title": "Custommapsetname",
+            "description": "Name of the custom map set. Maximum 64 characters."
+          },
+          "mapRegions": {
+            "items": { "$ref": "#/components/schemas/SimpleMapRegionModel" },
+            "type": "array",
+            "title": "Mapregions",
+            "description": "List of map regions to include in the custom map set. Use the available regions endpoint to get valid map region IDs."
+          },
+          "defaultMapset": {
+            "type": "boolean",
+            "title": "Defaultmapset",
+            "description": "Set to true to make this the default map set for the account. Only one map set can be set as the default at a time.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": ["customMapsetName", "mapRegions"],
+        "title": "CustomMapSetCreateModel"
+      },
+      "CustomMapSetUpdateModel": {
+        "properties": {
+          "customMapsetName": {
+            "type": "string",
+            "title": "Custommapsetname",
+            "description": "Updated name of the custom map set. Maximum 64 characters."
+          },
+          "mapRegions": {
+            "items": { "$ref": "#/components/schemas/SimpleMapRegionModel" },
+            "type": "array",
+            "title": "Mapregions",
+            "description": "Updated list of map regions to include in the custom map set."
+          },
+          "defaultMapset": {
+            "type": "boolean",
+            "title": "Defaultmapset",
+            "description": "Set to true to make this the default map set for the account. Only one map set can be set as the default at a time.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": ["customMapsetName", "mapRegions"],
+        "title": "CustomMapSetUpdateModel"
+      },
+      "CustomPlaceSetListModel": {
+        "properties": {
+          "customPlaceSetIds": {
+            "items": { "type": "integer" },
+            "type": "array",
+            "title": "Customplacesetids",
+            "description": "List of Custom Place Set IDs"
+          }
+        },
+        "type": "object",
+        "required": ["customPlaceSetIds"],
+        "title": "CustomPlaceSetListModel"
+      },
+      "DeviceInformationRequestModel": {
+        "properties": {
+          "deviceIds": {
+            "items": { "type": "string" },
+            "type": "array",
+            "title": "Deviceids",
+            "description": "List of Device IDs"
+          }
+        },
+        "type": "object",
+        "required": ["deviceIds"],
+        "title": "DeviceInformationRequestModel"
+      },
+      "DriverGroupModel": {
+        "properties": {
+          "driverGroupName": {
+            "type": "string",
+            "title": "Drivergroupname",
+            "description": "Driver Group Name"
+          }
+        },
+        "type": "object",
+        "required": ["driverGroupName"],
+        "title": "DriverGroupModel"
+      },
+      "DriverListModel": {
+        "properties": {
+          "driverIds": {
+            "items": { "type": "string" },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Driverids",
+            "description": "List of Driver IDs"
+          }
+        },
+        "type": "object",
+        "required": ["driverIds"],
+        "title": "DriverListModel"
+      },
+      "DriverModel": {
+        "properties": {
+          "driverId": {
+            "type": "string",
+            "maxLength": 250,
+            "title": "Driverid",
+            "description": "Driver ID  \n  \nCan only include the following characters: A-Za-z0-9-_=+*#! .,()`~?.  \n DriverID also accepts a valid email address.  \n \n**Note:** You cannot change this once it is created"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Name",
+            "description": "Driver Name"
+          }
+        },
+        "type": "object",
+        "required": ["driverId"],
+        "title": "DriverModel"
+      },
+      "DriverWithDriverGroupsModel": {
+        "properties": {
+          "driverId": {
+            "type": "string",
+            "maxLength": 250,
+            "title": "Driverid",
+            "description": "Driver ID  \n  \nCan only include the following characters: A-Za-z0-9-_=+*#! .,()`~?.  \n DriverID also accepts a valid email address.  \n \n**Note:** You cannot change this once it is created"
+          },
+          "driverName": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Drivername",
+            "description": "Driver Name"
+          },
+          "assignDriverGroups": {
+            "items": { "type": "integer" },
+            "type": "array",
+            "title": "Assigndrivergroups",
+            "description": "List of Driver Groups to assign the driver to",
+            "example": [0, 1, 2]
+          }
+        },
+        "type": "object",
+        "required": ["driverId", "driverName", "assignDriverGroups"],
+        "title": "DriverWithDriverGroupsModel"
+      },
+      "OverrideSettingModel": {
+        "properties": {
+          "group": { "type": "string", "title": "Group" },
+          "key": { "type": "string", "title": "Key" },
+          "value": { "type": "string", "title": "Value" }
+        },
+        "type": "object",
+        "required": ["group", "key", "value"],
+        "title": "OverrideSettingModel"
+      },
+      "RoutingProfileListModel": {
+        "properties": {
+          "routingProfileIds": {
+            "items": { "type": "integer" },
+            "type": "array",
+            "title": "Routingprofileids",
+            "description": "List of Routing Profile IDs"
+          }
+        },
+        "type": "object",
+        "required": ["routingProfileIds"],
+        "title": "RoutingProfileListModel"
+      },
+      "SimpleMapRegionModel": {
+        "properties": {
+          "mapsetId": {
+            "type": "integer",
+            "title": "Mapsetid",
+            "description": "The ID of the map region to include in the custom map set."
+          }
+        },
+        "type": "object",
+        "required": ["mapsetId"],
+        "title": "SimpleMapRegionModel"
+      },
+      "VehicleGroupListModel": {
+        "properties": {
+          "vehicleGroupIds": {
+            "items": { "type": "integer" },
+            "type": "array",
+            "title": "Vehiclegroupids",
+            "description": "List of Vehicle Group IDs"
+          }
+        },
+        "type": "object",
+        "required": ["vehicleGroupIds"],
+        "title": "VehicleGroupListModel"
+      },
+      "VehicleGroupModel": {
+        "properties": {
+          "vehicleGroupName": {
+            "type": "string",
+            "title": "Vehiclegroupname",
+            "description": "Vehicle Group Name. Note: '|' is a restricted character."
+          }
+        },
+        "type": "object",
+        "required": ["vehicleGroupName"],
+        "title": "VehicleGroupModel"
+      },
+      "VehicleListModel": {
+        "properties": {
+          "vehicleIds": {
+            "items": { "type": "string" },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Vehicleids",
+            "description": "List of Vehicle IDs"
+          }
+        },
+        "type": "object",
+        "required": ["vehicleIds"],
+        "title": "VehicleListModel"
+      },
+      "VehicleModel": {
+        "properties": {
+          "vehicleId": {
+            "type": "string",
+            "maxLength": 320,
+            "title": "Vehicleid",
+            "description": "Vehicle ID  \n  \nCan only include the following characters: A-Za-z0-9-_=+*#! .,()`~?.  \n  \n**Note:** You cannot change this once it is created"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Name",
+            "description": "Vehicle Name"
+          }
+        },
+        "type": "object",
+        "required": ["vehicleId"],
+        "title": "VehicleModel"
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "apiKey",
+        "description": "Use the Bearer scheme format: \"Bearer {token}\" to enter the JWT token from the Authenticate endpoint. ",
+        "name": "Authorization",
+        "in": "header"
+      }
+    }
+  }
+}

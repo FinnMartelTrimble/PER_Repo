@@ -1,0 +1,70 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/shared-objects/",
+  "table_id": "table-03-estimated-time-options",
+  "title": "EstimatedTimeOptions",
+  "heading_context": [
+    "Common Objects",
+    "EstimatedTimeOptions"
+  ],
+  "caption": null,
+  "headers": [
+    "Data Element",
+    "Description",
+    "Data Type",
+    "Value/Example"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "Data Element": "ETAETD",
+      "Description": "Whether you want to set an arrival or a departure time for your trip.",
+      "Data Type": "integer",
+      "Value/Example": "0 for Arrival\n1 for Departure"
+    },
+    {
+      "Data Element": "DateOption",
+      "Description": "How you want to specify your arrival or departure time.",
+      "Data Type": "Enum",
+      "Value/Example": "0 for Current time\n1 for Specific time\n2 for DayOfWeek."
+    },
+    {
+      "Data Element": "DateAndTime",
+      "Description": "An object with the following values: CalendarDate, DayOfWeek, TimeOfDay, TimeZone, or Timestamp",
+      "Data Type": "object",
+      "Value/Example": null
+    },
+    {
+      "Data Element": "CalendarDate",
+      "Description": "A string value for the month, day and year in the following format mm/dd/yyyy. DateOption must be set to 1 for this value to be used.",
+      "Data Type": "string",
+      "Value/Example": "3/23/2024"
+    },
+    {
+      "Data Element": "DayOfWeek",
+      "Description": "Day of the week, starting at 0 - Sunday, 1 - Monday, 2 - Tuesday and so on. DateOption must be set to 2 for this value to be used.",
+      "Data Type": "Enum",
+      "Value/Example": "2"
+    },
+    {
+      "Data Element": "TimeOfDay",
+      "Description": "A time string in 12-hour h:mm AM/PM or 24-hour HH:mm format.",
+      "Data Type": "string",
+      "Value/Example": "6:00 AM\n14:30"
+    },
+    {
+      "Data Element": "TimeZone",
+      "Description": "Set to 0 for local time. When setting a departure time, within 15 minutes of the current time, the current time will be returned in the response.",
+      "Data Type": "Enum",
+      "Value/Example": "2"
+    },
+    {
+      "Data Element": "Timestamp (Mileage, State, and HOS reports only; available in PCM39 and later)",
+      "Description": "Sets the time of arrival or departure. Supported formats are UTC (2025-04-29T20:27:30Z), with a UTC offset (2025-04-29T08:27:30-12:00), or without an offset (2025-04-29T20:27:30 or 2025-04-29T20:27). DateOption must be set to 1 (Specific time). When Timestamp is passed, the other DateAndTime fields are ignored. The response EtaEtd is returned in local time with the UTC offset, in yyyy-MM-ddThh:mm:ss+/-HH:mm format.",
+      "Data Type": "string",
+      "Value/Example": "2025-05-12T15:00:00+01:00"
+    }
+  ],
+  "notes": [],
+  "extracted_at": "2026-11-03T23:38:24.316Z"
+}

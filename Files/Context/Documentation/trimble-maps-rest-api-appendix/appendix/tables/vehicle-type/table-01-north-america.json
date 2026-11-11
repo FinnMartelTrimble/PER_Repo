@@ -1,0 +1,106 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/vehicle-type/",
+  "table_id": "table-01-north-america",
+  "title": "North America",
+  "heading_context": [
+    "VehicleType Limits",
+    "North America"
+  ],
+  "caption": null,
+  "headers": [
+    "Vehicle Type",
+    "Value Type",
+    "Weight",
+    "Weight per Axle Group",
+    "Height",
+    "Width",
+    "Length"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "Vehicle Type": "Light Duty",
+      "Value Type": "Minimum",
+      "Weight": "1,500 lbs",
+      "Weight per Axle Group": "800 lbs",
+      "Height": "5 ft 0 in",
+      "Width": "5 ft 0 in",
+      "Length": "8 ft 0 in"
+    },
+    {
+      "Vehicle Type": null,
+      "Value Type": "Default",
+      "Weight": "8,500 lbs",
+      "Weight per Axle Group": "7,500 lbs",
+      "Height": "7 ft 0 in",
+      "Width": "8 ft 0 in",
+      "Length": "20 ft 0 in"
+    },
+    {
+      "Vehicle Type": null,
+      "Value Type": "Maximum",
+      "Weight": "10,000 lbs",
+      "Weight per Axle Group": "9,000 lbs",
+      "Height": "12 ft 0 in",
+      "Width": "8 ft 0 in",
+      "Length": "26 ft 0 in"
+    },
+    {
+      "Vehicle Type": "Medium Duty",
+      "Value Type": "Minimum",
+      "Weight": "10,000 lbs",
+      "Weight per Axle Group": "800 lbs",
+      "Height": "5 ft 0 in",
+      "Width": "5 ft 0 in",
+      "Length": "8 ft 0 in"
+    },
+    {
+      "Vehicle Type": null,
+      "Value Type": "Default",
+      "Weight": "26,000 lbs",
+      "Weight per Axle Group": "19,000 lbs",
+      "Height": "13 ft 6 in",
+      "Width": "8 ft 0 in",
+      "Length": "26 ft 0 in"
+    },
+    {
+      "Vehicle Type": null,
+      "Value Type": "Maximum",
+      "Weight": "26,010 lbs",
+      "Weight per Axle Group": "20,000 lbs",
+      "Height": "13 ft 6 in",
+      "Width": "8 ft 0 in",
+      "Length": "40 ft 0 in"
+    },
+    {
+      "Vehicle Type": "Heavy Duty",
+      "Value Type": "Minimum",
+      "Weight": "26,000 lbs",
+      "Weight per Axle Group": "800 lbs",
+      "Height": "5 ft 0 in",
+      "Width": "5 ft 0 in",
+      "Length": "8 ft 0 in"
+    },
+    {
+      "Vehicle Type": null,
+      "Value Type": "Default",
+      "Weight": "80,000 lbs",
+      "Weight per Axle Group": "34,000 lbs",
+      "Height": "13 ft 6 in",
+      "Width": "8 ft 0 in",
+      "Length": "48 ft 0 in"
+    },
+    {
+      "Vehicle Type": null,
+      "Value Type": "Maximum",
+      "Weight": "156,750 lbs",
+      "Weight per Axle Group": "45,000 lbs",
+      "Height": "15 ft 0 in",
+      "Width": "8 ft 6 in",
+      "Length": "70 ft 0 in"
+    }
+  ],
+  "notes": [],
+  "extracted_at": "2026-11-03T23:38:37.232Z"
+}

@@ -1,0 +1,201 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/toll-discount-programs/",
+  "table_id": "table-01-toll-discount-programs",
+  "title": "Toll Discount Programs",
+  "heading_context": [
+    "Toll Discount Programs"
+  ],
+  "caption": null,
+  "headers": [
+    "Discount Program",
+    "Valid In"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "Discount Program": "All",
+      "Valid In": "All"
+    },
+    {
+      "Discount Program": "A-Pass",
+      "Valid In": "MI, ON Canada"
+    },
+    {
+      "Discount Program": "AVI",
+      "Valid In": "TX"
+    },
+    {
+      "Discount Program": "407 ETR Transponder",
+      "Valid In": "ON Canada"
+    },
+    {
+      "Discount Program": "A25 Transponder",
+      "Valid In": "QC Canada"
+    },
+    {
+      "Discount Program": "A30 EXPRESS Transponder",
+      "Valid In": "QC Canada"
+    },
+    {
+      "Discount Program": "Beach Express GO VISIT",
+      "Valid In": "AL"
+    },
+    {
+      "Discount Program": "Breakaway",
+      "Valid In": "MI, ON Canada"
+    },
+    {
+      "Discount Program": "BreezeBy",
+      "Valid In": "OR"
+    },
+    {
+      "Discount Program": "Downbeach Express Pass",
+      "Valid In": "NJ"
+    },
+    {
+      "Discount Program": "E-Fast Pass",
+      "Valid In": "TX"
+    },
+    {
+      "Discount Program": "E-Pass",
+      "Valid In": "TX"
+    },
+    {
+      "Discount Program": "E-Pass Canada",
+      "Valid In": "NY, ON Canada"
+    },
+    {
+      "Discount Program": "Express Card",
+      "Valid In": "FL"
+    },
+    {
+      "Discount Program": "ExpressPass",
+      "Valid In": "NY, ON Canada"
+    },
+    {
+      "Discount Program": "ExpressToll",
+      "Valid In": "CO"
+    },
+    {
+      "Discount Program": "EZ Tag",
+      "Valid In": "TX"
+    },
+    {
+      "Discount Program": "EZPass",
+      "Valid In": "DE, IL, IN, ME, MD, MA, NH, NJ, NY, NC, OH, PA, RI, VA, WV"
+    },
+    {
+      "Discount Program": "EZPASS-MA",
+      "Valid In": "MA"
+    },
+    {
+      "Discount Program": "EZPASS-MD",
+      "Valid In": "MD"
+    },
+    {
+      "Discount Program": "EZPASS-ME",
+      "Valid In": "ME"
+    },
+    {
+      "Discount Program": "EZPass-NJ",
+      "Valid In": "NJ"
+    },
+    {
+      "Discount Program": "EZPass-NY",
+      "Valid In": "NY"
+    },
+    {
+      "Discount Program": "EZPass-VA",
+      "Valid In": "VA"
+    },
+    {
+      "Discount Program": "EZPass-WV",
+      "Valid In": "WV"
+    },
+    {
+      "Discount Program": "FasTrak",
+      "Valid In": "CA"
+    },
+    {
+      "Discount Program": "GeauxPass",
+      "Valid In": "LA"
+    },
+    {
+      "Discount Program": "Good To Go",
+      "Valid In": "WA"
+    },
+    {
+      "Discount Program": "GO-PASS",
+      "Valid In": "CO"
+    },
+    {
+      "Discount Program": "I-Pass",
+      "Valid In": "IL"
+    },
+    {
+      "Discount Program": "K-Tag",
+      "Valid In": "KS"
+    },
+    {
+      "Discount Program": "Laredo Trade Tag",
+      "Valid In": "TX"
+    },
+    {
+      "Discount Program": "LeeWay",
+      "Valid In": "FL"
+    },
+    {
+      "Discount Program": "MACPASS",
+      "Valid In": "NS Canada"
+    },
+    {
+      "Discount Program": "NC Quick Pass",
+      "Valid In": "NC"
+    },
+    {
+      "Discount Program": "NEXPRESS TOLL",
+      "Valid In": "MI, ON Canada"
+    },
+    {
+      "Discount Program": "Palmetto Pass (PAL PASS)",
+      "Valid In": "SC"
+    },
+    {
+      "Discount Program": "Peach Pass",
+      "Valid In": "GA"
+    },
+    {
+      "Discount Program": "PikePass",
+      "Valid In": "OK, TX, KS"
+    },
+    {
+      "Discount Program": "RiverLink",
+      "Valid In": "IN, KY"
+    },
+    {
+      "Discount Program": "StraitPASS",
+      "Valid In": "PE Canada"
+    },
+    {
+      "Discount Program": "SunPass",
+      "Valid In": "FL"
+    },
+    {
+      "Discount Program": "TollTag",
+      "Valid In": "LA, TX"
+    },
+    {
+      "Discount Program": "TxTag",
+      "Valid In": "TX"
+    },
+    {
+      "Discount Program": "V-Toll",
+      "Valid In": "OH"
+    }
+  ],
+  "notes": [
+    "The Routing APIs can take into account the programs listed below when calculating toll costs in the U.S. and Canada."
+  ],
+  "extracted_at": "2026-11-03T23:38:52.873Z"
+}

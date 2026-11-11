@@ -1,0 +1,3619 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "PC*Miler Route Reports API",
+    "description": "With our Route Reports API, you can create a route and retrieve a wide range of information about it—everything from **PC*Miler practical miles** and turn-by-turn directions to trip costs and a detailed route path.\n\n<h2>Test the API</h2>\n\nWith your API key, you can make calls to the Route Reports API directly from the endpoints detailed on this site:\n\n1. Select the **Authentication** tab in the left navigation.\n2. Insert your API key and select **Set** for either GET calls, POST calls, or both.\n3. You can now make calls to the API directly from the endpoints detailed on this site. Select an endpoint from the left navigation to get started. **NOTE**: Your key must be separately licensed to use the Azure (.az.alk.com) endpoints.\n\nIf you don't have an API key, you can request a trial key <a href=\"https://developer.trimblemaps.com/get-an-api-key/na/\" target=\"_blank\">here</a>.",
+    "version": "1.0.0",
+    "x-derived-route-added": "Added POST /derivedRoute/routeReports from DerivedRouteController (ReduceTripRequestBody, dataset query RegionalDataSet)."
+  },
+  "servers": [
+    {
+      "url": "https://pcmiler.alk.com/apis/rest/v1.0/Service.svc",
+      "description": "PC*Miler Web Services Routing, Mapping and Location base URI (AWS)."
+    },
+    {
+      "url": "https://pcmiler.az.alk.com/apis/rest/v1.0/Service.svc",
+      "description": "PC*Miler Web Services Routing, Mapping and Location base URI (Azure)."
+    }
+  ],
+  "paths": {
+    "/route/routeReports": {
+      "get": {
+        "summary": "Get Route Reports",
+        "description": "Calculates routes based on default or provided parameters. The two required parameters are `stops` and `reports`. Enter the parameter values you'd like to include in your request, scroll down the page, and select <b>TRY</b> to execute the request.",
+        "security": [
+          {
+            "authTokenAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "stops",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The coordinates that make up the stops of the route. Each stop is specified as a comma-separated pair of floating point numbers, representing longitude and latitude respectively. There must be at least two pairs of coordinates. Separate coordinate pairs with a semicolon. There is a limit of 10,000 stops per route.",
+            "example": "-73.926346,40.829593;-80.219835,25.778032"
+          },
+          {
+            "name": "reports",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Indicates the reports to retrieve. Possible values are a comma-separated list of the following: Mileage, Detail, CalcMiles, Directions, Geotunnel, LeastCost, Road, State, WeatherAlerts, RoutePath (requires an add-on Maps license). If an unlicensed report is specified, the request will result in a forbidden request, i.e. a 403 HTTP Response. For more details, see [Report Types.](https://developer.trimblemaps.com/restful-apis/routing/route-reports/get-route-reports/#report-types)",
+            "example": "Mileage, Detail"
+          },
+          {
+            "name": "dataVersion",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "Current"
+            },
+            "description": "For users licensed for [multiple data versions or datasets](https://developer.trimblemaps.com/restful-apis/appendix/datasets-and-versions/). Note: In PCM25 and earlier, latitude/longitude coordinates are returned as whole numbers. In PCM26 and later, coordinates include the decimal point.",
+            "example": "Current",
+            "x-fill-example": "no"
+          },
+          {
+            "name": "profileName",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The name of the [vehicle routing profile](https://developer.trimblemaps.com/restful-apis/developer-guide/how-to-guides/vehicle-routing-profiles/) to be used in calculations. A vehicle routing profile is a preset collection of vehicle dimensions and other routing options that ensure the routing algorithm knows the type of vehicle being driven so it can generate a safe, efficient, and legal route."
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 4
+            },
+            "description": "The data region in which stop coordinates lie. Required to specify regions outside of NA. 0 - Unknown, 1 - AF, 2 - AS, 3 - EU, 4 - NA (Default), 5 - OC, 6 - SA, 7 - ME",
+            "example": 4,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "assetId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The ID of the asset (device, vehicle or driver) associated with this request.",
+            "example": "abc1234",
+            "x-fill-example": "no"
+          },
+          {
+            "name": "ID",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The user created stop ID.",
+            "example": "Stop_1",
+            "x-fill-example": "no"
+          },
+          {
+            "name": "useTraffic",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "<p>Indicates whether to use traffic data. When set to <code>true</code>, the routing algorithm uses historical traffic patterns to calculate the trip’s ETA and travel time. By default, <code>useTraffic</code> is <code>false</code>. ETA and travel time are calculated using Trimble’s average road speeds for each road class.</p><p>When set to <code>true</code> and the trip’s departure time is within 15 minutes of the current time, real-time traffic data is also used to:</p><ul><li>Avoid live traffic closures when calculating the route; and</li><li>Calculate travel time for the first 60 miles based on real-time speeds. Historical traffic patterns are used to calculate travel time for the rest of the route.</li></ul><p>Except for road closures, traffic data is used to select the route path only when <code>routeType</code> is set to <code>Fastest</code>. <em>(Fastest routing is not recommended for trucks; use it for autos and vans only.)</em></p><p>This setting overrides the optional <code>useTraffic</code> setting in a Vehicle Routing Profile.</p>",
+            "example": false,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "vehType",
+            "in": "query",
+            "schema": {
+              "type": "enum",
+              "default": 0
+            },
+            "description": "Restricts the route to roads that are accessible by the selected vehicle type: 0 - Truck (default), 1 - Light Truck, 2 - Auto, 3 - Midsize Truck, 4 - School Bus, 5 - RV/Caravan.",
+            "example": 0,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "routeType",
+            "in": "query",
+            "schema": {
+              "type": "enum",
+              "default": 0
+            },
+            "description": "The type of route you want to calculate. Default is 0 - Practical, which generates routes along roads that are commonly used for travel between stops. The other options are 1 - Shortest, which generates routes along the shortest roads available between stops, and 2 - Fastest, which generates routes along the fastest roads available between stops. (Fastest routing is not recommended for trucks—autos and vans only.)",
+            "example": 0,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "hwyOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Indicates whether to use highways only for routing. This setting is intended only for generating distances between cities or postal codes. The default is false for GET calls to route reports, which means local streets may be used in routing. For POST calls, the default is true.",
+            "example": false,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "overrideClass",
+            "in": "query",
+            "schema": {
+              "type": "enum",
+              "default": 0
+            },
+            "description": "Deprecated in PC*Miler 38 and later. 53-foot routing is now [determined by a vehicle's dimensions](https://developer.trimblemaps.com/restful-apis/developer-guide/how-to-guides/set-vehicle-dimensions/). A comma separated list of class overrides. This allows you to select whether a truck with a 48' or shorter trailer should still adhere to routing for larger (53') trucks along the National Network. (U.S. Only) The options are: 0 - None (Default) 1 - FiftyThreeFoot 2 - NationalNetwork 3 - NationalNetwork and FiftyThreeFoot",
+            "example": 0,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "distUnits",
+            "in": "query",
+            "schema": {
+              "type": "enum",
+              "default": 0
+            },
+            "description": "Sets whether to use miles or kilometers in distance and speed measurements. 0 - Miles (Default) 1 - Km",
+            "example": 0,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "avoidTolls",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Indicates whether or not to avoid toll roads when generating a route. This parameter has been deprecated. Use <code>tollRoads</code> instead.",
+            "example": false,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "tollRoads",
+            "in": "query",
+            "schema": {
+              "type": "enum",
+              "default": 3
+            },
+            "description": "First available in dataVersion PCM34. Use <code>avoidTolls</code> for older versions. Indicates whether or not to avoid toll roads when generating a route. If this parameter is specified, the value in avoidTolls will be ignored. If this parameter is null, the value in avoidTolls will be used. If neither is specified, toll roads will be used in routing.<p>1 - Always Avoid: The routing algorithm will attempt to block all access to this road in route calculations. The road may only be used in exceptional circumstances, where there is no other option but to use it. 2 - Avoid if Possible: The routing algorithm will try to avoid the road unless the route becomes significantly longer in time, distance, or both. 3 - Use: A toll road will be used when it is the quicker or shorter route. Default is 3 - Use",
+            "example": 3,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "avoidCountry",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false,
+            "description": "A comma-separated list of ISO2 codes for countries that should be avoided when generating a route. Default is an empty list. This parameter is for regions outside of North America. Available in PCM34 and Later.",
+            "example": ["BE", "LU"],
+            "x-fill-example": "no"
+          },
+          {
+            "name": "avoidState",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false,
+            "description": "A comma-separated list of ISO2 codes for states that should be avoided when generating a route. Default is an empty list. This parameter is for North America only. Available in PCM34 and Later.",
+            "example": ["DE", "RI"],
+            "x-fill-example": "no"
+          },
+          {
+            "name": "favorCountry",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false,
+            "description": "A comma-separated list of ISO2 codes for countries that should be favored when generating a route. Default is an empty list. This parameter is for regions outside of North America. Available in PCM34 and Later.",
+            "example": ["DE", "FR"],
+            "x-fill-example": "no"
+          },
+          {
+            "name": "favorState",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false,
+            "description": "A comma-separated list of ISO2 codes for states that should be favored when generating a route. Default is an empty list. This parameter is for North America only. Available in PCM34 and Later.",
+            "example": ["PA", "CT"],
+            "x-fill-example": "no"
+          },
+          {
+            "name": "openBorders",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            },
+            "description": "Sets whether or not international borders are open to travel. Set to false to minimize the number of international border crossings, unless they are necessary to reach all of the stops on a route.",
+            "example": true,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "restrOverrides",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Indicates whether or not to override truck restrictions pertaining to specific sizes and weights when generating a route.",
+            "example": false,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "hazMat",
+            "in": "query",
+            "schema": {
+              "type": "enum",
+              "default": 0
+            },
+            "description": "Indicates the hazardous material type. Read more about [hazmat routing](https://developer.trimblemaps.com/restful-apis/appendix/hazmat-routing/). 0 - None (Default), 1 - General, 2 - Caustic, 3 - Explosives, 4 - Flammable, 5 - Inhalants, 6 - Radioactive, 7 - HarmfulToWater, 8 - Tunnel",
+            "example": 0,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "hazMatTypes",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "enum"
+              }
+            },
+            "style": "form",
+            "explode": false,
+            "description": "An array of hazardous material types to apply when generating a route. Read more about [hazmat routing](https://developer.trimblemaps.com/restful-apis/appendix/hazmat-routing/). 0 - None (Default), 1 - General, 2 - Caustic, 3 - Explosives, 4 - Flammable, 5 - Inhalants, 6 - Radioactive, 7 - HarmfulToWater, 8 - Tunnel",
+            "example": [0],
+            "x-fill-example": "no"
+          },
+          {
+            "name": "bulkTransport",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            },
+            "description": "Indicates whether the hazardous materials are transported in bulk (e.g., tanker trucks) or packaged in drums/containers. Read more about <a href=\"/restful-apis/appendix/hazmat-routing/\">hazmat routing.</a>",
+            "example": false,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "tunnelCategory",
+            "in": "query",
+            "schema": {
+              "type": "enum",
+              "default": 0
+            },
+            "description": "The tunnel category to apply when generating a route. (Europe only) 0 - None (Default), 1 - TunnelBCDE, 2 - TunnelCDE, 3 - TunnelDE, 4 - TunnelE",
+            "example": 0,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "tunnelCategories",
+            "in": "query",
+            "schema": {
+              "type": "array of TunnelCategory",
+              "items": {
+                "type": "enum"
+              }
+            },
+            "style": "form",
+            "explode": false,
+            "description": "An array of tunnel categories to apply when generating a route. (Europe only) 0 - None (Default), 1 - TunnelBCDE, 2 - TunnelCDE, 3 - TunnelDE, 4 - TunnelE",
+            "example": [0],
+            "x-fill-example": "no"
+          },
+          {
+            "name": "routeOpt",
+            "in": "query",
+            "schema": {
+              "type": "enum",
+              "default": 0
+            },
+            "description": "Indicates the method by which to optimize route stops. 0 - None (Default), 1 - ThruAll, 2 - DestinationFixed",
+            "example": 0,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "hubRouting",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Indicates whether or not to enable hub routing. Hub Routing generates routes from a single starting place (origin) to multiple destinations.",
+            "example": false,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "vehDimUnits",
+            "in": "query",
+            "schema": {
+              "type": "enum",
+              "default": 0
+            },
+            "description": "Vehicle dimension units. 0 - English (inches and pounds), 1 - Metric (meters and kilograms)",
+            "example": 0,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "vehHeight",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The height of the truck in decimal inches or meters depending on vehDimUnits. Valid range is between 60 and 180 inches in English units, or between 2 and 5 meters in Metric units. [Read more](https://developer.trimblemaps.com/restful-apis/developer-guide/how-to-guides/set-vehicle-dimensions/) about setting vehicle dimensions.",
+            "example": "162",
+            "x-fill-example": "no"
+          },
+          {
+            "name": "maxStraightLength",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "(North America Only and <code>dataVersion=Current</code> only) The longest straight length of any section of a vehicle in decimal inches or meters depending on <code>vehDimUnits</code>. For example, if a truck has two trailers, this value should be the longer of the two trailer lengths. [Read more](https://developer.trimblemaps.com/restful-apis/developer-guide/how-to-guides/set-vehicle-dimensions/) about setting vehicle dimensions.",
+            "example": "636",
+            "x-fill-example": "no"
+          },
+          {
+            "name": "bumperToBumperLength",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "(North America Only and <code>dataVersion=Current</code> only) The total bumper-to-bumper length of the vehicle in decimal inches or meters depending on <code>vehDimUnits</code>. (The combined length of the truck plus all trailers plus the gaps between them.) [Read more](https://developer.trimblemaps.com/restful-apis/developer-guide/how-to-guides/set-vehicle-dimensions/) about setting vehicle dimensions.",
+            "example": "912",
+            "x-fill-example": "no"
+          },
+          {
+            "name": "vehLength",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The length of a straight truck/van or combined vehicle's trailer in decimal inches or meters depending on <code>vehDimUnits</code>. You do not need to include the tractor's length in this value for a tractor/trailer. If you have tandem trailers that don't articulate (rigid connection) then it would be the combined length of the trailers. More than just a legal setting, vehLength is used to calculate turning radius using the maximum straight length to see if the driver can make the turn. Valid range is between 8' and 70' in North America, or between 5 and 25 meters in Europe. [Read more](https://developer.trimblemaps.com/restful-apis/developer-guide/how-to-guides/set-vehicle-dimensions/) about setting vehicle dimensions.",
+            "example": "638.5",
+            "x-fill-example": "no"
+          },
+          {
+            "name": "trlCount",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "How many trailers are attached to the truck (0 for a straight truck). When the version is set to `Current`, this value is used in the U.S. and Canada to avoid roads that prohibit trailers. When trailer count is greater than 0, `bumperToBumperLength` must be greater than `maxStraightLength`. When trailer count is 0, the two lengths must match. The default value is 1. [Read more](https://developer.trimblemaps.com/restful-apis/developer-guide/how-to-guides/set-vehicle-dimensions/) about setting vehicle dimensions.",
+            "example": 1,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "vehWidth",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The width of the truck in inches or meters depending on vehDimUnits. Valid range is between 60 and 102 inches in English units, or between 2 and 3 meters in Metric units. [Read more](https://developer.trimblemaps.com/restful-apis/developer-guide/how-to-guides/set-vehicle-dimensions/) about setting vehicle dimensions.",
+            "example": "96",
+            "x-fill-example": "no"
+          },
+          {
+            "name": "vehWeight",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The weight of the truck in pounds or kilograms depending on vehDimUnits. Valid range is between 1500 and 156470 pounds in English units, or between 680.39 and 60000 kilograms in Metric units. [Read more](https://developer.trimblemaps.com/restful-apis/developer-guide/how-to-guides/set-vehicle-dimensions/) about setting vehicle dimensions.",
+            "example": "18000",
+            "x-fill-example": "no"
+          },
+          {
+            "name": "axles",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 5
+            },
+            "description": "The number of axles on the truck. Acceptable values are 2 through 14 and the default value is 5.",
+            "example": 5,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "trkMaxWeightPerAxleGroup",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "The maximum weight per axle group in pounds or kilograms depending on vehDimUnits. Valid range is between 800 to 45000 pounds in English units, or between 1000 to 20000 kilograms in Metric units.",
+            "example": 10000,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "LCV",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Indicates whether the truck is a multi-trailer or longer combination vehicle.",
+            "example": false,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "refrigerated",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Indicates whether the truck trailer is refrigerated. This parameter is used in State and Mileage reports to calculate \"Tank-To-Wheel\" (TTW) greenhouse gas (GHG) emissions. (Europe only)",
+            "example": false,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "fuelConsumption",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double",
+              "default": 0
+            },
+            "description": "The amount of fuel a vehicle consumes in liters per 100 km. The format of this value is a floating point number (for example, 23.5). This individual value overrides the default fuel consumption values which are used when this parameter is set to 0. The default values for fuel consumption are based on UK DEFRA 2018. It provides average fuel consumption by weight class and vehicle setup, which are calculated automatically based on the dimension settings in the vehicle routing profile. This parameter is used in State and Mileage reports to calculate \"Tank-To-Wheel\" (TTW) greenhouse gas (GHG) emissions. It is not used for fuel cost calculations. (Europe only)"
+          },
+          {
+            "name": "fuelType",
+            "in": "query",
+            "schema": {
+              "type": "enum",
+              "default": 4
+            },
+            "description": "Indicates the type of fuel used. This parameter is used in State and Mileage reports to calculate \"Tank-To-Wheel\" (TTW) greenhouse gas (GHG) emissions. Default is Diesel. (Europe only) 0 - FuelType_Petrol 1 - FuelType_Petrol_E5 (5% ethanol by vol) 2 - FuelType_Petrol_E10 (10% ethanol by vol) 3 - FuelType_Ethanol 4 - FuelType_Diesel (Default) 5 - FuelType_Biodiesel 6 - FuelType_Diesel_D5 (5% biodiesel by vol) 7 - FuelType_Diesel_D7 (7% biodiesel by vol)"
+          },
+          {
+            "name": "hosEnabled",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Indicates whether or not to enable Hour of Service option.",
+            "example": false,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "hosRemDriveTimeUntilBreak",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "The available driving hours at origin before the driver needs to take a rest break. The format is in seconds."
+          },
+          {
+            "name": "hosRemDriveTime",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "The available driving hours at origin until the end of work day. The format is in seconds."
+          },
+          {
+            "name": "hosRemOnDutyTime",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "The available On-Duty hours available at origin until the end of work day. The format is in seconds."
+          },
+          {
+            "name": "hosRuleType",
+            "in": "query",
+            "schema": {
+              "type": "enum"
+            },
+            "description": "The hours of service rule to use. Valid values are USFed607LH - 0, USFed708LH - 1, CanadaCycle1 - 2, CanadaCycle2 - 3, California808 - 4, Texas707 - 5, USShortHaul - 6, Europe - 7"
+          },
+          {
+            "name": "hosRemCycleDutyTime",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "The available Cycle time duty hours at origin until Cycle reset. The format is in seconds."
+          },
+          {
+            "name": "sideOfStreetAdherence",
+            "in": "query",
+            "schema": {
+              "type": "enum",
+              "default": 0
+            },
+            "description": "[Controls how strictly the routing algorithm](https://developer.trimblemaps.com/restful-apis/appendix/side-of-street-routing/) avoids placing a stop on the opposite side of the street from the vehicle's direction of travel. This setting influences the route chosen but does not affect the order of stops. 0 - Off (Default)\n1- Minimal\n2 - Moderate\n3 - Average\n4 - Strict\n5 - Adhere\n6 - StronglyAdhere",
+            "example": 0,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "useCrossStreetTurnAvoidance",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "When set to true, it reduces the chances the route generated includes turns that go across the street in front of oncoming traffic. These turns will still be included if there is no reasonable alternative. (For auto and van Vehicle Routing Profiles only)",
+            "example": false,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "governorSpeedLimit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Maximum average road speed to use in route calculations that overrides all other road speeds when they are above this value. Default is disabled and valid value is between 1 and 100 mph. The format is in mph or kph based on <code>distUnits</code> parameter."
+          },
+          {
+            "name": "condenseDirs",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Flag indicating whether or not to condense the directions report.",
+            "example": false,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "elevLimit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Indicates the elevation limit when generating a route. Default value is null. Elevation unit can be either meters or feet and is determined by the `distUnits` parameter. Miles = feet, Kilometers = meters. Available for dataVersion Current, PCM_NA, and PCM29 and Later. Limit will be ignored if: Routing is deemed impractical with the limit, or a stop is located at an elevation higher than the limit. (North America only)",
+            "example": 3000,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "ferryDiscourage",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Indicates whether or not to discourage the use of ferries when creating the route.",
+            "example": false,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "useSites",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Indicates whether the stops are on Sites or not and accordingly considers Site Gates in Routing. The default value is false. This setting cannot be used with <code>hwyOnly</code> routing.",
+            "example": false,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "afSetIDs",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "style": "form",
+            "explode": false,
+            "description": "The IDs of the Route Modifier (avoid/favor) sets that should be applied to the route. The format is comma separated IDs. The IDs are integers. Set to [-1] to select all sets. (By default, no modifier sets are applied. Please contact support to enable universal modifier sets for your API key.)",
+            "example": [24, 133, 204],
+            "x-fill-example": "no"
+          },
+          {
+            "name": "afSetNames",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false,
+            "description": "The names of the Route Modifier (avoid/favor) sets that should be applied to the route. (By default, no modifier sets are applied. Please contact support to enable universal modifier sets for your API key.)",
+            "example": ["Highways", "TollRoads", "Malls"],
+            "x-fill-example": "no"
+          },
+          {
+            "name": "congestionZone",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "enum": [0, 1, 2],
+              "default": 0
+            },
+            "description": "Sets whether the route can pass through a Congestion Zone. Three settings are available: 0 - Allow the route to pass through the zone (Default). 1 - Warn that the route enters the zone. 2 - Avoid the zone and route around it.",
+            "example": 0,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "lowEmissionZone",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "enum": [0, 1, 2],
+              "default": 0
+            },
+            "description": "Sets whether the route can pass through a Low Emission Zone. Three settings are available: 0 - Allow the route to pass through the zone (Default). 1 - Warn that the route enters the zone. 2 - Avoid the zone and route around it.",
+            "example": 2,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "ultraLowEmissionZone",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "enum": [0, 1, 2],
+              "default": 0
+            },
+            "description": "Sets whether the route can pass through an Ultra Low Emission Zone. Three settings are available: 0 - Allow the route to pass through the zone (Default). 1 - Warn that the route enters the zone. 2 - Avoid the zone and route around it.",
+            "example": 1,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "trlType",
+            "in": "query",
+            "schema": {
+              "type": "enum",
+              "default": 1
+            },
+            "description": "The type of trailer. This and all trailer related information below is used for Toll Detail reports in Europe. The options are: 1 - None (Default), 2 - Caravan, 3 - Trailer",
+            "example": 1,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "trlMaxAxles",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            },
+            "description": "The maximum number of axles on the trailer. Acceptable values are 1 through 8. The default value is 1.",
+            "example": 1,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "maintainHeading",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "When this option is set, a vehicle will attempt to avoid u-turns at intermediate stops and instead leave the stop in the same direction it entered it. When using the school bus vehicle profiles, this option will be automatically set to true if not supplied.",
+            "example": false,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "profileId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": null
+            },
+            "description": "The ID of the vehicle routing profile to be used in calculations. A vehicle routing profile is a preset collection of vehicle dimensions and other routing options that ensure the routing algorithm knows the type of vehicle being driven so it can generate a safe, efficient, and legal route."
+          },
+          {
+            "name": "estimatedTimeOpts",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Estimated time options allow you to select when you would like to depart from your origin or arrive at your destination. You must select one of three options for your arrival or departure: The current time and day; a day of the week and time of day; or a specific date and time of day. This time will be reflected in Mileage and Detailed reports and can also affect routing with roads that have time-based restrictions.<br><br>Set TimeZone to 0 for local time. When setting a departure time, if the request is sent within 15 minutes of the current time, the current time will be returned in the response.<br><br>The format for this parameter is: Depart(Arrive)|[DayOfWeek]|[TimeOfDay] or Depart(Arrive)|[SpecificDateTime]|[TimeZone]",
+            "example": "Depart|Monday|18:30 or Arrive|2026-07-07T08:15:30|Local",
+            "x-fill-example": "no"
+          },
+          {
+            "name": "inclTollData",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Indicates whether or not toll data should be used in reports.",
+            "example": false,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "custRdSpeeds",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Set to true to calculate travel times using custom road speeds configured for your account. [Learn how](https://developer.trimblemaps.com/restful-apis/routing/road-speeds/) to set custom road speeds.",
+            "example": false,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "distancePrecision",
+            "in": "query",
+            "schema": {
+              "type": "enum",
+              "default": 3
+            },
+            "description": "Sets the decimal places returned for distances. The trailing 0 is dropped. The options are: 0 - Whole Number, 1 - One Decimal Place, 2 - Two Decimal Places, 3 - Three Decimal Places (Default)",
+            "example": 3,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "fuelUnits",
+            "in": "query",
+            "schema": {
+              "type": "enum"
+            },
+            "description": "Fuel Units. 0 - Gallons, 1 - Liters."
+          },
+          {
+            "name": "fuelEconLoad",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "The fuel efficiency (distance units per fuel units) when loaded. [See default values](https://developer.trimblemaps.com/restful-apis/appendix/default-trip-costs/) for trip costs.",
+            "example": 11.9,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "fuelEconEmpty",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "The fuel efficiency (distance units per fuel units) when empty. [See default values](https://developer.trimblemaps.com/restful-apis/appendix/default-trip-costs/) for trip costs.",
+            "example": 11.9,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "costPerFuelUnit",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "The cost per fuel unit of fuel. [See default values](https://developer.trimblemaps.com/restful-apis/appendix/default-trip-costs/) for trip costs.",
+            "example": 4.75,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "costGHG",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "Greenhouse gas emissions in pounds or kilograms of carbon dioxide (CO2) per gallon. [See default values](https://developer.trimblemaps.com/restful-apis/appendix/default-trip-costs/) for trip costs.",
+            "example": 22.4,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "costMaintLoad",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "The maintenance cost per distance unit when loaded. [See default values](https://developer.trimblemaps.com/restful-apis/appendix/default-trip-costs/) for trip costs.",
+            "example": 0.21,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "costMaintEmpty",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "The maintenance cost per distance unit when empty. [See default values](https://developer.trimblemaps.com/restful-apis/appendix/default-trip-costs/) for trip costs.",
+            "example": 0.21,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "costTimeLoad",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "The labor cost per hour when the vehicle is loaded. [See default values](https://developer.trimblemaps.com/restful-apis/appendix/default-trip-costs/) for trip costs.",
+            "example": 45.2,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "costTimeEmpty",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "The labor cost per hour when the vehicle is empty. [See default values](https://developer.trimblemaps.com/restful-apis/appendix/default-trip-costs/) for trip costs.",
+            "example": 45.2,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "stopCosts",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Specifies a flat monetary cost for each stop on the route, which is added to the total cost of the trip. It is required to have an entry for each pair of coordinates in the stops query parameter.<br><br>The format is a list delimited by a vertical bar (|) of StopCosts for each stop that is supplied in the stops query parameter, respectively. It has the following format: CostOfStop ',' HoursPerStop ',' Loaded' ,' OnDuty' ,' UseOrigin. CostOfStop - Float. HoursPerStop - Float. Loaded - boolean. OnDuty - boolean. UseOrigin - boolean",
+            "example": "0.0,0.0,true,true,true|1.0,0.2,false,true,true",
+            "x-fill-example": "no"
+          },
+          {
+            "name": "breakInterval",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "float"
+            },
+            "description": "The elapsed time, in hours, of the trip before a break will be taken.",
+            "example": 3.5,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "breakLength",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "float"
+            },
+            "description": "The amount of time, in hours, a break will last.",
+            "example": 2.5,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "borderWait",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "float"
+            },
+            "description": "The amount of waiting time, in hours, at the border to add to the overall trip.",
+            "example": 1.5,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "remHrsOfSvc",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "float"
+            },
+            "description": "The remaining hours of service at the start of the trip before the driver needs to take a break.",
+            "example": 4.5,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "tollCurrency",
+            "in": "query",
+            "schema": {
+              "type": "enum"
+            },
+            "description": "The toll currency. US is default in NA and EUR is default in Europe. 0 - US\\n1 - CDN\\nFor Toll Detail Report values below start at 2 (ALL) through 26 (UAH)\\nALL - Albanian lek\\nAMD - Armenian dram\\nAZN - Azerbaijani manat\\nBAM - Bosnia and Herzegovina convertible mark\\nBGN - Bulgarian lev\\nBYR - Belarusian ruble\\nCHF - Swiss franc\\nCZK - Czech koruna\\nDKK - Danish krone\\nEUR - Euros\\nGBP - Pound sterling\\nGEL - Georgian lari\\nHRK - Croatian kuna\\nHUF - Hungarian forint\\nISK - Icelandic króna: second króna\\nMDL - Moldovan leu\\nMKD - Second Macedonian denar\\nNOK - Norwegian krone\\nPLN - Polish złoty\\nRON - Fourth Romanian leu\\nRSD - Serbian dinar\\nRUB - Russian ruble\\nSEK - Swedish krona\\nTRY - Turkish lira\\nUAH - Ukrainian hryvnia",
+            "example": 0,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "exchangeRate",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "float"
+            },
+            "description": "The exchange rate for changing currency listed in the tollCurrency query parameter to the cost units in which everything else is being calculated. The format of this value is a floating point number. (North America only, when exchanging between U.S. and Canadian dollars)",
+            "example": 1,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "tollPlan",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Indicates the toll discount plan to consider when calculating toll costs. Default is none. Possible values are a comma-separated list of [toll discount programs](https://developer.trimblemaps.com/restful-apis/appendix/toll-discount-programs/)."
+          },
+          {
+            "name": "citeInt",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "The interval in miles where the lat/longs are to be cited/along the route. The cite interval to be used when generating a geotunnel report. Anything >= 0.1.",
+            "example": 0.1,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "inclFerryDist",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            },
+            "description": "Indicates whether or not to include ferry distances in mileage calculations. (North America only)",
+            "example": true,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "The language to use in reports. 0 - ENUS (U.S. English), 1 - ENGB (Great Britain English), 2 - DE (German), 3 - FR (French), 4 - ES (Spanish), 5 - IT (Italian)."
+          },
+          {
+            "name": "routeId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "routeId is used to identify the current report request.",
+            "example": "NewYorkToLA",
+            "x-fill-example": "no"
+          },
+          {
+            "name": "tHoursWithSeconds",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 2
+            },
+            "description": "Indicates whether to return THours with seconds precision for MileageReports. 1 - True, 2 - False (Default)",
+            "example": 2,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "urgency",
+            "in": "query",
+            "schema": {
+              "type": "enum"
+            },
+            "description": "Indicates to retrieve weather alerts with an urgency attribute matching the listed values. Possible values are: 0 - Immediate, 1 - Expected, 2 - Future, 3 - Past, 4 - Unknown. Default is none",
+            "example": 0,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "schema": {
+              "type": "enum"
+            },
+            "description": "Indicates to retrieve weather alerts with a severity attribute matching the listed values. Possible values are: 0 - Extreme, 1 - Severe, 2 - Moderate, 3 - Minor, 4 - Unknown. Default is none",
+            "example": 0,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "certainty",
+            "in": "query",
+            "schema": {
+              "type": "enum"
+            },
+            "description": "Indicates to retrieve weather alerts with a certainty attribute matching the listed values. Possible values are: 0 - Observed, 1 - Likely, 2 - Possible, 3 - Unlikely, 4 - Unknown. Default is none",
+            "example": 0,
+            "x-fill-example": "no"
+          },
+          {
+            "name": "eventNames",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "form",
+            "explode": false,
+            "description": "Lists the event names to match from the weather alerts when generating a report."
+          },
+          {
+            "name": "avoidFavors",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Indicates whether avoid/favor sets should be applied to the route."
+          },
+          {
+            "name": "vehProfile",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "TruckStyle vehicle profile enum (not the named routing profile). Separate from `profileName` / `profileId`."
+          },
+          {
+            "name": "truckConfig",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "TruckStyle used for route cost calculations (`RouteCosts.TruckStyle`)."
+          },
+          {
+            "name": "trlMaxHt",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Maximum trailer height (maps to TrailerCfg.MaxHeight)."
+          },
+          {
+            "name": "trlMaxWt",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Maximum trailer weight (maps to TrailerCfg.MaxWeight)."
+          },
+          {
+            "name": "isHybrid",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Indicates whether the vehicle has a hybrid engine (TrailerCfg.Engine.Hybrid)."
+          },
+          {
+            "name": "emiType",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Engine emission type (TrailerCfg.Engine.EmissionType)."
+          },
+          {
+            "name": "minPoll",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Indicates a minimum-pollution vehicle (TrailerCfg.Engine.MinPollutionVeh)."
+          },
+          {
+            "name": "includeTrimblePlaceIDs",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "When true, include Trimble Place IDs in geocoded stop results where available."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A list of reports in JSON format.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResponse"
+                }
+              }
+            },
+            "headers": {
+              "Warning": {
+                "description": "RFC 7234 warning header carrying non-fatal validation warnings (e.g. trimmed routes, unlicensed report types).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request. May be a single Error (model-state validation) or an array of Error objects. Unlicensed/invalid report types that leave no valid reports also return 400.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Error"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — authentication failed or the application is not approved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (rate limited)."
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Route Reports"]
+      },
+      "post": {
+        "summary": "Post Route Reports",
+        "description": "Calculates routes supporting advanced Route Options, Hours of Service, and up to 20 routes in a single request.",
+        "security": [
+          {
+            "authHeaderAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dataVersion",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "Current"
+            },
+            "description": "For users licensed for [multiple data versions or datasets](https://developer.trimblemaps.com/restful-apis/appendix/datasets-and-versions/). Detailed, Directions, Mileage and State reports are available for dataVersion PCM18 and later. Other reports were added in later versions. Note: In PCM25 and earlier, latitude/longitude coordinates are returned as whole numbers. In PCM26 and later, coordinates include the decimal point."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Each request requires a minimum of two stops (origin and destination) and a report type. Up to 20 routes can be submitted in a single request.</br></br>The **EXAMPLE** tab includes **Basic** examples for North America and Europe, showing the minimum required parameters, <code>Stops</code> and <code>ReportTypes</code>, as well as two of the most common optional parameters: <code>DistanceUnits</code>, and <code>profileName</code>. **Full** examples demonstrate all available objects and parameters.<br></br>Add or delete parameters as needed to customize your routes and reports. Click <b>Multiline description</b> to expand parameter definitions.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostRouteReportsRequest"
+              },
+              "examples": {
+                "Basic - North America": {
+                  "value": {
+                    "ReportRoutes": [
+                      {
+                        "ReportTypes": [
+                          {
+                            "__type": "MileageReportType:http://pcmiler.alk.com/APIs/v1.0"
+                          }
+                        ],
+                        "Stops": [
+                          {
+                            "Address": {
+                              "Zip": "13090"
+                            },
+                            "Region": 4
+                          },
+                          {
+                            "Address": {
+                              "Zip": "90210"
+                            },
+                            "Region": 4
+                          }
+                        ],
+                        "Options": {
+                          "DistanceUnits": 0,
+                          "profileName": "Heavy Duty Doubles"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "Basic - Europe": {
+                  "value": {
+                    "ReportRoutes": [
+                      {
+                        "ReportTypes": [
+                          {
+                            "__type": "MileageReportType:http://pcmiler.alk.com/APIs/v1.0"
+                          }
+                        ],
+                        "Stops": [
+                          {
+                            "Address": {
+                              "Zip": "SW1A 1AA"
+                            },
+                            "Region": 3
+                          },
+                          {
+                            "Address": {
+                              "Zip": "EH1 1BB"
+                            },
+                            "Region": 3
+                          }
+                        ],
+                        "Options": {
+                          "DistanceUnits": 1,
+                          "profileName": "Heavy Rigid With Trailer"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "Full - North America": {
+                  "value": {
+                    "ReportRoutes": [
+                      {
+                        "RouteId": "",
+                        "Stops": [
+                          {
+                            "Address": {
+                              "StreetAddress": "",
+                              "City": "Philadelphia",
+                              "State": "PA",
+                              "Zip": "19123",
+                              "County": "",
+                              "Country": "US",
+                              "SPLC": "",
+                              "CountryPostalFilter": 0,
+                              "AbbreviationFormat": 0,
+                              "StateName": "",
+                              "StateAbbreviation": "",
+                              "CountryAbbreviation": ""
+                            },
+                            "Coords": {
+                              "Lat": "",
+                              "Lon": ""
+                            },
+                            "Region": 4,
+                            "Label": "Origin",
+                            "PlaceName": "",
+                            "PlaceId": "",
+                            "Costs": {
+                              "CostOfStop": 0,
+                              "HoursPerStop": 0,
+                              "Loaded": true,
+                              "OnDuty": true,
+                              "UseOrigin": true
+                            },
+                            "ID": "Origin",
+                            "IsViaPoint": false,
+                            "SideOfStreetAdherence": 0,
+                            "LatestArrivalTime": null,
+                            "EarliestArrivalTime": null
+                          },
+                          {
+                            "Address": {
+                              "StreetAddress": "",
+                              "City": "Princeton",
+                              "State": "NJ",
+                              "Zip": "08540",
+                              "County": "",
+                              "Country": "US",
+                              "SPLC": "",
+                              "CountryPostalFilter": 0,
+                              "AbbreviationFormat": 0,
+                              "StateName": "",
+                              "StateAbbreviation": "",
+                              "CountryAbbreviation": ""
+                            },
+                            "Coords": {
+                              "Lat": "",
+                              "Lon": ""
+                            },
+                            "Region": 4,
+                            "Label": "Stop 1",
+                            "PlaceName": "",
+                            "PlaceId": "",
+                            "Costs": {
+                              "CostOfStop": 0,
+                              "HoursPerStop": 0,
+                              "Loaded": true,
+                              "OnDuty": true,
+                              "UseOrigin": true
+                            },
+                            "ID": "Stop 1",
+                            "IsViaPoint": false,
+                            "SideOfStreetAdherence": 0
+                          },
+                          {
+                            "Address": {
+                              "StreetAddress": "",
+                              "City": "NY",
+                              "State": "NY",
+                              "Zip": "10001",
+                              "County": "",
+                              "Country": "US",
+                              "SPLC": "",
+                              "CountryPostalFilter": 0,
+                              "AbbreviationFormat": 0,
+                              "StateName": "",
+                              "StateAbbreviation": "",
+                              "CountryAbbreviation": ""
+                            },
+                            "Coords": {
+                              "Lat": "",
+                              "Lon": ""
+                            },
+                            "Region": 4,
+                            "Label": "Destination",
+                            "PlaceName": "",
+                            "PlaceId": "",
+                            "Costs": {
+                              "CostOfStop": 0,
+                              "HoursPerStop": 0,
+                              "Loaded": true,
+                              "OnDuty": true,
+                              "UseOrigin": true
+                            },
+                            "ID": "Dest",
+                            "IsViaPoint": false,
+                            "SideOfStreetAdherence": 0
+                          }
+                        ],
+                        "Options": {
+                          "AFSetIDs": [-1],
+                          "AFSetNames": [""],
+                          "BordersOpen": true,
+                          "ClassOverrides": 0,
+                          "DistanceUnits": 0,
+                          "ElevLimit": 0,
+                          "FerryDiscourage": false,
+                          "FuelConsumption": 1.26,
+                          "FuelRoute": false,
+                          "FuelType": 0,
+                          "GovernorSpeedLimit": 55,
+                          "HighwayOnly": true,
+                          "HoSOptions": {
+                            "Enabled": false,
+                            "RemainingDriveTimeUntilBreak": null,
+                            "RemainingDriveTime": null,
+                            "RemainingOnDutyTime": null,
+                            "HoSRuleType": null,
+                            "RemainingCycleDutyTime": null,
+                            "CycleTimeGains": [],
+                            "LastCycleResetDateTime": "",
+                            "Last24HourBreakDateTime": "",
+                            "RemainingCanadaOnDutyTime": null,
+                            "RemainingDriveTimeUntilBreakDriver2": null,
+                            "RemainingDriveTimeDriver2": null,
+                            "RemainingOnDutyTimeDriver2": null,
+                            "RemainingCycleDutyTimeDriver2": null,
+                            "CycleTimeGainsDriver2": [],
+                            "LastCycleResetDateTimeDriver2": "",
+                            "Last24HourBreakDateTimeDriver2": "",
+                            "RemainingCanadaOnDutyTimeDriver2": null,
+                            "AlternateHoSRuleType": null,
+                            "RemainingTimeUntilFullDayBreak": null,
+                            "RemainingTimeUntilFullDayBreakDriver2": null,
+                            "RemainingDrivingTimeInWeek": null,
+                            "RemainingOnDutyTimeInDay": null,
+                            "RemainingConsecutiveDrivingTime": null,
+                            "RemainingFortnightlyTime": null,
+                            "CurrentOffDutyTime": null,
+                            "CurrentOffDutyTimeDriver2": null,
+                            "UseCycleReset": true,
+                            "TerminalDayStartTime": "",
+                            "UseCustomPlaces": true,
+                            "TeamDriving": true,
+                            "CustomBreakDurations": {
+                              "ShortBreakDuration": null,
+                              "EndOfDutyBreakDuration": null,
+                              "CycleResetBreakDuration": null,
+                              "DriverSwitchBreakDuration": null,
+                              "BorderCrossingWaitDuration": null
+                            },
+                            "Deprecated": 0,
+                            "MaxAlternateRestStops": null,
+                            "SkipRestStopInsertion": true,
+                            "ActiveDriver": 1,
+                            "MaxDrivingTimeInDay": null,
+                            "MaxOnDutyTimeInDay": null,
+                            "MaxOnDutyTimeInWeek": null,
+                            "AdverseConditionException": false,
+                            "POIStopsReturned": true,
+                            "HOSWindowStart": null,
+                            "HOSWindowEnd": null,
+                            "StopSlackTimeAsRest": false
+                          },
+                          "HubRouting": false,
+                          "MaintainHeading": true,
+                          "OverrideRestrict": false,
+                          "profileName": "Heavy Duty Doubles",
+                          "Refrigerated": true,
+                          "RouteOptimization": 0,
+                          "RoutingType": 0,
+                          "SideOfStreetAdherence": 0,
+                          "TollDiscourage": true,
+                          "TrailerCfg": {
+                            "Count": null,
+                            "MaxHeight": "",
+                            "MaxWeight": null,
+                            "MaxAxles": null,
+                            "Engine": {
+                              "Hybrid": true,
+                              "EmissionType": 8,
+                              "MinPollutionVeh": true
+                            },
+                            "TypeOfTrailer": 1
+                          },
+                          "TruckCfg": {
+                            "Axles": 2,
+                            "Height": "162",
+                            "LCV": false,
+                            "Length": "636",
+                            "MaxStraightLength": "636",
+                            "BumperToBumperLength": "912",
+                            "MaxWeightPerAxleGroup": 10000,
+                            "TireCount": 8,
+                            "Units": 0,
+                            "Weight": "20000",
+                            "Width": "96"
+                          },
+                          "UseSites": true,
+                          "VehicleProfile": 0,
+                          "TrafficLookaheadDistance": 5,
+                          "AvoidCountry": ["FR"],
+                          "AvoidState": [""],
+                          "FavorCountry": ["IT"],
+                          "FavorState": [""],
+                          "IncludeTrimblePlaceIDs": false,
+                          "TollRoads": 2,
+                          "TunnelCategories": [1, 2],
+                          "useCrossStreetTurnAvoidance": true,
+                          "RestrictionZones": {
+                            "CongestionZone": 2,
+                            "LowEmissionZone": 1,
+                            "UltraLowEmissionZone": 2
+                          }
+                        },
+                        "AssetId": "12345",
+                        "ReportingOptions": {
+                          "EstimatedTimeOptions": {
+                            "ETAETD": 0,
+                            "DateOption": 0,
+                            "DateAndTime": {
+                              "CalendarDate": "",
+                              "DayOfWeek": 3,
+                              "TimeOfDay": "07:00",
+                              "TimeZone": 0
+                            }
+                          },
+                          "IncludeVehicleRestrictedCleanupPoints": true,
+                          "UseTraffic": true,
+                          "ExchangeRate": 1.26,
+                          "FuelUnits": 0,
+                          "IncludeFerryDistance": true,
+                          "IncludeRoadClass": true,
+                          "Language": 0,
+                          "TollCurrency": 0,
+                          "TollDiscount": "",
+                          "RouteCosts": {
+                            "FuelEconomyLoaded": 8.5,
+                            "FuelEconomyEmpty": 11.9,
+                            "PricePerFuelUnit": 3.5,
+                            "TruckStyle": 0,
+                            "GreenHouseGas": 22.4,
+                            "OtherCostPerDistUnitLoaded": 0.24,
+                            "OtherCostPerDistanceUnitEmpty": 0.24,
+                            "CostTimeLoaded": 57.7,
+                            "CostTimeEmpty": 57.7
+                          },
+                          "UseEUTollsReport": false,
+                          "UseTollData": true
+                        },
+                        "ReportTypes": [
+                          {
+                            "__type": "DirectionsReportType:http://pcmiler.alk.com/APIs/v1.0",
+                            "CondenseDirections": false
+                          },
+                          {
+                            "__type": "MileageReportType:http://pcmiler.alk.com/APIs/v1.0",
+                            "TimeInSeconds": false
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "Full - Europe": {
+                  "value": {
+                    "ReportRoutes": [
+                      {
+                        "RouteId": "",
+                        "Stops": [
+                          {
+                            "Address": {
+                              "StreetAddress": "",
+                              "City": "Rome",
+                              "State": "",
+                              "Zip": "",
+                              "County": "",
+                              "Country": "IT",
+                              "SPLC": "",
+                              "CountryPostalFilter": 0,
+                              "AbbreviationFormat": 0,
+                              "StateName": "",
+                              "StateAbbreviation": "",
+                              "CountryAbbreviation": ""
+                            },
+                            "Coords": {
+                              "Lat": "",
+                              "Lon": ""
+                            },
+                            "Region": 3,
+                            "Label": "Origin",
+                            "PlaceName": "",
+                            "PlaceId": "",
+                            "Costs": {
+                              "CostOfStop": 0,
+                              "HoursPerStop": 0,
+                              "Loaded": true,
+                              "OnDuty": true,
+                              "UseOrigin": true
+                            },
+                            "ID": "Origin",
+                            "IsViaPoint": false,
+                            "SideOfStreetAdherence": 0,
+                            "LatestArrivalTime": null,
+                            "EarliestArrivalTime": null
+                          },
+                          {
+                            "Address": {
+                              "StreetAddress": "",
+                              "City": "Naples",
+                              "State": "",
+                              "Zip": "",
+                              "County": "",
+                              "Country": "IT",
+                              "SPLC": "",
+                              "CountryPostalFilter": 0,
+                              "AbbreviationFormat": 0,
+                              "StateName": "",
+                              "StateAbbreviation": "",
+                              "CountryAbbreviation": ""
+                            },
+                            "Coords": {
+                              "Lat": "",
+                              "Lon": ""
+                            },
+                            "Region": 3,
+                            "Label": "Stop 2",
+                            "PlaceName": "",
+                            "PlaceId": "",
+                            "Costs": {
+                              "CostOfStop": 0,
+                              "HoursPerStop": 0,
+                              "Loaded": true,
+                              "OnDuty": true,
+                              "UseOrigin": true
+                            },
+                            "ID": "Stop 1",
+                            "IsViaPoint": false,
+                            "SideOfStreetAdherence": 0
+                          },
+                          {
+                            "Address": {
+                              "StreetAddress": "",
+                              "City": "Bari",
+                              "State": "",
+                              "Zip": "",
+                              "County": "",
+                              "Country": "IT",
+                              "SPLC": "",
+                              "CountryPostalFilter": 0,
+                              "AbbreviationFormat": 0,
+                              "StateName": "",
+                              "StateAbbreviation": "",
+                              "CountryAbbreviation": ""
+                            },
+                            "Coords": {
+                              "Lat": "",
+                              "Lon": ""
+                            },
+                            "Region": 3,
+                            "Label": "Destination",
+                            "PlaceName": "",
+                            "PlaceId": "",
+                            "Costs": {
+                              "CostOfStop": 0,
+                              "HoursPerStop": 0,
+                              "Loaded": true,
+                              "OnDuty": true,
+                              "UseOrigin": true
+                            },
+                            "ID": "Dest",
+                            "IsViaPoint": false,
+                            "SideOfStreetAdherence": 0
+                          }
+                        ],
+                        "Options": {
+                          "AFSetIDs": [-1],
+                          "AFSetNames": [""],
+                          "BordersOpen": true,
+                          "ClassOverrides": 0,
+                          "DistanceUnits": 0,
+                          "ElevLimit": 0,
+                          "FerryDiscourage": false,
+                          "FuelConsumption": 1.26,
+                          "FuelRoute": false,
+                          "FuelType": 0,
+                          "GovernorSpeedLimit": 55,
+                          "HighwayOnly": true,
+                          "HoSOptions": {
+                            "Enabled": false,
+                            "RemainingDriveTimeUntilBreak": null,
+                            "RemainingDriveTime": null,
+                            "RemainingOnDutyTime": null,
+                            "HoSRuleType": null,
+                            "RemainingCycleDutyTime": null,
+                            "CycleTimeGains": [],
+                            "LastCycleResetDateTime": "",
+                            "Last24HourBreakDateTime": "",
+                            "RemainingCanadaOnDutyTime": null,
+                            "RemainingDriveTimeUntilBreakDriver2": null,
+                            "RemainingDriveTimeDriver2": null,
+                            "RemainingOnDutyTimeDriver2": null,
+                            "RemainingCycleDutyTimeDriver2": null,
+                            "CycleTimeGainsDriver2": [],
+                            "LastCycleResetDateTimeDriver2": "",
+                            "Last24HourBreakDateTimeDriver2": "",
+                            "RemainingCanadaOnDutyTimeDriver2": null,
+                            "AlternateHoSRuleType": null,
+                            "RemainingTimeUntilFullDayBreak": null,
+                            "RemainingTimeUntilFullDayBreakDriver2": null,
+                            "RemainingDrivingTimeInWeek": null,
+                            "RemainingOnDutyTimeInDay": null,
+                            "RemainingConsecutiveDrivingTime": null,
+                            "RemainingFortnightlyTime": null,
+                            "CurrentOffDutyTime": null,
+                            "CurrentOffDutyTimeDriver2": null,
+                            "UseCycleReset": true,
+                            "TerminalDayStartTime": "",
+                            "UseCustomPlaces": true,
+                            "TeamDriving": true,
+                            "CustomBreakDurations": {
+                              "ShortBreakDuration": null,
+                              "EndOfDutyBreakDuration": null,
+                              "CycleResetBreakDuration": null,
+                              "DriverSwitchBreakDuration": null,
+                              "BorderCrossingWaitDuration": null
+                            },
+                            "Deprecated": 0,
+                            "MaxAlternateRestStops": null,
+                            "SkipRestStopInsertion": true,
+                            "ActiveDriver": 1,
+                            "MaxDrivingTimeInDay": null,
+                            "MaxOnDutyTimeInDay": null,
+                            "MaxOnDutyTimeInWeek": null,
+                            "AdverseConditionException": false,
+                            "POIStopsReturned": true,
+                            "HOSWindowStart": null,
+                            "HOSWindowEnd": null,
+                            "StopSlackTimeAsRest": false
+                          },
+                          "HubRouting": false,
+                          "MaintainHeading": true,
+                          "OverrideRestrict": false,
+                          "profileName": "Heavy Rigid",
+                          "Refrigerated": true,
+                          "RouteOptimization": 0,
+                          "RoutingType": 0,
+                          "SideOfStreetAdherence": 0,
+                          "TollDiscourage": true,
+                          "TrailerCfg": {
+                            "Count": null,
+                            "MaxHeight": "",
+                            "MaxWeight": null,
+                            "MaxAxles": null,
+                            "Engine": {
+                              "Hybrid": true,
+                              "EmissionType": 8,
+                              "MinPollutionVeh": true,
+                              "CO2Class": 4
+                            },
+                            "TypeOfTrailer": 1
+                          },
+                          "TruckCfg": {
+                            "Axles": 2,
+                            "Height": "162",
+                            "LCV": false,
+                            "Length": "638.5",
+                            "MaxWeightPerAxleGroup": 10000,
+                            "TireCount": 8,
+                            "Units": 0,
+                            "Weight": "20000",
+                            "Width": "96"
+                          },
+                          "UseSites": true,
+                          "VehicleProfile": 0,
+                          "TrafficLookaheadDistance": 5,
+                          "AvoidCountry": ["FR"],
+                          "AvoidState": [""],
+                          "FavorCountry": ["IT"],
+                          "FavorState": [""],
+                          "IncludeTrimblePlaceIDs": false,
+                          "TollRoads": 2,
+                          "TunnelCategories": [1, 2],
+                          "useCrossStreetTurnAvoidance": true,
+                          "RestrictionZones": {
+                            "CongestionZone": 2,
+                            "LowEmissionZone": 1,
+                            "UltraLowEmissionZone": 2
+                          }
+                        },
+                        "AssetId": "12345",
+                        "ReportingOptions": {
+                          "EstimatedTimeOptions": {
+                            "ETAETD": 0,
+                            "DateOption": 0,
+                            "DateAndTime": {
+                              "CalendarDate": "",
+                              "DayOfWeek": 3,
+                              "TimeOfDay": "07:00",
+                              "TimeZone": 0
+                            }
+                          },
+                          "IncludeVehicleRestrictedCleanupPoints": true,
+                          "UseTraffic": true,
+                          "ExchangeRate": 1.26,
+                          "FuelUnits": 0,
+                          "IncludeFerryDistance": true,
+                          "IncludeRoadClass": true,
+                          "Language": 0,
+                          "TollCurrency": 0,
+                          "TollDiscount": "",
+                          "UseEUTollsReport": false,
+                          "UseTollData": true
+                        },
+                        "ReportTypes": [
+                          {
+                            "__type": "DirectionsReportType:http://pcmiler.alk.com/APIs/v1.0",
+                            "CondenseDirections": false
+                          },
+                          {
+                            "__type": "MileageReportType:http://pcmiler.alk.com/APIs/v1.0",
+                            "TimeInSeconds": false
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A list of reports in JSON format.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResponse"
+                }
+              }
+            },
+            "headers": {
+              "Warning": {
+                "description": "RFC 7234 warning header carrying non-fatal validation warnings (e.g. trimmed routes, unlicensed report types).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request. May be a single Error (model-state validation) or an array of Error objects. Unlicensed/invalid report types that leave no valid reports also return 400.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Error"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — authentication failed or the application is not approved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (rate limited)."
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Route Reports"]
+      }
+    },
+    "/derivedRoute/routeReports": {
+      "post": {
+        "tags": ["Derived Route Reports"],
+        "summary": "Post Derived Route Reports",
+        "operationId": "postDerivedRouteReports",
+        "description": "Returns a report for a route derived from a series of latitude/longitude GPS pings (`ReduceTrip`). Certain reports require add-on licensing.",
+        "security": [
+          {
+            "authHeaderAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "dataset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Current",
+                "PCM_NA",
+                "PCM_GT",
+                "PCM_EU",
+                "PCM_OC",
+                "PCM_SA",
+                "PCM_AF",
+                "PCM_AS",
+                "PCM_ASB",
+                "PCM_ME",
+                "PCM_WW",
+                "PCM_JP",
+                "PCM_MX"
+              ],
+              "default": "Current"
+            },
+            "description": "Regional dataset (`RegionalDataSet`)."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "ReduceTripRequestBody. Minimum: `RoutePings` (non-empty) and `ReportType`. Cannot include both `ReportingOptions` and `ExtendedOptions`.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostDerivedRouteReportsRequest"
+              },
+              "examples": {
+                "Mileage / State (North America)": {
+                  "summary": "State report from GPS pings",
+                  "value": {
+                    "ReportingOptions": {
+                      "EstimatedTimeOptions": {
+                        "ETAETD": 1,
+                        "DateOption": 0
+                      },
+                      "TollDiscount": "GeauxPass",
+                      "UseTollData": true,
+                      "TruckStyle": 0,
+                      "UseTraffic": true
+                    },
+                    "HighwayOnly": false,
+                    "OffRouteMiles": 0,
+                    "Region": 4,
+                    "ReportType": {
+                      "__type": "StateReportType:http://pcmiler.alk.com/APIs/v1.0"
+                    },
+                    "MaxAirTravelDistanceFromOriginalPing": 0.25,
+                    "RoutePings": [
+                      {
+                        "Lon": -90.216883,
+                        "Lat": 29.261243
+                      },
+                      {
+                        "Lon": -90.216685,
+                        "Lat": 29.261317
+                      },
+                      {
+                        "Lon": -90.216371,
+                        "Lat": 29.260672
+                      },
+                      {
+                        "Lon": -90.216041,
+                        "Lat": 29.25991
+                      },
+                      {
+                        "Lon": -90.215926,
+                        "Lat": 29.259648
+                      },
+                      {
+                        "Lon": -90.215907,
+                        "Lat": 29.259553
+                      },
+                      {
+                        "Lon": -90.215899,
+                        "Lat": 29.259486
+                      },
+                      {
+                        "Lon": -90.2159,
+                        "Lat": 29.25936
+                      },
+                      {
+                        "Lon": -90.215907,
+                        "Lat": 29.259316
+                      },
+                      {
+                        "Lon": -90.215927,
+                        "Lat": 29.259259
+                      },
+                      {
+                        "Lon": -90.215944,
+                        "Lat": 29.259218
+                      },
+                      {
+                        "Lon": -90.216005,
+                        "Lat": 29.259127
+                      },
+                      {
+                        "Lon": -90.216135,
+                        "Lat": 29.259031
+                      },
+                      {
+                        "Lon": -90.216348,
+                        "Lat": 29.258911
+                      },
+                      {
+                        "Lon": -90.216851,
+                        "Lat": 29.258511
+                      },
+                      {
+                        "Lon": -90.217019,
+                        "Lat": 29.258316
+                      },
+                      {
+                        "Lon": -90.218921,
+                        "Lat": 29.256767
+                      },
+                      {
+                        "Lon": -90.219472,
+                        "Lat": 29.256326
+                      },
+                      {
+                        "Lon": -90.21966,
+                        "Lat": 29.256506
+                      }
+                    ],
+                    "RoutingOptions": {
+                      "BordersOpen": true,
+                      "ClassOverrides": 0,
+                      "DistanceUnits": 0,
+                      "FerryDiscourage": false,
+                      "FuelRoute": false,
+                      "HazMatType": 0,
+                      "HighwayOnly": false,
+                      "HubRouting": false,
+                      "OverrideRestrict": false,
+                      "RouteOptimization": 0,
+                      "RoutingType": 0,
+                      "TollDiscourage": false,
+                      "TruckCfg": {
+                        "Axles": 5,
+                        "Height": "13'6\"",
+                        "LCV": false,
+                        "Length": "48'0\"",
+                        "Units": 0,
+                        "Weight": "80000",
+                        "Width": "96\""
+                      },
+                      "VehicleType": 0,
+                      "SideOfStreetAdherence": 0
+                    }
+                  }
+                },
+                "Speed Limit": {
+                  "summary": "SpeedLimitReportType (requires PostedSpeedLimit license)",
+                  "value": {
+                    "Region": 4,
+                    "OffRouteMiles": 0.05,
+                    "ReportType": {
+                      "__type": "SpeedLimitReportType:http://pcmiler.alk.com/APIs/v1.0",
+                      "Units": 0
+                    },
+                    "RoutePings": [
+                      {
+                        "Lon": -90.216883,
+                        "Lat": 29.261243,
+                        "Speed": 55,
+                        "Heading": 90,
+                        "Timestamp": 1710000000
+                      },
+                      {
+                        "Lon": -90.216685,
+                        "Lat": 29.261317,
+                        "Speed": 55,
+                        "Heading": 90,
+                        "Timestamp": 1710000010
+                      },
+                      {
+                        "Lon": -90.216371,
+                        "Lat": 29.260672,
+                        "Speed": 55,
+                        "Heading": 90,
+                        "Timestamp": 1710000020
+                      },
+                      {
+                        "Lon": -90.216041,
+                        "Lat": 29.25991,
+                        "Speed": 55,
+                        "Heading": 90,
+                        "Timestamp": 1710000030
+                      },
+                      {
+                        "Lon": -90.215926,
+                        "Lat": 29.259648,
+                        "Speed": 55,
+                        "Heading": 90,
+                        "Timestamp": 1710000040
+                      }
+                    ],
+                    "RoutingOptions": {
+                      "HighwayOnly": false,
+                      "VehicleType": 0
+                    }
+                  }
+                },
+                "Road Snap": {
+                  "summary": "RoadSnapReportType with IncludeAddress",
+                  "value": {
+                    "Region": 4,
+                    "OffRouteMiles": 0.05,
+                    "ReportType": {
+                      "__type": "RoadSnapReportType:http://pcmiler.alk.com/APIs/v1.0",
+                      "IncludeAddress": true
+                    },
+                    "RoutePings": [
+                      {
+                        "Lon": -90.216883,
+                        "Lat": 29.261243
+                      },
+                      {
+                        "Lon": -90.216685,
+                        "Lat": 29.261317
+                      },
+                      {
+                        "Lon": -90.216371,
+                        "Lat": 29.260672
+                      },
+                      {
+                        "Lon": -90.216041,
+                        "Lat": 29.25991
+                      },
+                      {
+                        "Lon": -90.215926,
+                        "Lat": 29.259648
+                      }
+                    ]
+                  }
+                },
+                "Toll Detail (Europe)": {
+                  "summary": "TollDetailReportType — dataset must be PCM_EU",
+                  "value": {
+                    "Region": 1,
+                    "OffRouteMiles": 0.05,
+                    "ReportType": {
+                      "__type": "TollDetailReportType:http://pcmiler.alk.com/APIs/v1.0"
+                    },
+                    "RoutePings": [
+                      {
+                        "Lon": 2.3522,
+                        "Lat": 48.8566
+                      },
+                      {
+                        "Lon": 4.8357,
+                        "Lat": 45.764
+                      }
+                    ],
+                    "RoutingOptions": {
+                      "HighwayOnly": false,
+                      "VehicleType": 0,
+                      "DistanceUnits": 1
+                    },
+                    "ReportingOptions": {
+                      "UseTollData": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Derived route reports. Body is `{ \"Reports\": [ ... ] }` where each report includes a `__type` discriminator.",
+            "headers": {
+              "Warning": {
+                "description": "RFC 7234 warning header carrying non-fatal validation warnings (e.g. trimmed routes, unlicensed report types).",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DerivedRouteReportsResponse"
+                },
+                "example": {
+                  "Reports": [
+                    {
+                      "__type": "StateReport:http://pcmiler.alk.com/APIs/v1.0",
+                      "RouteID": null,
+                      "MileageReportLines": []
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request. May be a single Error (model-state validation) or an array of Error objects. Unlicensed/invalid report types that leave no valid reports also return 400.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Error"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden — authentication failed, or unlicensed for ReduceTrip (requires PremiumReports).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests (rate limited)."
+          },
+          "500": {
+            "description": "Internal server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "authTokenAuth": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "authToken",
+        "description": "Append the API Key to the query string using the authToken parameter for GET requests."
+      },
+      "authHeaderAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "Include the API Key in the Authorization header for POST requests."
+      }
+    },
+    "schemas": {
+      "PostRouteReportsRequest": {
+        "type": "object",
+        "required": ["ReportRoutes"],
+        "properties": {
+          "ReportRoutes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "description": "An array of up to 20 route report requests.",
+            "items": {
+              "$ref": "#/components/schemas/ReportRoute"
+            }
+          }
+        }
+      },
+      "ReportRoute": {
+        "type": "object",
+        "required": ["Stops", "ReportTypes"],
+        "properties": {
+          "RouteId": {
+            "type": "string",
+            "description": "routeId is used to identify the current report request.",
+            "example": "NewYorkToLA"
+          },
+          "Stops": {
+            "type": "array",
+            "description": "These parameters identify the stops in a route. You can pass in either an Address object or a Coords object, and add a Label to each of the Stops. Limit of 10,000 stops per route.",
+            "items": {
+              "$ref": "#/components/schemas/StopLocation"
+            }
+          },
+          "Options": {
+            "description": "These parameters customize the way the routing algorithm generates a route.",
+            "$ref": "#/components/schemas/RouteOptions"
+          },
+          "AssetId": {
+            "type": "string",
+            "description": "The ID of the asset (device, vehicle or driver) associated with this request.",
+            "example": "abc1234"
+          },
+          "ReportingOptions": {
+            "description": "These parameters help customize the information returned in reports.",
+            "$ref": "#/components/schemas/ReportingOptions"
+          },
+          "ReportTypes": {
+            "type": "array",
+            "description": "An array of report <code>_type</code> values that lists the reports to return with optional configurations.",
+            "items": {
+              "$ref": "#/components/schemas/ReportTypesConfig"
+            }
+          }
+        }
+      },
+      "StopLocation": {
+        "type": "object",
+        "description": "Passes all data associated with a geographic location. Contains either an address or geographic coordinates.",
+        "properties": {
+          "PlaceId": {
+            "type": "string",
+            "description": "The ID of the Place to be added as a stop on a route. If PlaceId is included, other location attributes in the request are ignored, including an address or coordinates. The PlaceId for a location can be retrieved using our Single Search API. <b>Available in dataVersion PCM35 and later.</b>",
+            "example": "0xXBS0oPl3cEyBAGYYwU10_g"
+          },
+          "Region": {
+            "type": "integer",
+            "default": 4,
+            "description": "The data region in which stop coordinates lie. Required to specify regions outside of NA. 0 - Unknown, 1 - AF, 2 - AS, 3 - EU, 4 - NA (Default), 5 - OC, 6 - SA, 7 - ME",
+            "example": 4
+          },
+          "ID": {
+            "type": "string",
+            "description": "The user created stop ID.",
+            "example": "Stop_1"
+          },
+          "Label": {
+            "type": "string",
+            "description": "The user created name for the stop.",
+            "example": "Andrew's Garage"
+          },
+          "Address": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "Coords": {
+            "$ref": "#/components/schemas/Coords"
+          },
+          "Costs": {
+            "type": "object",
+            "description": "An object that specifies the cost of each stop.",
+            "properties": {
+              "CostOfStop": {
+                "type": "number",
+                "format": "float",
+                "description": "Gets or sets the cost of the stop (in dollars)."
+              },
+              "HoursPerStop": {
+                "type": "number",
+                "format": "float",
+                "description": "Gets or sets a length of time allocated for this stop. The format is in decimal hours."
+              },
+              "Loaded": {
+                "type": "boolean",
+                "description": "Gets or sets a value indicating whether the truck is loaded."
+              },
+              "OnDuty": {
+                "type": "boolean",
+                "description": "Gets or sets a value indicating whether the truck is on duty."
+              },
+              "UseOrigin": {
+                "type": "boolean",
+                "description": "Gets or sets a value indicating whether to default all the settings to those associated with the route origin."
+              }
+            }
+          },
+          "EarliestArrivalTime": {
+            "type": "string",
+            "description": "The start of the arrival time window at the stop. The value must be in ISO-8601 format.",
+            "example": "2023-09-19T16:45:00"
+          },
+          "LatestArrivalTime": {
+            "type": "string",
+            "description": "The end of the arrival time window at the stop. The value must be in ISO-8601 format.",
+            "example": "2023-09-19T18:00:00"
+          },
+          "IsViaPoint": {
+            "type": "boolean",
+            "default": false,
+            "description": "If set to true, the location is only used to guide the route along desired roads. Via points do not appear in the driving instructions in the Directions report and are marked as a “Via” in the Detailed route report.",
+            "example": false
+          },
+          "StopType": {
+            "type": "string",
+            "enum": ["BorderCrossing", "Waypoint"],
+            "description": "An identifier for special types of stops used in Hours of Service (HOS) reports.",
+            "example": "BorderCrossing"
+          }
+        }
+      },
+      "Address": {
+        "type": "object",
+        "description": "Represents a street address with support for Standard Point Location Codes (SPLC).",
+        "properties": {
+          "StreetAddress": {
+            "type": "string",
+            "description": "The house number and street name."
+          },
+          "City": {
+            "type": "string",
+            "description": "The name of the city."
+          },
+          "State": {
+            "type": "string",
+            "description": "The two letter state abbreviation."
+          },
+          "Zip": {
+            "type": "string",
+            "description": "The postal code or zip."
+          },
+          "County": {
+            "type": "string",
+            "description": "The county or jurisdiction."
+          },
+          "Country": {
+            "type": "string",
+            "description": "The name of the country."
+          },
+          "SPLC": {
+            "type": "string",
+            "description": "The Standard Point Location code to use in place of street/city/state/zip."
+          },
+          "CountryPostalFilter": {
+            "type": "integer",
+            "enum": [0, 1, 2],
+            "description": "Postal code filter for North America ZIP codes (PostCodeType). 0 - US, 1 - Mexico (EM), 2 - Both. Default is 0 (US). Ignored for stops outside North America.",
+            "example": 0
+          },
+          "AbbreviationFormat": {
+            "type": "integer",
+            "default": 0,
+            "description": "The abbreviation format for the country code. [See country code table](https://developer.trimblemaps.com/restful-apis/appendix/country-code/) in Appendix. Also applies to states in Mexico. 0 - FIPS (Default), 1 - ISO2, 2 - ISO3, 3 - GENC2, 4 - GENC3",
+            "example": 0
+          },
+          "StateName": {
+            "type": "string",
+            "enum": ["0 - us", "1 - em", "2 - both"],
+            "description": "The postal code filter, which is used to filter ZIP codes by country. Use <code>0-us</code> when the ZIP code is within the US, use <code>1-em</code> when the ZIP code is in Mexico and use <code>2-both</code> when the ZIP code is in both countries and results from both countries are desired. This parameter is for North America only and is ignored for stops in other regions. Default is <code>0-us</code>."
+          }
+        }
+      },
+      "Coords": {
+        "type": "object",
+        "description": "Represents geographic coordinates.",
+        "properties": {
+          "Lat": {
+            "type": "string",
+            "description": "Latitude in decimal degrees."
+          },
+          "Lon": {
+            "type": "string",
+            "description": "Longitude in decimal degrees."
+          }
+        }
+      },
+      "RouteOptions": {
+        "type": "object",
+        "description": "These parameters customize the way the routing algorithm generates a route.",
+        "properties": {
+          "profileName": {
+            "type": "string",
+            "description": "The name of the [vehicle routing profile](https://developer.trimblemaps.com/restful-apis/developer-guide/how-to-guides/vehicle-routing-profiles/) to be used in calculations. A vehicle routing profile is a preset collection of vehicle dimensions and other routing options that ensure the routing algorithm knows the type of vehicle being driven so it can generate a safe, efficient, and legal route.",
+            "example": null
+          },
+          "VehicleType": {
+            "type": "enum",
+            "default": 0,
+            "description": "Restricts the route to roads that are accessible by the selected vehicle type: 0 - Truck (default), 1 - Light Truck, 2 - Auto, 3 - Midsize Truck, 4 - School Bus, 5 - RV/Caravan.",
+            "example": 0
+          },
+          "RoutingType": {
+            "type": "enum",
+            "default": 0,
+            "description": "The type of route you want to calculate. Default is 0 - Practical, which generates routes along roads that are commonly used for travel between stops. The other options are 1 - Shortest, which generates routes along the shortest roads available between stops, and 2 - Fastest, which generates routes along the fastest roads available between stops. (Fastest routing is not recommended for trucks—autos and vans only.)",
+            "example": 0
+          },
+          "HighwayOnly": {
+            "type": "boolean",
+            "default": true,
+            "description": "Indicates whether to use highways only for routing. This setting is intended only for generating distances between cities or postal codes. The default is false for GET calls to route reports, which means local streets may be used in routing. For POST calls, the default is true.",
+            "example": true
+          },
+          "ClassOverrides": {
+            "type": "enum",
+            "default": 0,
+            "description": "Deprecated in PC*Miler 38 and later. 53-foot routing is now [determined by a vehicle's dimensions](https://developer.trimblemaps.com/restful-apis/developer-guide/how-to-guides/set-vehicle-dimensions/). A comma separated list of class overrides. This allows you to select whether a truck with a 48' or shorter trailer should still adhere to routing for larger (53') trucks along the National Network. (U.S. Only) The options are: 0 - None (Default) 1 - FiftyThreeFoot 2 - NationalNetwork 3 - NationalNetwork and FiftyThreeFoot",
+            "example": 0
+          },
+          "DistanceUnits": {
+            "type": "enum",
+            "default": 0,
+            "description": "Sets whether to use miles or kilometers in distance and speed measurements. 0 - Miles (Default) 1 - Km",
+            "example": 0
+          },
+          "TollDiscourage": {
+            "type": "boolean",
+            "default": false,
+            "description": "Indicates whether or not to avoid toll roads when generating a route. This parameter has been deprecated. Use TollRoads instead.",
+            "example": false
+          },
+          "TollRoads": {
+            "type": "enum",
+            "default": 3,
+            "description": "First available in dataVersion PCM34. Use <code>TollDiscourage</code> for older versions. Indicates whether or not to avoid toll roads when generating a route. If this parameter is specified, the value in <code>TollDiscourage</code> will be ignored. If this parameter is null, the value in <code>TollDiscourage</code> will be used. If neither is specified, toll roads will be used in routing. <p>1 - Always Avoid: The routing algorithm will attempt to block all access to this road in route calculations. The road may only be used in exceptional circumstances, where there is no other option but to use it. 2 - Avoid if Possible: The routing algorithm will try to avoid the road unless the route becomes significantly longer in time, distance, or both. 3 - Use: A toll road will be used when it is the quicker or shorter route. Default is 3 - Use",
+            "example": 3
+          },
+          "AvoidCountry": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "A comma-separated list of ISO2 codes for countries that should be avoided when generating a route. Default is an empty list. This parameter is for regions outside of North America. Available in PCM34 and later.",
+            "example": ["BE", "LU"]
+          },
+          "AvoidState": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "A comma-separated list of ISO2 codes for states that should be avoided when generating a route. Default is an empty list. This parameter is for North America only. Available in PCM34 and later.",
+            "example": ["DE", "RI"]
+          },
+          "FavorCountry": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "A comma-separated list of ISO2 codes for countries that should be favored when generating a route. Default is an empty list. This parameter is for regions outside of North America. Available in PCM34 and later.",
+            "example": ["DE", "FR"]
+          },
+          "FavorState": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "A comma-separated list of ISO2 codes for states that should be favored when generating a route. Default is an empty list. This parameter is for North America only. Available in PCM34 and later.",
+            "example": ["PA", "CT"]
+          },
+          "BordersOpen": {
+            "type": "boolean",
+            "default": true,
+            "description": "Sets whether or not international borders are open to travel. Set to false to minimize the number of international border crossings, unless they are necessary to reach all of the stops on a route.",
+            "example": true
+          },
+          "OverrideRestrict": {
+            "type": "boolean",
+            "default": false,
+            "description": "Indicates whether or not to override truck restrictions pertaining to specific sizes and weights when generating a route.",
+            "example": false
+          },
+          "HazMatType": {
+            "type": "enum",
+            "default": 0,
+            "description": "Indicates the hazardous material type. Read more about [hazmat routing](https://developer.trimblemaps.com/restful-apis/appendix/hazmat-routing/). 0 - None (Default), 1 - General, 2 - Caustic, 3 - Explosives, 4 - Flammable, 5 - Inhalants, 6 - Radioactive, 7 - HarmfulToWater, 8 - Tunnel",
+            "example": 0
+          },
+          "HazMatTypes": {
+            "type": "array of HazMatType",
+            "items": {
+              "type": "enum"
+            },
+            "description": "An array of hazardous material types to apply when generating a route. Read more about [hazmat routing](https://developer.trimblemaps.com/restful-apis/appendix/hazmat-routing/)."
+          },
+          "BulkTransport": {
+            "type": "boolean",
+            "default": true,
+            "description": "Indicates whether the hazardous materials are transported in bulk (e.g., tanker trucks) or packaged in drums/containers. Read more about <a href=\"/restful-apis/appendix/hazmat-routing/\">hazmat routing.</a>",
+            "example": false
+          },
+          "TunnelCategory": {
+            "type": "enum",
+            "default": 0,
+            "description": "The tunnel category to apply when generating a route. (Europe only) 0 - None (Default) 1 - TunnelBCDE 2 - TunnelCDE 3 - TunnelDE 4 - TunnelE",
+            "example": 0
+          },
+          "TunnelCategories": {
+            "type": "array of TunnelCategory",
+            "items": {
+              "type": "enum"
+            },
+            "description": "An array of tunnel categories to apply when generating a route. (Europe only)"
+          },
+          "RouteOptimization": {
+            "type": "enum",
+            "default": 0,
+            "description": "Indicates the method by which to optimize route stops. 0 - None (Default), 1 - ThruAll, 2 - DestinationFixed",
+            "example": 0
+          },
+          "HubRouting": {
+            "type": "boolean",
+            "default": false,
+            "description": "Indicates whether or not to enable hub routing. Hub Routing generates routes from a single starting place (origin) to multiple destinations.",
+            "example": false
+          },
+          "Refrigerated": {
+            "type": "boolean",
+            "default": false,
+            "description": "Indicates whether the truck trailer is refrigerated. This parameter is used in State and Mileage reports to calculate \"Tank-To-Wheel\" (TTW) greenhouse gas (GHG) emissions. (Europe only)",
+            "example": false
+          },
+          "FuelConsumption": {
+            "type": "number",
+            "format": "double",
+            "default": 0,
+            "description": "The amount of fuel a vehicle consumes in liters per 100 km. The format of this value is a floating point number (for example, 23.5). This individual value overrides the default fuel consumption values which are used when this parameter is set to 0. The default values for fuel consumption are based on UK DEFRA 2018. It provides average fuel consumption by weight class and vehicle setup, which are calculated automatically based on the dimension settings in the vehicle routing profile. This parameter is used in State and Mileage reports to calculate \"Tank-To-Wheel\" (TTW) greenhouse gas (GHG) emissions. It is not used for fuel cost calculations. (Europe only)",
+            "example": 0
+          },
+          "FuelRoute": {
+            "type": "boolean",
+            "default": false,
+            "description": "Indicates whether fuel-optimized routing should be used.",
+            "example": false
+          },
+          "FuelType": {
+            "type": "enum",
+            "default": 4,
+            "description": "Indicates the type of fuel used. This parameter is used in State and Mileage reports to calculate \"Tank-To-Wheel\" (TTW) greenhouse gas (GHG) emissions. Default is Diesel. (Europe only) 0 - FuelType_Petrol 1 - FuelType_Petrol_E5 (5% ethanol by vol) 2 - FuelType_Petrol_E10 (10% ethanol by vol) 3 - FuelType_Ethanol 4 - FuelType_Diesel (Default) 5 - FuelType_Biodiesel 6 - FuelType_Diesel_D5 (5% biodiesel by vol) 7 - FuelType_Diesel_D7 (7% biodiesel by vol)",
+            "example": 4
+          },
+          "SideOfStreetAdherence": {
+            "type": "enum",
+            "default": 0,
+            "description": "[Controls how strictly the routing algorithm](https://developer.trimblemaps.com/restful-apis/appendix/side-of-street-routing/) avoids placing a stop on the opposite side of the street from the vehicle's direction of travel. This setting influences the route chosen but does not affect the order of stops. 0 - Off (Default)\n1- Minimal\n2 - Moderate\n3 - Average\n4 - Strict\n5 - Adhere\n6 - StronglyAdhere",
+            "example": 0
+          },
+          "useCrossStreetTurnAvoidance": {
+            "type": "boolean",
+            "default": false,
+            "description": "When set to true, it reduces the chances the route generated includes turns that go across the street in front of oncoming traffic. These turns will still be included if there is no reasonable alternative. (For auto and van Vehicle Routing Profiles only)",
+            "example": false
+          },
+          "GovernorSpeedLimit": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Maximum average road speed to use in route calculations that overrides all other road speeds when they are above this value. Default is disabled and valid value is between 1 and 100 mph. The format is in mph or kph based on <code>distUnits</code> parameter.",
+            "example": null
+          },
+          "ElevLimit": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Indicates the elevation limit when generating a route. Default value is null. Elevation unit can be either meters or feet and is determined by the `DistanceUnits` parameter. Miles = feet, Kilometers = meters. Available for dataVersion Current, PCM_NA, and PCM29 and later. Limit will be ignored if: Routing is deemed impractical with the limit, or a stop is located at an elevation higher than the limit. (North America only)",
+            "example": 3000
+          },
+          "FerryDiscourage": {
+            "type": "boolean",
+            "default": false,
+            "description": "Indicates whether or not to discourage the use of ferries when creating the route.",
+            "example": false
+          },
+          "UseSites": {
+            "type": "boolean",
+            "default": false,
+            "description": "Indicates whether the stops are on Sites or not and accordingly considers Site Gates in Routing. The default value is false. This setting cannot be used with <code>HighwayOnly</code> routing. Using this option with stops passed as addresses may result in slower response times, as the Site details need to be looked up before the route can be calculated. As an alternative: 1. Geocode addresses using [Single Search](https://developer.trimblemaps.com/restful-apis/location/single-search/single-search-api/). 1. Pass the coordinates or PlaceId returned by Single Search in your Route Reports calls.",
+            "example": false
+          },
+          "AFSetIDs": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "The IDs of the Route Modifier (avoid/favor) sets that should be applied to the route. The format is comma separated IDs. The IDs are integers. Set to [-1] to select all sets. (By default, no modifier sets are applied. Please contact support to enable universal modifier sets for your API key.)"
+          },
+          "AFSetNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The names of the Route Modifier (avoid/favor) sets that should be applied to the route. (By default, no modifier sets are applied. Please contact support to enable universal modifier sets for your API key.)",
+            "example": ["Highways", "TollRoads", "Malls"]
+          },
+          "TruckCfg": {
+            "description": "The TruckCfg object is [one of several ways](https://developer.trimblemaps.com/restful-apis/developer-guide/how-to-guides/set-vehicle-dimensions/) to set vehicle dimensions for safe, legal, and efficient routing.",
+            "$ref": "#/components/schemas/TruckCfg"
+          },
+          "TrailerCfg": {
+            "description": "The optional TrailerCfg object is primarily used for accurate toll calculations in Europe.",
+            "$ref": "#/components/schemas/TrailerCfg"
+          },
+          "HoSOptions": {
+            "description": "Options for Hours of Service calculations and rest stop insertion. This is accessible via the POST API.",
+            "$ref": "#/components/schemas/HoSOptions"
+          },
+          "RestrictionZones": {
+            "type": "object",
+            "description": "An object that sets whether the route can pass through a CongestionZone, a LowEmissionZone, or an UltraLowEmissionZone. For each type of zone, three settings are available: 0 - Allow the route to pass through the zone (Default). 1 - Warn that the route enters the zone. 2 - Avoid the zone and route around it.",
+            "example": {
+              "CongestionZone": 2,
+              "LowEmissionZone": 2,
+              "UltraLowEmissionZone": 1
+            },
+            "properties": {
+              "CongestionZone": {
+                "type": "enum",
+                "description": "Sets whether the route can pass through a Congestion Zone."
+              },
+              "LowEmissionZone": {
+                "type": "enum",
+                "description": "Sets whether the route can pass through a Low Emission Zone."
+              },
+              "UltraLowEmissionZone": {
+                "type": "enum",
+                "description": "Sets whether the route can pass through an Ultra Low Emission Zone."
+              }
+            }
+          },
+          "MaintainHeading": {
+            "type": "boolean",
+            "default": false,
+            "description": "When this option is set, a vehicle will attempt to avoid u-turns at intermediate stops and instead leave the stop in the same direction it entered it. When using the school bus vehicle profiles, this option will be automatically set to true if not supplied.",
+            "example": false
+          },
+          "profileId": {
+            "type": "integer",
+            "description": "The ID of the vehicle routing profile to be used in calculations. A vehicle routing profile is a preset collection of vehicle dimensions and other routing options that ensure the routing algorithm knows the type of vehicle being driven so it can generate a safe, efficient, and legal route.",
+            "example": null
+          },
+          "VehicleProfile": {
+            "type": "integer",
+            "description": "The TruckStyle identifier for the vehicle used for route cost calculations.",
+            "example": 0
+          },
+          "TrafficLookaheadDistance": {
+            "type": "number",
+            "format": "double",
+            "description": "The distance ahead of the vehicle to consider when using traffic-aware routing.",
+            "example": 5
+          },
+          "IncludeTrimblePlaceIDs": {
+            "type": "boolean",
+            "default": false,
+            "description": "Indicates whether Trimble Place IDs should be included for returned locations when supported.",
+            "example": false
+          }
+        }
+      },
+      "ReportingOptions": {
+        "type": "object",
+        "description": "These parameters help customize the information returned in reports.",
+        "properties": {
+          "EstimatedTimeOptions": {
+            "type": "object",
+            "description": "Estimated time options allow you to select when you would like to depart from your origin or arrive at your destination. You must select one of three options for your arrival or departure: The current time and day; a day of the week and time of day; or a specific date and time of day. This time will be reflected in mileage and detailed reports and can also affect routing with roads that have time-based restrictions.\n\nEstimatedTimeOptions is an object with the following values:\n\nETAETD - Set to 0 for Arrival, 1 for Departure\n\nDateOption - Set to 0 for Current time, 1 for Specific time, 2 for DayOfWeek\n\nDateAndTime - An object with the following values:\n  CalendarDate - A string value for the month, day and year in the following format mm/dd/yyyy. DateOption must be set to 1 for this value to be used.\n  DayOfWeek - Day of the week, starting at 0-Sunday, 1-Monday, 2-Tuesday and so on. DateOption must be set to 2 for this value to be used.\n  TimeOfDay - A string value for the time in the format hh:mm AM/PM\n  TimeZone - Defaults to 0 for local time.\n\nWhen setting a departure time, if the request is sent within 15 minutes of the current time, the current time will be returned in the response.\n\nTimestamp (First available in PCM39. Mileage, State, and HOS reports only.) Sets the time of arrival or departure in ISO 8601 format. The following formats are supported:\n  Date and time in UTC - 2025-04-29T20:27:30Z\n  Date and time with the timezone offset from UTC - 2025-04-29T08:27:30−12:00\n  Date and time without any offset - 2025-04-29T20:27:30\n\nWhen Timestamp is passed in the request, all other fields in the DateandTime object are ignored, and the EtaEtd is always returned in the local time with the UTC timezone offset. The format is: yyyy-mm-ddThh:mm:ss+/-HH:MM where +/-HH:MM is the timezone offset from UTC for the local time at the stop.",
+            "example": {
+              "ETAETD": 1,
+              "DateOption": 1,
+              "DateAndTime": {
+                "CalendarDate": "11/21/2025",
+                "DayOfWeek": 0,
+                "TimeOfDay": "6:00 AM",
+                "TimeZone": 0
+              }
+            },
+            "properties": {
+              "ETAETD": {
+                "type": "integer",
+                "description": "Set to 0 for Arrival, 1 for Departure."
+              },
+              "DateOption": {
+                "type": "integer",
+                "description": "Set to 0 for Current time, 1 for Specific time, 2 for DayOfWeek."
+              },
+              "DateAndTime": {
+                "type": "object",
+                "description": "Defines the exact date and time setting options.",
+                "properties": {
+                  "CalendarDate": {
+                    "type": "string",
+                    "description": "A string value for the month, day and year in the following format mm/dd/yyyy."
+                  },
+                  "DayOfWeek": {
+                    "type": "integer",
+                    "description": "Day of the week, starting at 0-Sunday, 1-Monday, 2-Tuesday and so on."
+                  },
+                  "TimeOfDay": {
+                    "type": "string",
+                    "description": "A string value for the time in the format hh:mm AM/PM."
+                  },
+                  "TimeZone": {
+                    "type": "integer",
+                    "description": "Defaults to 0 for local time."
+                  },
+                  "Timestamp": {
+                    "type": "string",
+                    "description": "Sets the time of arrival or departure in ISO 8601 format."
+                  }
+                }
+              }
+            }
+          },
+          "UseTraffic": {
+            "type": "boolean",
+            "default": false,
+            "description": "Indicates whether to use traffic data. When set to <code>true</code>, the routing algorithm uses historical traffic patterns to calculate the trip’s ETA and travel time. By default, <code>UseTraffic</code> is <code>false</code>. ETA and travel time are calculated using Trimble’s average road speeds for each road class.</p><p>When set to <code>true</code> and the trip’s departure time is within 15 minutes of the current time, real-time traffic data is also used to:</p><ul><li>Avoid live traffic closures when calculating the route; and</li><li>Calculate travel time for the first 60 miles based on real-time speeds. Historical traffic patterns are used to calculate travel time for the rest of the route.</li></ul><p>Except for road closures, traffic data is used to select the route path only when <code>RoutingType</code> is set to <code>Fastest</code>. <em>(Fastest routing is not recommended for trucks; use it for autos and vans only.)</em></p><p>This setting overrides the optional <code>useTraffic</code> setting in a Vehicle Routing Profile.</p>",
+            "example": false
+          },
+          "UseTollData": {
+            "type": "boolean",
+            "default": false,
+            "description": "Indicates whether or not toll data should be used in reports.",
+            "example": false
+          },
+          "UseCustomRoadSpeeds": {
+            "type": "boolean",
+            "default": false,
+            "description": "Set to true to calculate travel times using custom road speeds configured for your account. [Learn how](https://developer.trimblemaps.com/restful-apis/routing/road-speeds/) to set custom road speeds.",
+            "example": false
+          },
+          "DistancePrecision": {
+            "type": "integer",
+            "default": 3,
+            "description": "Sets the decimal places returned for distances. The options are: 0 - Whole Number, 1 - One Decimal Place, 2 - Two Decimal Places, 3 - Three Decimal Places (Default).",
+            "example": 3
+          },
+          "IncludeRoadClass": {
+            "type": "boolean",
+            "default": false,
+            "description": "Indicates whether or not to return RoadClass in Detailed and Directions reports.",
+            "example": false
+          },
+          "IncludeVehicleRestrictedCleanupPoints": {
+            "type": "boolean",
+            "default": false,
+            "description": "Indicates whether vehicle-restricted cleanup points should be included in the response.",
+            "example": false
+          },
+          "FuelUnits": {
+            "type": "enum",
+            "description": "Fuel Units. 0 - Gallons, 1 - Liters."
+          },
+          "TollCurrency": {
+            "type": "integer",
+            "description": "The toll currency. US is default in NA and EUR is default in Europe.",
+            "example": 0
+          },
+          "ExchangeRate": {
+            "type": "number",
+            "format": "double",
+            "description": "The exchange rate for changing currency listed in the tollCurrency query parameter to the cost units. The format of this value is a floating point number. (North America only, when exchanging between U.S. and Canadian dollars)"
+          },
+          "TollDiscount": {
+            "type": "string",
+            "description": "Indicates the toll discount plan to consider when calculating toll costs. Default is none. Possible values are a comma-separated list of [toll discount programs](https://developer.trimblemaps.com/restful-apis/appendix/toll-discount-programs/)."
+          },
+          "IncludeFerryDistance": {
+            "type": "boolean",
+            "default": true,
+            "description": "Indicates whether or not to include ferry distances in mileage calculations.",
+            "example": true
+          },
+          "Language": {
+            "type": "integer",
+            "description": "The language to use in reports. 0 - ENUS, 1 - ENGB, 2 - DE, 3 - FR, 4 - ES, 5 - IT."
+          },
+          "IncludeDetailedWarning": {
+            "type": "boolean",
+            "default": false,
+            "description": "Set to true to have structured metadata about road restrictions and special conditions returned in reports under the DetailedWarnings object."
+          },
+          "UseEUTollsReport": {
+            "type": "boolean",
+            "default": false,
+            "description": "Indicates whether the Europe tolls report calculation should be used.",
+            "example": false
+          },
+          "RouteCosts": {
+            "type": "object",
+            "description": "RouteCosts describes costs associated with a route. [See default values](https://developer.trimblemaps.com/restful-apis/appendix/default-trip-costs/) for trip costs.",
+            "properties": {
+              "FuelEconomyLoaded": {
+                "type": "number",
+                "format": "double",
+                "description": "The fuel efficiency (distance units per fuel units) when loaded."
+              },
+              "FuelEconomyEmpty": {
+                "type": "number",
+                "format": "double",
+                "description": "The fuel efficiency (distance units per fuel units) when empty."
+              },
+              "PricePerFuelUnit": {
+                "type": "number",
+                "format": "double",
+                "description": "The cost per fuel unit of fuel."
+              },
+              "GreenHouseGas": {
+                "type": "number",
+                "format": "double",
+                "description": "Greenhouse gas emissions in pounds or kilograms of carbon dioxide (CO2) per gallon."
+              },
+              "OtherCostPerDistUnitLoaded": {
+                "type": "number",
+                "format": "double",
+                "description": "The maintenance cost per distance unit when loaded."
+              },
+              "OtherCostPerDistanceUnitEmpty": {
+                "type": "number",
+                "format": "double",
+                "description": "The maintenance cost per distance unit when empty."
+              },
+              "CostTimeLoaded": {
+                "type": "number",
+                "format": "double",
+                "description": "The labor cost per hour when the vehicle is loaded."
+              },
+              "CostTimeEmpty": {
+                "type": "number",
+                "format": "double",
+                "description": "The labor cost per hour when the vehicle is empty."
+              }
+            }
+          }
+        }
+      },
+      "TruckCfg": {
+        "type": "object",
+        "description": "Sets vehicle dimensions for safe, legal, and efficient routing.",
+        "properties": {
+          "LCV": {
+            "type": "boolean",
+            "description": "Indicates whether the truck is a multi-trailer or longer combination vehicle.",
+            "example": false
+          },
+          "Units": {
+            "type": "enum",
+            "description": "Vehicle dimension units. 0 - English (Default, inches and pounds), 1 - Metric (meters and kilograms)",
+            "example": 1
+          },
+          "Height": {
+            "type": "string",
+            "description": "The height of the truck in decimal inches or meters depending on Units. Valid range is between 5' and 15' in North America, or between 2 and 5 meters in Europe. [Read more](https://developer.trimblemaps.com/restful-apis/developer-guide/how-to-guides/set-vehicle-dimensions/) about setting vehicle dimensions.",
+            "example": "4.0"
+          },
+          "Width": {
+            "type": "string",
+            "description": "The width of the truck in decimal inches or meters depending on Units. Valid range is between 60\" and 102\" in North America, or between 2 and 3 meters in Europe. [Read more](https://developer.trimblemaps.com/restful-apis/developer-guide/how-to-guides/set-vehicle-dimensions/) about setting vehicle dimensions.",
+            "example": "2.55"
+          },
+          "MaxStraightLength": {
+            "type": "string",
+            "description": "(North America Only) The longest straight length of any section of a vehicle in decimal inches or meters depending on <code>Units</code>. For example, if a truck has two trailers, this value should be the longer of the two trailer lengths. [Read more](https://developer.trimblemaps.com/restful-apis/developer-guide/how-to-guides/set-vehicle-dimensions/) about setting vehicle dimensions.",
+            "example": "636"
+          },
+          "BumperToBumperLength": {
+            "type": "string",
+            "description": "(North America Only) The total bumper-to-bumper length of the vehicle in decimal inches or meters depending on <code>Units</code>. (The combined length of the truck plus all trailers plus the gaps between them.) [Read more](https://developer.trimblemaps.com/restful-apis/developer-guide/how-to-guides/set-vehicle-dimensions/) about setting vehicle dimensions.",
+            "example": "912"
+          },
+          "Length": {
+            "type": "string",
+            "description": "The length of a straight truck/van or combined vehicle's trailer in decimal inches or meters depending on Units. You do not need to include the tractor's length in this value for a tractor/trailer. If you have tandem trailers that don't articulate (rigid connection) then it would be the combined length of the trailers. More than just a legal setting, Length is used to calculate turning radius using the maximum straight length to see if the driver can make the turn. Valid range is between 8' and 70' in North America, or between 5 and 25 meters in Europe. [Read more](https://developer.trimblemaps.com/restful-apis/developer-guide/how-to-guides/set-vehicle-dimensions/) about setting vehicle dimensions.",
+            "example": "12.0"
+          },
+          "Weight": {
+            "type": "string",
+            "description": "The weight of the truck in pounds or kilograms depending on Units. Valid range is between 1500 and 156470 lbs in North America, or between 680.39 and 60000 kgs in Europe. [Read more](https://developer.trimblemaps.com/restful-apis/developer-guide/how-to-guides/set-vehicle-dimensions/) about setting vehicle dimensions.",
+            "example": "18000"
+          },
+          "Axles": {
+            "type": "integer",
+            "default": 5,
+            "description": "The number of axles on the truck. Acceptable values are 2 through 14.",
+            "example": 2
+          },
+          "TireCount": {
+            "type": "integer",
+            "description": "The number of tires on the truck.",
+            "example": 8
+          },
+          "MaxWeightPerAxleGroup": {
+            "type": "number",
+            "format": "double",
+            "description": "The maximum weight per axle group in pounds or kilograms depending on Units. Valid range is between 800 to 45000 pounds in English units, or between 1000 to 20000 kilograms in Metric units.",
+            "example": 10000
+          }
+        }
+      },
+      "TrailerCfg": {
+        "type": "object",
+        "description": "The optional TrailerCfg object is primarily used for accurate toll calculations in Europe. TrailerCfg is treated differently in Europe versus North America:\n\n* In Europe, TrailerCfg has default values (shown below), if no TrailerCfg is passed with your request. This is due to the fact that trailer information is used in toll calculations. This means that if you set a Height in TruckCfg that is lower than the default MaxHeight in TrailerCfg, the Routing APIs will use the higher of the two (MaxHeight) to avoid roads with height restrictions.\n* In North America, TrailerCfg does not have default values. If no TrailerCfg is passed with your request, trailer dimensions are considered part of the TruckCfg dimensions. Learn more about your options for [setting vehicle dimensions](https://developer.trimblemaps.com/restful-apis/developer-guide/how-to-guides/set-vehicle-dimensions/).",
+        "properties": {
+          "Count": {
+            "type": "integer",
+            "default": 1,
+            "description": "How many trailers are attached to the truck (0 for a straight truck). When the version is set to `Current`, this value is used in the U.S. and Canada to avoid roads that prohibit trailers. When trailer count is greater than 0, `bumperToBumperLength` must be greater than `maxStraightLength`. When trailer count is 0, the two lengths must match. The default value is 1. [Read more](https://developer.trimblemaps.com/restful-apis/developer-guide/how-to-guides/set-vehicle-dimensions/) about setting vehicle dimensions.",
+            "example": 1
+          },
+          "MaxHeight": {
+            "type": "string",
+            "description": "The maximum height of the trailer in feet and inches, or meters depending upon the units. Maximum and minimum values are 20' and 3' respectively. Default is 12' 5\" or 3.78 meters.",
+            "example": "4.0"
+          },
+          "MaxWeight": {
+            "type": "integer",
+            "default": 0,
+            "description": "The maximum weight of the trailer in pounds or kilos, depending upon units.",
+            "example": 20000
+          },
+          "MaxAxles": {
+            "type": "integer",
+            "default": 3,
+            "description": "The maximum number of axles on the trailer. Acceptable values are 1 through 8.",
+            "example": 3
+          },
+          "Engine": {
+            "type": "object",
+            "description": "The vehicle engine configuration.",
+            "example": {
+              "Hybrid": false,
+              "EmissionType": 7,
+              "MinPollutionVeh": false
+            },
+            "properties": {
+              "Hybrid": {
+                "type": "boolean",
+                "default": false,
+                "description": "Indicates whether the vehicle has a hybrid engine."
+              },
+              "EmissionType": {
+                "type": "enum",
+                "default": 8,
+                "description": "The emission type of the engine. The options are:\n2 - Euro0\n3 - EuroI\n4 - EuroII\n5 - EuroIII\n6 - EuroIV\n7 - EuroV\n8 - EuroVI (Default)\n9 - EuroEEV."
+              },
+              "MinPollutionVeh": {
+                "type": "boolean",
+                "default": false,
+                "description": "Indicates whether vehicle is a minimum vehicle pollution."
+              }
+            }
+          },
+          "CO2Class": {
+            "type": "integer",
+            "default": 1,
+            "description": "The CO2 class of the vehicle. For Toll reports in Europe. 0 - Unknown, 1 - Class1 (Default), 2 - Class2, 3 - Class3, 4 - Class4, 5 - Class5.",
+            "example": 4
+          }
+        }
+      },
+      "TypeOfTrailer": {
+        "type": "integer",
+        "description": "The type of trailer. 1 - None, 2 - Caravan, 3 - Trailer. Property name is `TypeOfTrailer` (not `TrailerType`).",
+        "example": 2
+      },
+      "HoSOptions": {
+        "type": "object",
+        "description": "Options for Hours of Service calculations and rest stop insertion. This is accessible via the POST API.",
+        "properties": {
+          "Enabled": {
+            "type": "boolean",
+            "default": false,
+            "description": "Are hours of service calculations and rest stop insertion enabled."
+          },
+          "RemainingDriveTimeUntilBreak": {
+            "type": "number",
+            "format": "double",
+            "description": "The available driving hours at origin before the driver needs to take a rest break. The format is in seconds."
+          },
+          "RemainingDriveTime": {
+            "type": "number",
+            "format": "double",
+            "description": "The available driving hours at origin until the end of work day. The format is in seconds."
+          },
+          "RemainingOnDutyTime": {
+            "type": "number",
+            "format": "double",
+            "description": "The available On-Duty hours available at origin until the end of work day. The format is in seconds."
+          },
+          "CurrentOffDutyTime": {
+            "type": "number",
+            "format": "double",
+            "description": "How much off-duty time the driver has already accumulated during the trip at the time the HOS report request is made. This value is used to offset the length of an upcoming rest break. The format is in seconds."
+          },
+          "CurrentOffDutyTimeDriver2": {
+            "type": "number",
+            "format": "double",
+            "description": "(For team driving only) How much off-duty time the driver has already accumulated during the trip at the time the HOS report request is made. The format is in seconds."
+          },
+          "RemainingDriveTimeUntilBreakDriver2": {
+            "type": "number",
+            "format": "double",
+            "description": "(For team driving only) The available driving hours for driver 2 before a rest break is required. The format is in seconds."
+          },
+          "RemainingDriveTimeDriver2": {
+            "type": "number",
+            "format": "double",
+            "description": "(For team driving only) The available driving hours for driver 2 until the end of the work day. The format is in seconds."
+          },
+          "RemainingOnDutyTimeDriver2": {
+            "type": "number",
+            "format": "double",
+            "description": "(For team driving only) The available on-duty hours for driver 2 until the end of the work day. The format is in seconds."
+          },
+          "RemainingCanadaOnDutyTime": {
+            "type": "number",
+            "format": "double",
+            "description": "For Canada HOS this is the available On-Duty hours at origin until the end of work day. The format is in seconds."
+          },
+          "RemainingCanadaOnDutyTimeDriver2": {
+            "type": "number",
+            "format": "double",
+            "description": "(For team driving only) For Canada HOS this is the available on-duty hours for driver 2 until the end of work day. The format is in seconds."
+          },
+          "RemainingTimeUntilFullDayBreak": {
+            "type": "number",
+            "format": "double",
+            "description": "For Canada Cycle Two HOS this is the available hours at origin until a full day (24-hour) break is needed. The format is in seconds."
+          },
+          "RemainingTimeUntilFullDayBreakDriver2": {
+            "type": "number",
+            "format": "double",
+            "description": "(For team driving only) For Canada Cycle Two HOS this is the available hours for driver 2 until a full day (24-hour) break is needed. The format is in seconds."
+          },
+          "HoSRuleType": {
+            "type": "integer",
+            "description": "The hours of service rule currently in use. USFed607LH - 0, USFed708LH - 1, CanadaCycle1 - 2, CanadaCycle2 - 3, California808 - 4, Texas707 - 5, USShortHaul - 6, Europe -7."
+          },
+          "RemainingCycleDutyTime": {
+            "type": "number",
+            "format": "double",
+            "description": "The available Cycle duty time at origin until Cycle reset. The format is in seconds."
+          },
+          "RemainingCycleDutyTimeDriver2": {
+            "type": "number",
+            "format": "double",
+            "description": "(For team driving only) The available cycle duty time for driver 2 until cycle reset. The format is in seconds."
+          },
+          "CycleTimeGains": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "An array of cycle time gains in seconds for the next 6 or 7 days."
+          },
+          "CycleTimeGainsDriver2": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "(For team driving only) An array of cycle time gains in seconds for driver 2 for the next 6 or 7 days."
+          },
+          "LastCycleResetDateTime": {
+            "type": "string",
+            "description": "The time of the last cycle reset for Canadian hours of service.",
+            "example": "6/21/2017 07:00:00-0400"
+          },
+          "LastCycleResetDateTimeDriver2": {
+            "type": "string",
+            "description": "(For team driving only) The time of the last cycle reset for driver 2 for Canadian hours of service."
+          },
+          "Last24HourBreakDateTime": {
+            "type": "string",
+            "description": "The date and time of the last off duty break that was at least 24 consecutive hours for Canadian hours of service."
+          },
+          "Last24HourBreakDateTimeDriver2": {
+            "type": "string",
+            "description": "(For team driving only) The date and time of the last off duty break for driver 2 that was at least 24 consecutive hours for Canadian hours of service."
+          },
+          "UseCycleReset": {
+            "type": "boolean",
+            "description": "Whether we do full cycle time reset or not."
+          },
+          "TerminalDayStartTime": {
+            "type": "string",
+            "description": "The time of day used to determine when a 24-hour period defining a 'day' starts. Format HH:mm:sszzz"
+          },
+          "UseCustomPlaces": {
+            "type": "boolean",
+            "description": "Whether to use custom places for HOS rest stops."
+          },
+          "TeamDriving": {
+            "type": "boolean",
+            "description": "Whether there are team drivers."
+          },
+          "ActiveDriver": {
+            "type": "integer",
+            "description": "Identifies the active driver when team driving is enabled.",
+            "example": 1
+          },
+          "CustomBreakDurations": {
+            "type": "object",
+            "description": "The custom break durations for hours of service rest stops.",
+            "properties": {
+              "ShortBreakDuration": {
+                "type": "number",
+                "format": "double",
+                "description": "The short break duration. Format in seconds."
+              },
+              "EndOfDutyBreakDuration": {
+                "type": "number",
+                "format": "double",
+                "description": "The end of duty break duration. Format in seconds."
+              },
+              "CycleResetBreakDuration": {
+                "type": "number",
+                "format": "double",
+                "description": "The cycle reset break duration. Format in seconds."
+              },
+              "DriverSwitchBreakDuration": {
+                "type": "number",
+                "format": "double",
+                "description": "The driver switch break duration. Format in seconds."
+              },
+              "BorderCrossingWaitDuration": {
+                "type": "number",
+                "format": "double",
+                "description": "The border crossing wait duration. Format in seconds."
+              },
+              "BreakTimeInDayDuration": {
+                "type": "number",
+                "description": "Custom break duration for the daily break requirement."
+              },
+              "BreakTimeInWeekDuration": {
+                "type": "number",
+                "description": "Custom break duration for the weekly break requirement."
+              }
+            }
+          },
+          "AlternateHoSRuleType": {
+            "type": "integer",
+            "description": "The alternate Hours of Service rule type to use if crossing international borders between the US and Canada."
+          },
+          "Deprecated": {
+            "type": "integer",
+            "description": "Legacy HOS field retained for backward compatibility.",
+            "example": 0
+          },
+          "MaxAlternateRestStops": {
+            "type": "integer",
+            "description": "The maximum number of alternate rest stops to consider.",
+            "example": null
+          },
+          "SkipRestStopInsertion": {
+            "type": "boolean",
+            "description": "Indicates whether automatic HOS rest stop insertion should be skipped.",
+            "example": false
+          },
+          "POIStopsReturned": {
+            "type": "boolean",
+            "default": true,
+            "description": "Sets whether rest stops are returned as actual stop locations (POIs) along the route or only as the latitude/longitude coordinates for the last point along the route that a rest stop must be taken before a violation occurs."
+          },
+          "MaxDrivingTimeInDay": {
+            "type": "number",
+            "format": "double",
+            "description": "The maximum driving time allowed in a day. The format is in seconds."
+          },
+          "MaxOnDutyTimeInDay": {
+            "type": "number",
+            "format": "double",
+            "description": "The maximum on-duty time allowed in a day. The format is in seconds."
+          },
+          "MaxOnDutyTimeInWeek": {
+            "type": "number",
+            "format": "double",
+            "description": "The maximum on-duty time allowed in a week. The format is in seconds."
+          },
+          "RemainingDrivingTimeInWeek": {
+            "type": "number",
+            "format": "double",
+            "description": "The remaining driving time available in the current week. The format is in seconds."
+          },
+          "RemainingOnDutyTimeInDay": {
+            "type": "number",
+            "format": "double",
+            "description": "The remaining on-duty time available in the current day. The format is in seconds."
+          },
+          "RemainingConsecutiveDrivingTime": {
+            "type": "number",
+            "format": "double",
+            "description": "The remaining consecutive driving time available. The format is in seconds."
+          },
+          "RemainingFortnightlyTime": {
+            "type": "number",
+            "format": "double",
+            "description": "The remaining fortnightly driving time available. The format is in seconds."
+          },
+          "AdverseConditionException": {
+            "type": "boolean",
+            "description": "Indicates whether the adverse driving condition exception should be applied."
+          },
+          "HOSWindowStart": {
+            "type": "integer",
+            "description": "Sets the time in minutes prior to when an HOS break is required that the algorithm should start looking for a rest stop."
+          },
+          "HOSWindowEnd": {
+            "type": "integer",
+            "description": "Sets the time in minutes prior to when an HOS break is required that the algorithm should finish looking for a rest stop."
+          },
+          "StopSlackTimeAsRest": {
+            "type": "boolean",
+            "default": false,
+            "description": "Controls how slack time is treated at stops with arrival time windows. When an arrival window is set and the driver is projected to arrive before the window opens, the HOS algorithm inserts a slack time stop. When `StopSlackTimeAsRest` is set to `false` (default), slack time counts as on-duty time against consecutive on-duty and daily clocks. When `true`, slack time is treated as a rest break and, if long enough, will reset HOS clocks and count as a short or long break."
+          },
+          "PreferredPOISearchTypes": {
+            "type": "object",
+            "description": "Specifies a driver's preferred POI types for HOS-required rest breaks. Property name is `PreferredPOISearchTypes`.",
+            "properties": {
+              "LongBreakType": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "description": "Preferred POI type codes for long rest breaks."
+              },
+              "ShortBreakType": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "description": "Preferred POI type codes for short rest breaks."
+              }
+            }
+          }
+        }
+      },
+      "ReportTypesConfig": {
+        "type": "object",
+        "description": "Configuration options for specific report types, sent via POST as ReportTypes.",
+        "properties": {
+          "__type": {
+            "type": "string",
+            "enum": [
+              "MileageReportType:http://pcmiler.alk.com/APIs/v1.0",
+              "DetailReportType:http://pcmiler.alk.com/APIs/v1.0",
+              "CalculateMilesReportType:http://pcmiler.alk.com/APIs/v1.0",
+              "DirectionsReportType:http://pcmiler.alk.com/APIs/v1.0",
+              "GeoTunnelReportType:http://pcmiler.alk.com/APIs/v1.0",
+              "HoursOfServiceReportType:http://pcmiler.alk.com/APIs/v1.0",
+              "LeastCostReportType:http://pcmiler.alk.com/APIs/v1.0",
+              "RoadReportType:http://pcmiler.alk.com/APIs/v1.0",
+              "StateReportType:http://pcmiler.alk.com/APIs/v1.0",
+              "TollDetailReportType:http://pcmiler.alk.com/APIs/v1.0",
+              "RoutePathReportType:http://pcmiler.alk.com/APIs/v1.0",
+              "WeatherAlertsReportType:http://pcmiler.alk.com/APIs/v1.0",
+              "FuelReportType:http://pcmiler.alk.com/APIs/v1.0",
+              "WeatherImpactReportType:http://pcmiler.alk.com/APIs/v1.0",
+              "RoutesyncReportType:http://pcmiler.alk.com/APIs/v1.0"
+            ],
+            "description": "The [type of report](https://developer.trimblemaps.com/restful-apis/routing/route-reports/post-route-reports/#reporttypes) to request. Some reports may require an add-on license. Setting a departure time is required when requesting `WeatherAlerts`."
+          },
+          "TimeInSeconds": {
+            "type": "boolean",
+            "description": "A boolean value for whether or not to return THours and LHours to the seconds precision. HH:MM:SS. (Use in place of THoursWithSeconds, a legacy parameter that only sets THours to seconds.)"
+          },
+          "CondenseDirections": {
+            "type": "boolean",
+            "description": "A boolean value for whether or not to condense the driving directions within the report."
+          },
+          "CiteInterval": {
+            "type": "number",
+            "format": "double",
+            "description": "The interval in miles where the lat/longs are to be cited/along the route."
+          },
+          "SeparateHeadingFromRoute": {
+            "type": "boolean",
+            "description": "Separate Route into Direction and Route fields."
+          },
+          "SegmentEndpoints": {
+            "type": "boolean",
+            "description": "Include StartCoordinate and EndCoordinate in the Detailed Report response."
+          },
+          "IncludeDetailedWarning": {
+            "type": "boolean",
+            "description": "Includes the DetailedWarnings object in the response."
+          }
+        }
+      },
+      "ReportResponse": {
+        "type": "object",
+        "description": "The report response returns a list of reports in JSON format.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Describes the type of report returned."
+          },
+          "ReportLines": {
+            "type": "array",
+            "description": "A collection providing detailed information about each leg of a route, including time, mileage, and direction of travel.",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "description": "API error object. 400 responses may return a single Error (model-state) or an array of Error objects.",
+        "properties": {
+          "Type": {
+            "type": "integer",
+            "description": "Error type (e.g. Warning vs Exception)."
+          },
+          "Code": {
+            "type": "string",
+            "description": "Error code."
+          },
+          "Description": {
+            "type": "string",
+            "description": "Human-readable error description."
+          },
+          "LegacyErrorCode": {
+            "type": "integer"
+          }
+        }
+      },
+      "RoutePing": {
+        "type": "object",
+        "description": "A GPS ping used to derive the route. Lon/Lat are required. Speed, Heading, and Timestamp are optional and used for Speed Limit / Road Snap style reports when provided.",
+        "required": ["Lon", "Lat"],
+        "properties": {
+          "Lon": {
+            "type": "number",
+            "description": "Longitude in decimal degrees.",
+            "example": -90.216883
+          },
+          "Lat": {
+            "type": "number",
+            "description": "Latitude in decimal degrees.",
+            "example": 29.261243
+          },
+          "Speed": {
+            "type": "number",
+            "nullable": true,
+            "description": "Vehicle speed at the ping (optional)."
+          },
+          "Heading": {
+            "type": "number",
+            "nullable": true,
+            "description": "Vehicle heading at the ping in degrees (optional)."
+          },
+          "Timestamp": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Unix timestamp for the ping (optional)."
+          }
+        }
+      },
+      "DerivedRouteReportType": {
+        "type": "object",
+        "description": "Single report type for a derived-route (ReduceTrip) request. Unlike POST /route/routeReports, only one ReportType is accepted. Allowed types: Mileage, Detail, Road, State, RoutePath (PCM35+), TollDetail (PCM_EU only), SpeedLimit, FuelTax, RoadSnap. Prior to PCM31 only Mileage and Detail are valid for the non-Mileage/Detail types when MultiVersion licensing applies. Requires PremiumReports.",
+        "required": ["__type"],
+        "properties": {
+          "__type": {
+            "type": "string",
+            "enum": [
+              "MileageReportType:http://pcmiler.alk.com/APIs/v1.0",
+              "DetailReportType:http://pcmiler.alk.com/APIs/v1.0",
+              "RoadReportType:http://pcmiler.alk.com/APIs/v1.0",
+              "StateReportType:http://pcmiler.alk.com/APIs/v1.0",
+              "RoutePathReportType:http://pcmiler.alk.com/APIs/v1.0",
+              "TollDetailReportType:http://pcmiler.alk.com/APIs/v1.0",
+              "SpeedLimitReportType:http://pcmiler.alk.com/APIs/v1.0",
+              "FuelTaxReportType:http://pcmiler.alk.com/APIs/v1.0",
+              "RoadSnapReportType:http://pcmiler.alk.com/APIs/v1.0"
+            ],
+            "description": "Polymorphic report type discriminator.",
+            "example": "MileageReportType:http://pcmiler.alk.com/APIs/v1.0"
+          },
+          "THoursWithSeconds": {
+            "type": "boolean",
+            "description": "MileageReportType only. Return THours with seconds precision."
+          },
+          "SeparateHeadingFromRoute": {
+            "type": "boolean",
+            "description": "DetailReportType only."
+          },
+          "SegmentEndpoints": {
+            "type": "boolean",
+            "description": "DetailReportType only."
+          },
+          "SortByRoute": {
+            "type": "boolean",
+            "description": "StateReportType only. Sort state lines by route order."
+          },
+          "Units": {
+            "type": "integer",
+            "description": "SpeedLimitReportType only. Speed units (VehicleSpeedUnits). Requires PostedSpeedLimit license."
+          },
+          "IncludeAddress": {
+            "type": "boolean",
+            "description": "RoadSnapReportType only. Include reverse-geocoded address for snapped points."
+          }
+        }
+      },
+      "OffRouteMiles": {
+        "type": "number",
+        "description": "The Derived Route service first calculates a route, then compares it to the GPS pings passed in the request. `OffRouteMiles` is the maximum distance, in miles, the derived route line can be from a provided GPS ping before that GPS ping is pulled in as a waypoint to influence the derived-route path. Defaults to `0.03` miles.",
+        "example": 0.03
+      },
+      "MaxAirTravelDistanceFromOriginalPing": {
+        "type": "number",
+        "description": "The maximum allowed straight-line (\"as-the-crow-flies\") distance between each GPS ping in the request and the nearest matched road on the derived route line. This setting helps determine whether a ping had to move too far to snap to the route line, and whether the resulting speed-limit and road-class data can be trusted. In Derived Route reports, if this distance exceeds `MaxAirTravelDistanceFromOriginalPing`, the speed limit and road class for that ping are returned as null. This setting may also affect how pings are snapped when there are multiple candidate roads and one ping exceeds the threshold. Defaults to `0.6` miles.",
+        "example": 0.6
+      },
+      "PostDerivedRouteReportsRequest": {
+        "type": "object",
+        "description": "Request body for POST /derivedRoute/routeReports (`ReduceTripRequestBody`). Click <b>Multiline description</b> to expand parameter definitions.",
+        "required": ["RoutePings", "ReportType"],
+        "properties": {
+          "RoutePings": {
+            "type": "array",
+            "minItems": 1,
+            "description": "GPS pings that define the derived route. Each element must include Lon and Lat.",
+            "items": {
+              "$ref": "#/components/schemas/RoutePing"
+            }
+          },
+          "ReportType": {
+            "$ref": "#/components/schemas/DerivedRouteReportType"
+          },
+          "OffRouteMiles": {
+            "$ref": "#/components/schemas/OffRouteMiles"
+          },
+          "MaxAirTravelDistanceFromOriginalPing": {
+            "$ref": "#/components/schemas/MaxAirTravelDistanceFromOriginalPing"
+          },
+          "HighwayOnly": {
+            "type": "boolean",
+            "description": "Legacy top-level highway-only flag. When RoutingOptions.HighwayOnly is null, this value is copied onto RoutingOptions.",
+            "example": false
+          },
+          "Region": {
+            "type": "integer",
+            "description": "Data region for the request (DataRegion). Common values: 0 Unknown, 4 NA, 1 EU, etc.",
+            "example": 4
+          },
+          "RouteId": {
+            "type": "string",
+            "description": "Optional caller-supplied route identifier echoed on the report.",
+            "example": "DerivedRoute-1"
+          },
+          "AssetId": {
+            "type": "string",
+            "description": "Optional asset (device, vehicle, or driver) identifier associated with the request.",
+            "example": "Asset-ABC"
+          },
+          "RoutingOptions": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RouteOptions"
+              }
+            ],
+            "description": "Route options used when building the derived route. Unsupported options (FuelRoute, RouteOptimization, HubRouting, enabled HoSOptions, UseSites, MaintainHeading) are reset with warnings."
+          },
+          "ReportingOptions": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportingOptions"
+              }
+            ],
+            "description": "Reporting options (tolls, traffic, ETA, etc.). Mutually exclusive with ExtendedOptions."
+          },
+          "ExtendedOptions": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportingOptions"
+              }
+            ],
+            "description": "Shared/extended options alternative to ReportingOptions. Mutually exclusive with ReportingOptions — sending both returns 400."
+          }
+        }
+      },
+      "DerivedRouteReportsResponse": {
+        "type": "object",
+        "description": "Wrapper returned by POST /derivedRoute/routeReports. Unlike POST /route/routeReports (bare report array), this endpoint returns ReportResponseBody: `{ \"Reports\": [ ... ] }`.",
+        "properties": {
+          "Reports": {
+            "type": "array",
+            "description": "List of report objects. Each includes a `__type` discriminator (e.g. `StateReport:http://pcmiler.alk.com/APIs/v1.0`).",
+            "items": {
+              "type": "object",
+              "properties": {
+                "__type": {
+                  "type": "string",
+                  "description": "Polymorphic type discriminator emitted by the service.",
+                  "example": "StateReport:http://pcmiler.alk.com/APIs/v1.0"
+                },
+                "RouteID": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "AssetId": {
+                  "type": "string",
+                  "nullable": true
+                }
+              },
+              "additionalProperties": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Route Reports",
+      "description": "Standard route reports (GET/POST /route/routeReports)."
+    },
+    {
+      "name": "Derived Route Reports",
+      "description": "Derive a route from GPS pings and generate reports (ReduceTrip / POST derivedRoute/routeReports)."
+    }
+  ]
+}

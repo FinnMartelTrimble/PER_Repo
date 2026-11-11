@@ -1,0 +1,64 @@
+COUNTRY NAME,FIPS,ISO2,ISO3,GENC2,GENC3
+Akrotiri,AX,–,–,QZ,XQZ
+Albania,AL,AL,ALB,AL,ALB
+Armenia,AM,AM,ARM,AM,ARM
+Andorra,AN,AD,AND,AD,AND
+Austria,AU,AT,AUT,AT,AUT
+Azerbaijan,AJ,AZ,AZE,AZ,AZE
+Belarus,BO,BY,BLR,BY,BLR
+Belgium,BE,BE,BEL,BE,BEL
+Bosnia and Herzegovina,BK,BA,BIH,BA,BIH
+Bulgaria,BU,BG,BGR,BG,BGR
+Croatia,HR,HR,HRV,HR,HRV
+Cyprus,CY,CY,CYP,CY,CYP
+Czech Republic,EZ,CZ,CZE,CZ,CZE
+Denmark,DA,DK,DNK,DK,DNK
+Dhekelia,DX,–,–,XD,XXD
+Estonia,EN,EE,EST,EE,EST
+Faroe Islands,FO,FO,FRO,FO,FRO
+Finland,FI,FI,FIN,FI,FIN
+France,FR,FR,FRA,FR,FRA
+Georgia,GG,GE,GEO,GE,GEO
+Germany,GM,DE,DEU,DE,DEU
+Gibraltar,GI,GI,GIB,GI,GIB
+Greece,GR,GR,GRC,GR,GRC
+Guernsey,GK,GG,–,GG,GGY
+Hungary,HU,HU,HUN,HU,HUN
+Iceland,IC,IS,ISL,IS,ISL
+Ireland,EI,IE,IRL,IE,IRL
+Isle of Man,UK,GB,GBR,GB,GBR
+Italy,IT,IT,ITA,IT,ITA
+Jersey,JE,JE,–,JE,JEY
+Kazakhstan,KZ,KZ,KAZ,KZ,KAZ
+Kosovo,KV,XK,XKS,XK,KOS
+Kyrgyzstan,KG,KG,KGZ,KG,KGZ
+Latvia,LG,LV,LVA,LV,LVA
+Liechtenstein,LS,LI,LIE,LI,LIE
+Lithuania,LH,LT,LTU,LT,LTU
+Luxembourg,LU,LU,LUX,LU,LUX
+Macedonia,MK,MK,MKD,MK,MKD
+Malta,MT,MT,MLT,MT,MLT
+Moldova,MD,MD,MDA,MD,MDA
+Monaco,MN,MC,MCO,MC,MCO
+Montenegro,MJ,ME,MNE,ME,MNE
+Netherlands,NL,NL,NLD,NL,NLD
+Norway,NO,NO,NOR,NO,NOR
+Poland,PL,PL,POL,PL,POL
+Portugal,PO,PT,PRT,PT,PRT
+Romania,RO,RO,ROU,RO,ROU
+Russia,RS,RU,RUS,RU,RUS
+San Marino,SM,SM,SMR,SM,SMR
+Serbia,RI,RS,SRB,RS,SRB
+Slovakia,LO,SK,SVK,SK,SVK
+Slovenia,SI,SI,SVN,SI,SVN
+Spain,SP,ES,ESP,ES,ESP
+Svalbard Islands,SV,SJ,SJM,XR,XSV
+Sweden,SW,SE,SWE,SE,SWE
+Switzerland,SZ,CH,CHE,CH,CHE
+Tajikistan,TI,TJ,TJK,TJ,TJK
+Türkiye,TU,TR,TUR,TR,TUR
+Turkmenistan,TX,TM,TKM,TM,TKM
+Ukraine,UP,UA,UKR,UA,UKR
+United Kingdom,UK,GB,GBR,GB,GBR
+Uzbekistan,UZ,UZ,UZB,UZ,UZB
+Vatican City,VT,VA,VAT,VA,VAT

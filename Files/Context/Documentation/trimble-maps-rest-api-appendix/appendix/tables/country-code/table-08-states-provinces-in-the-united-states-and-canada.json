@@ -1,0 +1,276 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/country-code/",
+  "table_id": "table-08-states-provinces-in-the-united-states-and-canada",
+  "title": "States/Provinces in the United States & Canada",
+  "heading_context": [
+    "Country Codes",
+    "States/Provinces in the United States & Canada"
+  ],
+  "caption": null,
+  "headers": [
+    "Abbreviation",
+    "State/Province Name"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "Abbreviation": "AL",
+      "State/Province Name": "Alabama"
+    },
+    {
+      "Abbreviation": "AK",
+      "State/Province Name": "Alaska"
+    },
+    {
+      "Abbreviation": "AB",
+      "State/Province Name": "Alberta"
+    },
+    {
+      "Abbreviation": "AZ",
+      "State/Province Name": "Arizona"
+    },
+    {
+      "Abbreviation": "AR",
+      "State/Province Name": "Arkansas"
+    },
+    {
+      "Abbreviation": "BC",
+      "State/Province Name": "British Columbia"
+    },
+    {
+      "Abbreviation": "CA",
+      "State/Province Name": "California"
+    },
+    {
+      "Abbreviation": "CO",
+      "State/Province Name": "Colorado"
+    },
+    {
+      "Abbreviation": "CT",
+      "State/Province Name": "Connecticut"
+    },
+    {
+      "Abbreviation": "DE",
+      "State/Province Name": "Delaware"
+    },
+    {
+      "Abbreviation": "DC",
+      "State/Province Name": "District of Columbia"
+    },
+    {
+      "Abbreviation": "FL",
+      "State/Province Name": "Florida"
+    },
+    {
+      "Abbreviation": "GA",
+      "State/Province Name": "Georgia"
+    },
+    {
+      "Abbreviation": "HI",
+      "State/Province Name": "Hawaii"
+    },
+    {
+      "Abbreviation": "ID",
+      "State/Province Name": "Idaho"
+    },
+    {
+      "Abbreviation": "IL",
+      "State/Province Name": "Illinois"
+    },
+    {
+      "Abbreviation": "IN",
+      "State/Province Name": "Indiana"
+    },
+    {
+      "Abbreviation": "IA",
+      "State/Province Name": "Iowa"
+    },
+    {
+      "Abbreviation": "KS",
+      "State/Province Name": "Kansas"
+    },
+    {
+      "Abbreviation": "KY",
+      "State/Province Name": "Kentucky"
+    },
+    {
+      "Abbreviation": "LA",
+      "State/Province Name": "Louisiana"
+    },
+    {
+      "Abbreviation": "ME",
+      "State/Province Name": "Maine"
+    },
+    {
+      "Abbreviation": "MB",
+      "State/Province Name": "Manitoba"
+    },
+    {
+      "Abbreviation": "MD",
+      "State/Province Name": "Maryland"
+    },
+    {
+      "Abbreviation": "MA",
+      "State/Province Name": "Massachusetts"
+    },
+    {
+      "Abbreviation": "MI",
+      "State/Province Name": "Michigan"
+    },
+    {
+      "Abbreviation": "MN",
+      "State/Province Name": "Minnesota"
+    },
+    {
+      "Abbreviation": "MS",
+      "State/Province Name": "Mississippi"
+    },
+    {
+      "Abbreviation": "MO",
+      "State/Province Name": "Missouri"
+    },
+    {
+      "Abbreviation": "MT",
+      "State/Province Name": "Montana"
+    },
+    {
+      "Abbreviation": "NE",
+      "State/Province Name": "Nebraska"
+    },
+    {
+      "Abbreviation": "NV",
+      "State/Province Name": "Nevada"
+    },
+    {
+      "Abbreviation": "NB",
+      "State/Province Name": "New Brunswick"
+    },
+    {
+      "Abbreviation": "NH",
+      "State/Province Name": "New Hampshire"
+    },
+    {
+      "Abbreviation": "NJ",
+      "State/Province Name": "New Jersey"
+    },
+    {
+      "Abbreviation": "NM",
+      "State/Province Name": "New Mexico"
+    },
+    {
+      "Abbreviation": "NY",
+      "State/Province Name": "New York"
+    },
+    {
+      "Abbreviation": "NL",
+      "State/Province Name": "Newfoundland and Labrador"
+    },
+    {
+      "Abbreviation": "NC",
+      "State/Province Name": "North Carolina"
+    },
+    {
+      "Abbreviation": "ND",
+      "State/Province Name": "North Dakota"
+    },
+    {
+      "Abbreviation": "NT",
+      "State/Province Name": "Northwest Territories"
+    },
+    {
+      "Abbreviation": "NS",
+      "State/Province Name": "Nova Scotia"
+    },
+    {
+      "Abbreviation": "NU",
+      "State/Province Name": "Nunavut"
+    },
+    {
+      "Abbreviation": "OH",
+      "State/Province Name": "Ohio"
+    },
+    {
+      "Abbreviation": "OK",
+      "State/Province Name": "Oklahoma"
+    },
+    {
+      "Abbreviation": "ON",
+      "State/Province Name": "Ontario"
+    },
+    {
+      "Abbreviation": "OR",
+      "State/Province Name": "Oregon"
+    },
+    {
+      "Abbreviation": "PA",
+      "State/Province Name": "Pennsylvania"
+    },
+    {
+      "Abbreviation": "PE",
+      "State/Province Name": "Prince Edward Island"
+    },
+    {
+      "Abbreviation": "QC",
+      "State/Province Name": "Québec"
+    },
+    {
+      "Abbreviation": "RI",
+      "State/Province Name": "Rhode Island"
+    },
+    {
+      "Abbreviation": "SK",
+      "State/Province Name": "Saskatchewan"
+    },
+    {
+      "Abbreviation": "SC",
+      "State/Province Name": "South Carolina"
+    },
+    {
+      "Abbreviation": "SD",
+      "State/Province Name": "South Dakota"
+    },
+    {
+      "Abbreviation": "TN",
+      "State/Province Name": "Tennessee"
+    },
+    {
+      "Abbreviation": "TX",
+      "State/Province Name": "Texas"
+    },
+    {
+      "Abbreviation": "UT",
+      "State/Province Name": "Utah"
+    },
+    {
+      "Abbreviation": "VT",
+      "State/Province Name": "Vermont"
+    },
+    {
+      "Abbreviation": "VA",
+      "State/Province Name": "Virginia"
+    },
+    {
+      "Abbreviation": "WA",
+      "State/Province Name": "Washington"
+    },
+    {
+      "Abbreviation": "WV",
+      "State/Province Name": "West Virginia"
+    },
+    {
+      "Abbreviation": "WI",
+      "State/Province Name": "Wisconsin"
+    },
+    {
+      "Abbreviation": "WY",
+      "State/Province Name": "Wyoming"
+    },
+    {
+      "Abbreviation": "YT",
+      "State/Province Name": "Yukon"
+    }
+  ],
+  "notes": [],
+  "extracted_at": "2026-11-03T23:38:28.626Z"
+}

@@ -1,0 +1,1651 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "RouteReporter API",
+    "description": "A RESTful API that provides endpoints to retrieve your fleet's trip information.<p><h2>Test the API</h2><p>With your API key, you can make calls to the RouteReporter API directly from the endpoints detailed on this site:</p><ol><li>Pass your API key to the <b>Authenticate RouteReporter</b> endpoint to retrieve a JSON Web Token (JWT).</li><li>Copy that token, and select the **Authentication** tab in the left navigation.</li><li>Enter that token in the **api-token** field under **HTTP Bearer** and select **SET**.</li><li>Enter the required parameters for each endpoint you want to test.</li><li>Click <b>Try</b> to see the response.</li></ol>"
+  },
+  "servers": [
+    {
+      "url": "https://routereporterservice.trimblemaps.com"
+    },
+    {
+      "url": "https://routereporterservice.az.trimblemaps.com"
+    }
+  ],
+  "security": [
+    {
+      "AuthToken": []
+    }
+  ],
+  "paths": {
+    "/identity/v2/token": {
+      "post": {
+        "tags": ["Authenticate RouteReporter"],
+        "summary": "Authenticate using an API key and retrieve an authentication token.",
+        "description": "Authentication URLs:\r\n- AWS: https://api.trimblemaps.com/identity/v2/token\r\n- Azure: https://api.az.trimblemaps.com/identity/v2/token\r\n\r\nSample request body:\r\n```json\r\n{\r\n  \"apiKey\": \"string\"\r\n}\r\n```",
+        "operationId": "Authenticate RouteReporter",
+        "servers": [
+          {
+            "url": "https://api.trimblemaps.com"
+          },
+          {
+            "url": "https://api.az.trimblemaps.com"
+          }
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "apiKey": {
+                    "type": "string"
+                  }
+                },
+                "required": ["apiKey"],
+                "additionalProperties": false
+              },
+              "example": {
+                "apiKey": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/gpspings": {
+      "post": {
+        "tags": ["GPS Pings"],
+        "summary": "Retrieve GPS pings associated with a specific trip by copilotTripId or externalTripId.",
+        "description": "Sample request:\r\n\r\n    POST /api/v2/gpspings\r\n    {\r\n        \"copilotTripId\": \"12345\",\r\n        \"pageNumber\": 0\r\n    }\r\n    \r\n    or\r\n\r\n    POST /api/v2/gpspings\r\n    {\r\n        \"externalTripId\": \"67890\",\r\n        \"pageNumber\": 0\r\n    }\r\n\r\nSample response:\r\n```json\r\n{\r\n    \"responseMessage\": \"Success\",\r\n    \"results\": [\r\n        {\r\n            \"parentTripId\": \"1741897217007\",\r\n            \"externalTripId\": \"505963\",\r\n            \"vehicleId\": 21674038,\r\n            \"deviceId\": null,\r\n            \"driverId\": \"ja1\",\r\n            \"gpsPings\": [\r\n                {\r\n                    \"PingNumber\": 42,\r\n                    \"Latitude\": 34.0522,\r\n                    \"Longitude\": -118.2437,\r\n                    \"Timestamp\": \"2024-09-30T10:45:08\",\r\n                    \"utcOffset\": \"-0400\",\r\n                    \"Altitude\": 305,\r\n                    \"Direction\": \"NE\",\r\n                    \"Speed\": 65\r\n                }\r\n            ]\r\n        }\r\n    ],\r\n    \"pageNumber\": 1,\r\n    \"totalPages\": 1,\r\n    \"totalTrips\": 1\r\n}\r\n```",
+        "operationId": "GetGpsPingsAsync",
+        "requestBody": {
+          "description": "The request object containing the following parameters:\r\n- copilotTripId: The copilot trip identifier (optional, either this or externalTripId must be provided)\r\n- externalTripId: The external trip identifier (optional, either this or copilotTripId must be provided)\r\n- pageNumber: The page number for pagination (mandatory)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Request.GetGpsPingsRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Request.GetGpsPingsRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Request.GetGpsPingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.PaginatedTripResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.Response.GpsPingsTrip]]"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.PaginatedTripResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.Response.GpsPingsTrip]]"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.PaginatedTripResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.Response.GpsPingsTrip]]"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trips": {
+      "get": {
+        "tags": ["Get Multiple Trips"],
+        "summary": "Retrieve an array of all CoPilot trips associated with a given ExternalTripId. (Limit of 100 requests per minute.)",
+        "description": "Sample request:\r\n    \r\n    Get /api/v1/trips?externalTripId={id}&pageNumber={pageNumber}\r\nSample response:\r\n```json\r\n[\r\n  {\r\n    \"tripID\": \"1731355367928\",                       // The ID of the trip\r\n    \"parentTripID\": null,                            // The parent trip ID, if any\r\n    \"externalTripID\": \"411706\",                      // External trip ID, if provided\r\n    \"vehicleID\": \"39462118\",                         // ID of the vehicle used for the trip\r\n    \"vehicleName\": \"DishaliTestQA\",                  // Name of the vehicle\r\n    \"driverID\": \"\",                                  // ID of the driver\r\n    \"driverName\": null,                              // Name of the driver, if available\r\n    \"routeSource\": \"Dispatch\",                       // Source from which the route was planned\r\n    \"status\": \"Completed\",                           // Trip status\r\n    \"plannedDistance\": 6.57,                         // Planned route distance in miles\r\n    \"actualDistance\": 6.34,                          // Actual distance traveled in miles\r\n    \"distanceDifference\": 0.23,                      // Difference between planned and actual distance\r\n    \"plannedDuration\": 140,                          // Planned trip time in minutes\r\n    \"actualDuration\": 121,                           // Actual trip time in minutes\r\n    \"timeDifference\": 19,                            // Difference between planned and actual duration\r\n    \"numberOfRoutingEvents\": 0,                      // Number of Out-of-Route (OOR) events\r\n    \"numberOfSafetyEvents\": 0,                       // Number of safety events\r\n    \"oorDistance\": 0,                                // OOR distance in miles\r\n    \"plannedTollCost\": 0,                            // Planned toll cost in USD\r\n    \"actualTollCost\": 0,                             // Actual toll cost in USD\r\n    \"differenceTollCost\": 0,                         // Difference between planned and actual tolls\r\n    \"origin\": {                                      // Origin information\r\n      \"originAddress\": \"2879 Nys Thruway Access Road, 43.017338N,74.802796W, , NY, 13365\",\r\n      \"originSiteName\": \"Iroquois Service Plaza\",\r\n      \"utcOffset\": \"-0400\",\r\n      \"customPlaceId\": \"S 3475 GM\"\r\n    },\r\n    \"destination\": {                                 // Destination information\r\n      \"destinationAddress\": \"24200 Aurora Road, Bedford, Cuyahoga, OH, 44146-1724\",\r\n      \"destinationSiteName\": \"Bedford Board Of Educ\",\r\n      \"utcOffset\": \"-0400\",\r\n      \"customPlaceId\": \"D 7030\"\r\n    },\r\n    \"numberOfStops\": 0,                              // Total number of stops\r\n    \"startTime\": \"2024-11-11T20:02:47\",              // Timestamp when trip started\r\n    \"endTime\": \"2024-11-12T02:15:47\",                // Timestamp when trip ended\r\n    \"childTrips\": [                                  // List of child trips with reasons, if applicable\r\n      {\r\n        \"id\": \"12456_1\",                             // Child trip ID\r\n        \"reason\": \"Modified\"                         // Reason: \"Modified\", \"Completed\", \"Canceled\", \"In Progress\", or \"Accepted Traffic Detour\"\r\n      },\r\n      {\r\n        \"id\": \"12456_2\",\r\n        \"reason\": \"Accepted Traffic Detour\"\r\n      },\r\n      {\r\n        \"id\": \"12456_3\",\r\n        \"reason\": \"Completed\"\r\n      }\r\n    ]\r\n  },\r\n  {\r\n    \"tripID\": \"1731355367929\",\r\n    ......\r\n  }\r\n]\r\n```",
+        "operationId": "GetMultipleTripsByExternalTripIdAsync",
+        "parameters": [
+          {
+            "name": "externalTripId",
+            "in": "query",
+            "description": "The unique identifier for the trip.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "description": "The page number for pagination.",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.TripResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.ElasticSearch.Trip.RouteReporterTrip]]"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.TripResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.ElasticSearch.Trip.RouteReporterTrip]]"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.TripResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.ElasticSearch.Trip.RouteReporterTrip]]"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/search": {
+      "post": {
+        "tags": ["Search Multiple Trips"],
+        "summary": "Retrieve all CoPilot trips based on the search criteria provided in the request body. (Limit of 100 requests per minute.)",
+        "description": "Sample request:\r\n\r\n    Post /api/v2/search\r\n    {        \r\n      \"startDate\": \"2025-01-01\",\r\n      \"endDate\": \"2025-02-02\",\r\n      \"driverIds\": [\"dId1\", \"dId2\"],        \r\n      \"driverGroupName\": \"dGroupName\",\r\n      \"vehicleIds\": [\"vId1\", \"vId2\"],\r\n      \"vehicleGroupName\": \"vGroupName\",\r\n      \"hasEvents\": true,\r\n      \"pageNumber\": 1\r\n    }   \r\nSample response:\r\n```json\r\n[\r\n  {\r\n    \"tripID\": \"1731355367928\",                       // The ID of the trip\r\n    \"parentTripID\": null,                            // The parent trip ID, if any\r\n    \"externalTripID\": \"411706\",                      // External trip ID, if provided\r\n    \"vehicleID\": \"39462118\",                         // ID of the vehicle used for the trip\r\n    \"vehicleName\": \"DishaliTestQA\",                  // Name of the vehicle\r\n    \"driverID\": \"\",                                  // ID of the driver\r\n    \"driverName\": null,                              // Name of the driver, if available\r\n    \"routeSource\": \"Dispatch\",                       // Source from which the route was planned\r\n    \"status\": \"Completed\",                           // Trip status\r\n    \"plannedDistance\": 6.57,                         // Planned route distance in miles\r\n    \"actualDistance\": 6.34,                          // Actual distance traveled in miles\r\n    \"distanceDifference\": 0.23,                      // Difference between planned and actual distance\r\n    \"plannedDuration\": 140,                          // Planned trip time in minutes\r\n    \"actualDuration\": 121,                           // Actual trip time in minutes\r\n    \"timeDifference\": 19,                            // Difference between planned and actual duration\r\n    \"numberOfRoutingEvents\": 0,                      // Number of Out-of-Route (OOR) events\r\n    \"numberOfSafetyEvents\": 0,                       // Number of safety events\r\n    \"oorDistance\": 0,                                // OOR distance in miles\r\n    \"plannedTollCost\": 0,                            // Planned toll cost in USD\r\n    \"actualTollCost\": 0,                             // Actual toll cost in USD\r\n    \"differenceTollCost\": 0,                         // Difference between planned and actual tolls\r\n    \"origin\": {                                      // Origin information\r\n      \"originAddress\": \"2879 Nys Thruway Access Road, 43.017338N,74.802796W, , NY, 13365\",\r\n      \"originSiteName\": \"Iroquois Service Plaza\",\r\n      \"utcOffset\": \"-0400\",\r\n      \"customPlaceId\": \"S 3475 GM\"\r\n    },\r\n    \"destination\": {                                 // Destination information\r\n      \"destinationAddress\": \"24200 Aurora Road, Bedford, Cuyahoga, OH, 44146-1724\",\r\n      \"destinationSiteName\": \"Bedford Board Of Educ\",\r\n      \"utcOffset\": \"-0400\",\r\n      \"customPlaceId\": \"D 7030\"\r\n    },\r\n    \"numberOfStops\": 0,                              // Total number of stops\r\n    \"startTime\": \"2024-11-11T20:02:47\",              // Timestamp when trip started\r\n    \"endTime\": \"2024-11-12T02:15:47\",                // Timestamp when trip ended\r\n    \"childTrips\": [                                  // List of child trips with reasons, if applicable\r\n      {\r\n        \"id\": \"12456_1\",                             // Child trip ID\r\n        \"reason\": \"Modified\"                         // Reason: \"Modified\", \"Completed\", \"Canceled\", \"In Progress\", or \"Accepted Traffic Detour\"\r\n      },\r\n      {\r\n        \"id\": \"12456_2\",\r\n        \"reason\": \"Accepted Traffic Detour\"\r\n      },\r\n      {\r\n        \"id\": \"12456_3\",\r\n        \"reason\": \"Completed\"\r\n      }\r\n    ]\r\n  },\r\n  {\r\n    \"tripID\": \"1731355367929\",\r\n    ......\r\n  }\r\n]\r\n```",
+        "operationId": "GetMultipleTripsPGAsync",
+        "requestBody": {
+          "description": "The request object containing the filters described below. Only one of the following filters is supported per API call: an array of `driverIds`, a `driverGroupName`, an array of `vehicleIds`, or a `vehicleGroupName`.\r\n- startDate: The start date for the trip search.\r\n- endDate: The end date for the trip search.\r\n- driverIds: A list of driver IDs to filter the trips.\r\n- driverGroupName: The name of the driver group to filter the trips.\r\n- vehicleIds: A list of vehicle IDs to filter the trips.\r\n- vehicleGroupName: The name of the vehicle group to filter the trips.\r\n- hasEvents: A boolean indicating if the trip should have events.\r\n- pageNumber: An integer represents the page for the trip search.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Request.GetMultipleTripsRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Request.GetMultipleTripsRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Request.GetMultipleTripsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.PaginatedTripResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.ElasticSearch.Trip.RouteReporterTrip]]"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.PaginatedTripResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.ElasticSearch.Trip.RouteReporterTrip]]"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.PaginatedTripResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.ElasticSearch.Trip.RouteReporterTrip]]"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/road_events": {
+      "post": {
+        "tags": ["RoadEvents"],
+        "summary": "Retrieve road events for a trip using trip identifiers. (Limit of 5 requests per second.)",
+        "description": "Sample request:\r\n\r\n    POST /api/v2/road_events\r\n    {\r\n      \"externalTripId\": \"123123\",\r\n      \"copilotTripId\": \"\",\r\n      \"pageNumber\": 0\r\n    }\r\n\r\nSample response:\r\n```json\r\n{\r\n  \"responseMessage\": \"Success\",\r\n  \"results\": [\r\n    {\r\n      \"parentTripId\": \"1741897217007\",\r\n      \"externalTripId\": \"505963\",\r\n      \"vehicleId\": 21674038,\r\n      \"deviceId\": \"TMVBDIN01\",\r\n      \"driverId\": \"ja1\",\r\n      \"eventDetails\": [\r\n        {\r\n          \"eventType\": \"Left Route\",\r\n          \"latitude\": 40.07918,\r\n          \"longitude\": -81.466082,\r\n          \"timestamp\": \"2025-03-13T12:35:36\",\r\n          \"utcOffset\": \"-0400\",\r\n          \"oorMileage\": \"0.0\",\r\n          \"speed\": 46,\r\n          \"heading\": 238,\r\n          \"altitude\": 843\r\n        },\r\n        {\r\n          \"eventType\": \"Rejoined Route\",\r\n          \"latitude\": 40.079185,\r\n          \"longitude\": -81.466095,\r\n          \"timestamp\": \"2025-03-13T12:40:15\",\r\n          \"utcOffset\": \"-0400\",\r\n          \"oorMileage\": \"1.0\",\r\n          \"speed\": 25,\r\n          \"heading\": 33,\r\n          \"altitude\": 846\r\n        }\r\n      ]\r\n    },\r\n    {\r\n      \"parentTripId\": \"1741897217007_2\",\r\n      \"externalTripId\": \"505963\",\r\n      \"vehicleId\": 21674038,\r\n      \"deviceId\": \"TMVBDIN01\",\r\n      \"driverId\": \"ja1\",\r\n      \"eventDetails\": [\r\n        {\r\n          \"eventType\": \"Left Route\",\r\n          \"latitude\": 40.07918,\r\n          \"longitude\": -81.466082,\r\n          \"timestamp\": \"2025-03-13T13:35:36\",\r\n          \"utcOffset\": \"-0400\",\r\n          \"oorMileage\": \"0.0\",\r\n          \"speed\": 46,\r\n          \"heading\": 238,\r\n          \"altitude\": 843\r\n        }\r\n      ]\r\n    }\r\n  ],\r\n  \"pageNumber\": 0,\r\n  \"totalPages\": 1,\r\n  \"totalEvents\": 3\r\n}\r\n```",
+        "operationId": "GetRoadEventsAsync",
+        "requestBody": {
+          "description": "The road events request containing trip identifiers and pagination info. Only one of externalTripId or copilotTripId should be provided, the other must be empty string.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Request.GetRoadEventsRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Request.GetRoadEventsRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Request.GetRoadEventsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.PaginatedEventResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.Postgres.GenericRoadEventResponse]]"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.PaginatedEventResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.Postgres.GenericRoadEventResponse]]"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.PaginatedEventResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.Postgres.GenericRoadEventResponse]]"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/safety_events": {
+      "post": {
+        "tags": ["SafetyEvents"],
+        "summary": "Retrieve safety events for a trip using trip identifiers. (Limit of 5 requests per second.)",
+        "description": "Sample request:\r\n\r\n    POST /api/v2/safety_events\r\n    {\r\n      \"externalTripId\": \"123123\",\r\n      \"copilotTripId\": \"\",\r\n      \"pageNumber\": 0\r\n    }\r\n\r\nSample response:\r\n```json\r\n{\r\n  \"responseMessage\": \"Success\",\r\n  \"results\": [\r\n    {\r\n      \"parentTripId\": \"1741897217007\",\r\n      \"externalTripId\": \"505963\",\r\n      \"vehicleId\": 21674038,\r\n      \"deviceId\": \"TMVBDIN01\",\r\n      \"driverId\": \"ja1\",\r\n      \"eventDetails\": [\r\n        {\r\n          \"eventType\": \"speed\",\r\n          \"latitude\": 40.07918,\r\n          \"longitude\": -81.466082,\r\n          \"timestamp\": \"2025-03-13T12:35:36\",\r\n          \"utcOffset\": \"-0400\",\r\n          \"oorMileage\": \"0.0\",\r\n          \"speed\": 85,\r\n          \"heading\": 238,\r\n          \"altitude\": 843\r\n        },\r\n        {\r\n          \"eventType\": \"idle\",\r\n          \"latitude\": 40.079185,\r\n          \"longitude\": -81.466095,\r\n          \"timestamp\": \"2025-03-13T12:40:15\",\r\n          \"utcOffset\": \"-0400\",\r\n          \"oorMileage\": \"1.0\",\r\n          \"speed\": 0,\r\n          \"heading\": 33,\r\n          \"altitude\": 846\r\n        }\r\n      ]\r\n    },\r\n    {\r\n      \"parentTripId\": \"1741897217007_2\",\r\n      \"externalTripId\": \"505963\",\r\n      \"vehicleId\": 21674038,\r\n      \"deviceId\": \"TMVBDIN01\",\r\n      \"driverId\": \"ja1\",\r\n      \"eventDetails\": [\r\n        {\r\n          \"eventType\": \"rollover\",\r\n          \"latitude\": 40.07918,\r\n          \"longitude\": -81.466082,\r\n          \"timestamp\": \"2025-03-13T13:35:36\",\r\n          \"utcOffset\": \"-0400\",\r\n          \"oorMileage\": \"0.0\",\r\n          \"speed\": 46,\r\n          \"heading\": 238,\r\n          \"altitude\": 843\r\n        }\r\n      ]\r\n    }\r\n  ],\r\n  \"pageNumber\": 0,\r\n  \"totalPages\": 1,\r\n  \"totalEvents\": 3\r\n}\r\n```",
+        "operationId": "GetSafetyEventsAsync",
+        "requestBody": {
+          "description": "The safety events request containing trip identifiers and pagination info. Only one of externalTripId or copilotTripId should be provided, the other must be empty string.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Request.GetSafetyEventsRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Request.GetSafetyEventsRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Request.GetSafetyEventsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.PaginatedEventResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.Postgres.GenericSafetyEventResponse]]"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.PaginatedEventResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.Postgres.GenericSafetyEventResponse]]"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.PaginatedEventResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.Postgres.GenericSafetyEventResponse]]"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trip": {
+      "get": {
+        "tags": ["Get a Single Trip"],
+        "summary": "Retrieve information for a single trip via its copilotTripId. (Limit of 5 requests per second.)",
+        "description": "Sample request:\r\n\r\n    Get /api/v1/trip?copilotTripId={id}\r\nSample response:\r\n```json\r\n{\r\n  \"tripId\": \"string\",                   // The ID of the trip\r\n  \"parentTripId\": \"string\",             // The parent trip ID, if the trip is a child\r\n  \"externalTripId\": \"string\",           // The external trip ID, if provided\r\n  \"vehicleId\": \"string\",                // The ID of the vehicle used for the trip\r\n  \"vehicleName\": \"string\",              // The name of the vehicle\r\n  \"driverId\": \"string\",                 // The ID of the driver\r\n  \"driverName\": \"string\",               // The name of the driver\r\n  \"routeSource\": \"enum\",                // The source from which the route was planned\r\n  \"status\": \"enum\",                     // The current trip status\r\n  \"plannedDistance\": 0.0,               // Planned route distance in miles (rounded to nearest hundredth)\r\n  \"actualDistance\": 0.0,                // Actual distance traveled in miles (rounded to nearest hundredth)\r\n  \"distanceDifference\": 0.0,            // Difference between planned and actual distances in miles\r\n  \"plannedDuration\": 0,                 // Planned trip time in minutes\r\n  \"actualDuration\": 0,                  // Actual trip time in minutes\r\n  \"timeDifference\": 0,                  // Difference between planned and actual durations in minutes\r\n  \"numberOfRoutingEvents\": 0,           // Number of Out-of-Route (OOR) events\r\n  \"numberOfSafetyEvents\": 0,            // Number of safety events reported from CoPilot\r\n  \"oorDistance\": 0.0,                   // Out-of-Route distance in miles (rounded to nearest hundredth)\r\n  \"plannedTollCost\": 0.0,               // Estimated toll cost in U.S. dollars\r\n  \"actualTollCost\": 0.0,                // Actual toll cost incurred in U.S. dollars\r\n  \"tollCostDifference\": 0.0,            // Difference between planned and actual toll costs in U.S. dollars\r\n  \"origin\": {                           // Origin information\r\n    \"originAddress\": \"2879 Nys Thruway Access Road, 43.017338N,74.802796W, , NY, 13365\",\r\n    \"originSiteName\": \"Iroquois Service Plaza\",\r\n    \"utcOffset\": \"-0400\",\r\n    \"customPlaceId\": \"S 3475 GM\"\r\n  },\r\n  \"destination\": {                      // Destination information\r\n    \"destinationAddress\": \"24200 Aurora Road, Bedford, Cuyahoga, OH, 44146-1724\",\r\n    \"destinationSiteName\": \"Bedford Board Of Educ\",\r\n    \"utcOffset\": \"-0400\",\r\n    \"customPlaceId\": \"D 7030\"\r\n  },\r\n  \"numberOfStops\": 0,                   // Total number of stops in the trip\r\n  \"startTime\": \"2024-01-01T00:00:00Z\",  // Timestamp when the trip started\r\n  \"endTime\": \"2024-01-01T01:00:00Z\",    // Timestamp when the trip ended, if completed\r\n  \"childTrips\": [                       // List of child trips with reasons, if applicable\r\n    {\r\n      \"id\": \"12456_1\",                  // Child trip ID\r\n      \"reason\": \"Completed\"              // Reason: \"Modified\", \"Completed\", \"Canceled\", \"In Progress\", or \"Accepted Traffic Detour\"\r\n    }\r\n  ]\r\n}\r\n```",
+        "operationId": "GetSingleTripAsync",
+        "parameters": [
+          {
+            "name": "copilotTripId",
+            "in": "query",
+            "description": "The unique identifier for the trip.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.ElasticSearch.Trip.RouteReporterTrip"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.ElasticSearch.Trip.RouteReporterTrip"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.ElasticSearch.Trip.RouteReporterTrip"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/stops": {
+      "post": {
+        "tags": ["Retrieve Trip Stops"],
+        "summary": "Retrieve stops associated with trips by copilotTripId or externalTripId.",
+        "description": "Sample request:\r\n\r\n    POST /api/v2/stops\r\n    {\r\n        \"copilotTripId\": \"12345\",\r\n        \"externalTripId\": \"\",\r\n        \"pageNumber\": 0\r\n    }\r\n    \r\n    or\r\n\r\n    POST /api/v2/stops\r\n    {\r\n        \"copilotTripId\": \"\",\r\n        \"externalTripId\": \"67890\",\r\n        \"pageNumber\": 0\r\n    }\r\n\r\nSample response:\r\n```json\r\n{\r\n    \"responseMessage\": \"Success\",\r\n    \"results\": [\r\n        {\r\n            \"parentTripId\": \"12345\",\r\n            \"externalTripId\": \"505963\",\r\n            \"vehicleId\": \"21674038\",\r\n            \"deviceId\": null,\r\n            \"driverId\": \"ja1\",\r\n            \"trips\": [\r\n                {\r\n                    \"tripId\": \"12345\",\r\n                    \"isModified\": true,\r\n                    \"stops\": [\r\n                        {\r\n                            \"siteId\": \"4865\",\r\n                            \"address\": {\r\n                                \"streetAddress\": \"26 Jersey Street\",\r\n                                \"city\": \"Boston\",\r\n                                \"state\": \"MA\",\r\n                                \"zip\": \"02215\",\r\n                                \"county\": \"Suffolk\",\r\n                                \"country\": null\r\n                            },\r\n                            \"coords\": {\r\n                                \"lat\": 42.346689,\r\n                                \"lon\": -71.09886\r\n                            },\r\n                            \"stopType\": \"Origin\",\r\n                            \"siteName\": \"S 4865 (GM) Sioux Falls, SD OK BREAK\",\r\n                            \"utcOffset\": \"-0500\",\r\n                            \"customPlaceId\": \"4865\"\r\n                        }\r\n                    ]\r\n                }\r\n            ]\r\n        }\r\n    ],\r\n    \"pageNumber\": 0,\r\n    \"totalPages\": 1,\r\n    \"totalTrips\": 2\r\n}\r\n```",
+        "operationId": "GetStopsAsync",
+        "requestBody": {
+          "description": "The request object containing the following parameters:\r\n- copilotTripId: The copilot trip identifier (optional, either this or externalTripId must be provided)\r\n- externalTripId: The external trip identifier (optional, either this or copilotTripId must be provided)\r\n- pageNumber: The page number for pagination (mandatory)",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Request.GetStopRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Request.GetStopRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Request.GetStopRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.PaginatedTripResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.Response.StopTripResponse]]"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.PaginatedTripResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.Response.StopTripResponse]]"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.PaginatedTripResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.Response.StopTripResponse]]"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Microsoft.AspNetCore.Mvc.ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "AuthToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "token"
+      }
+    },
+    "schemas": {
+      "Microsoft.AspNetCore.Mvc.ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": {}
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.ElasticSearch.Trip.DestinationInfo": {
+        "type": "object",
+        "properties": {
+          "destinationAddress": {
+            "type": "string",
+            "nullable": true
+          },
+          "destinationSiteName": {
+            "type": "string",
+            "nullable": true
+          },
+          "utcOffset": {
+            "type": "string",
+            "nullable": true
+          },
+          "customPlaceId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.ElasticSearch.Trip.OriginInfo": {
+        "type": "object",
+        "properties": {
+          "originAddress": {
+            "type": "string",
+            "nullable": true
+          },
+          "originSiteName": {
+            "type": "string",
+            "nullable": true
+          },
+          "utcOffset": {
+            "type": "string",
+            "nullable": true
+          },
+          "customPlaceId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.ElasticSearch.Trip.RouteReporterTrip": {
+        "type": "object",
+        "properties": {
+          "tripID": {
+            "type": "string",
+            "nullable": true
+          },
+          "parentTripID": {
+            "type": "string",
+            "nullable": true
+          },
+          "externalTripID": {
+            "type": "string",
+            "nullable": true
+          },
+          "vehicleID": {
+            "type": "string",
+            "nullable": true
+          },
+          "vehicleName": {
+            "type": "string",
+            "nullable": true
+          },
+          "driverID": {
+            "type": "string",
+            "nullable": true
+          },
+          "driverName": {
+            "type": "string",
+            "nullable": true
+          },
+          "routeSource": {
+            "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.ElasticSearch.Trip.RouteSource"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.ElasticSearch.Trip.Status"
+          },
+          "plannedDistance": {
+            "type": "number",
+            "format": "double"
+          },
+          "actualDistance": {
+            "type": "number",
+            "format": "double"
+          },
+          "distanceDifference": {
+            "type": "number",
+            "format": "double"
+          },
+          "plannedDuration": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "actualDuration": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "timeDifference": {
+            "type": "number",
+            "format": "double"
+          },
+          "numberOfRoutingEvents": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "numberOfSafetyEvents": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "oorDistance": {
+            "type": "number",
+            "format": "double"
+          },
+          "plannedTollCost": {
+            "type": "number",
+            "format": "double"
+          },
+          "actualTollCost": {
+            "type": "number",
+            "format": "double"
+          },
+          "differenceTollCost": {
+            "type": "number",
+            "format": "double"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.ElasticSearch.Trip.OriginInfo"
+          },
+          "destination": {
+            "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.ElasticSearch.Trip.DestinationInfo"
+          },
+          "numberOfStops": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "startTime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "endTime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "childTrips": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.ChildTrip"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.ElasticSearch.Trip.RouteSource": {
+        "enum": [
+          "Dispatch",
+          "Integration",
+          "Manual",
+          "Unknown",
+          "RouteSync",
+          "TripManagement"
+        ],
+        "type": "string"
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.ElasticSearch.Trip.Status": {
+        "enum": ["InProgress", "Completed", "Canceled", "Modified", "Planned"],
+        "type": "string"
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.Postgres.GenericRoadEventResponse": {
+        "type": "object",
+        "properties": {
+          "parentTripId": {
+            "type": "string",
+            "nullable": true
+          },
+          "externalTripId": {
+            "type": "string",
+            "nullable": true
+          },
+          "vehicleId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "deviceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "driverId": {
+            "type": "string",
+            "nullable": true
+          },
+          "eventDetails": {
+            "type": "array",
+            "items": {},
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.Postgres.GenericSafetyEventResponse": {
+        "type": "object",
+        "properties": {
+          "parentTripId": {
+            "type": "string",
+            "nullable": true
+          },
+          "externalTripId": {
+            "type": "string",
+            "nullable": true
+          },
+          "vehicleId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "deviceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "driverId": {
+            "type": "string",
+            "nullable": true
+          },
+          "eventDetails": {
+            "type": "array",
+            "items": {},
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.Request.GetGpsPingsRequest": {
+        "type": "object",
+        "properties": {
+          "copilotTripId": {
+            "type": "string",
+            "nullable": true
+          },
+          "externalTripId": {
+            "type": "string",
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.Request.GetMultipleTripsRequest": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "vehicleIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "vehicleGroupName": {
+            "type": "string",
+            "nullable": true
+          },
+          "driverIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "driverGroupName": {
+            "type": "string",
+            "nullable": true
+          },
+          "hasEvents": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.Request.GetRoadEventsRequest": {
+        "type": "object",
+        "properties": {
+          "externalTripId": {
+            "type": "string",
+            "nullable": true
+          },
+          "copilotTripId": {
+            "type": "string",
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.Request.GetSafetyEventsRequest": {
+        "type": "object",
+        "properties": {
+          "externalTripId": {
+            "type": "string",
+            "nullable": true
+          },
+          "copilotTripId": {
+            "type": "string",
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.Request.GetStopRequest": {
+        "type": "object",
+        "properties": {
+          "copilotTripId": {
+            "type": "string",
+            "nullable": true
+          },
+          "externalTripId": {
+            "type": "string",
+            "nullable": true
+          },
+          "vehicleIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.Request.UserFeedbackChatRequest": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "feedback": {
+            "type": "string",
+            "nullable": true
+          },
+          "additionalComments": {
+            "type": "string",
+            "nullable": true
+          },
+          "userRequest": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestResult": {
+            "type": "string",
+            "nullable": true
+          },
+          "accountId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "userId": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.Response.ChildTrip": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.Response.GpsPing": {
+        "type": "object",
+        "properties": {
+          "pingNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "timestamp": {
+            "type": "string",
+            "nullable": true
+          },
+          "utcOffset": {
+            "type": "string",
+            "nullable": true
+          },
+          "altitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "direction": {
+            "type": "string",
+            "nullable": true
+          },
+          "speed": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.Response.GpsPingsTrip": {
+        "type": "object",
+        "properties": {
+          "parentTripId": {
+            "type": "string",
+            "nullable": true
+          },
+          "externalTripId": {
+            "type": "string",
+            "nullable": true
+          },
+          "vehicleId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "deviceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "driverId": {
+            "type": "string",
+            "nullable": true
+          },
+          "gpsPings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.GpsPing"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.Response.PaginatedEventResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.Postgres.GenericRoadEventResponse]]": {
+        "type": "object",
+        "properties": {
+          "responseMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Postgres.GenericRoadEventResponse"
+            },
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalEvents": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.Response.PaginatedEventResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.Postgres.GenericSafetyEventResponse]]": {
+        "type": "object",
+        "properties": {
+          "responseMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Postgres.GenericSafetyEventResponse"
+            },
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalEvents": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.Response.PaginatedTripResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.ElasticSearch.Trip.RouteReporterTrip]]": {
+        "type": "object",
+        "properties": {
+          "responseMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.ElasticSearch.Trip.RouteReporterTrip"
+            },
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "totalTrips": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.Response.PaginatedTripResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.Response.GpsPingsTrip]]": {
+        "type": "object",
+        "properties": {
+          "responseMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.GpsPingsTrip"
+            },
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "totalTrips": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.Response.PaginatedTripResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.Response.StopTripResponse]]": {
+        "type": "object",
+        "properties": {
+          "responseMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.StopTripResponse"
+            },
+            "nullable": true
+          },
+          "pageNumber": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "totalTrips": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.Response.StopAddress": {
+        "type": "object",
+        "properties": {
+          "streetAddress": {
+            "type": "string",
+            "nullable": true
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          },
+          "state": {
+            "type": "string",
+            "nullable": true
+          },
+          "zip": {
+            "type": "string",
+            "nullable": true
+          },
+          "county": {
+            "type": "string",
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.Response.StopCoords": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "format": "double"
+          },
+          "lon": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.Response.StopResponseItem": {
+        "type": "object",
+        "properties": {
+          "siteId": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.StopAddress"
+          },
+          "coords": {
+            "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.StopCoords"
+          },
+          "stopType": {
+            "type": "string",
+            "nullable": true
+          },
+          "siteName": {
+            "type": "string",
+            "nullable": true
+          },
+          "utcOffset": {
+            "type": "string",
+            "nullable": true
+          },
+          "customPlaceId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.Response.StopTrip": {
+        "type": "object",
+        "properties": {
+          "tripId": {
+            "type": "string",
+            "nullable": true
+          },
+          "isModified": {
+            "type": "boolean"
+          },
+          "stops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.StopResponseItem"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.Response.StopTripResponse": {
+        "type": "object",
+        "properties": {
+          "parentTripId": {
+            "type": "string",
+            "nullable": true
+          },
+          "externalTripId": {
+            "type": "string",
+            "nullable": true
+          },
+          "vehicleId": {
+            "type": "string",
+            "nullable": true
+          },
+          "deviceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "driverId": {
+            "type": "string",
+            "nullable": true
+          },
+          "trips": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.Response.StopTrip"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrimbleMaps.RouteReporter.PublicApi.Model.Response.TripResponse`1[System.Collections.Generic.List`1[TrimbleMaps.RouteReporter.PublicApi.Model.ElasticSearch.Trip.RouteReporterTrip]]": {
+        "type": "object",
+        "properties": {
+          "responseMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrimbleMaps.RouteReporter.PublicApi.Model.ElasticSearch.Trip.RouteReporterTrip"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

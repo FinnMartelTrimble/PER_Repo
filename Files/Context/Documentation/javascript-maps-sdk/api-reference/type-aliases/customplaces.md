@@ -1,0 +1,19 @@
+---
+title: "customplaces"
+source_url: "https://developer.trimblemaps.com/maps-sdk/api/type-aliases/customplaces/"
+section: "api-reference"
+api_category: "type-aliases"
+sdk_version: null
+fetched_at: "2026-11-03T23:49:38.761Z"
+---
+# customplaces
+
+> **customplaces**: `object`
+
+The customplaces event
+
+## Type declaration
+
+### type
+
+> **type**: `"customplaces"`

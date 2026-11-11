@@ -1,0 +1,48 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/side-of-street-routing/",
+  "table_id": "table-01-side-of-street-routing",
+  "title": "Side of Street Routing",
+  "heading_context": [
+    "Side of Street Routing",
+    "Video"
+  ],
+  "caption": null,
+  "headers": [
+    "Value",
+    "Description"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "Value": "Off",
+      "Description": "Will not re-route according to side of the street. This is the default value, except for school buses."
+    },
+    {
+      "Value": "Minimal",
+      "Description": "Will increase a route leg by up to a maximum of 1/4 mile to avoid ending up on the wrong side of the street."
+    },
+    {
+      "Value": "Moderate",
+      "Description": "Will increase a route leg by up to a maximum of 1/2 mile to avoid ending up on the wrong side of the street."
+    },
+    {
+      "Value": "Average",
+      "Description": "Will increase a route leg by up to a maximum of 1 mile to avoid ending up on the wrong side of the street."
+    },
+    {
+      "Value": "Strict",
+      "Description": "Will increase a route leg by up to a maximum of 5 miles to avoid ending up on the wrong side of the street."
+    },
+    {
+      "Value": "Adhere",
+      "Description": "Will increase a route leg by up to a maximum of 10 miles to avoid ending up on the wrong side of the street."
+    },
+    {
+      "Value": "StronglyAdhere",
+      "Description": "Will route the driver by any possible means to reach the correct side of the street."
+    }
+  ],
+  "notes": [],
+  "extracted_at": "2026-11-03T23:38:46.537Z"
+}

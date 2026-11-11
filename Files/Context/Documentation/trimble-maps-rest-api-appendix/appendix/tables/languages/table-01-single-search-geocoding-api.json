@@ -1,0 +1,94 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/languages/",
+  "table_id": "table-01-single-search-geocoding-api",
+  "title": "Single Search Geocoding API",
+  "heading_context": [
+    "Languages",
+    "Single Search Geocoding API"
+  ],
+  "caption": null,
+  "headers": [
+    "Language",
+    "Setting"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "Language": "U.K. English",
+      "Setting": "en-gb"
+    },
+    {
+      "Language": "U.S. English",
+      "Setting": "en-us"
+    },
+    {
+      "Language": "Chinese (Simplified)",
+      "Setting": "zh-si"
+    },
+    {
+      "Language": "Spanish",
+      "Setting": "es"
+    },
+    {
+      "Language": "French",
+      "Setting": "fr"
+    },
+    {
+      "Language": "Portuguese",
+      "Setting": "pt"
+    },
+    {
+      "Language": "Italian",
+      "Setting": "it"
+    },
+    {
+      "Language": "German",
+      "Setting": "de"
+    },
+    {
+      "Language": "Arabic",
+      "Setting": "ar"
+    },
+    {
+      "Language": "Russian",
+      "Setting": "ru"
+    },
+    {
+      "Language": "Hindi",
+      "Setting": "hi"
+    },
+    {
+      "Language": "Japanese",
+      "Setting": "ja"
+    },
+    {
+      "Language": "Swedish",
+      "Setting": "sv"
+    },
+    {
+      "Language": "Korean",
+      "Setting": "ko"
+    },
+    {
+      "Language": "Turkish",
+      "Setting": "tr"
+    },
+    {
+      "Language": "Danish",
+      "Setting": "da"
+    },
+    {
+      "Language": "Latin American Spanish",
+      "Setting": "es-la"
+    },
+    {
+      "Language": "Brazilian Portuguese",
+      "Setting": "pt-br"
+    }
+  ],
+  "notes": [
+    "The lang parameter accepts one of the string values below."
+  ],
+  "extracted_at": "2026-11-03T23:38:40.369Z"
+}

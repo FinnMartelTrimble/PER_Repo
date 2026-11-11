@@ -1,0 +1,36 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/glossary/",
+  "table_id": "table-01-examples-of-very-high-confidence-matches",
+  "title": "Examples of Very High Confidence Matches",
+  "heading_context": [
+    "Glossary",
+    "ConfidenceLevel"
+  ],
+  "caption": null,
+  "headers": [
+    "User Query",
+    "Geocoding Match",
+    "Description"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "User Query": "Gullsjö Laberget 1 66491",
+      "Geocoding Match": "Gullsjö Laberget, 664 91 Grums, S, SE, Värmlands län",
+      "Description": "We don’t have house number information for this street, but we can be very confident we have the right street."
+    },
+    {
+      "User Query": "266-8 MIDDLE ISLAND RD",
+      "Geocoding Match": "266 Middle Island Road, Medford, NY, Suffolk 11763",
+      "Description": "The house number has a “-8,” which we weren’t able to verify in our data, but we are confident in the rest of the match."
+    },
+    {
+      "User Query": "7340 LAZY CYN, 78252",
+      "Geocoding Match": "7340 Lazy Trail, San Antonio, TX, Bexar 78250",
+      "Description": "The city matches the input ZIP though the ZIP codes don’t match. The street type is different as well but we are still confident we found the right location."
+    }
+  ],
+  "notes": [],
+  "extracted_at": "2026-11-03T23:38:37.019Z"
+}

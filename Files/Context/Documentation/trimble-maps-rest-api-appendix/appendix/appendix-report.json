@@ -1,0 +1,795 @@
+{
+  "started_at": "2026-11-03T23:38:18.073Z",
+  "finished_at": "2026-11-03T23:38:52.982Z",
+  "seed_url_count": 17,
+  "summary": {
+    "discovered": 0,
+    "processed": 17,
+    "skipped": 0,
+    "failed": 0,
+    "markdown_pages_written": 17,
+    "tables_extracted": 28,
+    "csv_files_written": 28,
+    "json_files_written": 28
+  },
+  "pages": [
+    {
+      "source_url": "https://developer.trimblemaps.com/restful-apis/appendix/vehicle-length-settings/",
+      "normalized_url": "https://developer.trimblemaps.com/restful-apis/appendix/vehicle-length-settings/",
+      "topic_slug": "vehicle-length-settings",
+      "title": "Length Settings",
+      "local_markdown_path": "vehicle-length-settings.md",
+      "status": "success",
+      "last_updated": "October 23, 2026",
+      "table_count": 0,
+      "tables": [],
+      "extraction_selector": "#body-inner article",
+      "error": null
+    },
+    {
+      "source_url": "https://developer.trimblemaps.com/restful-apis/appendix/shared-objects/",
+      "normalized_url": "https://developer.trimblemaps.com/restful-apis/appendix/shared-objects/",
+      "topic_slug": "shared-objects",
+      "title": "Common Objects",
+      "local_markdown_path": "shared-objects.md",
+      "status": "success",
+      "last_updated": "October 23, 2026",
+      "table_count": 3,
+      "tables": [
+        {
+          "table_id": "table-01-address",
+          "title": "Address",
+          "heading_context": [
+            "Common Objects",
+            "Address"
+          ],
+          "headers": [
+            "Data Element",
+            "Description",
+            "Data Type",
+            "Value/Example"
+          ],
+          "row_count": 12,
+          "csv_path": "tables/shared-objects/table-01-address.csv",
+          "json_path": "tables/shared-objects/table-01-address.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        },
+        {
+          "table_id": "table-02-coords",
+          "title": "Coords",
+          "heading_context": [
+            "Common Objects",
+            "Coords"
+          ],
+          "headers": [
+            "Data Element",
+            "Description",
+            "Data Type",
+            "Value/Example"
+          ],
+          "row_count": 2,
+          "csv_path": "tables/shared-objects/table-02-coords.csv",
+          "json_path": "tables/shared-objects/table-02-coords.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        },
+        {
+          "table_id": "table-03-estimated-time-options",
+          "title": "EstimatedTimeOptions",
+          "heading_context": [
+            "Common Objects",
+            "EstimatedTimeOptions"
+          ],
+          "headers": [
+            "Data Element",
+            "Description",
+            "Data Type",
+            "Value/Example"
+          ],
+          "row_count": 8,
+          "csv_path": "tables/shared-objects/table-03-estimated-time-options.csv",
+          "json_path": "tables/shared-objects/table-03-estimated-time-options.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        }
+      ],
+      "extraction_selector": "#body-inner article",
+      "error": null
+    },
+    {
+      "source_url": "https://developer.trimblemaps.com/restful-apis/appendix/country-code/",
+      "normalized_url": "https://developer.trimblemaps.com/restful-apis/appendix/country-code/",
+      "topic_slug": "country-code",
+      "title": "Country Codes",
+      "local_markdown_path": "country-code.md",
+      "status": "success",
+      "last_updated": "July 30, 2026",
+      "table_count": 9,
+      "tables": [
+        {
+          "table_id": "table-01-africa",
+          "title": "Africa",
+          "heading_context": [
+            "Country Codes",
+            "Africa"
+          ],
+          "headers": [
+            "COUNTRY NAME",
+            "FIPS",
+            "ISO2",
+            "ISO3",
+            "GENC2",
+            "GENC3"
+          ],
+          "row_count": 58,
+          "csv_path": "tables/country-code/table-01-africa.csv",
+          "json_path": "tables/country-code/table-01-africa.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        },
+        {
+          "table_id": "table-02-asia",
+          "title": "Asia",
+          "heading_context": [
+            "Country Codes",
+            "Asia"
+          ],
+          "headers": [
+            "COUNTRY NAME",
+            "FIPS",
+            "ISO2",
+            "ISO3",
+            "GENC2",
+            "GENC3"
+          ],
+          "row_count": 32,
+          "csv_path": "tables/country-code/table-02-asia.csv",
+          "json_path": "tables/country-code/table-02-asia.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        },
+        {
+          "table_id": "table-03-europe",
+          "title": "Europe",
+          "heading_context": [
+            "Country Codes",
+            "Europe"
+          ],
+          "headers": [
+            "COUNTRY NAME",
+            "FIPS",
+            "ISO2",
+            "ISO3",
+            "GENC2",
+            "GENC3"
+          ],
+          "row_count": 63,
+          "csv_path": "tables/country-code/table-03-europe.csv",
+          "json_path": "tables/country-code/table-03-europe.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        },
+        {
+          "table_id": "table-04-middle-east",
+          "title": "Middle East",
+          "heading_context": [
+            "Country Codes",
+            "Middle East"
+          ],
+          "headers": [
+            "COUNTRY NAME",
+            "FIPS",
+            "ISO2",
+            "ISO3",
+            "GENC2",
+            "GENC3"
+          ],
+          "row_count": 17,
+          "csv_path": "tables/country-code/table-04-middle-east.csv",
+          "json_path": "tables/country-code/table-04-middle-east.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        },
+        {
+          "table_id": "table-05-north-america",
+          "title": "North America",
+          "heading_context": [
+            "Country Codes",
+            "North America"
+          ],
+          "headers": [
+            "COUNTRY NAME",
+            "FIPS",
+            "ISO2",
+            "ISO3",
+            "GENC2",
+            "GENC3"
+          ],
+          "row_count": 7,
+          "csv_path": "tables/country-code/table-05-north-america.csv",
+          "json_path": "tables/country-code/table-05-north-america.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        },
+        {
+          "table_id": "table-06-oceania",
+          "title": "Oceania",
+          "heading_context": [
+            "Country Codes",
+            "Oceania"
+          ],
+          "headers": [
+            "COUNTRY NAME",
+            "FIPS",
+            "ISO2",
+            "ISO3",
+            "GENC2",
+            "GENC3"
+          ],
+          "row_count": 25,
+          "csv_path": "tables/country-code/table-06-oceania.csv",
+          "json_path": "tables/country-code/table-06-oceania.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        },
+        {
+          "table_id": "table-07-south-america",
+          "title": "South America",
+          "heading_context": [
+            "Country Codes",
+            "South America"
+          ],
+          "headers": [
+            "COUNTRY NAME",
+            "FIPS",
+            "ISO2",
+            "ISO3",
+            "GENC2",
+            "GENC3"
+          ],
+          "row_count": 50,
+          "csv_path": "tables/country-code/table-07-south-america.csv",
+          "json_path": "tables/country-code/table-07-south-america.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        },
+        {
+          "table_id": "table-08-states-provinces-in-the-united-states-and-canada",
+          "title": "States/Provinces in the United States & Canada",
+          "heading_context": [
+            "Country Codes",
+            "States/Provinces in the United States & Canada"
+          ],
+          "headers": [
+            "Abbreviation",
+            "State/Province Name"
+          ],
+          "row_count": 64,
+          "csv_path": "tables/country-code/table-08-states-provinces-in-the-united-states-and-canada.csv",
+          "json_path": "tables/country-code/table-08-states-provinces-in-the-united-states-and-canada.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        },
+        {
+          "table_id": "table-09-mexican-estados",
+          "title": "Mexican Estados",
+          "heading_context": [
+            "Country Codes",
+            "Mexican Estados"
+          ],
+          "headers": [
+            "Name",
+            "Default",
+            "GENC3",
+            "ISO3"
+          ],
+          "row_count": 32,
+          "csv_path": "tables/country-code/table-09-mexican-estados.csv",
+          "json_path": "tables/country-code/table-09-mexican-estados.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        }
+      ],
+      "extraction_selector": "#body-inner article",
+      "error": null
+    },
+    {
+      "source_url": "https://developer.trimblemaps.com/restful-apis/appendix/default-trip-costs/",
+      "normalized_url": "https://developer.trimblemaps.com/restful-apis/appendix/default-trip-costs/",
+      "topic_slug": "default-trip-costs",
+      "title": "Default Trip Costs",
+      "local_markdown_path": "default-trip-costs.md",
+      "status": "success",
+      "last_updated": "July 13, 2026",
+      "table_count": 1,
+      "tables": [
+        {
+          "table_id": "table-01-default-trip-costs-u-s-dollars",
+          "title": "Default trip costs (U.S. dollars)",
+          "heading_context": [
+            "Default Trip Costs",
+            "Default trip costs (U.S. dollars)"
+          ],
+          "headers": [
+            "Parameter",
+            "Description",
+            "Default Value (U.S. Customary)",
+            "Default Value (Metric)"
+          ],
+          "row_count": 8,
+          "csv_path": "tables/default-trip-costs/table-01-default-trip-costs-u-s-dollars.csv",
+          "json_path": "tables/default-trip-costs/table-01-default-trip-costs-u-s-dollars.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        }
+      ],
+      "extraction_selector": "#body-inner article",
+      "error": null
+    },
+    {
+      "source_url": "https://developer.trimblemaps.com/restful-apis/appendix/datasets-and-versions/",
+      "normalized_url": "https://developer.trimblemaps.com/restful-apis/appendix/datasets-and-versions/",
+      "topic_slug": "datasets-and-versions",
+      "title": "Datasets and Versions",
+      "local_markdown_path": "datasets-and-versions.md",
+      "status": "success",
+      "last_updated": "September 24, 2026",
+      "table_count": 0,
+      "tables": [],
+      "extraction_selector": "#body-inner article",
+      "error": null
+    },
+    {
+      "source_url": "https://developer.trimblemaps.com/restful-apis/appendix/error-code/",
+      "normalized_url": "https://developer.trimblemaps.com/restful-apis/appendix/error-code/",
+      "topic_slug": "error-code",
+      "title": "Error Codes",
+      "local_markdown_path": "error-code.md",
+      "status": "success",
+      "last_updated": "December 3, 2025",
+      "table_count": 1,
+      "tables": [
+        {
+          "table_id": "table-01-error-codes",
+          "title": "Error Codes",
+          "heading_context": [
+            "Error Codes"
+          ],
+          "headers": [
+            "Error Code Enum",
+            "Error Code Value",
+            "Legacy Error Code Value",
+            "Description",
+            "Error Type"
+          ],
+          "row_count": 96,
+          "csv_path": "tables/error-code/table-01-error-codes.csv",
+          "json_path": "tables/error-code/table-01-error-codes.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        }
+      ],
+      "extraction_selector": "#body-inner article",
+      "error": null
+    },
+    {
+      "source_url": "https://developer.trimblemaps.com/restful-apis/appendix/glossary/",
+      "normalized_url": "https://developer.trimblemaps.com/restful-apis/appendix/glossary/",
+      "topic_slug": "glossary",
+      "title": "Glossary",
+      "local_markdown_path": "glossary.md",
+      "status": "success",
+      "last_updated": "October 12, 2026",
+      "table_count": 2,
+      "tables": [
+        {
+          "table_id": "table-01-examples-of-very-high-confidence-matches",
+          "title": "Examples of Very High Confidence Matches",
+          "heading_context": [
+            "Glossary",
+            "ConfidenceLevel"
+          ],
+          "headers": [
+            "User Query",
+            "Geocoding Match",
+            "Description"
+          ],
+          "row_count": 3,
+          "csv_path": "tables/glossary/table-01-examples-of-very-high-confidence-matches.csv",
+          "json_path": "tables/glossary/table-01-examples-of-very-high-confidence-matches.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        },
+        {
+          "table_id": "table-01-glossary",
+          "title": "Glossary",
+          "heading_context": [
+            "Glossary"
+          ],
+          "headers": [
+            "term",
+            "definition"
+          ],
+          "row_count": 14,
+          "csv_path": "tables/glossary/table-01-glossary.csv",
+          "json_path": "tables/glossary/table-01-glossary.json",
+          "header_inferred": true,
+          "merged_cells_expanded": false
+        }
+      ],
+      "extraction_selector": "#body-inner article",
+      "error": null
+    },
+    {
+      "source_url": "https://developer.trimblemaps.com/restful-apis/appendix/vehicle-type/",
+      "normalized_url": "https://developer.trimblemaps.com/restful-apis/appendix/vehicle-type/",
+      "topic_slug": "vehicle-type",
+      "title": "VehicleType Limits",
+      "local_markdown_path": "vehicle-type.md",
+      "status": "success",
+      "last_updated": "August 25, 2026",
+      "table_count": 2,
+      "tables": [
+        {
+          "table_id": "table-01-north-america",
+          "title": "North America",
+          "heading_context": [
+            "VehicleType Limits",
+            "North America"
+          ],
+          "headers": [
+            "Vehicle Type",
+            "Value Type",
+            "Weight",
+            "Weight per Axle Group",
+            "Height",
+            "Width",
+            "Length"
+          ],
+          "row_count": 9,
+          "csv_path": "tables/vehicle-type/table-01-north-america.csv",
+          "json_path": "tables/vehicle-type/table-01-north-america.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        },
+        {
+          "table_id": "table-02-europe",
+          "title": "Europe",
+          "heading_context": [
+            "VehicleType Limits",
+            "Europe"
+          ],
+          "headers": [
+            "Vehicle Type",
+            "Value Type",
+            "Weight",
+            "Weight per Axle Group",
+            "Height",
+            "Width",
+            "Length"
+          ],
+          "row_count": 9,
+          "csv_path": "tables/vehicle-type/table-02-europe.csv",
+          "json_path": "tables/vehicle-type/table-02-europe.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        }
+      ],
+      "extraction_selector": "#body-inner article",
+      "error": null
+    },
+    {
+      "source_url": "https://developer.trimblemaps.com/restful-apis/appendix/hazmat-routing/",
+      "normalized_url": "https://developer.trimblemaps.com/restful-apis/appendix/hazmat-routing/",
+      "topic_slug": "hazmat-routing",
+      "title": "Hazmat Routing",
+      "local_markdown_path": "hazmat-routing.md",
+      "status": "success",
+      "last_updated": "September 15, 2026",
+      "table_count": 3,
+      "tables": [
+        {
+          "table_id": "table-01-hazmat-route-options-and-road-categories-north-america",
+          "title": "Hazmat route options and road categories - North America",
+          "heading_context": [
+            "Hazmat Routing",
+            "Hazmat route options and road categories - North America"
+          ],
+          "headers": [
+            "Hazmat Routing Category",
+            "General",
+            "Caustic",
+            "Explosives",
+            "Flammable",
+            "Inhalants",
+            "Radioactive",
+            "Detailed Route Report",
+            "Hazmat Map Legend"
+          ],
+          "row_count": 20,
+          "csv_path": "tables/hazmat-routing/table-01-hazmat-route-options-and-road-categories-north-america.csv",
+          "json_path": "tables/hazmat-routing/table-01-hazmat-route-options-and-road-categories-north-america.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        },
+        {
+          "table_id": "table-02-hazmat-route-options-and-road-categories-outside-of-north-america",
+          "title": "Hazmat route options and road categories - Outside of North America",
+          "heading_context": [
+            "Hazmat Routing",
+            "Hazmat route options and road categories - Outside of North America"
+          ],
+          "headers": [
+            "Hazmat Routing Category",
+            "General",
+            "Caustic",
+            "Explosives",
+            "Flammable",
+            "Inhalants",
+            "Radioactive",
+            "Detailed Route Report",
+            "Hazmat Map Legend"
+          ],
+          "row_count": 25,
+          "csv_path": "tables/hazmat-routing/table-02-hazmat-route-options-and-road-categories-outside-of-north-america.csv",
+          "json_path": "tables/hazmat-routing/table-02-hazmat-route-options-and-road-categories-outside-of-north-america.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        },
+        {
+          "table_id": "table-03-tunnel-categories-in-europe",
+          "title": "Tunnel categories in Europe",
+          "heading_context": [
+            "Hazmat Routing",
+            "Tunnel categories in Europe"
+          ],
+          "headers": [
+            "Hazmat Routing Category",
+            "EU Harmful to Water",
+            "None",
+            "EU Tunnel B, C, D, E",
+            "EU Tunnel C, D, E",
+            "EU Tunnel D, E",
+            "EU Tunnel E"
+          ],
+          "row_count": 25,
+          "csv_path": "tables/hazmat-routing/table-03-tunnel-categories-in-europe.csv",
+          "json_path": "tables/hazmat-routing/table-03-tunnel-categories-in-europe.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        }
+      ],
+      "extraction_selector": "#body-inner article",
+      "error": null
+    },
+    {
+      "source_url": "https://developer.trimblemaps.com/restful-apis/appendix/languages/",
+      "normalized_url": "https://developer.trimblemaps.com/restful-apis/appendix/languages/",
+      "topic_slug": "languages",
+      "title": "Languages",
+      "local_markdown_path": "languages.md",
+      "status": "success",
+      "last_updated": "December 3, 2025",
+      "table_count": 2,
+      "tables": [
+        {
+          "table_id": "table-01-single-search-geocoding-api",
+          "title": "Single Search Geocoding API",
+          "heading_context": [
+            "Languages",
+            "Single Search Geocoding API"
+          ],
+          "headers": [
+            "Language",
+            "Setting"
+          ],
+          "row_count": 18,
+          "csv_path": "tables/languages/table-01-single-search-geocoding-api.csv",
+          "json_path": "tables/languages/table-01-single-search-geocoding-api.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        },
+        {
+          "table_id": "table-02-routing-and-mapping-apis",
+          "title": "Routing and Mapping APIs",
+          "heading_context": [
+            "Languages",
+            "Routing and Mapping APIs"
+          ],
+          "headers": [
+            "Language",
+            "Setting"
+          ],
+          "row_count": 82,
+          "csv_path": "tables/languages/table-02-routing-and-mapping-apis.csv",
+          "json_path": "tables/languages/table-02-routing-and-mapping-apis.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        }
+      ],
+      "extraction_selector": "#body-inner article",
+      "error": null
+    },
+    {
+      "source_url": "https://developer.trimblemaps.com/restful-apis/appendix/poi-categories/",
+      "normalized_url": "https://developer.trimblemaps.com/restful-apis/appendix/poi-categories/",
+      "topic_slug": "poi-categories",
+      "title": "POI Categories",
+      "local_markdown_path": "poi-categories.md",
+      "status": "success",
+      "last_updated": "December 3, 2025",
+      "table_count": 1,
+      "tables": [
+        {
+          "table_id": "table-01-poi-categories",
+          "title": "POI Categories",
+          "heading_context": [
+            "POI Categories",
+            "POI Categories"
+          ],
+          "headers": [
+            "Member name",
+            "Value"
+          ],
+          "row_count": 52,
+          "csv_path": "tables/poi-categories/table-01-poi-categories.csv",
+          "json_path": "tables/poi-categories/table-01-poi-categories.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        }
+      ],
+      "extraction_selector": "#body-inner article",
+      "error": null
+    },
+    {
+      "source_url": "https://developer.trimblemaps.com/restful-apis/appendix/road-classes/",
+      "normalized_url": "https://developer.trimblemaps.com/restful-apis/appendix/road-classes/",
+      "topic_slug": "road-classes",
+      "title": "Road Classes",
+      "local_markdown_path": "road-classes.md",
+      "status": "success",
+      "last_updated": "December 3, 2025",
+      "table_count": 1,
+      "tables": [
+        {
+          "table_id": "table-01-road-classes",
+          "title": "Road Classes",
+          "heading_context": [
+            "Road Classes"
+          ],
+          "headers": [
+            "Road Class",
+            "Description",
+            "Example"
+          ],
+          "row_count": 10,
+          "csv_path": "tables/road-classes/table-01-road-classes.csv",
+          "json_path": "tables/road-classes/table-01-road-classes.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        }
+      ],
+      "extraction_selector": "#body-inner article",
+      "error": null
+    },
+    {
+      "source_url": "https://developer.trimblemaps.com/restful-apis/appendix/side-of-street-routing/",
+      "normalized_url": "https://developer.trimblemaps.com/restful-apis/appendix/side-of-street-routing/",
+      "topic_slug": "side-of-street-routing",
+      "title": "Side of Street Routing",
+      "local_markdown_path": "side-of-street-routing.md",
+      "status": "success",
+      "last_updated": "December 3, 2025",
+      "table_count": 1,
+      "tables": [
+        {
+          "table_id": "table-01-side-of-street-routing",
+          "title": "Side of Street Routing",
+          "heading_context": [
+            "Side of Street Routing",
+            "Video"
+          ],
+          "headers": [
+            "Value",
+            "Description"
+          ],
+          "row_count": 7,
+          "csv_path": "tables/side-of-street-routing/table-01-side-of-street-routing.csv",
+          "json_path": "tables/side-of-street-routing/table-01-side-of-street-routing.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        }
+      ],
+      "extraction_selector": "#body-inner article",
+      "error": null
+    },
+    {
+      "source_url": "https://developer.trimblemaps.com/restful-apis/appendix/ssl-certificate/",
+      "normalized_url": "https://developer.trimblemaps.com/restful-apis/appendix/ssl-certificate/",
+      "topic_slug": "ssl-certificate",
+      "title": "SSL Certificate",
+      "local_markdown_path": "ssl-certificate.md",
+      "status": "success",
+      "last_updated": "December 3, 2025",
+      "table_count": 0,
+      "tables": [],
+      "extraction_selector": "#body-inner article",
+      "error": null
+    },
+    {
+      "source_url": "https://developer.trimblemaps.com/restful-apis/appendix/time-zones/",
+      "normalized_url": "https://developer.trimblemaps.com/restful-apis/appendix/time-zones/",
+      "topic_slug": "time-zones",
+      "title": "Time Zones",
+      "local_markdown_path": "time-zones.md",
+      "status": "success",
+      "last_updated": "November 30, 2025",
+      "table_count": 1,
+      "tables": [
+        {
+          "table_id": "table-01-time-zones",
+          "title": "Time Zones",
+          "heading_context": [
+            "Time Zones"
+          ],
+          "headers": [
+            "Time Zone",
+            "Description",
+            "Value"
+          ],
+          "row_count": 12,
+          "csv_path": "tables/time-zones/table-01-time-zones.csv",
+          "json_path": "tables/time-zones/table-01-time-zones.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        }
+      ],
+      "extraction_selector": "#body-inner article",
+      "error": null
+    },
+    {
+      "source_url": "https://developer.trimblemaps.com/restful-apis/appendix/national-network/",
+      "normalized_url": "https://developer.trimblemaps.com/restful-apis/appendix/national-network/",
+      "topic_slug": "national-network",
+      "title": "53-Foot Trailer Routing",
+      "local_markdown_path": "national-network.md",
+      "status": "success",
+      "last_updated": "October 20, 2025",
+      "table_count": 0,
+      "tables": [],
+      "extraction_selector": "#body-inner article",
+      "error": null
+    },
+    {
+      "source_url": "https://developer.trimblemaps.com/restful-apis/appendix/toll-discount-programs/",
+      "normalized_url": "https://developer.trimblemaps.com/restful-apis/appendix/toll-discount-programs/",
+      "topic_slug": "toll-discount-programs",
+      "title": "Toll Discount Programs",
+      "local_markdown_path": "toll-discount-programs.md",
+      "status": "success",
+      "last_updated": null,
+      "table_count": 1,
+      "tables": [
+        {
+          "table_id": "table-01-toll-discount-programs",
+          "title": "Toll Discount Programs",
+          "heading_context": [
+            "Toll Discount Programs"
+          ],
+          "headers": [
+            "Discount Program",
+            "Valid In"
+          ],
+          "row_count": 45,
+          "csv_path": "tables/toll-discount-programs/table-01-toll-discount-programs.csv",
+          "json_path": "tables/toll-discount-programs/table-01-toll-discount-programs.json",
+          "header_inferred": false,
+          "merged_cells_expanded": false
+        }
+      ],
+      "extraction_selector": "#body-inner article",
+      "error": null
+    }
+  ]
+}

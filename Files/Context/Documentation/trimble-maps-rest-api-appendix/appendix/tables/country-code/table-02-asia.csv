@@ -1,0 +1,33 @@
+COUNTRY NAME,FIPS,ISO2,ISO3,GENC2,GENC3
+Bangladesh,BG,BD,BGD,BD,BGD
+Bhutan,BT,BT,BTN,BT,BTN
+British Indian Ocean Territory,IO,IO,IOT,IO,IOT
+Brunei,BX,BN,BRN,BN,BRN
+Burma (Myanmar),BM,MM,MMR,MM,MMR
+Cambodia,CB,KH,KHM,KH,KHM
+China,CH,CN,CHN,CN,CHN
+Guam,GQ,GU,GUM,GU,GUM
+Hong Kong,HK,HK,HKG,HK,HKG
+India,IN,IN,IND,IN,IND
+Indonesia,ID,ID,IDN,ID,IDN
+Japan,JA,JP,JPN,JP,JPN
+"Korea, North",KN,KP,PRK,KP,PRK
+"Korea, South",KS,KR,KOR,KR,KOR
+Laos,LA,LA,LAO,LA,LAO
+Macau (Macao),MC,MO,MAC,MO,MAC
+Malaysia,MY,MY,MYS,MY,MYS
+Maldives,MV,MV,MDV,MV,MDV
+Mongolia,MG,MN,MNG,MN,MNG
+Nepal,NP,NP,NPL,NP,NPL
+Northern Mariana Islands,CQ,MP,MNP,MP,MNP
+Pakistan,PK,PK,PAK,PK,PAK
+Palau,PS,PW,PLW,PW,PLW
+Papua New Guinea,PP,PG,PNG,PG,PNG
+Philippines,RP,PH,PHL,PH,PHL
+Singapore,SN,SG,SGP,SG,SGP
+Solomon Islands,BP,SB,SLB,SB,SLB
+Sri Lanka,CE,LK,LKA,LK,LKA
+Taiwan,TW,TW,TWN,TW,TWN
+Thailand,TH,TH,THA,TH,THA
+Timor-Leste,TT,TL,TLS,TL,TLS
+Vietnam,VM,VN,VNM,VN,VNM

@@ -1,0 +1,51 @@
+COUNTRY NAME,FIPS,ISO2,ISO3,GENC2,GENC3
+Anguilla,AV,AI,AIA,AI,AIA
+Antigua and Barbuda,AC,AG,ATG,AG,ATG
+Argentina,AR,AR,ARG,AR,ARG
+Aruba,AA,AW,ABW,AW,ABW
+Bahamas,BF,BS,BHS,BS,BHS
+Barbados,BB,BB,BRB,BB,BRB
+Belize,BH,BZ,BLZ,BZ,BLZ
+Bermuda,BD,BM,BMU,BM,BMU
+Bolivia,BL,BO,BOL,BO,BOL
+"Bonaire, Sint Eustatius, Saba",–,–,–,BQ,BES
+Brazil,BR,BR,BRA,BR,BRA
+Caribbean Netherlands,NT,BQ,BES,BQ,BES
+Cayman Islands,CJ,KY,CYM,KY,CYM
+Chile,CI,CL,CHL,CL,CHL
+Colombia,CO,CO,COL,CO,COL
+Costa Rica,CS,CR,CRI,CR,CRI
+Cuba,CU,CU,CUB,CU,CUB
+Curaçao,UC,CW,CUW,CW,CUW
+Dominica,DO,DM,DMA,DM,DMA
+Dominican Republic,DR,DO,DOM,DO,DOM
+Ecuador,EC,EC,ECU,EC,ECU
+El Salvador,ES,SV,SLV,SV,SLV
+Falkland Islands (Islas Malvinas),FK,FK,FLK,FK,FLK
+French Guiana,FG,GF,GUF,GF,GUF
+Grenada,GJ,GD,GRD,GD,GRD
+Guadeloupe,GP,GP,GLP,GP,GLP
+Guantanamo Bay,–,–,–,A2,AX2
+Guatemala,GT,GT,GTM,GT,GTM
+Guyana,GY,GY,GUY,GY,GUY
+Haiti,HA,HT,HTI,HT,HTI
+Honduras,HO,HN,HND,HN,HND
+Jamaica,JM,JM,JAM,JM,JAM
+Martinique,MB,MQ,MTQ,MQ,MTQ
+Montserrat,MH,MS,MSR,MS,MSR
+Nicaragua*,NU*,NI,NIC,NI,NIC
+Panama,PM,PA,PAN,PA,PAN
+Paraguay,PA,PY,PRY,PY,PRY
+Peru,PE,PE,PER,PE,PER
+Saint Barthelemy,TB,BL,BLM,BL,BLM
+Saint Kitts and Nevis,SC,KN,KNA,KN,KNA
+Saint Lucia,ST,LC,LCA,LC,LCA
+Saint Martin,RN,MF,MAF,MF,MAF
+Saint Vincent and the Grenadines,VC,VC,VCT,VC,VCT
+Sint Maarten,NN,SX,SXM,SX,SXM
+Suriname,NS,SR,SUR,SR,SUR
+Trinidad and Tobago,TD,TT,TTO,TT,TTO
+Turks and Caicos Islands,TK,TC,TCA,TC,TCA
+Uruguay,UY,UY,URY,UY,URY
+Venezuela,VE,VE,VEN,VE,VEN
+"Virgin Islands, British",VG,VG,VGB,VG,VGB

@@ -1,0 +1,214 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/country-code/",
+  "table_id": "table-09-mexican-estados",
+  "title": "Mexican Estados",
+  "heading_context": [
+    "Country Codes",
+    "Mexican Estados"
+  ],
+  "caption": null,
+  "headers": [
+    "Name",
+    "Default",
+    "GENC3",
+    "ISO3"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "Name": "Aguascalientes",
+      "Default": "AG",
+      "GENC3": "AGU",
+      "ISO3": "AGU"
+    },
+    {
+      "Name": "Baja California Norte",
+      "Default": "BJ",
+      "GENC3": "BCN",
+      "ISO3": "BCN"
+    },
+    {
+      "Name": "Baja California Sur",
+      "Default": "BS",
+      "GENC3": "BCS",
+      "ISO3": "BCS"
+    },
+    {
+      "Name": "Campeche",
+      "Default": "CP",
+      "GENC3": "CAM",
+      "ISO3": "CAM"
+    },
+    {
+      "Name": "Chiapas",
+      "Default": "CH",
+      "GENC3": "CHP",
+      "ISO3": "CHH"
+    },
+    {
+      "Name": "Chihuahua",
+      "Default": "CI",
+      "GENC3": "CHH",
+      "ISO3": "CHP"
+    },
+    {
+      "Name": "Coahuila",
+      "Default": "CU",
+      "GENC3": "COA",
+      "ISO3": "COA"
+    },
+    {
+      "Name": "Colima",
+      "Default": "CL",
+      "GENC3": "COL",
+      "ISO3": "COL"
+    },
+    {
+      "Name": "Ciudad de Mexico (previously “Distrito Federal”)",
+      "Default": "DF",
+      "GENC3": "CMX",
+      "ISO3": "CMX"
+    },
+    {
+      "Name": "Durango",
+      "Default": "DG",
+      "GENC3": "DUR",
+      "ISO3": "DUR"
+    },
+    {
+      "Name": "Guanajuato",
+      "Default": "GJ",
+      "GENC3": "GUA",
+      "ISO3": "GUA"
+    },
+    {
+      "Name": "Guerrero",
+      "Default": "GR",
+      "GENC3": "GRO",
+      "ISO3": "GRO"
+    },
+    {
+      "Name": "Hidalgo",
+      "Default": "HG",
+      "GENC3": "HID",
+      "ISO3": "HID"
+    },
+    {
+      "Name": "Jalisco",
+      "Default": "JA",
+      "GENC3": "JAL",
+      "ISO3": "JAL"
+    },
+    {
+      "Name": "Mexico",
+      "Default": "EM",
+      "GENC3": "MEX",
+      "ISO3": "MEX"
+    },
+    {
+      "Name": "Michoacán",
+      "Default": "MH",
+      "GENC3": "MIC",
+      "ISO3": "MIC"
+    },
+    {
+      "Name": "Morelos",
+      "Default": "MR",
+      "GENC3": "MOR",
+      "ISO3": "MOR"
+    },
+    {
+      "Name": "Nayarit",
+      "Default": "NA",
+      "GENC3": "NAY",
+      "ISO3": "NAY"
+    },
+    {
+      "Name": "Nuevo Leon",
+      "Default": "NL*",
+      "GENC3": "NLE",
+      "ISO3": "NLE"
+    },
+    {
+      "Name": "Oaxaca",
+      "Default": "OA",
+      "GENC3": "OAX",
+      "ISO3": "OAX"
+    },
+    {
+      "Name": "Puebla",
+      "Default": "PU",
+      "GENC3": "PUE",
+      "ISO3": "PUE"
+    },
+    {
+      "Name": "Querétaro",
+      "Default": "QA",
+      "GENC3": "QUE",
+      "ISO3": "QUE"
+    },
+    {
+      "Name": "Quintana Roo",
+      "Default": "QR",
+      "GENC3": "ROO",
+      "ISO3": "ROO"
+    },
+    {
+      "Name": "San Luís Potosí",
+      "Default": "SL",
+      "GENC3": "SLP",
+      "ISO3": "SLP"
+    },
+    {
+      "Name": "Sinaloa",
+      "Default": "SI",
+      "GENC3": "SIN",
+      "ISO3": "SIN"
+    },
+    {
+      "Name": "Sonora",
+      "Default": "SO",
+      "GENC3": "SON",
+      "ISO3": "SON"
+    },
+    {
+      "Name": "Tabasco",
+      "Default": "TA",
+      "GENC3": "TAB",
+      "ISO3": "TAB"
+    },
+    {
+      "Name": "Tamaulipas",
+      "Default": "TM",
+      "GENC3": "TAM",
+      "ISO3": "TAM"
+    },
+    {
+      "Name": "Tlaxcala",
+      "Default": "TL",
+      "GENC3": "TLA",
+      "ISO3": "TLA"
+    },
+    {
+      "Name": "Veracruz",
+      "Default": "VZ",
+      "GENC3": "VER",
+      "ISO3": "VER"
+    },
+    {
+      "Name": "Yucatan",
+      "Default": "YC",
+      "GENC3": "YUC",
+      "ISO3": "YUC"
+    },
+    {
+      "Name": "Zacatecas",
+      "Default": "ZT",
+      "GENC3": "ZAC",
+      "ISO3": "ZAC"
+    }
+  ],
+  "notes": [],
+  "extracted_at": "2026-11-03T23:38:28.626Z"
+}

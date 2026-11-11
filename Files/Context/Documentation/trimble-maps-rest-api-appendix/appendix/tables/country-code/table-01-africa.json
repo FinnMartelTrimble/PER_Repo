@@ -1,0 +1,488 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/country-code/",
+  "table_id": "table-01-africa",
+  "title": "Africa",
+  "heading_context": [
+    "Country Codes",
+    "Africa"
+  ],
+  "caption": null,
+  "headers": [
+    "COUNTRY NAME",
+    "FIPS",
+    "ISO2",
+    "ISO3",
+    "GENC2",
+    "GENC3"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "COUNTRY NAME": "Algeria",
+      "FIPS": "AG",
+      "ISO2": "DZ",
+      "ISO3": "DZA",
+      "GENC2": "DZ",
+      "GENC3": "DZA"
+    },
+    {
+      "COUNTRY NAME": "Angola",
+      "FIPS": "AO",
+      "ISO2": "AO",
+      "ISO3": "AGO",
+      "GENC2": "AO",
+      "GENC3": "AGO"
+    },
+    {
+      "COUNTRY NAME": "Benin",
+      "FIPS": "BN",
+      "ISO2": "BJ",
+      "ISO3": "BEN",
+      "GENC2": "BJ",
+      "GENC3": "BEN"
+    },
+    {
+      "COUNTRY NAME": "Botswana",
+      "FIPS": "BC",
+      "ISO2": "BW",
+      "ISO3": "BWA",
+      "GENC2": "BW",
+      "GENC3": "BWA"
+    },
+    {
+      "COUNTRY NAME": "Burkina Faso",
+      "FIPS": "UV",
+      "ISO2": "BF",
+      "ISO3": "BFA",
+      "GENC2": "BF",
+      "GENC3": "BFA"
+    },
+    {
+      "COUNTRY NAME": "Burundi",
+      "FIPS": "BY",
+      "ISO2": "BI",
+      "ISO3": "BDI",
+      "GENC2": "BI",
+      "GENC3": "BDI"
+    },
+    {
+      "COUNTRY NAME": "Cameroon",
+      "FIPS": "CM",
+      "ISO2": "CM",
+      "ISO3": "CMR",
+      "GENC2": "CM",
+      "GENC3": "CMR"
+    },
+    {
+      "COUNTRY NAME": "Cape Verde",
+      "FIPS": "CV",
+      "ISO2": "CV",
+      "ISO3": "CPV",
+      "GENC2": "CV",
+      "GENC3": "CPV"
+    },
+    {
+      "COUNTRY NAME": "Central African Republic",
+      "FIPS": "CT",
+      "ISO2": "CF",
+      "ISO3": "CAF",
+      "GENC2": "CF",
+      "GENC3": "CAF"
+    },
+    {
+      "COUNTRY NAME": "Chad",
+      "FIPS": "CD",
+      "ISO2": "TD",
+      "ISO3": "TCD",
+      "GENC2": "TD",
+      "GENC3": "TCD"
+    },
+    {
+      "COUNTRY NAME": "Comoros",
+      "FIPS": "CN",
+      "ISO2": "KM",
+      "ISO3": "COM",
+      "GENC2": "KM",
+      "GENC3": "COM"
+    },
+    {
+      "COUNTRY NAME": "Congo Democratic Republic (Kinshasa)",
+      "FIPS": "CG",
+      "ISO2": "CD",
+      "ISO3": "COD",
+      "GENC2": "CD",
+      "GENC3": "COD"
+    },
+    {
+      "COUNTRY NAME": "Congo, Republic of the (Brazzaville)",
+      "FIPS": "CF",
+      "ISO2": "CG",
+      "ISO3": "COG",
+      "GENC2": "CG",
+      "GENC3": "COG"
+    },
+    {
+      "COUNTRY NAME": "Djibouti",
+      "FIPS": "DJ",
+      "ISO2": "DJ",
+      "ISO3": "DJI",
+      "GENC2": "DJ",
+      "GENC3": "DJI"
+    },
+    {
+      "COUNTRY NAME": "Egypt",
+      "FIPS": "EG",
+      "ISO2": "EG",
+      "ISO3": "EGY",
+      "GENC2": "EG",
+      "GENC3": "EGY"
+    },
+    {
+      "COUNTRY NAME": "Equatorial Guinea",
+      "FIPS": "EK",
+      "ISO2": "GQ",
+      "ISO3": "GNQ",
+      "GENC2": "GQ",
+      "GENC3": "GNQ"
+    },
+    {
+      "COUNTRY NAME": "Eritrea",
+      "FIPS": "ER",
+      "ISO2": "ER",
+      "ISO3": "ERI",
+      "GENC2": "ER",
+      "GENC3": "ERI"
+    },
+    {
+      "COUNTRY NAME": "Ethiopia",
+      "FIPS": "ET",
+      "ISO2": "ET",
+      "ISO3": "ETH",
+      "GENC2": "ET",
+      "GENC3": "ETH"
+    },
+    {
+      "COUNTRY NAME": "Gabon",
+      "FIPS": "GB",
+      "ISO2": "GA",
+      "ISO3": "GAB",
+      "GENC2": "GA",
+      "GENC3": "GAB"
+    },
+    {
+      "COUNTRY NAME": "Gambia",
+      "FIPS": "GA",
+      "ISO2": "GM",
+      "ISO3": "GMB",
+      "GENC2": "GM",
+      "GENC3": "GMB"
+    },
+    {
+      "COUNTRY NAME": "Ghana",
+      "FIPS": "GH",
+      "ISO2": "GH",
+      "ISO3": "GHA",
+      "GENC2": "GH",
+      "GENC3": "GHA"
+    },
+    {
+      "COUNTRY NAME": "Guinea",
+      "FIPS": "GV",
+      "ISO2": "GN",
+      "ISO3": "GIN",
+      "GENC2": "GN",
+      "GENC3": "GIN"
+    },
+    {
+      "COUNTRY NAME": "Guinea-Bissau",
+      "FIPS": "PU",
+      "ISO2": "GW",
+      "ISO3": "GNB",
+      "GENC2": "GW",
+      "GENC3": "GNB"
+    },
+    {
+      "COUNTRY NAME": "Ivory Coast (Côte d’Ivoire)",
+      "FIPS": "IV",
+      "ISO2": "CI",
+      "ISO3": "CIV",
+      "GENC2": "CI",
+      "GENC3": "CIV"
+    },
+    {
+      "COUNTRY NAME": "Kenya",
+      "FIPS": "KE",
+      "ISO2": "KE",
+      "ISO3": "KEN",
+      "GENC2": "KE",
+      "GENC3": "KEN"
+    },
+    {
+      "COUNTRY NAME": "Lesotho",
+      "FIPS": "LT",
+      "ISO2": "LS",
+      "ISO3": "LSO",
+      "GENC2": "LS",
+      "GENC3": "LSO"
+    },
+    {
+      "COUNTRY NAME": "Liberia",
+      "FIPS": "LI",
+      "ISO2": "LR",
+      "ISO3": "LBR",
+      "GENC2": "LR",
+      "GENC3": "LBR"
+    },
+    {
+      "COUNTRY NAME": "Libya",
+      "FIPS": "LY",
+      "ISO2": "LY",
+      "ISO3": "LBY",
+      "GENC2": "LY",
+      "GENC3": "LBY"
+    },
+    {
+      "COUNTRY NAME": "Madagascar",
+      "FIPS": "MA",
+      "ISO2": "MG",
+      "ISO3": "MDG",
+      "GENC2": "MG",
+      "GENC3": "MDG"
+    },
+    {
+      "COUNTRY NAME": "Malawi",
+      "FIPS": "MI",
+      "ISO2": "MW",
+      "ISO3": "MWI",
+      "GENC2": "MW",
+      "GENC3": "MWI"
+    },
+    {
+      "COUNTRY NAME": "Mali",
+      "FIPS": "ML",
+      "ISO2": "ML",
+      "ISO3": "MLI",
+      "GENC2": "ML",
+      "GENC3": "MLI"
+    },
+    {
+      "COUNTRY NAME": "Mauritania",
+      "FIPS": "MR",
+      "ISO2": "MR",
+      "ISO3": "MRT",
+      "GENC2": "MR",
+      "GENC3": "MRT"
+    },
+    {
+      "COUNTRY NAME": "Mauritius",
+      "FIPS": "MP",
+      "ISO2": "MU",
+      "ISO3": "MUS",
+      "GENC2": "MU",
+      "GENC3": "MUS"
+    },
+    {
+      "COUNTRY NAME": "Mayotte",
+      "FIPS": "MF",
+      "ISO2": "YT",
+      "ISO3": "MYT",
+      "GENC2": "YT",
+      "GENC3": "MYT"
+    },
+    {
+      "COUNTRY NAME": "Morocco",
+      "FIPS": "MO",
+      "ISO2": "MA",
+      "ISO3": "MAR",
+      "GENC2": "MA",
+      "GENC3": "MAR"
+    },
+    {
+      "COUNTRY NAME": "Mozambique",
+      "FIPS": "MZ",
+      "ISO2": "MZ",
+      "ISO3": "MOZ",
+      "GENC2": "MZ",
+      "GENC3": "MOZ"
+    },
+    {
+      "COUNTRY NAME": "Namibia",
+      "FIPS": "WA",
+      "ISO2": "NA",
+      "ISO3": "NAM",
+      "GENC2": "NA",
+      "GENC3": "NAM"
+    },
+    {
+      "COUNTRY NAME": "Niger",
+      "FIPS": "NG",
+      "ISO2": "NE",
+      "ISO3": "NER",
+      "GENC2": "NE",
+      "GENC3": "NER"
+    },
+    {
+      "COUNTRY NAME": "Nigeria",
+      "FIPS": "NI",
+      "ISO2": "NG",
+      "ISO3": "NGA",
+      "GENC2": "NG",
+      "GENC3": "NGA"
+    },
+    {
+      "COUNTRY NAME": "Reunion",
+      "FIPS": "RE",
+      "ISO2": "RE",
+      "ISO3": "REU",
+      "GENC2": "RE",
+      "GENC3": "REU"
+    },
+    {
+      "COUNTRY NAME": "Rwanda",
+      "FIPS": "RW",
+      "ISO2": "RW",
+      "ISO3": "RWA",
+      "GENC2": "RW",
+      "GENC3": "RWA"
+    },
+    {
+      "COUNTRY NAME": "Saint Helena",
+      "FIPS": "SH",
+      "ISO2": "SH",
+      "ISO3": "SHN",
+      "GENC2": "SH",
+      "GENC3": "SHN"
+    },
+    {
+      "COUNTRY NAME": "Sao Tome and Principe",
+      "FIPS": "TP",
+      "ISO2": "ST",
+      "ISO3": "STP",
+      "GENC2": "ST",
+      "GENC3": "STP"
+    },
+    {
+      "COUNTRY NAME": "Senegal",
+      "FIPS": "SG",
+      "ISO2": "SN",
+      "ISO3": "SEN",
+      "GENC2": "SN",
+      "GENC3": "SEN"
+    },
+    {
+      "COUNTRY NAME": "Seychelles",
+      "FIPS": "SE",
+      "ISO2": "SC",
+      "ISO3": "SYC",
+      "GENC2": "SC",
+      "GENC3": "SYC"
+    },
+    {
+      "COUNTRY NAME": "Sierra Leone",
+      "FIPS": "SL",
+      "ISO2": "SL",
+      "ISO3": "SLE",
+      "GENC2": "SL",
+      "GENC3": "SLE"
+    },
+    {
+      "COUNTRY NAME": "Somalia",
+      "FIPS": "SO",
+      "ISO2": "SO",
+      "ISO3": "SOM",
+      "GENC2": "SO",
+      "GENC3": "SOM"
+    },
+    {
+      "COUNTRY NAME": "South Africa",
+      "FIPS": "SF",
+      "ISO2": "ZA",
+      "ISO3": "ZAF",
+      "GENC2": "ZA",
+      "GENC3": "ZAF"
+    },
+    {
+      "COUNTRY NAME": "South Sudan",
+      "FIPS": "OD",
+      "ISO2": "SS",
+      "ISO3": "SSD",
+      "GENC2": "SS",
+      "GENC3": "SSD"
+    },
+    {
+      "COUNTRY NAME": "Sudan",
+      "FIPS": "SU",
+      "ISO2": "SD",
+      "ISO3": "SDN",
+      "GENC2": "SD",
+      "GENC3": "SDN"
+    },
+    {
+      "COUNTRY NAME": "Swaziland",
+      "FIPS": "WZ",
+      "ISO2": "SZ",
+      "ISO3": "SWZ",
+      "GENC2": "SZ",
+      "GENC3": "SWZ"
+    },
+    {
+      "COUNTRY NAME": "Tanzania",
+      "FIPS": "TZ",
+      "ISO2": "TZ",
+      "ISO3": "TZA",
+      "GENC2": "TZ",
+      "GENC3": "TZA"
+    },
+    {
+      "COUNTRY NAME": "Togo",
+      "FIPS": "TO",
+      "ISO2": "TG",
+      "ISO3": "TGO",
+      "GENC2": "TG",
+      "GENC3": "TGO"
+    },
+    {
+      "COUNTRY NAME": "Tunisia",
+      "FIPS": "TS",
+      "ISO2": "TN",
+      "ISO3": "TUN",
+      "GENC2": "TN",
+      "GENC3": "TUN"
+    },
+    {
+      "COUNTRY NAME": "Uganda",
+      "FIPS": "UG",
+      "ISO2": "UG",
+      "ISO3": "UGA",
+      "GENC2": "UG",
+      "GENC3": "UGA"
+    },
+    {
+      "COUNTRY NAME": "Western Sahara",
+      "FIPS": "WI",
+      "ISO2": "EH",
+      "ISO3": "ESH",
+      "GENC2": "EH",
+      "GENC3": "ESH"
+    },
+    {
+      "COUNTRY NAME": "Zambia",
+      "FIPS": "ZA",
+      "ISO2": "ZM",
+      "ISO3": "ZMB",
+      "GENC2": "ZM",
+      "GENC3": "ZMB"
+    },
+    {
+      "COUNTRY NAME": "Zimbabwe",
+      "FIPS": "ZI",
+      "ISO2": "ZW",
+      "ISO3": "ZWE",
+      "GENC2": "ZW",
+      "GENC3": "ZWE"
+    }
+  ],
+  "notes": [],
+  "extracted_at": "2026-11-03T23:38:28.626Z"
+}

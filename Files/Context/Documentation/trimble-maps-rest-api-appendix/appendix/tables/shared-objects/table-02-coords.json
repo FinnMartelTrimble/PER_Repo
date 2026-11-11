@@ -1,0 +1,34 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/shared-objects/",
+  "table_id": "table-02-coords",
+  "title": "Coords",
+  "heading_context": [
+    "Common Objects",
+    "Coords"
+  ],
+  "caption": null,
+  "headers": [
+    "Data Element",
+    "Description",
+    "Data Type",
+    "Value/Example"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "Data Element": "Lat",
+      "Description": "Latitude in decimal degrees or integer microdegrees.",
+      "Data Type": "string",
+      "Value/Example": "42.12345"
+    },
+    {
+      "Data Element": "Lon",
+      "Description": "Longitude in decimal degrees or integer microdegrees.",
+      "Data Type": "string",
+      "Value/Example": "-76.12345"
+    }
+  ],
+  "notes": [],
+  "extracted_at": "2026-11-03T23:38:24.316Z"
+}

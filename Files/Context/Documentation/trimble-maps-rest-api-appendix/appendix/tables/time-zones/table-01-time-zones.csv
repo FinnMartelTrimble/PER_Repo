@@ -1,0 +1,13 @@
+Time Zone,Description,Value
+Local (Default),The local time for each stop on a trip,0
+Hawaii,The time zone for Hawaii,2
+Alaska,The time zone for Alaska,3
+Pacific,The Pacific time zone,4
+Arizona,The time zone for the state of Arizona,5
+Mountain,The Mountain time zone,6
+Central,The Central time zone,7
+Eastern,The Eastern time zone,8
+Atlantic,The Atlantic time zone,9
+Newfoundland,The time zone for Newfoundland,10
+GMT,Greenwich Mean Time,11
+UTC,Coordinated Universal Time,12

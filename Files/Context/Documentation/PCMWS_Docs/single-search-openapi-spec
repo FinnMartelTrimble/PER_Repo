@@ -1,0 +1,659 @@
+openapi: 3.0.3
+info:
+  title: Trimble Maps Single Search Geocoding API
+  version: "1.0.0"
+  description: >
+    The Single Search service allows you to geocode an address submitted as a single string of text, offering forward, reverse, and batch geocoding capabilities. To test the API:
+
+    - For GET requests, select the **Authentication** tab in the left navigation, enter your API key in the **API Key (authToken)** field, and click **Set**. Then, navigate to the desired GET endpoint, fill in the required parameters, and click **Try** to see the response.
+
+    - For POST requests, pass your API key in the **Service Authentication** endpoint to retrieve a JSON Web Token (JWT). Next, select the **Authentication** tab, enter the token in the **HTTP Bearer** field, and click **Set**. Then, navigate to the desired POST endpoint, fill in the required parameters, and click **Try** to see the response.
+
+    - If you don't have a key, you can [request a free, limited-time trial key](/get-an-api-key/).
+servers:
+  - url: https://singlesearch.alk.com
+  - url: https://singlesearch.az.alk.com
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: query
+      name: authToken
+      description: Provided API Key
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: The JWT used to authenticate other API calls.
+  schemas:
+    Address:
+      type: object
+      properties:
+        StreetAddress:
+          type: string
+          description: "The house number and street name. Ex: 1 Independence Way"
+        LocalArea:
+          type: string
+          description: "The name of a local area, if available. This may be a neighborhood, a district, or similar. Ex: Keyhaven"
+        City:
+          type: string
+          description: "The name of the city. Ex: Princeton"
+        State:
+          type: string
+          description: "The two letter state abbreviation. Ex: NJ"
+        StateName:
+          type: string
+          description: "The full name of the state or region. Ex: New Jersey"
+        Zip:
+          type: string
+          description: "The postal code or ZIP. Ex: 08540"
+        County:
+          type: string
+          description: "The county or jurisdiction. Ex: Mercer"
+        Country:
+          type: string
+          description: "The code for the country."
+        CountryFullName:
+          type: string
+          description: "The full name of the country."
+        SPLC:
+          type: string
+          description: "The Standard Point Location code to use in place of street/city/state/zip."
+    Coords:
+      type: object
+      properties:
+        Lat:
+          type: string
+          description: 'Latitude (numeric value returned as a string, e.g., "40.688199" )'
+        Lon:
+          type: string
+          description: 'Longitude (numeric value returned as a string, e.g., "-74.074366" )'
+    SearchResult:
+      type: object
+      properties:
+        Err:
+          type: integer
+          description: "Refer to [the section on error codes](https://developer.trimblemaps.com/restful-apis/location/single-search/single-search-api/#error-codes)."
+        QueryConfidence:
+          type: integer
+          description: "The [confidence level](https://developer.trimblemaps.com/restful-apis/appendix/glossary/), from 1 (Very High) to 4 (Failed), of the search results."
+        Address:
+          description: "The details about the location."
+          $ref: "#/components/schemas/Address"
+        Coords:
+          description: "The details about the longitude/latitude, offset to side of street when possible. For Addresses without a house number or where side of street is ambiguous the Coords and StreetCoords will be the same."
+          $ref: "#/components/schemas/Coords"
+        StreetCoords:
+          description: "The details about the longitude/latitude along the centerline of the street."
+          $ref: "#/components/schemas/Coords"
+        Region:
+          type: integer
+          description: "Indicates the region of the location. 0 - Unknown 1 - AF 2 - AS 3 - EU 4 - NA(default) 5 - OC 6 - SA 7 - ME 8 - Deprecated 9 - MX* *Mexico region available as NA Add-on or included in Worldwide license."
+        POITypeID:
+          type: integer
+          description: "The type of POI based on data defines. Ex: TypeID_TruckService = 144 or TypeID_MajorAirport = 101"
+        PersistentPOIID:
+          type: integer
+          description: "A persistent ID between different versions of map data."
+        SiteID:
+          type: integer
+          description: "The unique identifier for a site, if available. If not available, the value is -1."
+        ResultType:
+          type: integer
+          description: "Indicates the type of match with the search string. 0 = Country 1 = State 2 = County 3 = City 4 = Zip 5 = SPLC 6 = Street 7 = RouteNumber 8 = RouteAlpha 9 = POI 10 = POIStreet 11 = FullPostCode 12 = POIType 13 = CrossStreet 14 = LatLon 15 = CustomPlace 16 = None 17 = TrimblePlaces"
+        ShortString:
+          type: string
+          description: "Complete address that matches with the query string."
+        PlaceId:
+          type: string
+          description: "Unique custom place or company id."
+        TrimblePlaceId:
+          type: string
+          description: "The identifier for a location in the Trimble Maps Places database, which includes tens of thousands of commercial locations across North America that serve the transportation industry. This ID can be used to call additional information about the Place using our Places API."
+        PlaceName:
+          type: string
+          description: "The name of the Place in the Trimble Maps database."
+        SiteName:
+          type: string
+          description: "The name of the Site in the Trimble Maps database."
+
+paths:
+  /{region}/api/search:
+    get:
+      tags:
+        - Single Search
+      summary: Single Search Geocoding
+      description: Geocode an address, search for places, or reverse geocode coordinates.
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: region
+          in: path
+          required: true
+          description: Supported regions include NA (North America), WW (Worldwide), EU (Europe), AS (Asia), AF (Africa), SA (South America), OC (Oceania), MX (Mexico), ME (Middle East).
+          schema:
+            type: string
+            enum: [NA, WW, EU, AS, AF, SA, OC, MX, ME]
+        - name: query
+          in: query
+          required: true
+          description: "String indicating the text to search for. This can be an address, a place name, or a set of coordinates. For reverse geocoding, provide the coordinates in either 'latitude,longitude' or 'latitude longitude' format. Ex: 1 Independence Way, Princeton, NJ 08540 or 40.688199,-74.074366"
+          schema:
+            type: string
+        - name: maxResults
+          in: query
+          description: "Limits search results by the specified number. Must be a value between 1 and 100. Results are ordered by confidence level."
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - name: currentLonLat
+          in: query
+          description: "The current longitude and latitude, where longitude and latitude are either decimal or integer coordinates. (e.g., -74.600291,40.360869; -74600291,40360869) This parameter prioritizes results nearer to the coordinates."
+          schema:
+            type: string
+        - name: excludeResultsFor
+          in: query
+          description: "Replaces excludedSearchTypes, which has been deprecated. A comma-separated list of InterpTypes to exclude from the search. Available types: Country, State, County, City, ZIP, SPLC, Street, RouteNumber, RouteAlpha, POI, POIStreet, FullPostCode, POIType, CrossStreet, LatLon, and CustomPlace."
+          schema:
+            type: string
+        - name: includeOnly
+          in: query
+          description: "A comma-separated list of InterpTypes to include in the search response. Allowed filters: Country, State, County, City, POBox, Zip, SPLC, Street, RouteNumber, RouteAlpha, POI, POIStreet, FullPostCode, POIType, CrossStreet, LatLon, CustomPlace, and None. ( Example : CustomPlace,Street. This will return only custom places and streets that match with the search string.) To include results from ZIP codes that only apply to post office boxes, the values POBox and Zip must be included in your request."
+          schema:
+            type: string
+        - name: poiCategories
+          in: query
+          description: "A comma-separated list of Points of Interest (POI) category names by which you want to filter all POI results. A GET call to /search/poiCategories can be used to retrieve the current list of categories available for filtering."
+          schema:
+            type: string
+        - name: countries
+          in: query
+          description: "A comma-separated list of country codes by which you want to filter all results. It defaults to ISO2 format."
+          schema:
+            type: string
+        - name: countryType
+          in: query
+          description: "The standard for country abbreviations: ISO2, FIPS, GENC2, and GENC3."
+          schema:
+            type: string
+        - name: states
+          in: query
+          description: "A comma-separated list of state abbreviations by which you want to filter all results."
+          schema:
+            type: string
+        - name: include
+          in: query
+          description: "Set to Meta to include additional metadata in your results, such as road grid and link information."
+          schema:
+            type: string
+        - name: useCustomPlaces
+          in: query
+          description: "If set to true, this option includes custom places in the search results where the location's PlaceId or PlaceName starts with the query string. Note that custom places can only be searched by name and ID, not by address, city, state, or ZIP code. Custom place results will appear before any other search results. This setting is a convenience feature that integrates a call to the Places API's places/v1/place/search endpoint into the single search call. However, it comes with a performance cost, as single search must wait for the places call to complete before returning results. For optimal performance, consider leaving this option off (false) and making a separate parallel call to the places endpoint. Default is false."
+          schema:
+            type: boolean
+        - name: separateHN
+          in: query
+          description: "Sets whether the house number should be returned as a separate field from the rest of the street address. Default is false."
+          schema:
+            type: boolean
+        - name: getAllHNRanges
+          in: query
+          description: "If set to true, all potential house number ranges will be returned for a particular street match. Default is false."
+          schema:
+            type: boolean
+        - name: includeTrimblePlaceIds
+          in: query
+          description: "(North America and Europe only) Set to true to return the TrimblePlaceId , PlaceName and SiteName for a location, if they exist. Default is false."
+          schema:
+            type: boolean
+        - name: lang
+          in: query
+          description: "The language to use in results. US English is the default."
+          schema:
+            type: string
+        - name: includeCenter
+          in: query
+          description: "Applies only to partial postal code queries. When provided, the center coordinates of multiple matching postal code points will be calculated and returned as a single point. For example, a search for &includeOnly=zip&query=840 will return a long list of ZIP codes starting with “840.” Setting includeCenter to true instead returns a single point that is roughly central to all of those ZIP codes."
+          schema:
+            type: boolean
+        - name: strictMatch
+          in: query
+          description: "Limits the amount of difference that is allowed between the input query and the match results. This is generally better left to the default of false , but in some cases where automation is applied to results, it may limit false positives."
+          schema:
+            type: boolean
+        - name: radiusFromCurrentLonLat
+          in: query
+          description: "Limits search results to within a specified distance in miles from the current location, as identified by currentLonLat . A valid currentLonLat must be sent in the request for this parameter to take effect. In some cases, a short radiusFromCurrentLonLat may produce no matches."
+          schema:
+            type: number
+            format: double
+        - name: matchNamedRoadsOnly
+          in: query
+          description: "When looking up coordinates, this forces reverse geocoding to match named roads only."
+          schema:
+            type: boolean
+        - name: maxCleanupMiles
+          in: query
+          description: "When looking up coordinates, this sets a maximum radius, in miles, in which to find the closest matching road."
+          schema:
+            type: number
+            format: double
+        - name: heading
+          in: query
+          description: "Used to determine which road link to snap to. For instance, when crossing a highway. Values are: 0 - North 90 - East 180 - South 270 - West"
+          schema:
+            type: number
+            format: double
+      responses:
+        "200":
+          description: Successful response returning matching locations.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SearchResult"
+
+  /{region}/api/search/resulttypes:
+    get:
+      tags:
+        - Single Search
+      summary: Get Result Types
+      description: Returns the list of search's known InterpTypes.
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: region
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+                example:
+                  [
+                    "Country",
+                    "State",
+                    "County",
+                    "City",
+                    "ZIP",
+                    "SPLC",
+                    "Street",
+                    "RouteNumber",
+                    "RouteAlpha",
+                    "POI",
+                    "POIStreet",
+                    "FullPostCode",
+                    "POIType",
+                    "CrossStreet",
+                    "LatLon",
+                    "CustomPlace",
+                  ]
+
+  /{region}/api/search/poiCategories:
+    get:
+      tags:
+        - Single Search
+      summary: Get POI Categories
+      description: Returns the list of search's acceptable POI categories for filtering.
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: region
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+                example: ["Airport", "Bank", "CAT Scales"]
+
+  /{region}/api/search/poiTypes:
+    get:
+      tags:
+        - Single Search
+      summary: Get POI Types
+      description: Returns POI category names and their associated IDs.
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: region
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                      description: "The name of the POI category."
+                    id:
+                      type: integer
+                      description: "The ID of the POI category."
+
+  /{region}/api/search/countries:
+    get:
+      tags:
+        - Single Search
+      summary: Get Countries
+      description: Returns the list of search's acceptable countries for filtering.
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: region
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+                example: ["US", "CA", "MX"]
+
+  /{region}/api/search/states:
+    get:
+      tags:
+        - Single Search
+      summary: Get States
+      description: Returns the list of search's acceptable states for filtering.
+      security:
+        - ApiKeyAuth: []
+      parameters:
+        - name: region
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful response.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+                example: ["NJ", "PA", "NY"]
+
+  /api/authenticate:
+    post:
+      tags:
+        - Single Search Batch
+      summary: Service Authentication
+      description: Generates a JSON Web Token (JWT) used to authenticate batch requests.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - apiKey
+              properties:
+                apiKey:
+                  type: string
+                  description: "Your API key"
+                refreshToken:
+                  type: string
+                  description: "Used to get a new access token when the token generated by passing your API key expires."
+      responses:
+        "200":
+          description: JWT Response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token:
+                    type: string
+                    description: "The JWT used to authenticate other API calls."
+                  token_type:
+                    type: string
+                    description: "This value will always be Bearer ."
+                  expires_in:
+                    type: integer
+                    description: "The number of seconds until the token expires."
+                  refresh_token:
+                    type: string
+                    description: "When your token expires, refresh_token can be used to get a new access token."
+                  scope:
+                    type: string
+                    description: "This value will always be offline_access ."
+
+  /api/batch:
+    post:
+      tags:
+        - Single Search Batch
+      summary: Create Search Batch
+      description: Submits a POST request with up to 50,000 queries.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - url
+                - requests
+              properties:
+                url:
+                  type: string
+                  description: "The target URL used for each of the batch API calls. (e.g., https://singlesearch.alk.com/na/api/search)"
+                requests:
+                  type: array
+                  items:
+                    type: string
+                  description: "An array of strings, each containing the parameters used for a single call. (e.g., query=1 independence way princeton nj 08540). Note that the parameters should be formatted as they would be in a query string, but without the initial question mark. For example, if you wanted to include countries=US and states=NJ in your call, the string would be query=1 independence way princeton nj 08540&countries=US&states=NJ ."
+            example:
+              url: "https://singlesearch.alk.com/na/api/search"
+              requests:
+                - "query=1%20independence%20way%2C%20princeton%2C%20nj%2C%2008540%26countries%3DUS%26states%3DNJ%2C%20NM"
+                - "query=Y%20Dalar%20Arian%2C%20Marian-glas%2C%20Anglesey%2C%20LL73%208PA"
+                - "query=1%20independence%20way%2C%20princeton%2C%20nj%2C%2008540%26poiCategories%3DAirport%2C%20bank%2C%20CAT%20scales"
+                - "query=Industriestra%C3%9Fe%207%2C%2067346%20Speyer%20%20%2049.30893464251601%2C%208.445552419706418"
+                - "query=259%20Nassau%20St%20%232%2C%20Princeton%2C%20NJ%2008542"
+                - "query=40.3559242765905%2C-74.451975067144%26includeTrimblePlaceIds%3Dtrue"
+      responses:
+        "200":
+          description: Successful submission
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  jobId:
+                    type: string
+                    description: "The unique identifier for your job used in subsequent calls"
+                  href:
+                    type: string
+                    description: "Provided for convenience, the url used to GET the job results"
+
+  /api/batch/{jobId}:
+    get:
+      tags:
+        - Single Search Batch
+      summary: Get Batch Results
+      description: Retrieves the results of a submitted batch request.
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          description: "The Id for the batch job that was returned by the POST request."
+          schema:
+            type: string
+        - name: offset
+          in: query
+          description: "The number of requests to skip when returning results. This is used to page or index into the results."
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          description: "The maximum number of query results to return in this request. Combined with the offset , this can be used to more easily page through large numbers of results."
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Batch result response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url:
+                    type: string
+                    description: "The url used to make all of the requests."
+                  responses:
+                    type: array
+                    description: "A list of responses to each query in the requested range."
+                    items:
+                      type: object
+                  nextOffset:
+                    type: integer
+                    description: "An optional offset value which will allow you to get the next set. Omitted if there are none remaining."
+                  next:
+                    type: string
+                    description: "An optional URL to get the next set with the same limit. Omitted if there are none remaining."
+                  errors:
+                    type: array
+                    description: "An optional list of errors with an indication of criticality and a text description. Omitted if no errors were encountered retrieving the batch. This doesn't account for any errors in the requests in the batch."
+                    items:
+                      type: object
+    delete:
+      tags:
+        - Single Search Batch
+      summary: Delete Batch Job
+      description: Manually deletes a batch job.
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          description: "The Id for the batch job that was returned by the POST request."
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Job successfully deleted.
+
+  /api/batch/jobs:
+    get:
+      tags:
+        - Single Search Batch
+      summary: Get All Jobs
+      description: Returns a list of all jobs you have on the server.
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: List of jobs.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  batches:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        jobId:
+                          type: string
+                        href:
+                          type: string
+                          format: uri
+
+  /api/batch/stats/{jobId}:
+    get:
+      tags:
+        - Single Search Batch
+      summary: Get Batch Stats
+      description: Provides summary and status information about a batch request.
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          description: "The Id for the batch job that was returned by the POST request."
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Status information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  batchStatus:
+                    type: string
+                    description: "The overall status of the batch (e.g., Complete, Failed)."
+                  requestsDone:
+                    type: integer
+                    description: "The number of requests that have been completed in the batch."
+                  totalRequests:
+                    type: integer
+                    description: "The total number of requests expected in the batch."
+                  totalSeconds:
+                    type: number
+                    format: double
+                    description: "The total processing time for all requests in the batch, in seconds."
+                  requestTime:
+                    type: string
+                    format: date-time
+                    description: "The time when the batch was requested."
+                  startTime:
+                    type: string
+                    format: date-time
+                    description: "The time when the batch started processing."
+                  endTime:
+                    type: string
+                    format: date-time
+                    description: "The time when the batch finished processing (or last chunk finished if 100% done)."
+                  secondsSinceLastChunk:
+                    type: number
+                    format: double
+                    description: "The time in seconds since the last chunk of the batch finished processing."
+                  percentDone:
+                    type: number
+                    format: float
+                    description: "The percentage of requests completed in the batch (0-100)."
+                  statusCounts:
+                    type: object
+                    description: "A dictionary mapping status codes to the number of requests with that status."
+                    additionalProperties:
+                      type: integer

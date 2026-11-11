@@ -1,0 +1,26 @@
+Hazmat Routing Category,General,Caustic,Explosives,Flammable,Inhalants,Radioactive,Detailed Route Report,Hazmat Map Legend
+None,no change,no change,no change,no change,no change,no change,,None
+Designated,favor,favor,favor,favor,favor,favor,,Desig/Pref/Alt
+Prohibited,avoid,avoid,avoid,avoid,avoid,avoid,Prohibited,Prohibited
+Restricted,discourage,discourage,discourage,discourage,discourage,discourage,Restricted,Restricted
+Harmful to Water Prohibited (AF and EU only),no change,no change,no change,no change,no change,no change,Harmful to Water Prohib.,Some Cmds Prohib
+Explosive Designated,no change,no change,favor,no change,no change,no change,,Desig Expl
+Inhalant Designated,no change,no change,no change,no change,favor,no change,,Desig Inhal
+Explosive & Inhalant Designated,no change,no change,favor,no change,favor,no change,,Desig/Pref/Alt
+Tunnel & Prohibited,avoid,avoid,avoid,avoid,avoid,avoid,Prohibited Tunnel,Prohibited
+Tunnel & Restricted,discourage,discourage,avoid,avoid,avoid,avoid,Restricted Tunnel,Restricted
+"Tunnel & Large Explosive, Inhalant, and Flammable Prohibited (EU only)",no change,no change,no change,no change,no change,no change,Many Cmds Prohib.,Some Cmds Prohib
+Tunnel & Large Explosive and Inhalant Prohibited (EU and ME only),no change,no change,no change,no change,no change,no change,Expl. & Inhal. Prohib.,Some Cmds Prohib
+"Caustic, Explosive, Flammable & Radioactive Prohibited",no change,avoid,avoid,avoid,no change,avoid,Many Cmds Prohib.,Some Cmds Prohib
+Explosive Restricted,no change,no change,discourage,no change,no change,no change,Explosive Restricted,Restricted
+Tunnel & Very Large Explosive Prohibited (EU only),no change,no change,no change,no change,no change,no change,Explosive Restricted,Some Cmds Prohib
+"Explosive & Flammable Prohibited (AS, EU, and SA only)",no change,no change,avoid,avoid,no change,no change,Expl. & Flam. Prohib.,Some Cmds Prohib
+Radioactive Designated,no change,no change,no change,no change,no change,favor,,Desig Rad
+"Radioactive Prohibited, Explosive Restricted",no change,no change,discourage,no change,no change,avoid,"Rad. Prohib., Expl. Restr.",Some Cmds Prohib
+Radioactive Prohibited,no change,no change,no change,no change,no change,avoid,Radioactive Prohibited,Some Cmds Prohib
+Escort Needed,no change,no change,no change,no change,no change,no change,Escort,None
+Explosive and Flammable & Harmful to Water Prohibited (EU Only),no change,no change,avoid,avoid,no change,no change,Many Cmds Prohib.,Some Cmds Prohib
+"Explosives, Inhalant & Radioactive Designated",no change,no change,favor,no change,favor,favor,,Desig/Pref/Alt
+Radioactive & Explosive Designated,no change,no change,favor,no change,no change,favor,,Desig/Pref/Alt
+Radioactive & Explosive Prohibited,no change,no change,avoid,no change,no change,avoid,Rad. & Expl. Prohib.,Some Cmds Prohib
+Radioactive & Explosive Restricted,no change,no change,discourage,no change,no change,discourage,Rad. & Expl. Restr.,Restricted

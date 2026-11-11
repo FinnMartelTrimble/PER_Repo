@@ -1,0 +1,2706 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Vehicle Routing Profile API",
+    "description": "This API allows you to create and update custom Vehicle Routing Profiles for use in CoPilot navigation, JavaScript maps, and RESTful APIs (PC*Miler Web Services).\n\n## Test the API\n\nWith your API key, you can make calls to the Vehicle Routing Profile API directly from the endpoints detailed on this site:\n\n1. Pass your API key to the **Authenticate** endpoint to retrieve a JSON Web Token (JWT).\n2. Copy that token, and select the **Authentication** tab.\n3. In the **api-token** field, enter the token in the format **bearer {token}**.\n4. Select **Set**. This sets the Authentication header for all subsequent API calls made from this site.\n5. Enter the required parameters for each endpoint, which are marked with an asterisk.\n6. Click **Try** to see the response.\n\n## Workflow\n\nA common workflow would include:\n\n1. A Get Default Profiles call to retrieve all of the default profiles for the vehicle types in your worldwide region.\n2. Using the default profile for your fleet's vehicle type as a starting point, you can then make a POST call to create a custom profile with any changes in the default profile's settings you would like for your fleet.\n3. Once you have created a custom profile, the API returns a `routingProfileId`. That ID can be used to apply that custom profile to routes in our [Web APIs](http://localhost:1313/restful-apis/routing/route-reports/get-route-reports/#:~:text=False%20%28Default%29-,profileid,-The%20ID%20of) and Maps with the `profileId` parameter.\n4. If you are a CoPilot navigation customer, the `Name` you assigned to that custom profile can also be viewed in Account Manager's **Configure Fleet Settings.** There, it can be assigned to vehicle or driver groups for use in CoPilot routing.\n5. The other API endpoints are used to retrieve, update, or delete custom and default profiles.",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "https://api.trimblemaps.com",
+      "description": "Production"
+    }
+  ],
+  "paths": {
+    "/routing/v1/routingprofiles/default": {
+      "get": {
+        "tags": ["RoutingProfile"],
+        "operationId": "GetDefaultProfiles",
+        "summary": "Get Default Profiles",
+        "description": "Returns all of the preset (default) Vehicle Routing Profiles for your worldwide region.",
+        "parameters": [
+          {
+            "name": "units",
+            "in": "query",
+            "description": "Units of measure for the custom profile vehicle dimensions. 0: English (Default for North America), 1: Metric (Default for Europe)",
+            "schema": {
+              "$ref": "#/components/schemas/UnitsOfMeasurementEnum"
+            }
+          },
+          {
+            "name": "sortDirection",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "searchQuery",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefaultRoutingProfilesModelResponseModel"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefaultRoutingProfilesModelResponseModel"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DefaultRoutingProfilesModelResponseModel"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/routing/v1/routingprofiles": {
+      "post": {
+        "tags": ["RoutingProfile"],
+        "operationId": "CreateRoutingProfile",
+        "summary": "Create a Routing Profile",
+        "description": "Creates a new, custom Vehicle Routing Profile. The profile will be added to the Account Manager account associated with your API key.",
+        "requestBody": {
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutingProfileModel"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutingProfileModel"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutingProfileModel"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutingProfileModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutingProfileModelResponseModel"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutingProfileModelResponseModel"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutingProfileModelResponseModel"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": ["RoutingProfile"],
+        "operationId": "RetrieveAll",
+        "summary": "Get All Profiles",
+        "description": "Returns all custom routing profiles created in the account.",
+        "parameters": [
+          {
+            "name": "Offset",
+            "in": "query",
+            "description": "Pagination parameter to offset a collection of results from the server, indicating the cursor position at which the response begins",
+            "schema": {
+              "maximum": 99999,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "Limit",
+            "in": "query",
+            "description": "Pagination parameter indicating the number of results in the response",
+            "schema": {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "SortExpression",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SortDirection",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Query",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ProductId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutingProfileModelPagedCollection"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutingProfileModelPagedCollection"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutingProfileModelPagedCollection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/routing/v1/routingprofiles/{routingProfileId}": {
+      "put": {
+        "tags": ["RoutingProfile"],
+        "operationId": "UpdateRoutingProfile",
+        "summary": "Modify a Routing Profile",
+        "description": "Updates an existing Vehicle Routing Profile based on its routingProfileId. The routingProfileId was returned at the time the profile was created.",
+        "parameters": [
+          {
+            "name": "routingProfileId",
+            "in": "path",
+            "required": true,
+            "description": "Unique identifier of the routing profile",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutingProfileModel"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutingProfileModel"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutingProfileModel"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutingProfileModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": ["RoutingProfile"],
+        "operationId": "GetRoutingProfileById",
+        "summary": "Get a Profile by ID",
+        "description": "Gets a specific routing profile in an account based on its routingProfileId, which was returned at the time the profile was created.",
+        "parameters": [
+          {
+            "name": "routingProfileId",
+            "in": "path",
+            "required": true,
+            "description": "Unique identifier of the routing profile",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutingProfileModelResponseModel"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutingProfileModelResponseModel"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutingProfileModelResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["RoutingProfile"],
+        "operationId": "DeleteRoutingProfile",
+        "summary": "Delete a Profile",
+        "description": "Deletes a specific routing profile in an account based on its routingProfileId, which was returned at the time the profile was created.",
+        "parameters": [
+          {
+            "name": "routingProfileId",
+            "in": "path",
+            "required": true,
+            "description": "Unique identifier of the routing profile",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/routing/v1/routingprofiles/name/{routingProfileName}": {
+      "get": {
+        "tags": ["RoutingProfile"],
+        "operationId": "GetRoutingProfileByName",
+        "summary": "Get a Profile by Name",
+        "description": "Gets a specific routing profile in an account based on its routingProfileName — either a preset (default) Trimble Maps profile or a custom profile that you created via API or in Account Manager.",
+        "parameters": [
+          {
+            "name": "routingProfileName",
+            "in": "path",
+            "required": true,
+            "description": "Unique name of the routing profile",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutingProfileModelResponseModel"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutingProfileModelResponseModel"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutingProfileModelResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/identity/v1/token": {
+      "post": {
+        "tags": ["Authentication"],
+        "operationId": "AuthenticateApiCall",
+        "summary": "Authenticate API Calls",
+        "description": "Use the API key provided in the authentication request. If authentication is successful, the server returns a JSON Web Token (JWT).",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthTokenRequestModel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokenResponseModel"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid apiKey value sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokenErrorModel"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuthTokenRequestModel": {
+        "required": ["apiKey"],
+        "type": "object",
+        "properties": {
+          "apiKey": {
+            "type": "string",
+            "description": "API key provided by Trimble Maps"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AuthTokenResponseModel": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Auth token that expires after a set time interval"
+          },
+          "expires": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date and time at which the token is set to expire"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AuthTokenErrorModel": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "This error is returned when the apiKey is invalid."
+          }
+        },
+        "additionalProperties": false
+      },
+      "AFPersistentLinkIds": {
+        "type": "object",
+        "properties": {
+          "avoidLinks": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "favorLinks": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "AccountFeaturesModel": {
+        "type": "object",
+        "properties": {
+          "hazardClassEnabled": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AccountFeaturesModelResponseModel": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/AccountFeaturesModel"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ApiError"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "AmPmType": {
+        "enum": [0, 1, 2],
+        "type": "integer",
+        "format": "int32"
+      },
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "errorCode": {
+            "$ref": "#/components/schemas/ErrorCode"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AssignmentStatus": {
+        "enum": [0, 1, 2],
+        "type": "integer",
+        "format": "int32"
+      },
+      "CO2Class": {
+        "enum": [0, 1, 2, 3, 4, 5],
+        "type": "integer",
+        "format": "int32"
+      },
+      "CO2ClassEnum": {
+        "enum": [0, 1, 2, 3, 4, 5],
+        "type": "integer",
+        "format": "int32"
+      },
+      "ClassOverrideType": {
+        "enum": [0, 1, 2],
+        "type": "integer",
+        "format": "int32"
+      },
+      "CoPilotOptionsModel": {
+        "type": "object",
+        "properties": {
+          "displayRestrictions": {
+            "$ref": "#/components/schemas/DisplayRestrictionTypeEnum",
+            "description": "Display road restrictions to drivers in the CoPilot navigation screen<br>`0`: Show all restrictions<br>`1`: Show only restrictions for profile _(Default)_ <br>`2`: Hide all restrictions"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CostProfileModel": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/ProfileData"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CostProfileModelListResponseModel": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CostProfileModel"
+            },
+            "nullable": true
+          },
+          "error": {
+            "$ref": "#/components/schemas/ApiError"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Currency": {
+        "enum": [
+          0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+          20, 21, 22, 23, 24, 25, 26
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "DateOption": {
+        "enum": [0, 1, 2],
+        "type": "integer",
+        "format": "int32"
+      },
+      "DateTimeType": {
+        "type": "object",
+        "properties": {
+          "calendarDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "dayOfWeek": {
+            "$ref": "#/components/schemas/DayOfWeek"
+          },
+          "timeOfDay": {
+            "type": "string",
+            "nullable": true
+          },
+          "timeZone": {
+            "$ref": "#/components/schemas/TimeZone"
+          },
+          "timestamp": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DayOfWeek": {
+        "enum": [0, 1, 2, 3, 4, 5, 6],
+        "type": "integer",
+        "format": "int32"
+      },
+      "DefaultRoutingProfilesModel": {
+        "type": "object",
+        "properties": {
+          "profiles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoutingProfileModel"
+            },
+            "nullable": true
+          },
+          "vehicleDimensionMinMax": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleDimensionsThesholdsModel"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DefaultRoutingProfilesModelResponseModel": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/DefaultRoutingProfilesModel"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ApiError"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DisplayRestrictionTypeEnum": {
+        "enum": [0, 1, 2],
+        "type": "integer",
+        "format": "int32"
+      },
+      "DisplayRestrictionsType": {
+        "enum": [0, 1, 2],
+        "type": "integer",
+        "format": "int32"
+      },
+      "DistancePrecision": {
+        "enum": [0, 1, 2, 3],
+        "type": "integer",
+        "format": "int32"
+      },
+      "DistanceUnits": {
+        "enum": [0, 1],
+        "type": "integer",
+        "format": "int32"
+      },
+      "DriverGroupsModel": {
+        "required": ["driverGroupName"],
+        "type": "object",
+        "properties": {
+          "driverGroupId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "driverGroupName": {
+            "maxLength": 250,
+            "minLength": 0,
+            "type": "string"
+          },
+          "modifiedOn": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DynamicOverride": {
+        "type": "object",
+        "properties": {
+          "plids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "propertyEditHints": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ETAETDType": {
+        "enum": [0, 1],
+        "type": "integer",
+        "format": "int32"
+      },
+      "EngineConfig": {
+        "type": "object",
+        "properties": {
+          "hybrid": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "emissionType": {
+            "$ref": "#/components/schemas/EngineEmissionType"
+          },
+          "minPollutionVeh": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "cO2Class": {
+            "$ref": "#/components/schemas/CO2Class"
+          }
+        },
+        "additionalProperties": false
+      },
+      "EngineEmissionType": {
+        "enum": [2, 3, 4, 5, 6, 7, 8, 9],
+        "type": "integer",
+        "format": "int32",
+        "description": "Engine emission type: 2=Euro0, 3=EuroI, 4=EuroII, 5=EuroIII, 6=EuroIV, 7=EuroV, 8=EuroVI (Default), 9=EuroEEV"
+      },
+      "EngineEmissionTypeEnum": {
+        "enum": [2, 3, 4, 5, 6, 7, 8, 9],
+        "type": "integer",
+        "format": "int32"
+      },
+      "ErrorCode": {
+        "enum": [
+          -1118, -1117, -1116, -1115, -1114, -1113, -1112, -1111, -1110, -1109,
+          -1108, -1107, -1106, -1105, -1104, -1103, -1102, -1101, -1100, -1022,
+          -1021, -1020, -1019, -1018, -1017, -1016, -1015, -1014, -1013, -1012,
+          -1011, -1010, -1009, -1008, -1007, -1006, -1005, -1004, -1003, -1002,
+          -1001, -1000, -1
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "EstimatedTimeOptions": {
+        "type": "object",
+        "properties": {
+          "etaetd": {
+            "$ref": "#/components/schemas/ETAETDType"
+          },
+          "dateOption": {
+            "$ref": "#/components/schemas/DateOption"
+          },
+          "dateAndTime": {
+            "$ref": "#/components/schemas/DateTimeType"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ExtendedRouteOptions": {
+        "type": "object",
+        "properties": {
+          "Overrides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DynamicOverride"
+            },
+            "nullable": true
+          },
+          "congestionZonesOpen": {
+            "type": "boolean"
+          },
+          "afSetIDs": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "lowEmissionZonesOpen": {
+            "type": "boolean"
+          },
+          "afSetNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "fuelUnits": {
+            "$ref": "#/components/schemas/VolumeUnits"
+          },
+          "bordersOpen": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "displayRestrictions": {
+            "$ref": "#/components/schemas/DisplayRestrictionsType"
+          },
+          "classOverrides": {
+            "$ref": "#/components/schemas/ClassOverrideType"
+          },
+          "customRoadSpeeds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoadSpeed"
+            },
+            "nullable": true
+          },
+          "distanceUnits": {
+            "$ref": "#/components/schemas/DistanceUnits"
+          },
+          "elevLimit": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "ferryDiscourage": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "fuelConsumption": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "fuelRoute": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "fuelType": {
+            "$ref": "#/components/schemas/FuelType"
+          },
+          "governorSpeedLimit": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "hazMatType": {
+            "$ref": "#/components/schemas/HazMatType"
+          },
+          "highwayOnly": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "hoSOptions": {
+            "$ref": "#/components/schemas/HoursOfServiceOptions"
+          },
+          "hubRouting": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "maintainHeading": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "overrideRestrict": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "refrigerated": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "routeOptimization": {
+            "$ref": "#/components/schemas/RouteOptimizeType"
+          },
+          "routingType": {
+            "$ref": "#/components/schemas/RoutingType"
+          },
+          "sideOfStreetAdherence": {
+            "$ref": "#/components/schemas/SideOfStreetAdherenceLevel"
+          },
+          "tollDiscourage": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "trailerCfg": {
+            "$ref": "#/components/schemas/TrailerConfig"
+          },
+          "truckCfg": {
+            "$ref": "#/components/schemas/TruckConfig"
+          },
+          "tunnelCategory": {
+            "$ref": "#/components/schemas/TunnelCategory"
+          },
+          "useAvoidsAndFavors": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "useSites": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "vehicleProfile": {
+            "$ref": "#/components/schemas/TruckStyle"
+          },
+          "vehicleType": {
+            "$ref": "#/components/schemas/VehicleType"
+          },
+          "trafficLookaheadDistance": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "avoidCountry": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "avoidState": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "favorCountry": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "favorState": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "includeTrimblePlaceIDs": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "tollRoads": {
+            "$ref": "#/components/schemas/TollRoadsType"
+          },
+          "hazMatTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HazMatType"
+            },
+            "nullable": true
+          },
+          "tunnelCategories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TunnelCategory"
+            },
+            "nullable": true
+          },
+          "useCrossStreetTurnAvoidance": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "restrictionZones": {
+            "$ref": "#/components/schemas/RestrictionZones"
+          },
+          "profileName": {
+            "type": "string",
+            "nullable": true
+          },
+          "disable53FootStateException": {
+            "type": "boolean"
+          },
+          "profileId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "fpcCode": {
+            "$ref": "#/components/schemas/FPCGeocodes"
+          },
+          "disableAllCleanUp": {
+            "type": "boolean"
+          },
+          "ignoreBordersClosed": {
+            "type": "boolean"
+          },
+          "enable53FootStateException": {
+            "type": "boolean"
+          },
+          "roadSpeedsArrayUnitsDisabled": {
+            "type": "boolean"
+          },
+          "disableRouteSnapping": {
+            "type": "boolean"
+          },
+          "afLinks": {
+            "$ref": "#/components/schemas/AFPersistentLinkIds"
+          },
+          "disableETTImprovement": {
+            "type": "boolean"
+          },
+          "enableETTImprovementPCMVersion": {
+            "type": "boolean"
+          },
+          "siteIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "siteGateIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "enableClassOverrides": {
+            "type": "boolean"
+          },
+          "ignoreInterstateTrafficClosure": {
+            "type": "boolean"
+          },
+          "enableCustomRouteClass": {
+            "type": "boolean",
+            "deprecated": true
+          },
+          "forceGridLevel": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "placeSetIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "costProfileIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "bulkTransport": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "inferNewLengthsUsingLegacyLength": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FPCGeocodes": {
+        "enum": [1, 2, 4, 8],
+        "type": "integer",
+        "format": "int32"
+      },
+      "FerriesEnum": {
+        "enum": [0, 1],
+        "type": "integer",
+        "format": "int32"
+      },
+      "FuelType": {
+        "enum": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+        "type": "integer",
+        "format": "int32"
+      },
+      "HazMatType": {
+        "enum": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+        "type": "integer",
+        "format": "int32"
+      },
+      "HazardCatalogModel": {
+        "type": "object",
+        "properties": {
+          "classes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HazardClassModel"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "HazardCatalogModelResponseModel": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/HazardCatalogModel"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ApiError"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "HazardClassModel": {
+        "type": "object",
+        "properties": {
+          "classNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "selectable": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "subcategories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HazardSubcategoryModel"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "HazardSubcategoryModel": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "legacyCategory": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "HazmatTypeEnum": {
+        "enum": [0, 1, 2, 3, 4, 5, 6, 7],
+        "type": "integer",
+        "format": "int32"
+      },
+      "HoSScheduleType": {
+        "enum": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+        "type": "integer",
+        "format": "int32"
+      },
+      "HoursOfServiceBreakDurations": {
+        "type": "object",
+        "properties": {
+          "shortBreakDuration": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "endOfDutyBreakDuration": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "cycleResetBreakDuration": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "driverSwitchBreakDuration": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "borderCrossingWaitDuration": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "breakTimeInDayDuration": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "breakTimeInWeekDuration": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "HoursOfServiceOptions": {
+        "type": "object",
+        "properties": {
+          "useCycleReset": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "terminalDayStartTime": {
+            "type": "string",
+            "nullable": true
+          },
+          "remainingDriveTimeUntilBreak": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "useCustomPlaces": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "remainingDriveTime": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "teamDriving": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "remainingOnDutyTime": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "customBreakDurations": {
+            "$ref": "#/components/schemas/HoursOfServiceBreakDurations"
+          },
+          "hoSRuleType": {
+            "$ref": "#/components/schemas/HoSScheduleType"
+          },
+          "deprecated": {
+            "$ref": "#/components/schemas/HoSScheduleType"
+          },
+          "remainingCycleDutyTime": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "maxAlternateRestStops": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "cycleTimeGains": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "nullable": true
+          },
+          "skipRestStopInsertion": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "lastCycleResetDateTime": {
+            "type": "string",
+            "nullable": true
+          },
+          "activeDriver": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "last24HourBreakDateTime": {
+            "type": "string",
+            "nullable": true
+          },
+          "maxDrivingTimeInDay": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "remainingCanadaOnDutyTime": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "maxOnDutyTimeInDay": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "remainingDriveTimeUntilBreakDriver2": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "maxOnDutyTimeInWeek": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "remainingDriveTimeDriver2": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "adverseConditionException": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "remainingOnDutyTimeDriver2": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "poiStopsReturned": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "remainingCycleDutyTimeDriver2": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "hosWindowStart": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "cycleTimeGainsDriver2": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "nullable": true
+          },
+          "hosWindowEnd": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "lastCycleResetDateTimeDriver2": {
+            "type": "string",
+            "nullable": true
+          },
+          "preferredPOISearchTypes": {
+            "$ref": "#/components/schemas/PreferredSearchTypes"
+          },
+          "last24HourBreakDateTimeDriver2": {
+            "type": "string",
+            "nullable": true
+          },
+          "stopSlackTimeAsRest": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "remainingCanadaOnDutyTimeDriver2": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "alternateHoSRuleType": {
+            "$ref": "#/components/schemas/HoSScheduleType"
+          },
+          "remainingTimeUntilFullDayBreak": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "remainingTimeUntilFullDayBreakDriver2": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "remainingDrivingTimeInWeek": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "remainingOnDutyTimeInDay": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "remainingConsecutiveDrivingTime": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "remainingFortnightlyTime": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "currentOffDutyTime": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "currentOffDutyTimeDriver2": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LanguageType": {
+        "enum": [
+          0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+          20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36,
+          37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53,
+          54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70,
+          71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "href": {
+            "type": "string",
+            "nullable": true
+          },
+          "method": {
+            "type": "string",
+            "default": "GET",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PreferredSearchTypes": {
+        "type": "object",
+        "properties": {
+          "shortBreakType": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "longBreakType": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": {}
+      },
+      "Profile": {
+        "type": "object",
+        "properties": {
+          "region": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ExtendedRouteOptions"
+          },
+          "reportOptions": {
+            "$ref": "#/components/schemas/ReportOptions"
+          },
+          "routingProfileId": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProfileData": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/AssignmentStatus"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProfileListResponseModel": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Profile"
+            },
+            "nullable": true
+          },
+          "error": {
+            "$ref": "#/components/schemas/ApiError"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProfileResponseModel": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ApiError"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReportOptions": {
+        "type": "object",
+        "properties": {
+          "useTollData": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "fuelUnits": {
+            "$ref": "#/components/schemas/VolumeUnits"
+          },
+          "routeCosts": {
+            "$ref": "#/components/schemas/RouteCosts"
+          },
+          "timeCosts": {
+            "$ref": "#/components/schemas/TimeCosts"
+          },
+          "tollCurrency": {
+            "$ref": "#/components/schemas/Currency"
+          },
+          "exchangeRate": {
+            "type": "number",
+            "format": "double"
+          },
+          "tollDiscount": {
+            "type": "string",
+            "nullable": true
+          },
+          "includeFerryDistance": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "useCustomRoadSpeeds": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "language": {
+            "$ref": "#/components/schemas/LanguageType"
+          },
+          "useEUTollsReport": {
+            "type": "boolean"
+          },
+          "useSATolls": {
+            "type": "boolean"
+          },
+          "includeRoadClass": {
+            "type": "boolean"
+          },
+          "includeDetailedWarning": {
+            "type": "boolean"
+          },
+          "nycCongestionTollPaid": {
+            "type": "boolean"
+          },
+          "estimatedTimeOptions": {
+            "$ref": "#/components/schemas/EstimatedTimeOptions"
+          },
+          "useTraffic": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "truckStyle": {
+            "$ref": "#/components/schemas/TruckStyle"
+          },
+          "includeVehicleRestrictedCleanupPoints": {
+            "type": "boolean"
+          },
+          "distancePrecision": {
+            "$ref": "#/components/schemas/DistancePrecision"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RestrictionZones": {
+        "type": "object",
+        "properties": {
+          "congestionZone": {
+            "$ref": "#/components/schemas/ZoneType"
+          },
+          "lowEmissionZone": {
+            "$ref": "#/components/schemas/ZoneType"
+          },
+          "ultraLowEmissionZone": {
+            "$ref": "#/components/schemas/ZoneType"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RestrictionZonesModel": {
+        "type": "object",
+        "properties": {
+          "allow": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "description": "Array of strings that specifies which restriction zones will be allowed when using this custom profile. Options are: `environmentalZones` and `congestionZones`."
+          },
+          "avoid": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "description": "Array of strings that specifies which restriction zones will be avoided when using this custom profile. Options are: `environmentalZones` and `congestionZones`."
+          },
+          "warn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "description": "Array of strings that specifies which restriction zones will generate a warning when using this custom profile. Options are: `environmentalZones` and `congestionZones`."
+          }
+        },
+        "additionalProperties": false
+      },
+      "RoadSpeed": {
+        "type": "object",
+        "properties": {
+          "jurisdiction": {
+            "type": "string",
+            "nullable": true
+          },
+          "roadCategory": {
+            "$ref": "#/components/schemas/RoadType"
+          },
+          "speed": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RoadType": {
+        "enum": [1, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18],
+        "type": "integer",
+        "format": "int32"
+      },
+      "RouteCosts": {
+        "type": "object",
+        "properties": {
+          "fuelEconomyLoaded": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "fuelEconomyEmpty": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "pricePerFuelUnit": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "truckStyle": {
+            "$ref": "#/components/schemas/TruckStyle"
+          },
+          "greenHouseGas": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "otherCostPerDistUnitLoaded": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "otherCostPerDistanceUnitEmpty": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "costTimeLoaded": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "costTimeEmpty": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RouteOptimizeType": {
+        "enum": [0, 1, 2],
+        "type": "integer",
+        "format": "int32"
+      },
+      "RoutingOptionsModel": {
+        "type": "object",
+        "properties": {
+          "ferries": {
+            "$ref": "#/components/schemas/FerriesEnum",
+            "description": "Indicates whether or not to discourage the use of ferries when creating the route. `0` - Use _(Default)_; `1` - Discourage"
+          },
+          "restrictionZones": {
+            "$ref": "#/components/schemas/RestrictionZonesModel"
+          },
+          "useStateAndNationalNetwork": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Set to true (Default for vehicles with `width` exceeding 96 inches or `length` exceeding 48 feet) to favor the U.S. Federally designated National Network and state-designated extensions to the National Network."
+          },
+          "routeType": {
+            "$ref": "#/components/schemas/RoutingTypeEnum",
+            "description": "The desired routing algorithm: `0` - `Practical` _(Default)_; `1` - `Shortest`; `2` - `Fastest`"
+          },
+          "tollRoads": {
+            "$ref": "#/components/schemas/TollRoadTypeEnum",
+            "description": "Indicates whether or not to avoid toll roads when generating a route. <em>Available in <code>dataVersion</code> PCM34 and Later. Use <code>avoidTolls</code> for older versions.</em> `1` - Always Avoid; `2` - Avoid if Possible; `3` - Use _(Default)_"
+          },
+          "useOpenBorders": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Sets whether or not international borders are open to travel. Set to false to minimize the number of international border crossings, unless they are necessary to reach all of the stops on a route. For example, if all your stops are in the “lower 48” United States, the resulting route will stay in the United States even if the most practical or shortest route would normally involve some Canadian mileage.<p> The true option ignores international boundaries in generating the best route. `True` _(Default)_; `False`"
+          },
+          "elevationLimit": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "description": "Sets a customized limit on the elevation of the roads a route will use. Limit will be ignored if routing is deemed impractical with the limit, or a stop is located at an elevation higher than the limit. Elevation unit can be either centimeters or feet, as determined by the `units` parameter."
+          },
+          "useAvoidsAndFavors": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Indicates whether or not to obey Route Modifiers, which are roads to avoid or favor in routing. Route Modifiers are created in ContentTools."
+          },
+          "useCustomRoadSpeeds": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "useTraffic": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Indicates whether or not to use traffic data. When set to true, the routing algorithm will consider traffic closures when selecting the route and use historical traffic patterns to calculate the trip’s ETA and travel time. If set to true, and the trip’s departure time is also set to within 15 minutes of the current time, real-time traffic data will be used for the first 15 miles and historical traffic patterns will be used for the remainder of the route. (By default, <code>useTraffic</code> is false, and ETA and travel time are computed using Trimble Maps’s average road speeds by road class.)<p><br>With the exception of road closures, traffic data is only used to select the route path a vehicle will take when the routing algorithm (<code>routeType</code>) is set to <code>Fastest</code>. <em>(Fastest routing is not recommended for trucks—autos and vans only.)</em>"
+          },
+          "sideOfStreetAdherenceLevel": {
+            "$ref": "#/components/schemas/SideOfStreetAdherenceLevelEnum",
+            "description": "<a href=\"/restful-apis/appendix/side-of-street-routing/\">How strict to be</a> in order to avoid the destination being on the opposite side of the street.<br>0 - Off <em>(Default)</em><br>`1`- Minimal<br>`2` - Moderate<br>`3` - Average<br>`4` - Strict<br>`5` - Adhere<br>`6` - StronglyAdhere"
+          },
+          "includeTollData": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Set to true to include toll data in the response."
+          },
+          "highwayOnly": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Set to true to use highways only when generating a route."
+          },
+          "useSites": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Indicates whether to use sites when generating a route."
+          },
+          "overrideRestrict": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Set to true to override routing restrictions."
+          },
+          "hubRouting": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Indicates whether to use hub routing."
+          }
+        },
+        "additionalProperties": false
+      },
+      "RoutingProfileModel": {
+        "required": ["isAccountDefault", "name", "vehicleType"],
+        "type": "object",
+        "properties": {
+          "routingProfileId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "routingProfileTemplateId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Name of the custom profile. Must be unique in an account."
+          },
+          "isAccountDefault": {
+            "type": "boolean",
+            "description": "Set to true if this profile should be used as a default profile for the account."
+          },
+          "isPcmWebDefault": {
+            "type": "boolean",
+            "description": "Set to true if this profile should be used as a default profile for PC*Miler Web application.",
+            "nullable": true
+          },
+          "isPcmwsDefault": {
+            "type": "boolean",
+            "description": "Set to true if this profile should be used as a default profile for PC*Miler Web Services.",
+            "nullable": true
+          },
+          "vehicleType": {
+            "$ref": "#/components/schemas/VehicleTypeEnum",
+            "description": "The vehicle type of the custom profile: `Heavy Duty`, `Medium Duty`, `Light Duty`, `Bus`, `RV`, `Auto`"
+          },
+          "units": {
+            "$ref": "#/components/schemas/UnitsOfMeasurementEnum",
+            "description": "Units of measure for the custom profile vehicle dimensions. <br>`0`: English _(Default for North America)_ <br> `1`: Metric _(Default for Europe)_"
+          },
+          "vehicleOptions": {
+            "$ref": "#/components/schemas/VehicleOptionsModel"
+          },
+          "routingOptions": {
+            "$ref": "#/components/schemas/RoutingOptionsModel"
+          },
+          "copilotOptions": {
+            "$ref": "#/components/schemas/CoPilotOptionsModel"
+          },
+          "vehicleGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleGroupsModel"
+            },
+            "nullable": true
+          },
+          "driverGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DriverGroupsModel"
+            },
+            "nullable": true
+          },
+          "hasCostProfile": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "costProfiles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CostProfileModel"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RoutingProfileModelPagedCollection": {
+        "type": "object",
+        "properties": {
+          "href": {
+            "type": "string",
+            "nullable": true
+          },
+          "method": {
+            "type": "string",
+            "default": "GET",
+            "nullable": true
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "unfilteredSize": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "first": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "next": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "last": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoutingProfileModel"
+            },
+            "nullable": true
+          },
+          "dateCollected": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RoutingProfileModelResponseModel": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/RoutingProfileModel"
+          },
+          "error": {
+            "$ref": "#/components/schemas/ApiError"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RoutingType": {
+        "enum": [0, 1, 2],
+        "type": "integer",
+        "format": "int32"
+      },
+      "RoutingTypeEnum": {
+        "enum": [0, 1, 2],
+        "type": "integer",
+        "format": "int32"
+      },
+      "SideOfStreetAdherenceLevel": {
+        "enum": [0, 1, 2, 3, 4, 5, 6],
+        "type": "integer",
+        "format": "int32"
+      },
+      "SideOfStreetAdherenceLevelEnum": {
+        "enum": [0, 1, 2, 3, 4, 5, 6],
+        "type": "integer",
+        "format": "int32"
+      },
+      "TimeCosts": {
+        "type": "object",
+        "properties": {
+          "breakInterval": {
+            "type": "number",
+            "format": "float"
+          },
+          "breakLength": {
+            "type": "number",
+            "format": "float"
+          },
+          "borderWait": {
+            "type": "number",
+            "format": "float"
+          },
+          "departTime": {
+            "$ref": "#/components/schemas/TimeOfDay"
+          },
+          "remainingHoursOfService": {
+            "type": "number",
+            "format": "float"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TimeOfDay": {
+        "type": "object",
+        "properties": {
+          "hour": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "minute": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "amPm": {
+            "$ref": "#/components/schemas/AmPmType"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TimeZone": {
+        "enum": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        "type": "integer",
+        "format": "int32"
+      },
+      "TollRoadTypeEnum": {
+        "enum": [1, 2, 3],
+        "type": "integer",
+        "format": "int32"
+      },
+      "TollRoadsType": {
+        "enum": [1, 2, 3],
+        "type": "integer",
+        "format": "int32"
+      },
+      "TrailerConfig": {
+        "type": "object",
+        "properties": {
+          "typeOfTrailer": {
+            "$ref": "#/components/schemas/TrailerType"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "maxHeight": {
+            "type": "string",
+            "nullable": true
+          },
+          "maxWeight": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "maxAxles": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "engine": {
+            "$ref": "#/components/schemas/EngineConfig"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrailerType": {
+        "enum": [
+          {
+            "value": 1,
+            "description": "None"
+          },
+          {
+            "value": 2,
+            "description": "Caravan"
+          },
+          {
+            "value": 3,
+            "description": "Trailer (Default)"
+          }
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "TrailerTypeEnum": {
+        "enum": [1, 2, 3],
+        "type": "integer",
+        "format": "int32"
+      },
+      "TruckConfig": {
+        "type": "object",
+        "properties": {
+          "units": {
+            "$ref": "#/components/schemas/VehicleDimUnits"
+          },
+          "height": {
+            "type": "string",
+            "nullable": true
+          },
+          "length": {
+            "type": "string",
+            "nullable": true
+          },
+          "width": {
+            "type": "string",
+            "nullable": true
+          },
+          "weight": {
+            "type": "string",
+            "nullable": true
+          },
+          "axles": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "lcv": {
+            "type": "boolean"
+          },
+          "maxWeightPerAxleGroup": {
+            "type": "number",
+            "format": "double"
+          },
+          "tireCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "maxStraightLength": {
+            "type": "string",
+            "nullable": true
+          },
+          "bumperToBumperLength": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TruckStyle": {
+        "enum": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+        "type": "integer",
+        "format": "int32"
+      },
+      "TunnelCategory": {
+        "enum": [0, 1, 2, 3, 4],
+        "type": "integer",
+        "format": "int32"
+      },
+      "TunnelCategoryEnum": {
+        "enum": [0, 1, 2, 3, 4],
+        "type": "integer",
+        "format": "int32"
+      },
+      "UnitsOfMeasurementEnum": {
+        "enum": [0, 1],
+        "type": "integer",
+        "format": "int32"
+      },
+      "VehicleConfigurationModel": {
+        "required": [
+          "height",
+          "length",
+          "maxWeightPerAxleGroup",
+          "weight",
+          "width"
+        ],
+        "type": "object",
+        "properties": {
+          "height": {
+            "type": "number",
+            "format": "double",
+            "description": "The height of the truck in feet and inches or meters depending on <code>units</code>. Valid range is between 60 and 180 inches in English units, or between 200 and 500 centimeters in Metric."
+          },
+          "width": {
+            "type": "number",
+            "format": "double",
+            "description": "The width of the truck in inches or meters depending on <code>units</code>. Valid range is between 60 and 102 inches in English units, or between 200 and 300 centimeters in Metric."
+          },
+          "length": {
+            "type": "number",
+            "format": "double",
+            "description": "The length of a straight truck/van or combined vehicle’s trailer in feet and inches or meters depending on <code>units</code>. You do not need to include the tractor's length in this value for a tractor/trailer. If you have tandem trailers that don't articulate (rigid connection) then it would be the combined length of the trailers. More than just a legal setting, <code>length</code> is used to calculate turning radius using the maximum straight length to see if the driver can make the turn.<br><p>Valid range is between 96 and 840 inches in English units, or between 500 and 2500 centimeters in Metric."
+          },
+          "maxStraightLength": {
+            "type": "number",
+            "format": "double",
+            "description": "The length of a straight truck/van or combined vehicle’s trailer in decimal inches or meters depending on Units. You do not need to include the tractor’s length in this value for a tractor/trailer. If you have tandem trailers that don’t articulate (rigid connection) then it would be the combined length of the trailers. Valid range is between 8’ and 70’ in North America, or between 5 and 25 meters in Europe.",
+            "nullable": true
+          },
+          "bumperToBumperLength": {
+            "type": "number",
+            "format": "double",
+            "description": "The length of the entire combined vehicle from the front bumper of the tractor to the rear bumper of the last trailer in decimal inches or meters depending on units.",
+            "nullable": true
+          },
+          "weight": {
+            "type": "number",
+            "format": "double",
+            "description": "The weight of the truck in pounds or kilograms depending on <code>units</code>. Valid range is between 1500 and 156470 pounds in North America; between 20 and 60 metric tonnes in Metric units in Europe; and between 680.39 and 60000 kilograms in other regions of the world."
+          },
+          "maxWeightPerAxleGroup": {
+            "type": "number",
+            "format": "double",
+            "description": "The maximum weight per axle group in pounds or kilograms depending on <code>units</code>.<br>Valid range is between 800 to 45,000 pounds in English units; between 1 and 20 metric tonnes in Metric units in Europe; and between 1000 and 20000 kilograms in other regions of the world."
+          },
+          "truckAxleCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The number of axles on the truck. Acceptable values are 2 through 14 and the default value is 5.",
+            "nullable": true
+          },
+          "hasTrailer": {
+            "type": "boolean",
+            "description": "Indicates whether the truck has a trailer.",
+            "nullable": true
+          },
+          "trailerType": {
+            "$ref": "#/components/schemas/TrailerTypeEnum"
+          },
+          "trailerCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The number of trailers attached to the truck.",
+            "nullable": true
+          },
+          "trailerAxleCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The number of axles on the trailer.",
+            "nullable": true
+          },
+          "trailerMaxHt": {
+            "type": "number",
+            "format": "double",
+            "description": "The maximum height of the trailer in feet and inches, or meters depending upon the units. Maximum and minimum values are 20’ and 3’ respectively. Default is 12’ 5\" or 3.78 meters.",
+            "nullable": true
+          },
+          "trailerMaxWt": {
+            "type": "number",
+            "format": "double",
+            "description": "The maximum weight of the trailer in pounds or kilos, depending upon units.",
+            "nullable": true
+          },
+          "emiType": {
+            "$ref": "#/components/schemas/EngineEmissionTypeEnum"
+          },
+          "isHybrid": {
+            "type": "boolean",
+            "description": "Indicates whether the vehicle has a hybrid engine.",
+            "nullable": true
+          },
+          "minPoll": {
+            "type": "boolean",
+            "description": "Indicates whether the vehicle meets minimum pollution standards.",
+            "nullable": true
+          },
+          "fuelType": {
+            "$ref": "#/components/schemas/FuelType"
+          },
+          "refrigerated": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "fuelConsumption": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "multiTrailer": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "VehicleDimUnits": {
+        "enum": [0, 1],
+        "type": "integer",
+        "format": "int32"
+      },
+      "VehicleDimensionsModel": {
+        "type": "object",
+        "properties": {
+          "units": {
+            "$ref": "#/components/schemas/UnitsOfMeasurementEnum"
+          },
+          "height": {
+            "type": "number",
+            "format": "double"
+          },
+          "length": {
+            "type": "number",
+            "format": "double"
+          },
+          "width": {
+            "type": "number",
+            "format": "double"
+          },
+          "weight": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxWeightPerAxleGroup": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "maxStraightLength": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "bumperToBumperLength": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "VehicleDimensionsThesholdsModel": {
+        "type": "object",
+        "properties": {
+          "vehicleType": {
+            "$ref": "#/components/schemas/VehicleTypeEnum"
+          },
+          "vehicleDimensionMin": {
+            "$ref": "#/components/schemas/VehicleDimensionsModel"
+          },
+          "vehicleDimensionMax": {
+            "$ref": "#/components/schemas/VehicleDimensionsModel"
+          }
+        },
+        "additionalProperties": false
+      },
+      "VehicleGroupsModel": {
+        "required": ["vehicleGroupName"],
+        "type": "object",
+        "properties": {
+          "vehicleGroupId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "vehicleGroupName": {
+            "maxLength": 250,
+            "minLength": 0,
+            "type": "string"
+          },
+          "modifiedOn": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "VehicleOptionsModel": {
+        "type": "object",
+        "properties": {
+          "vehicleConfig": {
+            "$ref": "#/components/schemas/VehicleConfigurationModel",
+            "description": "An object that describes a vehicle's dimensions. The `vehicleConfig` object is optional but, if you include it in your request, all of the dimension-related fields below are required."
+          },
+          "governorSpeedLimit": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "description": "Maximum average road speed to use in route calculations that overrides all other road speeds when they are above this value. The format is in mph or kph based on units. The valid range is between 1 and 100 mph. Default is `null`."
+          },
+          "hazmatType": {
+            "$ref": "#/components/schemas/HazmatTypeEnum",
+            "description": "Indicates the hazardous material type:<br> `0` - None _(Default)_; `1` - General; `2` - Caustic; `3` - Explosives; `4` - Flammable; `5` - Inhalants; `6` - Radioactive; `7` - HarmfulToWater; `8` - Tunnel"
+          },
+          "tunnelCategory": {
+            "$ref": "#/components/schemas/TunnelCategoryEnum",
+            "description": "When `hazmatType` is selected, allow the tunnelCategory parameter. None = `0` _(Default)_; TunnelBCDE = `1`; TunnelCDE = `2`; TunnelDE = `3`; TunnelE = `4`"
+          },
+          "co2Class": {
+            "$ref": "#/components/schemas/CO2ClassEnum"
+          },
+          "bulkTransport": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "VehicleType": {
+        "enum": [0, 1, 2, 3, 4, 5],
+        "type": "integer",
+        "format": "int32"
+      },
+      "VehicleTypeEnum": {
+        "enum": [
+          "Auto",
+          "RV",
+          "Heavy Duty",
+          "Bus",
+          "Light Duty",
+          "Medium Duty"
+        ],
+        "type": "string"
+      },
+      "VolumeUnits": {
+        "enum": [0, 1],
+        "type": "integer",
+        "format": "int32"
+      },
+      "ZoneType": {
+        "enum": [0, 1, 2],
+        "type": "integer",
+        "format": "int32"
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "apiKey",
+        "description": "Standard Authorization header using the Bearer scheme. Example: \"Bearer {token}\"",
+        "name": "Authorization",
+        "in": "header"
+      }
+    }
+  },
+  "security": [
+    {
+      "Bearer": []
+    }
+  ]
+}

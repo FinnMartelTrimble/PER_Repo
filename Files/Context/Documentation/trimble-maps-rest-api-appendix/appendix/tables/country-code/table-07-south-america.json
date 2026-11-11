@@ -1,0 +1,424 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/country-code/",
+  "table_id": "table-07-south-america",
+  "title": "South America",
+  "heading_context": [
+    "Country Codes",
+    "South America"
+  ],
+  "caption": null,
+  "headers": [
+    "COUNTRY NAME",
+    "FIPS",
+    "ISO2",
+    "ISO3",
+    "GENC2",
+    "GENC3"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "COUNTRY NAME": "Anguilla",
+      "FIPS": "AV",
+      "ISO2": "AI",
+      "ISO3": "AIA",
+      "GENC2": "AI",
+      "GENC3": "AIA"
+    },
+    {
+      "COUNTRY NAME": "Antigua and Barbuda",
+      "FIPS": "AC",
+      "ISO2": "AG",
+      "ISO3": "ATG",
+      "GENC2": "AG",
+      "GENC3": "ATG"
+    },
+    {
+      "COUNTRY NAME": "Argentina",
+      "FIPS": "AR",
+      "ISO2": "AR",
+      "ISO3": "ARG",
+      "GENC2": "AR",
+      "GENC3": "ARG"
+    },
+    {
+      "COUNTRY NAME": "Aruba",
+      "FIPS": "AA",
+      "ISO2": "AW",
+      "ISO3": "ABW",
+      "GENC2": "AW",
+      "GENC3": "ABW"
+    },
+    {
+      "COUNTRY NAME": "Bahamas",
+      "FIPS": "BF",
+      "ISO2": "BS",
+      "ISO3": "BHS",
+      "GENC2": "BS",
+      "GENC3": "BHS"
+    },
+    {
+      "COUNTRY NAME": "Barbados",
+      "FIPS": "BB",
+      "ISO2": "BB",
+      "ISO3": "BRB",
+      "GENC2": "BB",
+      "GENC3": "BRB"
+    },
+    {
+      "COUNTRY NAME": "Belize",
+      "FIPS": "BH",
+      "ISO2": "BZ",
+      "ISO3": "BLZ",
+      "GENC2": "BZ",
+      "GENC3": "BLZ"
+    },
+    {
+      "COUNTRY NAME": "Bermuda",
+      "FIPS": "BD",
+      "ISO2": "BM",
+      "ISO3": "BMU",
+      "GENC2": "BM",
+      "GENC3": "BMU"
+    },
+    {
+      "COUNTRY NAME": "Bolivia",
+      "FIPS": "BL",
+      "ISO2": "BO",
+      "ISO3": "BOL",
+      "GENC2": "BO",
+      "GENC3": "BOL"
+    },
+    {
+      "COUNTRY NAME": "Bonaire, Sint Eustatius, Saba",
+      "FIPS": "–",
+      "ISO2": "–",
+      "ISO3": "–",
+      "GENC2": "BQ",
+      "GENC3": "BES"
+    },
+    {
+      "COUNTRY NAME": "Brazil",
+      "FIPS": "BR",
+      "ISO2": "BR",
+      "ISO3": "BRA",
+      "GENC2": "BR",
+      "GENC3": "BRA"
+    },
+    {
+      "COUNTRY NAME": "Caribbean Netherlands",
+      "FIPS": "NT",
+      "ISO2": "BQ",
+      "ISO3": "BES",
+      "GENC2": "BQ",
+      "GENC3": "BES"
+    },
+    {
+      "COUNTRY NAME": "Cayman Islands",
+      "FIPS": "CJ",
+      "ISO2": "KY",
+      "ISO3": "CYM",
+      "GENC2": "KY",
+      "GENC3": "CYM"
+    },
+    {
+      "COUNTRY NAME": "Chile",
+      "FIPS": "CI",
+      "ISO2": "CL",
+      "ISO3": "CHL",
+      "GENC2": "CL",
+      "GENC3": "CHL"
+    },
+    {
+      "COUNTRY NAME": "Colombia",
+      "FIPS": "CO",
+      "ISO2": "CO",
+      "ISO3": "COL",
+      "GENC2": "CO",
+      "GENC3": "COL"
+    },
+    {
+      "COUNTRY NAME": "Costa Rica",
+      "FIPS": "CS",
+      "ISO2": "CR",
+      "ISO3": "CRI",
+      "GENC2": "CR",
+      "GENC3": "CRI"
+    },
+    {
+      "COUNTRY NAME": "Cuba",
+      "FIPS": "CU",
+      "ISO2": "CU",
+      "ISO3": "CUB",
+      "GENC2": "CU",
+      "GENC3": "CUB"
+    },
+    {
+      "COUNTRY NAME": "Curaçao",
+      "FIPS": "UC",
+      "ISO2": "CW",
+      "ISO3": "CUW",
+      "GENC2": "CW",
+      "GENC3": "CUW"
+    },
+    {
+      "COUNTRY NAME": "Dominica",
+      "FIPS": "DO",
+      "ISO2": "DM",
+      "ISO3": "DMA",
+      "GENC2": "DM",
+      "GENC3": "DMA"
+    },
+    {
+      "COUNTRY NAME": "Dominican Republic",
+      "FIPS": "DR",
+      "ISO2": "DO",
+      "ISO3": "DOM",
+      "GENC2": "DO",
+      "GENC3": "DOM"
+    },
+    {
+      "COUNTRY NAME": "Ecuador",
+      "FIPS": "EC",
+      "ISO2": "EC",
+      "ISO3": "ECU",
+      "GENC2": "EC",
+      "GENC3": "ECU"
+    },
+    {
+      "COUNTRY NAME": "El Salvador",
+      "FIPS": "ES",
+      "ISO2": "SV",
+      "ISO3": "SLV",
+      "GENC2": "SV",
+      "GENC3": "SLV"
+    },
+    {
+      "COUNTRY NAME": "Falkland Islands (Islas Malvinas)",
+      "FIPS": "FK",
+      "ISO2": "FK",
+      "ISO3": "FLK",
+      "GENC2": "FK",
+      "GENC3": "FLK"
+    },
+    {
+      "COUNTRY NAME": "French Guiana",
+      "FIPS": "FG",
+      "ISO2": "GF",
+      "ISO3": "GUF",
+      "GENC2": "GF",
+      "GENC3": "GUF"
+    },
+    {
+      "COUNTRY NAME": "Grenada",
+      "FIPS": "GJ",
+      "ISO2": "GD",
+      "ISO3": "GRD",
+      "GENC2": "GD",
+      "GENC3": "GRD"
+    },
+    {
+      "COUNTRY NAME": "Guadeloupe",
+      "FIPS": "GP",
+      "ISO2": "GP",
+      "ISO3": "GLP",
+      "GENC2": "GP",
+      "GENC3": "GLP"
+    },
+    {
+      "COUNTRY NAME": "Guantanamo Bay",
+      "FIPS": "–",
+      "ISO2": "–",
+      "ISO3": "–",
+      "GENC2": "A2",
+      "GENC3": "AX2"
+    },
+    {
+      "COUNTRY NAME": "Guatemala",
+      "FIPS": "GT",
+      "ISO2": "GT",
+      "ISO3": "GTM",
+      "GENC2": "GT",
+      "GENC3": "GTM"
+    },
+    {
+      "COUNTRY NAME": "Guyana",
+      "FIPS": "GY",
+      "ISO2": "GY",
+      "ISO3": "GUY",
+      "GENC2": "GY",
+      "GENC3": "GUY"
+    },
+    {
+      "COUNTRY NAME": "Haiti",
+      "FIPS": "HA",
+      "ISO2": "HT",
+      "ISO3": "HTI",
+      "GENC2": "HT",
+      "GENC3": "HTI"
+    },
+    {
+      "COUNTRY NAME": "Honduras",
+      "FIPS": "HO",
+      "ISO2": "HN",
+      "ISO3": "HND",
+      "GENC2": "HN",
+      "GENC3": "HND"
+    },
+    {
+      "COUNTRY NAME": "Jamaica",
+      "FIPS": "JM",
+      "ISO2": "JM",
+      "ISO3": "JAM",
+      "GENC2": "JM",
+      "GENC3": "JAM"
+    },
+    {
+      "COUNTRY NAME": "Martinique",
+      "FIPS": "MB",
+      "ISO2": "MQ",
+      "ISO3": "MTQ",
+      "GENC2": "MQ",
+      "GENC3": "MTQ"
+    },
+    {
+      "COUNTRY NAME": "Montserrat",
+      "FIPS": "MH",
+      "ISO2": "MS",
+      "ISO3": "MSR",
+      "GENC2": "MS",
+      "GENC3": "MSR"
+    },
+    {
+      "COUNTRY NAME": "Nicaragua*",
+      "FIPS": "NU*",
+      "ISO2": "NI",
+      "ISO3": "NIC",
+      "GENC2": "NI",
+      "GENC3": "NIC"
+    },
+    {
+      "COUNTRY NAME": "Panama",
+      "FIPS": "PM",
+      "ISO2": "PA",
+      "ISO3": "PAN",
+      "GENC2": "PA",
+      "GENC3": "PAN"
+    },
+    {
+      "COUNTRY NAME": "Paraguay",
+      "FIPS": "PA",
+      "ISO2": "PY",
+      "ISO3": "PRY",
+      "GENC2": "PY",
+      "GENC3": "PRY"
+    },
+    {
+      "COUNTRY NAME": "Peru",
+      "FIPS": "PE",
+      "ISO2": "PE",
+      "ISO3": "PER",
+      "GENC2": "PE",
+      "GENC3": "PER"
+    },
+    {
+      "COUNTRY NAME": "Saint Barthelemy",
+      "FIPS": "TB",
+      "ISO2": "BL",
+      "ISO3": "BLM",
+      "GENC2": "BL",
+      "GENC3": "BLM"
+    },
+    {
+      "COUNTRY NAME": "Saint Kitts and Nevis",
+      "FIPS": "SC",
+      "ISO2": "KN",
+      "ISO3": "KNA",
+      "GENC2": "KN",
+      "GENC3": "KNA"
+    },
+    {
+      "COUNTRY NAME": "Saint Lucia",
+      "FIPS": "ST",
+      "ISO2": "LC",
+      "ISO3": "LCA",
+      "GENC2": "LC",
+      "GENC3": "LCA"
+    },
+    {
+      "COUNTRY NAME": "Saint Martin",
+      "FIPS": "RN",
+      "ISO2": "MF",
+      "ISO3": "MAF",
+      "GENC2": "MF",
+      "GENC3": "MAF"
+    },
+    {
+      "COUNTRY NAME": "Saint Vincent and the Grenadines",
+      "FIPS": "VC",
+      "ISO2": "VC",
+      "ISO3": "VCT",
+      "GENC2": "VC",
+      "GENC3": "VCT"
+    },
+    {
+      "COUNTRY NAME": "Sint Maarten",
+      "FIPS": "NN",
+      "ISO2": "SX",
+      "ISO3": "SXM",
+      "GENC2": "SX",
+      "GENC3": "SXM"
+    },
+    {
+      "COUNTRY NAME": "Suriname",
+      "FIPS": "NS",
+      "ISO2": "SR",
+      "ISO3": "SUR",
+      "GENC2": "SR",
+      "GENC3": "SUR"
+    },
+    {
+      "COUNTRY NAME": "Trinidad and Tobago",
+      "FIPS": "TD",
+      "ISO2": "TT",
+      "ISO3": "TTO",
+      "GENC2": "TT",
+      "GENC3": "TTO"
+    },
+    {
+      "COUNTRY NAME": "Turks and Caicos Islands",
+      "FIPS": "TK",
+      "ISO2": "TC",
+      "ISO3": "TCA",
+      "GENC2": "TC",
+      "GENC3": "TCA"
+    },
+    {
+      "COUNTRY NAME": "Uruguay",
+      "FIPS": "UY",
+      "ISO2": "UY",
+      "ISO3": "URY",
+      "GENC2": "UY",
+      "GENC3": "URY"
+    },
+    {
+      "COUNTRY NAME": "Venezuela",
+      "FIPS": "VE",
+      "ISO2": "VE",
+      "ISO3": "VEN",
+      "GENC2": "VE",
+      "GENC3": "VEN"
+    },
+    {
+      "COUNTRY NAME": "Virgin Islands, British",
+      "FIPS": "VG",
+      "ISO2": "VG",
+      "ISO3": "VGB",
+      "GENC2": "VG",
+      "GENC3": "VGB"
+    }
+  ],
+  "notes": [],
+  "extracted_at": "2026-11-03T23:38:28.626Z"
+}

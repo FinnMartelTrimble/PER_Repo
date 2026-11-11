@@ -1,0 +1,694 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/error-code/",
+  "table_id": "table-01-error-codes",
+  "title": "Error Codes",
+  "heading_context": [
+    "Error Codes"
+  ],
+  "caption": null,
+  "headers": [
+    "Error Code Enum",
+    "Error Code Value",
+    "Legacy Error Code Value",
+    "Description",
+    "Error Type"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "Error Code Enum": "SUCCESS",
+      "Error Code Value": "0",
+      "Legacy Error Code Value": "0",
+      "Description": "Indicates a success.",
+      "Error Type": "None"
+    },
+    {
+      "Error Code Enum": "LEGACY_ERROR",
+      "Error Code Value": "1",
+      "Legacy Error Code Value": null,
+      "Description": "Indicates an error code from a legacy PC*Miler web service version 18-25.",
+      "Error Type": "Routing (Versions 18-25 only)"
+    },
+    {
+      "Error Code Enum": "INTRNL_FAIL",
+      "Error Code Value": "2",
+      "Legacy Error Code Value": "100",
+      "Description": "Indicates an internal failure.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "INVLD_PROFILE_VER",
+      "Error Code Value": "3",
+      "Legacy Error Code Value": "296",
+      "Description": "Indicates that user's profile level only allows baseline data version.",
+      "Error Type": "Routing"
+    },
+    {
+      "Error Code Enum": "TRIP_LIMIT_EXCEEDED",
+      "Error Code Value": "4",
+      "Legacy Error Code Value": "298",
+      "Description": "Indicates that the user exceeded maximum number of trips allowed.",
+      "Error Type": "Routing"
+    },
+    {
+      "Error Code Enum": "INVLD_LOGIN",
+      "Error Code Value": "5",
+      "Legacy Error Code Value": "300",
+      "Description": "Indicates invalid login information.",
+      "Error Type": null
+    },
+    {
+      "Error Code Enum": "LOGIN_DISABLED",
+      "Error Code Value": "6",
+      "Legacy Error Code Value": "310",
+      "Description": "Indicates that the user's account has been disabled.",
+      "Error Type": null
+    },
+    {
+      "Error Code Enum": "INVLD_PROFILE",
+      "Error Code Value": "7",
+      "Legacy Error Code Value": "330",
+      "Description": "Indicates that the user's profile level does not allow access to functionality requested.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "INVLD_PROFILE_ARRAY",
+      "Error Code Value": "8",
+      "Legacy Error Code Value": "330",
+      "Description": "Indicates that the user's profile level does not allow batch reporting.",
+      "Error Type": "Routing"
+    },
+    {
+      "Error Code Enum": "INVLD_PROFILE_CANADIAN",
+      "Error Code Value": "9",
+      "Legacy Error Code Value": "330",
+      "Description": "Indicates that the user's profile level does not allow Canadian postal codes.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "INVLD_PROFILE_DETAIL",
+      "Error Code Value": "10",
+      "Legacy Error Code Value": "330",
+      "Description": "Indicates that the user's profile level does not allow access to detailed report.",
+      "Error Type": "Routing"
+    },
+    {
+      "Error Code Enum": "INVLD_PROFILE_COND",
+      "Error Code Value": "11",
+      "Legacy Error Code Value": "330",
+      "Description": "Indicates that the user's profile level does not allow access to condense directions report functionality.",
+      "Error Type": "Routing"
+    },
+    {
+      "Error Code Enum": "INVLD_PROFILE_DIRECTIONS",
+      "Error Code Value": "12",
+      "Legacy Error Code Value": "330",
+      "Description": "Indicates that the user's profile level does not allow access to directions report functionality.",
+      "Error Type": "Routing"
+    },
+    {
+      "Error Code Enum": "INVLD_PROFILE_ROAD",
+      "Error Code Value": "13",
+      "Legacy Error Code Value": "330",
+      "Description": "Indicates that the user's profile level does not allow access to road report functionality.",
+      "Error Type": "Routing"
+    },
+    {
+      "Error Code Enum": "INVLD_PROFILE_STATE",
+      "Error Code Value": "14",
+      "Legacy Error Code Value": "330",
+      "Description": "Indicates that the user's profile level does not allow access to state report functionality.",
+      "Error Type": "Routing"
+    },
+    {
+      "Error Code Enum": "INVLD_PROFILE_HUB",
+      "Error Code Value": "16",
+      "Legacy Error Code Value": "330",
+      "Description": "Indicates that the user's profile level does not allow access to hub routing.",
+      "Error Type": "Routing, Distance Matrix"
+    },
+    {
+      "Error Code Enum": "INVLD_PROFILE_SPLC",
+      "Error Code Value": "17",
+      "Legacy Error Code Value": "330",
+      "Description": "Indicates that the user's profile level does not allow access to SPLC code functionality.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "INVLD_PROFILE_PLACE_NAME",
+      "Error Code Value": "18",
+      "Legacy Error Code Value": "330",
+      "Description": "Indicates that the user's profile level does not allow access to custom places.",
+      "Error Type": "Routing, Distance Matrix"
+    },
+    {
+      "Error Code Enum": "INVLD_PROFILE_STREETS",
+      "Error Code Value": "19",
+      "Legacy Error Code Value": "330",
+      "Description": "Indicates that the user's profile level does not allow access to anything but highway routing.",
+      "Error Type": "Routing, Distance Matrix"
+    },
+    {
+      "Error Code Enum": "INVLD_PROFILE_STREETS_GEO",
+      "Error Code Value": "20",
+      "Legacy Error Code Value": "330",
+      "Description": "Indicates that the user's profile level does not allow access to street address functionality.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "INVLD_PROFILE_FASTEST",
+      "Error Code Value": "21",
+      "Legacy Error Code Value": "330",
+      "Description": "Indicates that the user's profile level does not allow access to fastest routing.",
+      "Error Type": "Routing"
+    },
+    {
+      "Error Code Enum": "INVLD_PROFILE_TRK_CFG",
+      "Error Code Value": "22",
+      "Legacy Error Code Value": "330",
+      "Description": "Indicates that the user's profile level does not allow access to truck configuration.",
+      "Error Type": "Routing, Distance Matrix"
+    },
+    {
+      "Error Code Enum": "INVLD_PROFILE_TOLLDATA",
+      "Error Code Value": "23",
+      "Legacy Error Code Value": "330",
+      "Description": "Indicates that the user's profile level does not allow access to toll data.",
+      "Error Type": "Routing"
+    },
+    {
+      "Error Code Enum": "INVLD_PROFILE_VEHICLE_TYPE",
+      "Error Code Value": "24",
+      "Legacy Error Code Value": "330",
+      "Description": "Indicates that the user's profile level does not allow access to setting vehicle type.",
+      "Error Type": "Routing"
+    },
+    {
+      "Error Code Enum": "INVLD_ADDR",
+      "Error Code Value": "25",
+      "Legacy Error Code Value": "400",
+      "Description": "Indicates an invalid address, address not found or insufficient location input information.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "CITY_STATE_ZIP_MISMATCH",
+      "Error Code Value": "26",
+      "Legacy Error Code Value": "410",
+      "Description": "Indicates that city and state do not match zip code.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "INVLD_ZIP",
+      "Error Code Value": "27",
+      "Legacy Error Code Value": "420",
+      "Description": "Indicates an invalid zip/postal code.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "INVLD_STATE",
+      "Error Code Value": "28",
+      "Legacy Error Code Value": "420",
+      "Description": "Indicates an invalid state for supplied data region.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "INVLD_CITY_JURIS",
+      "Error Code Value": "29",
+      "Legacy Error Code Value": "430",
+      "Description": "Indicates that the city and state do not reside within the provided jurisdiction.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "INVLD_PLACE_NAME",
+      "Error Code Value": "30",
+      "Legacy Error Code Value": "440",
+      "Description": "Indicates an invalid custom place name.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "NO_CITY_ZIP",
+      "Error Code Value": "31",
+      "Legacy Error Code Value": "440",
+      "Description": "Reserved for future use.",
+      "Error Type": null
+    },
+    {
+      "Error Code Enum": "INVLD_CITY",
+      "Error Code Value": "32",
+      "Legacy Error Code Value": "450",
+      "Description": "Indicates that the supplied city was not found.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "INVLD_STATE_ABBR",
+      "Error Code Value": "33",
+      "Legacy Error Code Value": "450",
+      "Description": "Indicates that an invalid state abbreviation was specified.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "PO_BOX_NO_ALLOWED",
+      "Error Code Value": "34",
+      "Legacy Error Code Value": "460",
+      "Description": "Indicates that the specified zip code is a PO Box zip code and is not suitable for routing.",
+      "Error Type": "Routing, Distance Matrix"
+    },
+    {
+      "Error Code Enum": "FIND_MTCH_FAILED",
+      "Error Code Value": "35",
+      "Legacy Error Code Value": "500",
+      "Description": "Reserved for future use.",
+      "Error Type": null
+    },
+    {
+      "Error Code Enum": "MISSING_TRIP_ORIGIN",
+      "Error Code Value": "36",
+      "Legacy Error Code Value": "500",
+      "Description": "Indicates that the trip's origin was not specified.",
+      "Error Type": "Routing"
+    },
+    {
+      "Error Code Enum": "MISSING_TRIP_DEST",
+      "Error Code Value": "37",
+      "Legacy Error Code Value": "500",
+      "Description": "Indicates that the trip's destination was not specified.",
+      "Error Type": "Routing"
+    },
+    {
+      "Error Code Enum": "MISSING_VARIABLE",
+      "Error Code Value": "38",
+      "Legacy Error Code Value": "500",
+      "Description": "Indicates that a required property value is missing.",
+      "Error Type": "Routing"
+    },
+    {
+      "Error Code Enum": "INVLD_AF_TYPE",
+      "Error Code Value": "39",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates that an avoid favor to be saved had its AFType set to both Avoid and Favor.",
+      "Error Type": null
+    },
+    {
+      "Error Code Enum": "INVLD_ROUTE_NAME",
+      "Error Code Value": "40",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates an invalid route name was specified when saving an AvoidFavor.",
+      "Error Type": null
+    },
+    {
+      "Error Code Enum": "INVLD_CITE_INT",
+      "Error Code Value": "41",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates that the cite interval was not specified or invalid when requesting a geotunneling report.",
+      "Error Type": null
+    },
+    {
+      "Error Code Enum": "INVLD_DEPART_TIME",
+      "Error Code Value": "43",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates an invalid departure time was specified in TimeCosts.",
+      "Error Type": "Routing"
+    },
+    {
+      "Error Code Enum": "INVLD_INT",
+      "Error Code Value": "44",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates an invalid integer value was specified; generally the integer value should be greater than or equal to 0.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "INVLD_DBL",
+      "Error Code Value": "45",
+      "Legacy Error Code Value": null,
+      "Description": "Indicates an invalid floating point value was specified; generally the value should be greater than or equal to 0.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "INVLD_INPUT_PLACE",
+      "Error Code Value": "46",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates a failure to delete or save a custom place.",
+      "Error Type": null
+    },
+    {
+      "Error Code Enum": "INVLD_METRIC_VAL",
+      "Error Code Value": "47",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates that an invalid metric numerical value was specified.",
+      "Error Type": "Routing, Distance Matrix"
+    },
+    {
+      "Error Code Enum": "INVLD_MET_LGTH",
+      "Error Code Value": "48",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates that truck length must be less than 24.384 meters.",
+      "Error Type": "Routing, Distance Matrix"
+    },
+    {
+      "Error Code Enum": "INVLD_MET_HEIGHT",
+      "Error Code Value": "49",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates that the truck height must be less then 4.1148 meters.",
+      "Error Type": "Routing, Distance Matrix"
+    },
+    {
+      "Error Code Enum": "INVLD_MET_WEIGHT",
+      "Error Code Value": "50",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates that the truck weight must be 4090.91 through 60000 kilograms.",
+      "Error Type": "Routing, Distance Matrix"
+    },
+    {
+      "Error Code Enum": "INVLD_MET_WIDTH",
+      "Error Code Value": "51",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates that the truck width must be either 2.4384 or 2.5908 meters.",
+      "Error Type": "Routing, Distance Matrix"
+    },
+    {
+      "Error Code Enum": "INVLD_ENG_HEIGHT",
+      "Error Code Value": "52",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates truck height, length and width requires feet'inches\" (For example 13'6\").",
+      "Error Type": "Routing, Distance Matrix"
+    },
+    {
+      "Error Code Enum": "INVLD_ENG_WEIGHT",
+      "Error Code Value": "53",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates that truck weight must be a numerical value and must be 9000 through 132000 pounds.",
+      "Error Type": "Routing, Distance Matrix"
+    },
+    {
+      "Error Code Enum": "INVLD_ENG_WIDTH",
+      "Error Code Value": "54",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates that truck width must be either 96\", 98\" or 102\".",
+      "Error Type": "Routing, Distance Matrix"
+    },
+    {
+      "Error Code Enum": "INVLD_ENG_LENGTH",
+      "Error Code Value": "55",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates that truck length must be less than 80'.",
+      "Error Type": "Routing, Distance Matrix"
+    },
+    {
+      "Error Code Enum": "INVLD_TOLL_DISCOUNT",
+      "Error Code Value": "56",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates an invalid toll discount program.",
+      "Error Type": "Routing"
+    },
+    {
+      "Error Code Enum": "INVLD_STOP_INFO",
+      "Error Code Value": "57",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates an invalid route stop.",
+      "Error Type": "Routing, Distance Matrix"
+    },
+    {
+      "Error Code Enum": "INVLD_DATE",
+      "Error Code Value": "58",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates that an invalid Date was passed in; date format should be mm/dd/yyyy.",
+      "Error Type": "Routing, Distance Matrix"
+    },
+    {
+      "Error Code Enum": "INVLD_TIME",
+      "Error Code Value": "59",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates that an invalid time was passed in; date format should be hh:mm am/pm or H:mm where H denotes military time 0 to 23.",
+      "Error Type": "Routing, Distance Matrix"
+    },
+    {
+      "Error Code Enum": "INVLD_RADIUS",
+      "Error Code Value": "60",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates that the radius value was invalid. Radius value needs to be a number greater than 0.",
+      "Error Type": null
+    },
+    {
+      "Error Code Enum": "MISSING_FUEL_INFO",
+      "Error Code Value": "62",
+      "Legacy Error Code Value": "510",
+      "Description": "Reserved for future use.",
+      "Error Type": null
+    },
+    {
+      "Error Code Enum": "MISSING_STOP_INFO",
+      "Error Code Value": "63",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates that there is missing StopLocation information. StopLocation requires (City and State) or Zip or Place Name or (Lat and Long) or SPLC.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "MISSING_DATE_TIME",
+      "Error Code Value": "64",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates that the DateOption was set to Specific, but DateTime was not specified.",
+      "Error Type": "Routing, Distance Matrix"
+    },
+    {
+      "Error Code Enum": "MISSING_DAY_OF_WEEK",
+      "Error Code Value": "65",
+      "Legacy Error Code Value": "510",
+      "Description": "Indicates that the DateOption was set to DayOfWeek, but DateTime.DayOfWeek was not specified.",
+      "Error Type": "Routing, Distance Matrix"
+    },
+    {
+      "Error Code Enum": "INVLD_LAT",
+      "Error Code Value": "66",
+      "Legacy Error Code Value": "530",
+      "Description": "Indicates that the Latitude is invalid. This could be because the value is too large or non numeric data.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "INVLD_LNG",
+      "Error Code Value": "67",
+      "Legacy Error Code Value": "530",
+      "Description": "Indicates that the Longitude is invalid. This could be because the value is too large or non numeric data.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "INVLD_COORDS",
+      "Error Code Value": "68",
+      "Legacy Error Code Value": "530",
+      "Description": "Indicates that the latitude/longitude are invalid.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "INVLD_TRIP",
+      "Error Code Value": "70",
+      "Legacy Error Code Value": "700",
+      "Description": "Indicates that there was an error during the route creation.",
+      "Error Type": "Routing"
+    },
+    {
+      "Error Code Enum": "PARITY_MISMATCH",
+      "Error Code Value": "71",
+      "Legacy Error Code Value": "1000",
+      "Description": "Indicates that there is a parity mismatch with the address range.",
+      "Error Type": null
+    },
+    {
+      "Error Code Enum": "NO_STREET_NUMBER",
+      "Error Code Value": "72",
+      "Legacy Error Code Value": "1010",
+      "Description": "Indicates that the address provided had no number.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "DIRECTIONAL_MISMATCH",
+      "Error Code Value": "73",
+      "Legacy Error Code Value": "1020",
+      "Description": "Indicates that the directional does not match or has bad placement.",
+      "Error Type": "Routing"
+    },
+    {
+      "Error Code Enum": "STREET_TYPE_MISMATCH",
+      "Error Code Value": "74",
+      "Legacy Error Code Value": "1030",
+      "Description": "Indicates that the street type does not match.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "STREET_NAME_MISSPELL",
+      "Error Code Value": "75",
+      "Legacy Error Code Value": "1040",
+      "Description": "Indicates that the street name is misspelled.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "MULTIPLE_MATCHES",
+      "Error Code Value": "76",
+      "Legacy Error Code Value": "1050",
+      "Description": "Indicates that the street has multiple exact matches.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "NO_STREET_NAME",
+      "Error Code Value": "77",
+      "Legacy Error Code Value": "1060",
+      "Description": "Indicates that no street name was specified.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "ADDR_OUT_OF_RANGE",
+      "Error Code Value": "78",
+      "Legacy Error Code Value": "1070",
+      "Description": "Indicates that the address number is out of range.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "STREET_NOT_IN_ZIP",
+      "Error Code Value": "79",
+      "Legacy Error Code Value": "1080",
+      "Description": "Indicates that the street is not within zip code specified.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "COORDS_ZIPCENTROID",
+      "Error Code Value": "80",
+      "Legacy Error Code Value": "1090",
+      "Description": "Indicates that the coordinates returned are for the zip centroid.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "EXTRA_TRUCK_CONFIG",
+      "Error Code Value": "82",
+      "Legacy Error Code Value": "2000",
+      "Description": "Indicates that the vehicle type is set to Auto, but the TruckCfg options were included. The automobile configuration will be used for the routing.",
+      "Error Type": null
+    },
+    {
+      "Error Code Enum": "EXTRA_DATE",
+      "Error Code Value": "83",
+      "Legacy Error Code Value": "2000",
+      "Description": "Indicates that an extra DateTime element was included when the DateOption type is set to 'current'.",
+      "Error Type": null
+    },
+    {
+      "Error Code Enum": "EXTRA_REPORT",
+      "Error Code Value": "84",
+      "Legacy Error Code Value": "2000",
+      "Description": "Indicates that duplicate report types were included. Only a single report of each type will be returned.",
+      "Error Type": null
+    },
+    {
+      "Error Code Enum": "INVLD_DATA_VER",
+      "Error Code Value": "85",
+      "Legacy Error Code Value": "2000",
+      "Description": "Indicates an invalid data version.",
+      "Error Type": "Routing, Distance Matrix"
+    },
+    {
+      "Error Code Enum": "DEPRECATED_TOLL_TAG",
+      "Error Code Value": "86",
+      "Legacy Error Code Value": "2010",
+      "Description": "Indicates that a particular toll discount program has been deprecated.",
+      "Error Type": null
+    },
+    {
+      "Error Code Enum": "INVLD_GEO_LIST_CNT",
+      "Error Code Value": "87",
+      "Legacy Error Code Value": "2020",
+      "Description": "Indicates that for versions 21 and older, only one location can be geocoded with geo list.",
+      "Error Type": "Geocoding (version 21 and below)"
+    },
+    {
+      "Error Code Enum": "GEOCODE_ERROR",
+      "Error Code Value": "88",
+      "Legacy Error Code Value": "400",
+      "Description": "Indicates that the input location could not be geocoded.\nPossible reasons:\n\n- This ZIP is not usable for routing - The given ZIP code cannot be used to generate a route.\n- State invalid for region - The given state is not a valid state within the current region.\n- No matching ZIP found - No zip was found that matches the given postal code.\n- No matching city found - No city was found that matches the given city name.\n- ZIP doesn’t match ST for given city,ST - No entries were found where the given zip resides in the specified state.\n- ZIP doesn’t match city for given city,ST - No entries were found where the given zip resides in the specified city.\n- No exact matches for city name - No results were found that exactly match the entered city. Partial or similar matches may have been found instead.\n- No ZIP code exists for input city,ST - The given city, ST entry does not have any valid ZIP codes associated with it.\n- No matching SPLC found - No SPLC was found that matches the given code.\n- Not enough information provided to locate the requested stop - No valid ZIP, city, or state tokens could be parsed from the user’s input.\n- Street not found near the provided coordinates - Returned if a street address plus lat/longs was input and could not be found.\n- The address provided has no matches in the zip/city provided - Returned if the supplied address cannot be found within the provided postal code.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "GEOCODE_WARN",
+      "Error Code Value": "89",
+      "Legacy Error Code Value": "1000",
+      "Description": "Indicates that the input location geocoded, but with warnings.\nPossible reasons:\n\n- There is a parity mismatch with the address range - Returned if address number is within the overall data range, but not in the odd or even range for this link.\n- The address provided had no number - Returned if the supplied address did not contain a number, e.g. \"Smith Ave.\" instead of \"10 Smith Ave.\"\n- The street type does not match - Returned if the \"best match\" address has a different street type from the input address, i.e. \"Smith St.\" vs. \"Smith Rd.\"\n- The street name is misspelled - Returned if street was matched through soundex, but did not match name on the data link, e.g. \"Main\" vs. \"Maine\"\n- Street has multiple exact matches - Returned if the geocoder returned a confidence level of 100%, but more than one match.\n- No street name - Returned if there was no street name in the address.\n- Street is not within zip code specified - Returned if the ZIP code contained on the link does not match the street name specified.\n- The coordinates returned are for the zip centroid - Returned if the best match is the ZIP centroid (center point of the zip code area) for the address received.\n- Invalid entry - Returned if the format and/or the location data entered are invalid because of error(s) not cited in any of the above error codes.",
+      "Error Type": null
+    },
+    {
+      "Error Code Enum": "INVLD_TILE_INDEX",
+      "Error Code Value": "90",
+      "Legacy Error Code Value": null,
+      "Description": "Indicates that the requested tile index is outside of the valid range.",
+      "Error Type": null
+    },
+    {
+      "Error Code Enum": "EXTRA_ROUTE",
+      "Error Code Value": "91",
+      "Legacy Error Code Value": "2000",
+      "Description": "Indicates that more than one route was supplied for the map when the least cost option was chosen.",
+      "Error Type": "Routing"
+    },
+    {
+      "Error Code Enum": "EXTRA_DATA",
+      "Error Code Value": "92",
+      "Legacy Error Code Value": null,
+      "Description": "Indicates that more data was supplied such as array length is too long.",
+      "Error Type": null
+    },
+    {
+      "Error Code Enum": "INVLD_ROUTE_OPTIONS",
+      "Error Code Value": "93",
+      "Legacy Error Code Value": null,
+      "Description": "Indicates that an invalid route option was specified.",
+      "Error Type": "Routing, Distance Matrix"
+    },
+    {
+      "Error Code Enum": "INVLD_VAL",
+      "Error Code Value": "94",
+      "Legacy Error Code Value": null,
+      "Description": "Indicates that an invalid value was specified.",
+      "Error Type": "Routing, Distance Matrix, Geocoding"
+    },
+    {
+      "Error Code Enum": "DEPRECATED",
+      "Error Code Value": "95",
+      "Legacy Error Code Value": null,
+      "Description": "Indicates that a deprecated feature or parameter was used.",
+      "Error Type": null
+    },
+    {
+      "Error Code Enum": "GEOCODE_LIMIT_EXCEEDED",
+      "Error Code Value": "96",
+      "Legacy Error Code Value": null,
+      "Description": "Indicates that the user exceeded maximum number of geocode allowed.",
+      "Error Type": "Geocoding"
+    },
+    {
+      "Error Code Enum": "UNAVAILABLE_FEATURE",
+      "Error Code Value": "97",
+      "Legacy Error Code Value": null,
+      "Description": "Indicates that a feature is not available.",
+      "Error Type": null
+    },
+    {
+      "Error Code Enum": "STOP_LIMIT_EXCEEDED",
+      "Error Code Value": "98",
+      "Legacy Error Code Value": null,
+      "Description": "Indicates that the user exceeded maximum number of stops allowed.",
+      "Error Type": "Routing"
+    },
+    {
+      "Error Code Enum": "NO_ALLOWED_INTERPS",
+      "Error Code Value": "99",
+      "Legacy Error Code Value": null,
+      "Description": "Indicates that the user has specified no valid interps.",
+      "Error Type": null
+    },
+    {
+      "Error Code Enum": "INVALID_INTERP",
+      "Error Code Value": "100",
+      "Legacy Error Code Value": null,
+      "Description": "Indicates that the user specified an invalid interp.",
+      "Error Type": null
+    }
+  ],
+  "notes": [],
+  "extracted_at": "2026-11-03T23:38:33.705Z"
+}

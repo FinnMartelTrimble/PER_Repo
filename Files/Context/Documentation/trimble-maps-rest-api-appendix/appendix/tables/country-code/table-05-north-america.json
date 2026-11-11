@@ -1,0 +1,82 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/country-code/",
+  "table_id": "table-05-north-america",
+  "title": "North America",
+  "heading_context": [
+    "Country Codes",
+    "North America"
+  ],
+  "caption": null,
+  "headers": [
+    "COUNTRY NAME",
+    "FIPS",
+    "ISO2",
+    "ISO3",
+    "GENC2",
+    "GENC3"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "COUNTRY NAME": "Canada",
+      "FIPS": "CA",
+      "ISO2": "CA",
+      "ISO3": "CAN",
+      "GENC2": "CA",
+      "GENC3": "CAN"
+    },
+    {
+      "COUNTRY NAME": "Greenland",
+      "FIPS": "GL",
+      "ISO2": "GL",
+      "ISO3": "GRL",
+      "GENC2": "GL",
+      "GENC3": "GRL"
+    },
+    {
+      "COUNTRY NAME": "Mexico",
+      "FIPS": "MX",
+      "ISO2": "MX",
+      "ISO3": "MEX",
+      "GENC2": "MX",
+      "GENC3": "MEX"
+    },
+    {
+      "COUNTRY NAME": "Puerto Rico*",
+      "FIPS": "PR*",
+      "ISO2": "PR",
+      "ISO3": "PRI",
+      "GENC2": "PR",
+      "GENC3": "PRI"
+    },
+    {
+      "COUNTRY NAME": "Saint Pierre and Miquelon",
+      "FIPS": "SB",
+      "ISO2": "PM",
+      "ISO3": "SPM",
+      "GENC2": "PM",
+      "GENC3": "SPM"
+    },
+    {
+      "COUNTRY NAME": "United States",
+      "FIPS": "US",
+      "ISO2": "US",
+      "ISO3": "USA",
+      "GENC2": "US",
+      "GENC3": "USA"
+    },
+    {
+      "COUNTRY NAME": "Virgin Islands, U.S.",
+      "FIPS": "VI",
+      "ISO2": "VI",
+      "ISO3": "VIR",
+      "GENC2": "VI",
+      "GENC3": "VIR"
+    }
+  ],
+  "notes": [
+    "Note: “PR” for Puerto Rico is a USPS code, not a FIPS code."
+  ],
+  "extracted_at": "2026-11-03T23:38:28.626Z"
+}

@@ -1,0 +1,160 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/country-code/",
+  "table_id": "table-04-middle-east",
+  "title": "Middle East",
+  "heading_context": [
+    "Country Codes",
+    "Middle East"
+  ],
+  "caption": null,
+  "headers": [
+    "COUNTRY NAME",
+    "FIPS",
+    "ISO2",
+    "ISO3",
+    "GENC2",
+    "GENC3"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "COUNTRY NAME": "Afghanistan",
+      "FIPS": "AF",
+      "ISO2": "AF",
+      "ISO3": "AFG",
+      "GENC2": "AF",
+      "GENC3": "AFG"
+    },
+    {
+      "COUNTRY NAME": "Bahrain",
+      "FIPS": "BA",
+      "ISO2": "BH",
+      "ISO3": "BHR",
+      "GENC2": "BH",
+      "GENC3": "BHR"
+    },
+    {
+      "COUNTRY NAME": "Gaza Strip",
+      "FIPS": "GZ",
+      "ISO2": "XG",
+      "ISO3": "XGZ",
+      "GENC2": "XG",
+      "GENC3": "XGZ"
+    },
+    {
+      "COUNTRY NAME": "Iran",
+      "FIPS": "IR",
+      "ISO2": "IR",
+      "ISO3": "IRN",
+      "GENC2": "IR",
+      "GENC3": "IRN"
+    },
+    {
+      "COUNTRY NAME": "Iraq",
+      "FIPS": "IZ",
+      "ISO2": "IQ",
+      "ISO3": "IRQ",
+      "GENC2": "IQ",
+      "GENC3": "IRQ"
+    },
+    {
+      "COUNTRY NAME": "Israel",
+      "FIPS": "IS",
+      "ISO2": "IL",
+      "ISO3": "ISR",
+      "GENC2": "IL",
+      "GENC3": "ISR"
+    },
+    {
+      "COUNTRY NAME": "Jordan",
+      "FIPS": "JO",
+      "ISO2": "JO",
+      "ISO3": "JOR",
+      "GENC2": "JO",
+      "GENC3": "JOR"
+    },
+    {
+      "COUNTRY NAME": "Kuwait",
+      "FIPS": "KU",
+      "ISO2": "KW",
+      "ISO3": "KWT",
+      "GENC2": "KW",
+      "GENC3": "KWT"
+    },
+    {
+      "COUNTRY NAME": "Lebanon",
+      "FIPS": "LE",
+      "ISO2": "LB",
+      "ISO3": "LBN",
+      "GENC2": "LB",
+      "GENC3": "LBN"
+    },
+    {
+      "COUNTRY NAME": "Oman",
+      "FIPS": "MU",
+      "ISO2": "OM",
+      "ISO3": "OMN",
+      "GENC2": "OM",
+      "GENC3": "OMN"
+    },
+    {
+      "COUNTRY NAME": "Palestinian Territory",
+      "FIPS": "–",
+      "ISO2": "PS",
+      "ISO3": "PSE",
+      "GENC2": "PS",
+      "GENC3": "PSE"
+    },
+    {
+      "COUNTRY NAME": "Qatar",
+      "FIPS": "QA",
+      "ISO2": "QA",
+      "ISO3": "QAT",
+      "GENC2": "QA",
+      "GENC3": "QAT"
+    },
+    {
+      "COUNTRY NAME": "Saudi Arabia",
+      "FIPS": "SA",
+      "ISO2": "SA",
+      "ISO3": "SAU",
+      "GENC2": "SA",
+      "GENC3": "SAU"
+    },
+    {
+      "COUNTRY NAME": "Syria",
+      "FIPS": "SY",
+      "ISO2": "SY",
+      "ISO3": "SYR",
+      "GENC2": "SY",
+      "GENC3": "SYR"
+    },
+    {
+      "COUNTRY NAME": "United Arab Emirates",
+      "FIPS": "AE",
+      "ISO2": "AE",
+      "ISO3": "ARE",
+      "GENC2": "AE",
+      "GENC3": "ARE"
+    },
+    {
+      "COUNTRY NAME": "West Bank",
+      "FIPS": "WE",
+      "ISO2": "XW",
+      "ISO3": "XWB",
+      "GENC2": "XW",
+      "GENC3": "XWB"
+    },
+    {
+      "COUNTRY NAME": "Yemen",
+      "FIPS": "YM",
+      "ISO2": "YE",
+      "ISO3": "YEM",
+      "GENC2": "YE",
+      "GENC3": "YEM"
+    }
+  ],
+  "notes": [],
+  "extracted_at": "2026-11-03T23:38:28.626Z"
+}

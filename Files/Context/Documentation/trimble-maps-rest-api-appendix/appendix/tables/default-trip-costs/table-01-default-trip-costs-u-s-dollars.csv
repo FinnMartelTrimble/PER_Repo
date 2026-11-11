@@ -1,0 +1,17 @@
+Parameter,Description,Default Value (U.S. Customary),Default Value (Metric)
+"GET: fuelEconLoad
+POST: FuelEconomyLoaded",Fuel efficiency (distance units per fuel unit) when loaded,6.7 miles/gallon,2.85 km/liter
+"GET: fuelEconEmpty
+POST: FuelEconomyEmpty",Fuel efficiency (distance units per fuel unit) when empty,6.7 miles/gallon,2.85 km/liter
+"GET: costPerFuelUnit
+POST: PricePerFuelUnit",Cost per fuel unit,$5.64/gallon,$1.49/liter
+"GET: costGHG
+POST: GreenHouseGas",Greenhouse gas emissions (CO₂) per fuel unit,22.4 lbs/gallon,2.68 kgs/liter
+"GET: costMaintLoad
+POST: OtherCostPerDistUnitLoaded",Maintenance cost per distance unit when loaded,$0.25/mile,$0.16/km
+"GET: costMaintEmpty
+POST: OtherCostPerDistanceUnitEmpty",Maintenance cost per distance unit when empty,$0.25/mile,$0.16/km
+"GET: costTimeLoad
+POST: CostTimeLoaded",Labor cost per hour when loaded,$60.24,$60.24
+"GET: costTimeEmpty
+POST: CostTimeEmpty",Labor cost per hour when empty,$60.24,$60.24

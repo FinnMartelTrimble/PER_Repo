@@ -1,0 +1,70 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/road-classes/",
+  "table_id": "table-01-road-classes",
+  "title": "Road Classes",
+  "heading_context": [
+    "Road Classes"
+  ],
+  "caption": null,
+  "headers": [
+    "Road Class",
+    "Description",
+    "Example"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "Road Class": "1 - Motorway/Interstate",
+      "Description": "Controlled access Motorways/Freeways/Interstates. The primary function of these roads is to move high volumes of vehicular traffic over medium to long distances at high speeds. Can be accessed only via access ramps.",
+      "Example": null
+    },
+    {
+      "Road Class": "2 - InterstateNoRamp (Deprecated)",
+      "Description": null,
+      "Example": null
+    },
+    {
+      "Road Class": "3 - Major Highway/Divided",
+      "Description": "Major arteries that move heavy volumes of traffic at moderate speeds. Can be limited access in some areas but may also offer access from local roads. Usually have a barrier or median that prevents movement between lanes of opposing traffic. Medians may have crossovers that are part of the normal traffic pattern. Left turns are often restricted, both off of the highway and onto the highway. Usually multi-lane. Many but not all U.S. highways are in this class.",
+      "Example": null
+    },
+    {
+      "Road Class": "4 - Primary Highway",
+      "Description": "These roads move significant volumes of traffic at moderate speeds. Most state roads fall into this class.",
+      "Example": null
+    },
+    {
+      "Road Class": "5 - Ferry",
+      "Description": "Ferry routes (boarding/exit time not included).",
+      "Example": null
+    },
+    {
+      "Road Class": "6 - Secondary Road",
+      "Description": "These roads move moderate volumes of traffic over short to moderate distances. Carry vehicles from local roads to higher class roads.",
+      "Example": null
+    },
+    {
+      "Road Class": "7 - Ramp",
+      "Description": "Connecting roads leading on or off of a main road or highway.",
+      "Example": null
+    },
+    {
+      "Road Class": "8 - Local Road",
+      "Description": "These roads provide access to homes and properties.",
+      "Example": null
+    },
+    {
+      "Road Class": "9 - Sub-Local Road",
+      "Description": "Roads accessible by vehicles but not suitable for through-routes, including alleys, driveways, parking lots, and service roads.",
+      "Example": null
+    },
+    {
+      "Road Class": "10 - Pathway",
+      "Description": "Pathways are accessible to pedestrians, bicycles, and small, lightweight motorized vehicles, like golf carts. They are not normally accessible by automobiles, trucks, buses, or motorcycles, except possibly in emergencies or for maintenance.",
+      "Example": null
+    }
+  ],
+  "notes": [],
+  "extracted_at": "2026-11-03T23:38:43.433Z"
+}

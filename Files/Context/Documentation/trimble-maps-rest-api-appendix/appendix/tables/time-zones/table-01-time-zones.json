@@ -1,0 +1,82 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/time-zones/",
+  "table_id": "table-01-time-zones",
+  "title": "Time Zones",
+  "heading_context": [
+    "Time Zones"
+  ],
+  "caption": null,
+  "headers": [
+    "Time Zone",
+    "Description",
+    "Value"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "Time Zone": "Local (Default)",
+      "Description": "The local time for each stop on a trip",
+      "Value": "0"
+    },
+    {
+      "Time Zone": "Hawaii",
+      "Description": "The time zone for Hawaii",
+      "Value": "2"
+    },
+    {
+      "Time Zone": "Alaska",
+      "Description": "The time zone for Alaska",
+      "Value": "3"
+    },
+    {
+      "Time Zone": "Pacific",
+      "Description": "The Pacific time zone",
+      "Value": "4"
+    },
+    {
+      "Time Zone": "Arizona",
+      "Description": "The time zone for the state of Arizona",
+      "Value": "5"
+    },
+    {
+      "Time Zone": "Mountain",
+      "Description": "The Mountain time zone",
+      "Value": "6"
+    },
+    {
+      "Time Zone": "Central",
+      "Description": "The Central time zone",
+      "Value": "7"
+    },
+    {
+      "Time Zone": "Eastern",
+      "Description": "The Eastern time zone",
+      "Value": "8"
+    },
+    {
+      "Time Zone": "Atlantic",
+      "Description": "The Atlantic time zone",
+      "Value": "9"
+    },
+    {
+      "Time Zone": "Newfoundland",
+      "Description": "The time zone for Newfoundland",
+      "Value": "10"
+    },
+    {
+      "Time Zone": "GMT",
+      "Description": "Greenwich Mean Time",
+      "Value": "11"
+    },
+    {
+      "Time Zone": "UTC",
+      "Description": "Coordinated Universal Time",
+      "Value": "12"
+    }
+  ],
+  "notes": [
+    "A TimeZone can be selected in the estimatedTimeOpts parameter of the Routing APIs when you want to set an arrival or a departure time for your trip. The table below shows TimeZone options and their enum values."
+  ],
+  "extracted_at": "2026-11-03T23:38:49.832Z"
+}

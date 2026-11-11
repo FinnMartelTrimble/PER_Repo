@@ -1,0 +1,528 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/country-code/",
+  "table_id": "table-03-europe",
+  "title": "Europe",
+  "heading_context": [
+    "Country Codes",
+    "Europe"
+  ],
+  "caption": null,
+  "headers": [
+    "COUNTRY NAME",
+    "FIPS",
+    "ISO2",
+    "ISO3",
+    "GENC2",
+    "GENC3"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "COUNTRY NAME": "Akrotiri",
+      "FIPS": "AX",
+      "ISO2": "–",
+      "ISO3": "–",
+      "GENC2": "QZ",
+      "GENC3": "XQZ"
+    },
+    {
+      "COUNTRY NAME": "Albania",
+      "FIPS": "AL",
+      "ISO2": "AL",
+      "ISO3": "ALB",
+      "GENC2": "AL",
+      "GENC3": "ALB"
+    },
+    {
+      "COUNTRY NAME": "Armenia",
+      "FIPS": "AM",
+      "ISO2": "AM",
+      "ISO3": "ARM",
+      "GENC2": "AM",
+      "GENC3": "ARM"
+    },
+    {
+      "COUNTRY NAME": "Andorra",
+      "FIPS": "AN",
+      "ISO2": "AD",
+      "ISO3": "AND",
+      "GENC2": "AD",
+      "GENC3": "AND"
+    },
+    {
+      "COUNTRY NAME": "Austria",
+      "FIPS": "AU",
+      "ISO2": "AT",
+      "ISO3": "AUT",
+      "GENC2": "AT",
+      "GENC3": "AUT"
+    },
+    {
+      "COUNTRY NAME": "Azerbaijan",
+      "FIPS": "AJ",
+      "ISO2": "AZ",
+      "ISO3": "AZE",
+      "GENC2": "AZ",
+      "GENC3": "AZE"
+    },
+    {
+      "COUNTRY NAME": "Belarus",
+      "FIPS": "BO",
+      "ISO2": "BY",
+      "ISO3": "BLR",
+      "GENC2": "BY",
+      "GENC3": "BLR"
+    },
+    {
+      "COUNTRY NAME": "Belgium",
+      "FIPS": "BE",
+      "ISO2": "BE",
+      "ISO3": "BEL",
+      "GENC2": "BE",
+      "GENC3": "BEL"
+    },
+    {
+      "COUNTRY NAME": "Bosnia and Herzegovina",
+      "FIPS": "BK",
+      "ISO2": "BA",
+      "ISO3": "BIH",
+      "GENC2": "BA",
+      "GENC3": "BIH"
+    },
+    {
+      "COUNTRY NAME": "Bulgaria",
+      "FIPS": "BU",
+      "ISO2": "BG",
+      "ISO3": "BGR",
+      "GENC2": "BG",
+      "GENC3": "BGR"
+    },
+    {
+      "COUNTRY NAME": "Croatia",
+      "FIPS": "HR",
+      "ISO2": "HR",
+      "ISO3": "HRV",
+      "GENC2": "HR",
+      "GENC3": "HRV"
+    },
+    {
+      "COUNTRY NAME": "Cyprus",
+      "FIPS": "CY",
+      "ISO2": "CY",
+      "ISO3": "CYP",
+      "GENC2": "CY",
+      "GENC3": "CYP"
+    },
+    {
+      "COUNTRY NAME": "Czech Republic",
+      "FIPS": "EZ",
+      "ISO2": "CZ",
+      "ISO3": "CZE",
+      "GENC2": "CZ",
+      "GENC3": "CZE"
+    },
+    {
+      "COUNTRY NAME": "Denmark",
+      "FIPS": "DA",
+      "ISO2": "DK",
+      "ISO3": "DNK",
+      "GENC2": "DK",
+      "GENC3": "DNK"
+    },
+    {
+      "COUNTRY NAME": "Dhekelia",
+      "FIPS": "DX",
+      "ISO2": "–",
+      "ISO3": "–",
+      "GENC2": "XD",
+      "GENC3": "XXD"
+    },
+    {
+      "COUNTRY NAME": "Estonia",
+      "FIPS": "EN",
+      "ISO2": "EE",
+      "ISO3": "EST",
+      "GENC2": "EE",
+      "GENC3": "EST"
+    },
+    {
+      "COUNTRY NAME": "Faroe Islands",
+      "FIPS": "FO",
+      "ISO2": "FO",
+      "ISO3": "FRO",
+      "GENC2": "FO",
+      "GENC3": "FRO"
+    },
+    {
+      "COUNTRY NAME": "Finland",
+      "FIPS": "FI",
+      "ISO2": "FI",
+      "ISO3": "FIN",
+      "GENC2": "FI",
+      "GENC3": "FIN"
+    },
+    {
+      "COUNTRY NAME": "France",
+      "FIPS": "FR",
+      "ISO2": "FR",
+      "ISO3": "FRA",
+      "GENC2": "FR",
+      "GENC3": "FRA"
+    },
+    {
+      "COUNTRY NAME": "Georgia",
+      "FIPS": "GG",
+      "ISO2": "GE",
+      "ISO3": "GEO",
+      "GENC2": "GE",
+      "GENC3": "GEO"
+    },
+    {
+      "COUNTRY NAME": "Germany",
+      "FIPS": "GM",
+      "ISO2": "DE",
+      "ISO3": "DEU",
+      "GENC2": "DE",
+      "GENC3": "DEU"
+    },
+    {
+      "COUNTRY NAME": "Gibraltar",
+      "FIPS": "GI",
+      "ISO2": "GI",
+      "ISO3": "GIB",
+      "GENC2": "GI",
+      "GENC3": "GIB"
+    },
+    {
+      "COUNTRY NAME": "Greece",
+      "FIPS": "GR",
+      "ISO2": "GR",
+      "ISO3": "GRC",
+      "GENC2": "GR",
+      "GENC3": "GRC"
+    },
+    {
+      "COUNTRY NAME": "Guernsey",
+      "FIPS": "GK",
+      "ISO2": "GG",
+      "ISO3": "–",
+      "GENC2": "GG",
+      "GENC3": "GGY"
+    },
+    {
+      "COUNTRY NAME": "Hungary",
+      "FIPS": "HU",
+      "ISO2": "HU",
+      "ISO3": "HUN",
+      "GENC2": "HU",
+      "GENC3": "HUN"
+    },
+    {
+      "COUNTRY NAME": "Iceland",
+      "FIPS": "IC",
+      "ISO2": "IS",
+      "ISO3": "ISL",
+      "GENC2": "IS",
+      "GENC3": "ISL"
+    },
+    {
+      "COUNTRY NAME": "Ireland",
+      "FIPS": "EI",
+      "ISO2": "IE",
+      "ISO3": "IRL",
+      "GENC2": "IE",
+      "GENC3": "IRL"
+    },
+    {
+      "COUNTRY NAME": "Isle of Man",
+      "FIPS": "UK",
+      "ISO2": "GB",
+      "ISO3": "GBR",
+      "GENC2": "GB",
+      "GENC3": "GBR"
+    },
+    {
+      "COUNTRY NAME": "Italy",
+      "FIPS": "IT",
+      "ISO2": "IT",
+      "ISO3": "ITA",
+      "GENC2": "IT",
+      "GENC3": "ITA"
+    },
+    {
+      "COUNTRY NAME": "Jersey",
+      "FIPS": "JE",
+      "ISO2": "JE",
+      "ISO3": "–",
+      "GENC2": "JE",
+      "GENC3": "JEY"
+    },
+    {
+      "COUNTRY NAME": "Kazakhstan",
+      "FIPS": "KZ",
+      "ISO2": "KZ",
+      "ISO3": "KAZ",
+      "GENC2": "KZ",
+      "GENC3": "KAZ"
+    },
+    {
+      "COUNTRY NAME": "Kosovo",
+      "FIPS": "KV",
+      "ISO2": "XK",
+      "ISO3": "XKS",
+      "GENC2": "XK",
+      "GENC3": "KOS"
+    },
+    {
+      "COUNTRY NAME": "Kyrgyzstan",
+      "FIPS": "KG",
+      "ISO2": "KG",
+      "ISO3": "KGZ",
+      "GENC2": "KG",
+      "GENC3": "KGZ"
+    },
+    {
+      "COUNTRY NAME": "Latvia",
+      "FIPS": "LG",
+      "ISO2": "LV",
+      "ISO3": "LVA",
+      "GENC2": "LV",
+      "GENC3": "LVA"
+    },
+    {
+      "COUNTRY NAME": "Liechtenstein",
+      "FIPS": "LS",
+      "ISO2": "LI",
+      "ISO3": "LIE",
+      "GENC2": "LI",
+      "GENC3": "LIE"
+    },
+    {
+      "COUNTRY NAME": "Lithuania",
+      "FIPS": "LH",
+      "ISO2": "LT",
+      "ISO3": "LTU",
+      "GENC2": "LT",
+      "GENC3": "LTU"
+    },
+    {
+      "COUNTRY NAME": "Luxembourg",
+      "FIPS": "LU",
+      "ISO2": "LU",
+      "ISO3": "LUX",
+      "GENC2": "LU",
+      "GENC3": "LUX"
+    },
+    {
+      "COUNTRY NAME": "Macedonia",
+      "FIPS": "MK",
+      "ISO2": "MK",
+      "ISO3": "MKD",
+      "GENC2": "MK",
+      "GENC3": "MKD"
+    },
+    {
+      "COUNTRY NAME": "Malta",
+      "FIPS": "MT",
+      "ISO2": "MT",
+      "ISO3": "MLT",
+      "GENC2": "MT",
+      "GENC3": "MLT"
+    },
+    {
+      "COUNTRY NAME": "Moldova",
+      "FIPS": "MD",
+      "ISO2": "MD",
+      "ISO3": "MDA",
+      "GENC2": "MD",
+      "GENC3": "MDA"
+    },
+    {
+      "COUNTRY NAME": "Monaco",
+      "FIPS": "MN",
+      "ISO2": "MC",
+      "ISO3": "MCO",
+      "GENC2": "MC",
+      "GENC3": "MCO"
+    },
+    {
+      "COUNTRY NAME": "Montenegro",
+      "FIPS": "MJ",
+      "ISO2": "ME",
+      "ISO3": "MNE",
+      "GENC2": "ME",
+      "GENC3": "MNE"
+    },
+    {
+      "COUNTRY NAME": "Netherlands",
+      "FIPS": "NL",
+      "ISO2": "NL",
+      "ISO3": "NLD",
+      "GENC2": "NL",
+      "GENC3": "NLD"
+    },
+    {
+      "COUNTRY NAME": "Norway",
+      "FIPS": "NO",
+      "ISO2": "NO",
+      "ISO3": "NOR",
+      "GENC2": "NO",
+      "GENC3": "NOR"
+    },
+    {
+      "COUNTRY NAME": "Poland",
+      "FIPS": "PL",
+      "ISO2": "PL",
+      "ISO3": "POL",
+      "GENC2": "PL",
+      "GENC3": "POL"
+    },
+    {
+      "COUNTRY NAME": "Portugal",
+      "FIPS": "PO",
+      "ISO2": "PT",
+      "ISO3": "PRT",
+      "GENC2": "PT",
+      "GENC3": "PRT"
+    },
+    {
+      "COUNTRY NAME": "Romania",
+      "FIPS": "RO",
+      "ISO2": "RO",
+      "ISO3": "ROU",
+      "GENC2": "RO",
+      "GENC3": "ROU"
+    },
+    {
+      "COUNTRY NAME": "Russia",
+      "FIPS": "RS",
+      "ISO2": "RU",
+      "ISO3": "RUS",
+      "GENC2": "RU",
+      "GENC3": "RUS"
+    },
+    {
+      "COUNTRY NAME": "San Marino",
+      "FIPS": "SM",
+      "ISO2": "SM",
+      "ISO3": "SMR",
+      "GENC2": "SM",
+      "GENC3": "SMR"
+    },
+    {
+      "COUNTRY NAME": "Serbia",
+      "FIPS": "RI",
+      "ISO2": "RS",
+      "ISO3": "SRB",
+      "GENC2": "RS",
+      "GENC3": "SRB"
+    },
+    {
+      "COUNTRY NAME": "Slovakia",
+      "FIPS": "LO",
+      "ISO2": "SK",
+      "ISO3": "SVK",
+      "GENC2": "SK",
+      "GENC3": "SVK"
+    },
+    {
+      "COUNTRY NAME": "Slovenia",
+      "FIPS": "SI",
+      "ISO2": "SI",
+      "ISO3": "SVN",
+      "GENC2": "SI",
+      "GENC3": "SVN"
+    },
+    {
+      "COUNTRY NAME": "Spain",
+      "FIPS": "SP",
+      "ISO2": "ES",
+      "ISO3": "ESP",
+      "GENC2": "ES",
+      "GENC3": "ESP"
+    },
+    {
+      "COUNTRY NAME": "Svalbard Islands",
+      "FIPS": "SV",
+      "ISO2": "SJ",
+      "ISO3": "SJM",
+      "GENC2": "XR",
+      "GENC3": "XSV"
+    },
+    {
+      "COUNTRY NAME": "Sweden",
+      "FIPS": "SW",
+      "ISO2": "SE",
+      "ISO3": "SWE",
+      "GENC2": "SE",
+      "GENC3": "SWE"
+    },
+    {
+      "COUNTRY NAME": "Switzerland",
+      "FIPS": "SZ",
+      "ISO2": "CH",
+      "ISO3": "CHE",
+      "GENC2": "CH",
+      "GENC3": "CHE"
+    },
+    {
+      "COUNTRY NAME": "Tajikistan",
+      "FIPS": "TI",
+      "ISO2": "TJ",
+      "ISO3": "TJK",
+      "GENC2": "TJ",
+      "GENC3": "TJK"
+    },
+    {
+      "COUNTRY NAME": "Türkiye",
+      "FIPS": "TU",
+      "ISO2": "TR",
+      "ISO3": "TUR",
+      "GENC2": "TR",
+      "GENC3": "TUR"
+    },
+    {
+      "COUNTRY NAME": "Turkmenistan",
+      "FIPS": "TX",
+      "ISO2": "TM",
+      "ISO3": "TKM",
+      "GENC2": "TM",
+      "GENC3": "TKM"
+    },
+    {
+      "COUNTRY NAME": "Ukraine",
+      "FIPS": "UP",
+      "ISO2": "UA",
+      "ISO3": "UKR",
+      "GENC2": "UA",
+      "GENC3": "UKR"
+    },
+    {
+      "COUNTRY NAME": "United Kingdom",
+      "FIPS": "UK",
+      "ISO2": "GB",
+      "ISO3": "GBR",
+      "GENC2": "GB",
+      "GENC3": "GBR"
+    },
+    {
+      "COUNTRY NAME": "Uzbekistan",
+      "FIPS": "UZ",
+      "ISO2": "UZ",
+      "ISO3": "UZB",
+      "GENC2": "UZ",
+      "GENC3": "UZB"
+    },
+    {
+      "COUNTRY NAME": "Vatican City",
+      "FIPS": "VT",
+      "ISO2": "VA",
+      "ISO3": "VAT",
+      "GENC2": "VA",
+      "GENC3": "VAT"
+    }
+  ],
+  "notes": [],
+  "extracted_at": "2026-11-03T23:38:28.626Z"
+}

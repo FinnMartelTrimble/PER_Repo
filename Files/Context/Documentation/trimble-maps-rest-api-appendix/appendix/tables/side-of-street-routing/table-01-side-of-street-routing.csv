@@ -1,0 +1,8 @@
+Value,Description
+Off,"Will not re-route according to side of the street. This is the default value, except for school buses."
+Minimal,Will increase a route leg by up to a maximum of 1/4 mile to avoid ending up on the wrong side of the street.
+Moderate,Will increase a route leg by up to a maximum of 1/2 mile to avoid ending up on the wrong side of the street.
+Average,Will increase a route leg by up to a maximum of 1 mile to avoid ending up on the wrong side of the street.
+Strict,Will increase a route leg by up to a maximum of 5 miles to avoid ending up on the wrong side of the street.
+Adhere,Will increase a route leg by up to a maximum of 10 miles to avoid ending up on the wrong side of the street.
+StronglyAdhere,Will route the driver by any possible means to reach the correct side of the street.

@@ -1,0 +1,3 @@
+Data Element,Description,Data Type,Value/Example
+Lat,Latitude in decimal degrees or integer microdegrees.,string,42.12345
+Lon,Longitude in decimal degrees or integer microdegrees.,string,-76.12345

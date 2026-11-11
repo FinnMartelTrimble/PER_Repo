@@ -1,0 +1,280 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/country-code/",
+  "table_id": "table-02-asia",
+  "title": "Asia",
+  "heading_context": [
+    "Country Codes",
+    "Asia"
+  ],
+  "caption": null,
+  "headers": [
+    "COUNTRY NAME",
+    "FIPS",
+    "ISO2",
+    "ISO3",
+    "GENC2",
+    "GENC3"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "COUNTRY NAME": "Bangladesh",
+      "FIPS": "BG",
+      "ISO2": "BD",
+      "ISO3": "BGD",
+      "GENC2": "BD",
+      "GENC3": "BGD"
+    },
+    {
+      "COUNTRY NAME": "Bhutan",
+      "FIPS": "BT",
+      "ISO2": "BT",
+      "ISO3": "BTN",
+      "GENC2": "BT",
+      "GENC3": "BTN"
+    },
+    {
+      "COUNTRY NAME": "British Indian Ocean Territory",
+      "FIPS": "IO",
+      "ISO2": "IO",
+      "ISO3": "IOT",
+      "GENC2": "IO",
+      "GENC3": "IOT"
+    },
+    {
+      "COUNTRY NAME": "Brunei",
+      "FIPS": "BX",
+      "ISO2": "BN",
+      "ISO3": "BRN",
+      "GENC2": "BN",
+      "GENC3": "BRN"
+    },
+    {
+      "COUNTRY NAME": "Burma (Myanmar)",
+      "FIPS": "BM",
+      "ISO2": "MM",
+      "ISO3": "MMR",
+      "GENC2": "MM",
+      "GENC3": "MMR"
+    },
+    {
+      "COUNTRY NAME": "Cambodia",
+      "FIPS": "CB",
+      "ISO2": "KH",
+      "ISO3": "KHM",
+      "GENC2": "KH",
+      "GENC3": "KHM"
+    },
+    {
+      "COUNTRY NAME": "China",
+      "FIPS": "CH",
+      "ISO2": "CN",
+      "ISO3": "CHN",
+      "GENC2": "CN",
+      "GENC3": "CHN"
+    },
+    {
+      "COUNTRY NAME": "Guam",
+      "FIPS": "GQ",
+      "ISO2": "GU",
+      "ISO3": "GUM",
+      "GENC2": "GU",
+      "GENC3": "GUM"
+    },
+    {
+      "COUNTRY NAME": "Hong Kong",
+      "FIPS": "HK",
+      "ISO2": "HK",
+      "ISO3": "HKG",
+      "GENC2": "HK",
+      "GENC3": "HKG"
+    },
+    {
+      "COUNTRY NAME": "India",
+      "FIPS": "IN",
+      "ISO2": "IN",
+      "ISO3": "IND",
+      "GENC2": "IN",
+      "GENC3": "IND"
+    },
+    {
+      "COUNTRY NAME": "Indonesia",
+      "FIPS": "ID",
+      "ISO2": "ID",
+      "ISO3": "IDN",
+      "GENC2": "ID",
+      "GENC3": "IDN"
+    },
+    {
+      "COUNTRY NAME": "Japan",
+      "FIPS": "JA",
+      "ISO2": "JP",
+      "ISO3": "JPN",
+      "GENC2": "JP",
+      "GENC3": "JPN"
+    },
+    {
+      "COUNTRY NAME": "Korea, North",
+      "FIPS": "KN",
+      "ISO2": "KP",
+      "ISO3": "PRK",
+      "GENC2": "KP",
+      "GENC3": "PRK"
+    },
+    {
+      "COUNTRY NAME": "Korea, South",
+      "FIPS": "KS",
+      "ISO2": "KR",
+      "ISO3": "KOR",
+      "GENC2": "KR",
+      "GENC3": "KOR"
+    },
+    {
+      "COUNTRY NAME": "Laos",
+      "FIPS": "LA",
+      "ISO2": "LA",
+      "ISO3": "LAO",
+      "GENC2": "LA",
+      "GENC3": "LAO"
+    },
+    {
+      "COUNTRY NAME": "Macau (Macao)",
+      "FIPS": "MC",
+      "ISO2": "MO",
+      "ISO3": "MAC",
+      "GENC2": "MO",
+      "GENC3": "MAC"
+    },
+    {
+      "COUNTRY NAME": "Malaysia",
+      "FIPS": "MY",
+      "ISO2": "MY",
+      "ISO3": "MYS",
+      "GENC2": "MY",
+      "GENC3": "MYS"
+    },
+    {
+      "COUNTRY NAME": "Maldives",
+      "FIPS": "MV",
+      "ISO2": "MV",
+      "ISO3": "MDV",
+      "GENC2": "MV",
+      "GENC3": "MDV"
+    },
+    {
+      "COUNTRY NAME": "Mongolia",
+      "FIPS": "MG",
+      "ISO2": "MN",
+      "ISO3": "MNG",
+      "GENC2": "MN",
+      "GENC3": "MNG"
+    },
+    {
+      "COUNTRY NAME": "Nepal",
+      "FIPS": "NP",
+      "ISO2": "NP",
+      "ISO3": "NPL",
+      "GENC2": "NP",
+      "GENC3": "NPL"
+    },
+    {
+      "COUNTRY NAME": "Northern Mariana Islands",
+      "FIPS": "CQ",
+      "ISO2": "MP",
+      "ISO3": "MNP",
+      "GENC2": "MP",
+      "GENC3": "MNP"
+    },
+    {
+      "COUNTRY NAME": "Pakistan",
+      "FIPS": "PK",
+      "ISO2": "PK",
+      "ISO3": "PAK",
+      "GENC2": "PK",
+      "GENC3": "PAK"
+    },
+    {
+      "COUNTRY NAME": "Palau",
+      "FIPS": "PS",
+      "ISO2": "PW",
+      "ISO3": "PLW",
+      "GENC2": "PW",
+      "GENC3": "PLW"
+    },
+    {
+      "COUNTRY NAME": "Papua New Guinea",
+      "FIPS": "PP",
+      "ISO2": "PG",
+      "ISO3": "PNG",
+      "GENC2": "PG",
+      "GENC3": "PNG"
+    },
+    {
+      "COUNTRY NAME": "Philippines",
+      "FIPS": "RP",
+      "ISO2": "PH",
+      "ISO3": "PHL",
+      "GENC2": "PH",
+      "GENC3": "PHL"
+    },
+    {
+      "COUNTRY NAME": "Singapore",
+      "FIPS": "SN",
+      "ISO2": "SG",
+      "ISO3": "SGP",
+      "GENC2": "SG",
+      "GENC3": "SGP"
+    },
+    {
+      "COUNTRY NAME": "Solomon Islands",
+      "FIPS": "BP",
+      "ISO2": "SB",
+      "ISO3": "SLB",
+      "GENC2": "SB",
+      "GENC3": "SLB"
+    },
+    {
+      "COUNTRY NAME": "Sri Lanka",
+      "FIPS": "CE",
+      "ISO2": "LK",
+      "ISO3": "LKA",
+      "GENC2": "LK",
+      "GENC3": "LKA"
+    },
+    {
+      "COUNTRY NAME": "Taiwan",
+      "FIPS": "TW",
+      "ISO2": "TW",
+      "ISO3": "TWN",
+      "GENC2": "TW",
+      "GENC3": "TWN"
+    },
+    {
+      "COUNTRY NAME": "Thailand",
+      "FIPS": "TH",
+      "ISO2": "TH",
+      "ISO3": "THA",
+      "GENC2": "TH",
+      "GENC3": "THA"
+    },
+    {
+      "COUNTRY NAME": "Timor-Leste",
+      "FIPS": "TT",
+      "ISO2": "TL",
+      "ISO3": "TLS",
+      "GENC2": "TL",
+      "GENC3": "TLS"
+    },
+    {
+      "COUNTRY NAME": "Vietnam",
+      "FIPS": "VM",
+      "ISO2": "VN",
+      "ISO3": "VNM",
+      "GENC2": "VN",
+      "GENC3": "VNM"
+    }
+  ],
+  "notes": [],
+  "extracted_at": "2026-11-03T23:38:28.626Z"
+}

@@ -1,0 +1,350 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/languages/",
+  "table_id": "table-02-routing-and-mapping-apis",
+  "title": "Routing and Mapping APIs",
+  "heading_context": [
+    "Languages",
+    "Routing and Mapping APIs"
+  ],
+  "caption": null,
+  "headers": [
+    "Language",
+    "Setting"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "Language": "U.S. English",
+      "Setting": "0 - ENUS"
+    },
+    {
+      "Language": "U.K. English",
+      "Setting": "1 - ENGB"
+    },
+    {
+      "Language": "German",
+      "Setting": "2 - DE"
+    },
+    {
+      "Language": "French",
+      "Setting": "3 - FR"
+    },
+    {
+      "Language": "Spanish",
+      "Setting": "4 - ES"
+    },
+    {
+      "Language": "Italian",
+      "Setting": "5 - IT"
+    },
+    {
+      "Language": "Australian",
+      "Setting": "6 - ENAU"
+    },
+    {
+      "Language": "Dutch",
+      "Setting": "7 - NL"
+    },
+    {
+      "Language": "Swedish",
+      "Setting": "8 - SV"
+    },
+    {
+      "Language": "Czech",
+      "Setting": "9 - CS"
+    },
+    {
+      "Language": "Danish",
+      "Setting": "10 - DA"
+    },
+    {
+      "Language": "Portuguese",
+      "Setting": "11 - PT"
+    },
+    {
+      "Language": "Norwegian",
+      "Setting": "12 - NO"
+    },
+    {
+      "Language": "Finnish",
+      "Setting": "13 - FI"
+    },
+    {
+      "Language": "Greek",
+      "Setting": "14 - EL"
+    },
+    {
+      "Language": "Turkish",
+      "Setting": "15 - TR"
+    },
+    {
+      "Language": "Polish",
+      "Setting": "16 - PL"
+    },
+    {
+      "Language": "Russian",
+      "Setting": "17 - RU"
+    },
+    {
+      "Language": "Arabic",
+      "Setting": "18 - AR"
+    },
+    {
+      "Language": "Hungarian",
+      "Setting": "19 - HU"
+    },
+    {
+      "Language": "Slovenian",
+      "Setting": "20 - SL"
+    },
+    {
+      "Language": "Catalan",
+      "Setting": "21 - CA"
+    },
+    {
+      "Language": "Bulgarian",
+      "Setting": "22 - BG"
+    },
+    {
+      "Language": "Romanian",
+      "Setting": "23 - RO"
+    },
+    {
+      "Language": "Simplified Chinese",
+      "Setting": "24 - ZHCN"
+    },
+    {
+      "Language": "Traditional Chinese",
+      "Setting": "25 - ZHTW"
+    },
+    {
+      "Language": "Croatian",
+      "Setting": "26 - HR"
+    },
+    {
+      "Language": "Brazilian Portuguese",
+      "Setting": "27 - PTBR"
+    },
+    {
+      "Language": "Serbian",
+      "Setting": "28 - SR"
+    },
+    {
+      "Language": "Slovak",
+      "Setting": "29 - SK"
+    },
+    {
+      "Language": "Latin American Spanish",
+      "Setting": "30 - SPA"
+    },
+    {
+      "Language": "Albanian",
+      "Setting": "32 - SQ"
+    },
+    {
+      "Language": "Basque",
+      "Setting": "33 - EU"
+    },
+    {
+      "Language": "Belarusian",
+      "Setting": "34 - BE"
+    },
+    {
+      "Language": "Bosnian",
+      "Setting": "35 - BSBA"
+    },
+    {
+      "Language": "Chinese Cantonese",
+      "Setting": "36 - ZHCA"
+    },
+    {
+      "Language": "Estonian",
+      "Setting": "37 - ET"
+    },
+    {
+      "Language": "Galician",
+      "Setting": "38 - GL"
+    },
+    {
+      "Language": "Indonesian Bahasa",
+      "Setting": "39 - ID"
+    },
+    {
+      "Language": "Korean",
+      "Setting": "40 - KO"
+    },
+    {
+      "Language": "Latvian",
+      "Setting": "41 - LV"
+    },
+    {
+      "Language": "Lithuanian",
+      "Setting": "42 - LT"
+    },
+    {
+      "Language": "Macedonian Slavic",
+      "Setting": "43 - MK"
+    },
+    {
+      "Language": "Malay",
+      "Setting": "44 - MS"
+    },
+    {
+      "Language": "Moldovan",
+      "Setting": "45 - RON"
+    },
+    {
+      "Language": "Montenegrin",
+      "Setting": "46 - CNR"
+    },
+    {
+      "Language": "Thai",
+      "Setting": "47 - TH"
+    },
+    {
+      "Language": "Ukrainian",
+      "Setting": "48 - UK"
+    },
+    {
+      "Language": "Welsh",
+      "Setting": "49 - CY"
+    },
+    {
+      "Language": "Pinyin",
+      "Setting": "50 - PNY"
+    },
+    {
+      "Language": "Icelandic",
+      "Setting": "51 - IS"
+    },
+    {
+      "Language": "Maltese",
+      "Setting": "52 - MT"
+    },
+    {
+      "Language": "Hawaiian",
+      "Setting": "53 - HAW"
+    },
+    {
+      "Language": "Hebrew",
+      "Setting": "54 - HE"
+    },
+    {
+      "Language": "Hindi",
+      "Setting": "55 - HI"
+    },
+    {
+      "Language": "Vietnamese",
+      "Setting": "56 - VI"
+    },
+    {
+      "Language": "Japanese",
+      "Setting": "57 - JA"
+    },
+    {
+      "Language": "Filipino",
+      "Setting": "59 - TL"
+    },
+    {
+      "Language": "Flemish",
+      "Setting": "60 - NLD"
+    },
+    {
+      "Language": "Bengali",
+      "Setting": "61 - BN"
+    },
+    {
+      "Language": "World English",
+      "Setting": "62 - ENWW"
+    },
+    {
+      "Language": "Georgian",
+      "Setting": "63 - KA"
+    },
+    {
+      "Language": "Assamese",
+      "Setting": "64 - AS"
+    },
+    {
+      "Language": "Gujarati",
+      "Setting": "65 - GU"
+    },
+    {
+      "Language": "Kannada",
+      "Setting": "66 - KN"
+    },
+    {
+      "Language": "Malayalam",
+      "Setting": "67 - ML"
+    },
+    {
+      "Language": "Marathi",
+      "Setting": "68 - MR"
+    },
+    {
+      "Language": "Oriya",
+      "Setting": "69 - OR"
+    },
+    {
+      "Language": "Punjabi",
+      "Setting": "70 - PA"
+    },
+    {
+      "Language": "Telugu",
+      "Setting": "71 - TE"
+    },
+    {
+      "Language": "Tamil",
+      "Setting": "72 - TA"
+    },
+    {
+      "Language": "Mongolian",
+      "Setting": "73 - MN"
+    },
+    {
+      "Language": "Urdu",
+      "Setting": "74 - UR"
+    },
+    {
+      "Language": "Armenian",
+      "Setting": "75 - HY"
+    },
+    {
+      "Language": "Azeri",
+      "Setting": "76 - AZ"
+    },
+    {
+      "Language": "Faroese",
+      "Setting": "77 - FO"
+    },
+    {
+      "Language": "Uzbek",
+      "Setting": "78 - UZ"
+    },
+    {
+      "Language": "Kazakh",
+      "Setting": "79 - KK"
+    },
+    {
+      "Language": "Guarani",
+      "Setting": "80 - GN"
+    },
+    {
+      "Language": "Persian",
+      "Setting": "81 - FA"
+    },
+    {
+      "Language": "Burmese",
+      "Setting": "82 - MY"
+    },
+    {
+      "Language": "Khmer",
+      "Setting": "83 - KM"
+    }
+  ],
+  "notes": [
+    "The lang (GET calls) and Language (POST calls) parameters accept one of the enum values below."
+  ],
+  "extracted_at": "2026-11-03T23:38:40.369Z"
+}

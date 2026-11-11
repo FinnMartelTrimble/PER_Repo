@@ -1,0 +1,59 @@
+COUNTRY NAME,FIPS,ISO2,ISO3,GENC2,GENC3
+Algeria,AG,DZ,DZA,DZ,DZA
+Angola,AO,AO,AGO,AO,AGO
+Benin,BN,BJ,BEN,BJ,BEN
+Botswana,BC,BW,BWA,BW,BWA
+Burkina Faso,UV,BF,BFA,BF,BFA
+Burundi,BY,BI,BDI,BI,BDI
+Cameroon,CM,CM,CMR,CM,CMR
+Cape Verde,CV,CV,CPV,CV,CPV
+Central African Republic,CT,CF,CAF,CF,CAF
+Chad,CD,TD,TCD,TD,TCD
+Comoros,CN,KM,COM,KM,COM
+Congo Democratic Republic (Kinshasa),CG,CD,COD,CD,COD
+"Congo, Republic of the (Brazzaville)",CF,CG,COG,CG,COG
+Djibouti,DJ,DJ,DJI,DJ,DJI
+Egypt,EG,EG,EGY,EG,EGY
+Equatorial Guinea,EK,GQ,GNQ,GQ,GNQ
+Eritrea,ER,ER,ERI,ER,ERI
+Ethiopia,ET,ET,ETH,ET,ETH
+Gabon,GB,GA,GAB,GA,GAB
+Gambia,GA,GM,GMB,GM,GMB
+Ghana,GH,GH,GHA,GH,GHA
+Guinea,GV,GN,GIN,GN,GIN
+Guinea-Bissau,PU,GW,GNB,GW,GNB
+Ivory Coast (Côte d’Ivoire),IV,CI,CIV,CI,CIV
+Kenya,KE,KE,KEN,KE,KEN
+Lesotho,LT,LS,LSO,LS,LSO
+Liberia,LI,LR,LBR,LR,LBR
+Libya,LY,LY,LBY,LY,LBY
+Madagascar,MA,MG,MDG,MG,MDG
+Malawi,MI,MW,MWI,MW,MWI
+Mali,ML,ML,MLI,ML,MLI
+Mauritania,MR,MR,MRT,MR,MRT
+Mauritius,MP,MU,MUS,MU,MUS
+Mayotte,MF,YT,MYT,YT,MYT
+Morocco,MO,MA,MAR,MA,MAR
+Mozambique,MZ,MZ,MOZ,MZ,MOZ
+Namibia,WA,NA,NAM,NA,NAM
+Niger,NG,NE,NER,NE,NER
+Nigeria,NI,NG,NGA,NG,NGA
+Reunion,RE,RE,REU,RE,REU
+Rwanda,RW,RW,RWA,RW,RWA
+Saint Helena,SH,SH,SHN,SH,SHN
+Sao Tome and Principe,TP,ST,STP,ST,STP
+Senegal,SG,SN,SEN,SN,SEN
+Seychelles,SE,SC,SYC,SC,SYC
+Sierra Leone,SL,SL,SLE,SL,SLE
+Somalia,SO,SO,SOM,SO,SOM
+South Africa,SF,ZA,ZAF,ZA,ZAF
+South Sudan,OD,SS,SSD,SS,SSD
+Sudan,SU,SD,SDN,SD,SDN
+Swaziland,WZ,SZ,SWZ,SZ,SWZ
+Tanzania,TZ,TZ,TZA,TZ,TZA
+Togo,TO,TG,TGO,TG,TGO
+Tunisia,TS,TN,TUN,TN,TUN
+Uganda,UG,UG,UGA,UG,UGA
+Western Sahara,WI,EH,ESH,EH,ESH
+Zambia,ZA,ZM,ZMB,ZM,ZMB
+Zimbabwe,ZI,ZW,ZWE,ZW,ZWE

@@ -1,0 +1,224 @@
+{
+  "source_page": "https://developer.trimblemaps.com/restful-apis/appendix/country-code/",
+  "table_id": "table-06-oceania",
+  "title": "Oceania",
+  "heading_context": [
+    "Country Codes",
+    "Oceania"
+  ],
+  "caption": null,
+  "headers": [
+    "COUNTRY NAME",
+    "FIPS",
+    "ISO2",
+    "ISO3",
+    "GENC2",
+    "GENC3"
+  ],
+  "header_inferred": false,
+  "merged_cells_expanded": false,
+  "rows": [
+    {
+      "COUNTRY NAME": "American Samoa",
+      "FIPS": "AQ",
+      "ISO2": "AS",
+      "ISO3": "ASM",
+      "GENC2": "AS",
+      "GENC3": "ASM"
+    },
+    {
+      "COUNTRY NAME": "Australia",
+      "FIPS": "AS",
+      "ISO2": "AU",
+      "ISO3": "AUS",
+      "GENC2": "AU",
+      "GENC3": "AUS"
+    },
+    {
+      "COUNTRY NAME": "Christmas Island",
+      "FIPS": "KT",
+      "ISO2": "CX",
+      "ISO3": "CXR",
+      "GENC2": "CX",
+      "GENC3": "CXR"
+    },
+    {
+      "COUNTRY NAME": "Cocos (Keeling) Islands",
+      "FIPS": "CK",
+      "ISO2": "CC",
+      "ISO3": "CCK",
+      "GENC2": "CC",
+      "GENC3": "CCK"
+    },
+    {
+      "COUNTRY NAME": "Cook Islands",
+      "FIPS": "CW",
+      "ISO2": "CK",
+      "ISO3": "COK",
+      "GENC2": "CK",
+      "GENC3": "COK"
+    },
+    {
+      "COUNTRY NAME": "Fiji",
+      "FIPS": "FJ",
+      "ISO2": "FJ",
+      "ISO3": "FJI",
+      "GENC2": "FJ",
+      "GENC3": "FJI"
+    },
+    {
+      "COUNTRY NAME": "French Polynesia",
+      "FIPS": "FP",
+      "ISO2": "PF",
+      "ISO3": "PYF",
+      "GENC2": "PF",
+      "GENC3": "PYF"
+    },
+    {
+      "COUNTRY NAME": "French Southern and Antarctic Lands",
+      "FIPS": "FS",
+      "ISO2": "TF",
+      "ISO3": "ATF",
+      "GENC2": "TF",
+      "GENC3": "ATF"
+    },
+    {
+      "COUNTRY NAME": "Kiribati",
+      "FIPS": "KR",
+      "ISO2": "KI",
+      "ISO3": "KIR",
+      "GENC2": "KI",
+      "GENC3": "KIR"
+    },
+    {
+      "COUNTRY NAME": "Marshall Islands",
+      "FIPS": "RM",
+      "ISO2": "MH",
+      "ISO3": "MHL",
+      "GENC2": "MH",
+      "GENC3": "MHL"
+    },
+    {
+      "COUNTRY NAME": "Micronesia, Federated States of",
+      "FIPS": "FM",
+      "ISO2": "FM",
+      "ISO3": "FSM",
+      "GENC2": "FM",
+      "GENC3": "FSM"
+    },
+    {
+      "COUNTRY NAME": "Midway Island",
+      "FIPS": "MQ",
+      "ISO2": "UM",
+      "ISO3": "–",
+      "GENC2": "QM",
+      "GENC3": "XMW"
+    },
+    {
+      "COUNTRY NAME": "Nauru",
+      "FIPS": "NR",
+      "ISO2": "NR",
+      "ISO3": "NRU",
+      "GENC2": "NR",
+      "GENC3": "NRU"
+    },
+    {
+      "COUNTRY NAME": "New Caledonia",
+      "FIPS": "NC",
+      "ISO2": "NC",
+      "ISO3": "NCL",
+      "GENC2": "NC",
+      "GENC3": "NCL"
+    },
+    {
+      "COUNTRY NAME": "New Zealand",
+      "FIPS": "NZ",
+      "ISO2": "NZ",
+      "ISO3": "NZL",
+      "GENC2": "NZ",
+      "GENC3": "NZL"
+    },
+    {
+      "COUNTRY NAME": "Niue",
+      "FIPS": "NE",
+      "ISO2": "NU",
+      "ISO3": "NIU",
+      "GENC2": "NU",
+      "GENC3": "NIU"
+    },
+    {
+      "COUNTRY NAME": "Norfolk Island",
+      "FIPS": "NF",
+      "ISO2": "NF",
+      "ISO3": "NFK",
+      "GENC2": "NF",
+      "GENC3": "NFK"
+    },
+    {
+      "COUNTRY NAME": "Pitcairn Islands",
+      "FIPS": "PC",
+      "ISO2": "PN",
+      "ISO3": "PCN",
+      "GENC2": "PN",
+      "GENC3": "PCN"
+    },
+    {
+      "COUNTRY NAME": "Samoa (Western Samoa)",
+      "FIPS": "WS",
+      "ISO2": "WS",
+      "ISO3": "WSM",
+      "GENC2": "WS",
+      "GENC3": "WSM"
+    },
+    {
+      "COUNTRY NAME": "Tokelau",
+      "FIPS": "TL",
+      "ISO2": "TK",
+      "ISO3": "TKL",
+      "GENC2": "TK",
+      "GENC3": "TKL"
+    },
+    {
+      "COUNTRY NAME": "Tonga",
+      "FIPS": "TN",
+      "ISO2": "TO",
+      "ISO3": "TON",
+      "GENC2": "TO",
+      "GENC3": "TON"
+    },
+    {
+      "COUNTRY NAME": "Tuvalu",
+      "FIPS": "TV",
+      "ISO2": "TV",
+      "ISO3": "TUV",
+      "GENC2": "TV",
+      "GENC3": "TUV"
+    },
+    {
+      "COUNTRY NAME": "Vanuatu",
+      "FIPS": "NH",
+      "ISO2": "VU",
+      "ISO3": "VUT",
+      "GENC2": "VU",
+      "GENC3": "VUT"
+    },
+    {
+      "COUNTRY NAME": "Wake Island",
+      "FIPS": "WQ",
+      "ISO2": "WQ",
+      "ISO3": "XWK",
+      "GENC2": "QW",
+      "GENC3": "XWK"
+    },
+    {
+      "COUNTRY NAME": "Wallis and Futuna",
+      "FIPS": "WF",
+      "ISO2": "WF",
+      "ISO3": "WLF",
+      "GENC2": "WF",
+      "GENC3": "WLF"
+    }
+  ],
+  "notes": [],
+  "extracted_at": "2026-11-03T23:38:28.626Z"
+}

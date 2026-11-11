@@ -1,0 +1,13 @@
+Data Element,Description,Data Type,Value/Example
+ETAETD,Whether you want to set an arrival or a departure time for your trip.,integer,"0 for Arrival
+1 for Departure"
+DateOption,How you want to specify your arrival or departure time.,Enum,"0 for Current time
+1 for Specific time
+2 for DayOfWeek."
+DateAndTime,"An object with the following values: CalendarDate, DayOfWeek, TimeOfDay, TimeZone, or Timestamp",object,
+CalendarDate,"A string value for the month, day and year in the following format mm/dd/yyyy. DateOption must be set to 1 for this value to be used.",string,3/23/2024
+DayOfWeek,"Day of the week, starting at 0 - Sunday, 1 - Monday, 2 - Tuesday and so on. DateOption must be set to 2 for this value to be used.",Enum,2
+TimeOfDay,A time string in 12-hour h:mm AM/PM or 24-hour HH:mm format.,string,"6:00 AM
+14:30"
+TimeZone,"Set to 0 for local time. When setting a departure time, within 15 minutes of the current time, the current time will be returned in the response.",Enum,2
+"Timestamp (Mileage, State, and HOS reports only; available in PCM39 and later)","Sets the time of arrival or departure. Supported formats are UTC (2025-04-29T20:27:30Z), with a UTC offset (2025-04-29T08:27:30-12:00), or without an offset (2025-04-29T20:27:30 or 2025-04-29T20:27). DateOption must be set to 1 (Specific time). When Timestamp is passed, the other DateAndTime fields are ignored. The response EtaEtd is returned in local time with the UTC offset, in yyyy-MM-ddThh:mm:ss+/-HH:mm format.",string,2025-05-12T15:00:00+01:00

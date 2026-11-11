@@ -1,0 +1,3734 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Places API",
+    "version": "v1",
+    "description": "The Places API allows you to manage your company's places—specific business locations that matter to your operations. Organize places into sets, attach detailed information including contact details, operating hours, and notes, and leverage a comprehensive list of supported categories to classify your locations.\n\n## Test the API\n\nWith your API key, you can make calls to the Places API directly from the endpoints detailed on this site:\n\n1. Pass your API key to the **Authenticate** endpoint to retrieve a JSON Web Token (JWT).\n2. Copy that token, and select the **Authentication** tab.\n3. In the **api-token** field, enter the token in the format **bearer {token}**.\n4. Select **Set**. This sets the Authentication header for all subsequent API calls made from this site.\n5. Enter the required parameters for each endpoint, which are marked with an asterisk.\n6. Click **Try** to see the response."
+  },
+  "servers": [
+    {
+      "url": "https://api.trimblemaps.com"
+    },
+    {
+      "url": "https://api.az.trimblemaps.com"
+    }
+  ],
+  "security": [
+    {
+      "Bearer": []
+    }
+  ],
+  "paths": {
+    "/places/v1/authenticate": {
+      "post": {
+        "tags": ["Authenticate"],
+        "summary": "Returns an access token to be used in Places API requests.",
+        "description": "An API key can be obtained by contacting Trimble MAPS support.",
+        "operationId": "Authenticate",
+        "requestBody": {
+          "description": "A JSON request object that must contain an apiKey attribute.",
+          "content": {
+            "application/json-patch+json": {
+              "schema": { "$ref": "#/components/schemas/TokenRequest" }
+            },
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TokenRequest" }
+            },
+            "text/json": {
+              "schema": { "$ref": "#/components/schemas/TokenRequest" }
+            },
+            "application/*+json": {
+              "schema": { "$ref": "#/components/schemas/TokenRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AccessToken" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/category": {
+      "get": {
+        "tags": ["Categories"],
+        "summary": "Gets the list of supported categories.",
+        "operationId": "GetCategories",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Category" }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Category" }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Category" }
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/places/v1/sets/{setId}": {
+      "get": {
+        "tags": ["Categories"],
+        "summary": "Gets a place set's information by its identifier.",
+        "operationId": "GetPlaceSet",
+        "parameters": [
+          {
+            "name": "setId",
+            "in": "path",
+            "description": "The identifier of the place set to retrieve.",
+            "required": true,
+            "schema": { "type": "integer", "format": "int32" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/PlaceSet" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PlaceSet" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/PlaceSet" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Categories"],
+        "summary": "Updates the name of a place set.",
+        "operationId": "UpdatePlaceSet",
+        "parameters": [
+          {
+            "name": "setId",
+            "in": "path",
+            "description": "The identifier of the place set to update.",
+            "required": true,
+            "schema": { "type": "integer", "format": "int32" }
+          }
+        ],
+        "requestBody": {
+          "description": "A JSON request object that must contain a name attribute.",
+          "content": {
+            "application/json-patch+json": {
+              "schema": { "$ref": "#/components/schemas/PlaceSet" }
+            },
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PlaceSet" }
+            },
+            "text/json": {
+              "schema": { "$ref": "#/components/schemas/PlaceSet" }
+            },
+            "application/*+json": {
+              "schema": { "$ref": "#/components/schemas/PlaceSet" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Categories"],
+        "summary": "Deletes a place set.",
+        "operationId": "DeletePlaceSet",
+        "parameters": [
+          {
+            "name": "setId",
+            "in": "path",
+            "description": "The identifier of the place set to delete.",
+            "required": true,
+            "schema": { "type": "integer", "format": "int32" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/sets": {
+      "get": {
+        "tags": ["Categories"],
+        "summary": "Gets all the place sets of the company.",
+        "operationId": "GetPlaceSets",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/PlaceSet" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PlaceSet" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/PlaceSet" }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Categories"],
+        "summary": "Creates a place set to hold company places.",
+        "operationId": "CreatePlaceSet",
+        "requestBody": {
+          "description": "A JSON request object that must contain a name attribute.",
+          "content": {
+            "application/json-patch+json": {
+              "schema": { "$ref": "#/components/schemas/PlaceSet" }
+            },
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PlaceSet" }
+            },
+            "text/json": {
+              "schema": { "$ref": "#/components/schemas/PlaceSet" }
+            },
+            "application/*+json": {
+              "schema": { "$ref": "#/components/schemas/PlaceSet" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/sets/{setId}/placelist": {
+      "get": {
+        "tags": ["Categories"],
+        "summary": "Gets all the places in a set",
+        "operationId": "GetPlacesInSet",
+        "parameters": [
+          {
+            "name": "setId",
+            "in": "path",
+            "description": "The identifier of the place set to retrieve associated places.",
+            "required": true,
+            "schema": { "type": "integer", "format": "int32" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/BasicTrimblePlace" }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/BasicTrimblePlace" }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/BasicTrimblePlace" }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/place/{placeId}/contactinfo": {
+      "post": {
+        "tags": ["ContactInfo"],
+        "summary": "Attaches contact information to a place.",
+        "operationId": "AttachContactInfoToPlace",
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "description": "The identifier of the place.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "description": "A JSON request object that contains attributes of the contact details.",
+          "content": {
+            "application/json-patch+json": {
+              "schema": { "$ref": "#/components/schemas/ContactModel" },
+              "example": {
+                "phone": "555-555-5555",
+                "url": "https://www.example.com"
+              }
+            },
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ContactModel" },
+              "example": {
+                "phone": "555-555-5555",
+                "url": "https://www.example.com"
+              }
+            },
+            "text/json": {
+              "schema": { "$ref": "#/components/schemas/ContactModel" },
+              "example": {
+                "phone": "555-555-5555",
+                "url": "https://www.example.com"
+              }
+            },
+            "application/*+json": {
+              "schema": { "$ref": "#/components/schemas/ContactModel" },
+              "example": {
+                "phone": "555-555-5555",
+                "url": "https://www.example.com"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": ["ContactInfo"],
+        "summary": "Retrieves any attached contact information for a place.",
+        "operationId": "GetContactInfo",
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "description": "The identifier of the place.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactModelAttributeResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactModelAttributeResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactModelAttributeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["ContactInfo"],
+        "summary": "Deletes any attached contact information for a place.",
+        "operationId": "RemoveContactInfo",
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "description": "The identifier of the place.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/place/{placeId}/editor": {
+      "get": {
+        "tags": ["Editor"],
+        "summary": "Returns the editor URL of a given place ID.",
+        "operationId": "GetEditorUrlByPlaceId",
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "description": "The Trimble Place Id.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Success" },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/place/{placeId}/operatinghours": {
+      "post": {
+        "tags": ["OperatingHours"],
+        "summary": "Attaches operating hours to a place.",
+        "operationId": "AttachOperatingHoursToPlace",
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "description": "The identifier of the place.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "description": "A JSON request object containing the operating hours. Hours should be four digits in 24-hour format. For example, 8:00 AM is 0800 and 8:00 PM is 2000.",
+          "content": {
+            "application/json-patch+json": {
+              "schema": { "$ref": "#/components/schemas/OperatingHoursModel" }
+            },
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/OperatingHoursModel" }
+            },
+            "text/json": {
+              "schema": { "$ref": "#/components/schemas/OperatingHoursModel" }
+            },
+            "application/*+json": {
+              "schema": { "$ref": "#/components/schemas/OperatingHoursModel" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": ["OperatingHours"],
+        "summary": "Retrieves any attached operating hours for a place.",
+        "operationId": "GetOperatingHours",
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "description": "The identifier of the place.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperatingHoursModelAttributeResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperatingHoursModelAttributeResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperatingHoursModelAttributeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["OperatingHours"],
+        "summary": "Deletes any attached operating hours for a place.",
+        "operationId": "RemoveOperatingHours",
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "description": "The identifier of the place.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/place/{placeId}/notes": {
+      "post": {
+        "tags": ["PlaceNotes"],
+        "summary": "Attaches notes to a place.",
+        "operationId": "AttachPlaceNotes",
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "description": "The identifier of the place.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "description": "A JSON request object that contains the place notes.",
+          "content": {
+            "application/json-patch+json": {
+              "schema": { "$ref": "#/components/schemas/NotesModel" },
+              "example": {
+                "notes": "Example place notes",
+                "applicationName": null
+              }
+            },
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/NotesModel" },
+              "example": {
+                "notes": "Example place notes",
+                "applicationName": null
+              }
+            },
+            "text/json": {
+              "schema": { "$ref": "#/components/schemas/NotesModel" },
+              "example": {
+                "notes": "Example place notes",
+                "applicationName": null
+              }
+            },
+            "application/*+json": {
+              "schema": { "$ref": "#/components/schemas/NotesModel" },
+              "example": {
+                "notes": "Example place notes",
+                "applicationName": null
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": ["PlaceNotes"],
+        "summary": "Retrieves any attached notes for a place.",
+        "operationId": "GetPlaceNotes",
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "description": "The identifier of the place.",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "applicationName",
+            "in": "query",
+            "description": "Whether notes are for RoadCall or other applications besides Content Tools.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotesModelAttributeResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotesModelAttributeResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotesModelAttributeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["PlaceNotes"],
+        "summary": "Deletes any attached notes for a place.",
+        "operationId": "RemovePlaceNotes",
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "description": "The identifier of the place.",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "applicationName",
+            "in": "query",
+            "description": "Whether notes are for RoadCall or other applications besides Content Tools.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/place/{placeId}": {
+      "get": {
+        "tags": ["Places"],
+        "summary": "Get the standard information about a single place.",
+        "description": "The placeId provided can either be a Trimble Place Id or a Custom Place Id.",
+        "operationId": "GetPlaceById",
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "description": "The identifier of the place to return.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A place.",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/Place" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Place" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/Place" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Places"],
+        "summary": "Updates an existing place.",
+        "operationId": "UpdatePlace",
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "description": "The identifier of the place to update.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "description": "A JSON request object that contains attributes of the place to create.",
+          "content": {
+            "application/json-patch+json": {
+              "schema": { "$ref": "#/components/schemas/PlaceWithDetails" }
+            },
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PlaceWithDetails" }
+            },
+            "text/json": {
+              "schema": { "$ref": "#/components/schemas/PlaceWithDetails" }
+            },
+            "application/*+json": {
+              "schema": { "$ref": "#/components/schemas/PlaceWithDetails" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Success" },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Places"],
+        "summary": "Deletes an existing place.",
+        "operationId": "DeletePlace",
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "description": "The identifier of the place to delete.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ObjectEnvelope" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectEnvelope" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectEnvelope" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/place/{placeId}/details": {
+      "get": {
+        "tags": ["Places"],
+        "summary": "Get the full details about a single place.",
+        "description": "The placeId provided can either be a Trimble Place Id or a Custom Place Id.",
+        "operationId": "GetPlaceDetailsById",
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "description": "The identifier of the place to return.",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "attributeSource",
+            "in": "query",
+            "description": "The attribute source. By default, any custom attributes are returned (if present). If no attributes are customized, Trimble MAPS managed attributes are returned.",
+            "schema": { "$ref": "#/components/schemas/AttributeSource" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A place.",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/PlaceWithDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PlaceWithDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/PlaceWithDetails" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/place": {
+      "post": {
+        "tags": ["Places"],
+        "summary": "Creates a new place.",
+        "operationId": "CreatePlace",
+        "requestBody": {
+          "description": "A JSON request object that contains attributes of the place to create. A trimblePlaceId will be assigned to the newly created Place. It does not need to be included in the POST request.",
+          "content": {
+            "application/json-patch+json": {
+              "schema": { "$ref": "#/components/schemas/PlaceRequest" }
+            },
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PlaceRequest" }
+            },
+            "text/json": {
+              "schema": { "$ref": "#/components/schemas/PlaceRequest" }
+            },
+            "application/*+json": {
+              "schema": { "$ref": "#/components/schemas/PlaceRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/SearchDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SearchDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/SearchDetails" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/place/customcontent/bulk": {
+      "put": {
+        "tags": ["Places"],
+        "summary": "Updates a group of places custom content in bulk.",
+        "operationId": "UpdatePlacesCustomContentBulk",
+        "requestBody": {
+          "description": "A JSON request object that contains attributes of the places to update.",
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/PlaceUpdateRequest" }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/PlaceUpdateRequest" }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/PlaceUpdateRequest" }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/PlaceUpdateRequest" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Success" },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/place/customplaceid/validate": {
+      "post": {
+        "tags": ["Places"],
+        "summary": "Validates the supplied CustomPlaceIds against the requirements, returning the status and if any Id is already in use.",
+        "operationId": "CheckIfCustomIdUsed",
+        "requestBody": {
+          "description": "The custom place ids.",
+          "content": {
+            "application/json-patch+json": {
+              "schema": { "type": "array", "items": { "type": "string" } }
+            },
+            "application/json": {
+              "schema": { "type": "array", "items": { "type": "string" } }
+            },
+            "text/json": {
+              "schema": { "type": "array", "items": { "type": "string" } }
+            },
+            "application/*+json": {
+              "schema": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomPlaceIdCheckResult"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomPlaceIdCheckResult"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomPlaceIdCheckResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/place/{trimblePlaceId}/customplaceid": {
+      "post": {
+        "tags": ["Places"],
+        "summary": "Assigns a Custom Place Id to a place.",
+        "operationId": "AssignCustomIdToPlace",
+        "parameters": [
+          {
+            "name": "trimblePlaceId",
+            "in": "path",
+            "description": "The Trimble Place Id that is the target of this extra info.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "description": "The Custom Place Id that will be assigned this Place.",
+          "content": {
+            "application/json-patch+json": {
+              "schema": { "$ref": "#/components/schemas/CustomPlaceIdRequest" }
+            },
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CustomPlaceIdRequest" }
+            },
+            "text/json": {
+              "schema": { "$ref": "#/components/schemas/CustomPlaceIdRequest" }
+            },
+            "application/*+json": {
+              "schema": { "$ref": "#/components/schemas/CustomPlaceIdRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/place/customplaceid/bulk": {
+      "post": {
+        "tags": ["Places"],
+        "summary": "Bulk assign Custom Place Ids to places.",
+        "operationId": "AssignBulkCustomIdToPlace",
+        "requestBody": {
+          "description": "The Custom Place Ids to Trimble Place Ids assignment requests.",
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CustomPlaceIdRequestBulk"
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CustomPlaceIdRequestBulk"
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CustomPlaceIdRequestBulk"
+                }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CustomPlaceIdRequestBulk"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomPlaceIdResultBulk"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomPlaceIdResultBulk"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomPlaceIdResultBulk"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/place/{placeId}/customplaceid": {
+      "delete": {
+        "tags": ["Places"],
+        "summary": "Removes a Custom Place Id from its associated place.",
+        "description": "The placeId provided can either be a Trimble Place Id or a Custom Place Id.",
+        "operationId": "RemoveCustomIdFromPlace",
+        "parameters": [
+          {
+            "name": "placeId",
+            "in": "path",
+            "description": "The identifier of the place to remove the Custom Place Id from.",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ObjectStatus" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/place/updatedplaces": {
+      "get": {
+        "tags": ["Places"],
+        "summary": "Retrieves the list of places that have been modified or deleted since the given timestamp.",
+        "operationId": "GetUpdatedPlaces",
+        "parameters": [
+          {
+            "name": "lastModifiedDate",
+            "in": "query",
+            "description": "Records modified after this timestamp will be returned.",
+            "schema": { "type": "string", "format": "date-time" }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "The desired response page size.",
+            "schema": { "type": "integer", "format": "int32" }
+          },
+          {
+            "name": "lastRecordId",
+            "in": "query",
+            "description": "The last returned record id.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ModificationReport" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ModificationReport" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ModificationReport" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/place/updatedplaces/id": {
+      "post": {
+        "tags": ["Places"],
+        "summary": "Retrieves the list of places that have been modified or deleted since the given timestamp.",
+        "operationId": "GetUpdatedPlacesByGuid",
+        "parameters": [
+          {
+            "name": "lastModifiedDate",
+            "in": "query",
+            "description": "Records modified after this timestamp will be returned.",
+            "schema": { "type": "string", "format": "date-time" }
+          }
+        ],
+        "requestBody": {
+          "description": "A JSON request object that must contain an array attribute named placeIds.",
+          "content": {
+            "application/json-patch+json": {
+              "schema": { "$ref": "#/components/schemas/IdRequest" }
+            },
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/IdRequest" }
+            },
+            "text/json": {
+              "schema": { "$ref": "#/components/schemas/IdRequest" }
+            },
+            "application/*+json": {
+              "schema": { "$ref": "#/components/schemas/IdRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ModificationReport" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ModificationReport" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ModificationReport" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/place/boundingbox": {
+      "get": {
+        "tags": ["Places"],
+        "summary": "Gets public and private places within a bounding box",
+        "operationId": "GetPlacesByBoundingBox",
+        "parameters": [
+          {
+            "name": "lowerLongitude",
+            "in": "query",
+            "description": "The lower longitude value.",
+            "schema": { "type": "number", "format": "double" }
+          },
+          {
+            "name": "lowerLatitude",
+            "in": "query",
+            "description": "The lower latitude value.",
+            "schema": { "type": "number", "format": "double" }
+          },
+          {
+            "name": "upperLongitude",
+            "in": "query",
+            "description": "The upper longitude value.",
+            "schema": { "type": "number", "format": "double" }
+          },
+          {
+            "name": "upperLatitude",
+            "in": "query",
+            "description": "The upper latitude value.",
+            "schema": { "type": "number", "format": "double" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/FeatureCollection" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FeatureCollection" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/FeatureCollection" }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/contains": {
+      "get": {
+        "tags": ["Search"],
+        "summary": "Returns all places that contain the given coordinates.",
+        "operationId": "FindIntersectingPlaces",
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "query",
+            "description": "Latitude",
+            "schema": { "type": "number", "format": "double" }
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "description": "Longitude",
+            "schema": { "type": "number", "format": "double" }
+          },
+          {
+            "name": "buffer",
+            "in": "query",
+            "description": "An optional buffer in metersto extend around the given coordinate.",
+            "schema": { "type": "number", "format": "double" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/PlaceSearchResult" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PlaceSearchResult" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/PlaceSearchResult" }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/contains/bulk": {
+      "post": {
+        "tags": ["Search"],
+        "summary": "Returns all places that contain the given coordinates.",
+        "operationId": "FindBulkIntersectingPlaces",
+        "parameters": [
+          {
+            "name": "buffer",
+            "in": "query",
+            "description": "An optional buffer in meters to extend around the given coordinate.",
+            "schema": { "type": "number", "format": "double" }
+          }
+        ],
+        "requestBody": {
+          "description": "Array of latitudes/longitudes",
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/Coord" }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/Coord" }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/Coord" }
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/Coord" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CoordinateSearchResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CoordinateSearchResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CoordinateSearchResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/place/customplaceid": {
+      "get": {
+        "tags": ["Search"],
+        "summary": "Finds any Places that match the given Custom Place Id.",
+        "operationId": "FindPlaceByCustomPlaceId",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "description": "The Custom Place Id fragment.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "Offset",
+            "in": "query",
+            "schema": {
+              "maximum": 99999,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "Limit",
+            "in": "query",
+            "schema": {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "SortExpression",
+            "in": "query",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "SortDirection",
+            "in": "query",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "description": "Optional region parameter.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacePagedCollection"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacePagedCollection"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacePagedCollection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/place/search": {
+      "get": {
+        "tags": ["Search"],
+        "summary": "Finds any Place where the name or Custom PlaceId matches the query provided.",
+        "operationId": "SearchPlaces",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "description": "The search parameter.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "Offset",
+            "in": "query",
+            "schema": {
+              "maximum": 99999,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "Limit",
+            "in": "query",
+            "schema": {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "SortExpression",
+            "in": "query",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "SortDirection",
+            "in": "query",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "description": "Optional region parameter.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceForSearchPagedCollection"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceForSearchPagedCollection"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceForSearchPagedCollection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/places/v1/place/filter": {
+      "get": {
+        "tags": ["Search"],
+        "summary": "Filter places by point + radius and/or country, with optional brand and/or category match.",
+        "description": "Required: at least one of `buffer` or `country`, AND at least one of `brand` or `categoryName`. When `buffer` is provided, results within each data source are distance-ascending. When only `country` is provided, no distance ordering is applied. Results are grouped private -> public (premium) -> basic. Pagination: pass `limit` and `offset` as standard query params.",
+        "operationId": "FilterPlaces",
+        "parameters": [
+          {
+            "name": "Latitude",
+            "in": "query",
+            "description": "Latitude of the search center.",
+            "schema": {
+              "type": "number",
+              "format": "double",
+              "example": 40.445766
+            }
+          },
+          {
+            "name": "Longitude",
+            "in": "query",
+            "description": "Longitude of the search center.",
+            "schema": {
+              "type": "number",
+              "format": "double",
+              "example": -80.00774
+            }
+          },
+          {
+            "name": "Buffer",
+            "in": "query",
+            "description": "Search radius around the center, in meters. Range: 1 to 160935 (~100 miles). Required when Country is not provided.",
+            "schema": { "type": "number", "format": "double", "example": 5000 }
+          },
+          {
+            "name": "Country",
+            "in": "query",
+            "description": "Full country name (e.g. \"United States\", \"Canada\", \"Mexico\"). Required when Buffer is not provided.",
+            "schema": { "type": "string", "example": "United States" }
+          },
+          {
+            "name": "Brand",
+            "in": "query",
+            "description": "Brands to match (repeatable). At least one brand or categoryName is required.",
+            "schema": {
+              "type": "array",
+              "items": { "type": "string" },
+              "example": ["TRAVIS"]
+            }
+          },
+          {
+            "name": "CategoryName",
+            "in": "query",
+            "description": "Category names to match (repeatable). At least one brand or categoryName is required.",
+            "schema": {
+              "type": "array",
+              "items": { "type": "string" },
+              "example": ["Truck Stop"]
+            }
+          },
+          {
+            "name": "Offset",
+            "in": "query",
+            "schema": {
+              "maximum": 99999,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "Limit",
+            "in": "query",
+            "schema": {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "SortExpression",
+            "in": "query",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "SortDirection",
+            "in": "query",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceWithDetailsPagedCollection"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceWithDetailsPagedCollection"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceWithDetailsPagedCollection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              },
+              "text/json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AbbreviatedName": {
+        "type": "object",
+        "description": "Represents a full name and its abbreviation. Typically used for states and countries.",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Gets or sets the full name.",
+            "nullable": true
+          },
+          "abbrv": {
+            "type": "string",
+            "description": "Gets or sets the abbreviation.",
+            "nullable": true
+          }
+        }
+      },
+      "AccessToken": {
+        "type": "object",
+        "description": "The response from an authorization request.",
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The JWT used to access Places API.",
+            "nullable": true,
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+          },
+          "expires": {
+            "type": "string",
+            "description": "The date and time this token expires.",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2020-03-03T15:01:29.9007619+00:00"
+          },
+          "message": {
+            "type": "string",
+            "description": "Gets or sets the error message.",
+            "nullable": true,
+            "example": "The API Key was not found."
+          }
+        }
+      },
+      "Address": {
+        "type": "object",
+        "description": "An address object of Places API.",
+        "additionalProperties": false,
+        "properties": {
+          "streetAddress": {
+            "type": "string",
+            "description": "The main street address.",
+            "nullable": true
+          },
+          "extendedAddress": {
+            "type": "string",
+            "description": "Any additional parts of this address.",
+            "nullable": true
+          },
+          "streetNumber": {
+            "type": "string",
+            "description": "The house number",
+            "nullable": true
+          },
+          "city": {
+            "type": "string",
+            "description": "The city.",
+            "nullable": true
+          },
+          "county": {
+            "type": "string",
+            "description": "The county.",
+            "nullable": true
+          },
+          "state": { "$ref": "#/components/schemas/AbbreviatedName" },
+          "country": { "$ref": "#/components/schemas/AbbreviatedName" },
+          "postalCode": {
+            "type": "string",
+            "description": "The postal code (zip code).",
+            "nullable": true
+          }
+        }
+      },
+      "ApiError": {
+        "type": "object",
+        "description": "Represents any error returned by this API",
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Gets or sets the message.",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "description": "Gets or sets the detail.",
+            "nullable": true
+          },
+          "errorCode": {
+            "type": "integer",
+            "description": "Gets or sets the error code.",
+            "format": "int64",
+            "nullable": true
+          }
+        }
+      },
+      "AttributeSource": {
+        "type": "string",
+        "description": "Determines which Attributes to return in the response.",
+        "enum": ["Trimble", "Custom"]
+      },
+      "BasicTrimblePlace": {
+        "type": "object",
+        "description": "A single basic place",
+        "additionalProperties": false,
+        "properties": {
+          "trimblePlaceId": {
+            "type": "string",
+            "description": "The unique Trimble identifier for this place.",
+            "nullable": true,
+            "example": "0x6MTu_03diEyV9O5tusIVFg"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of a place.",
+            "nullable": true,
+            "example": "Test Place"
+          }
+        }
+      },
+      "CRSType": {
+        "type": "integer",
+        "format": "int32",
+        "enum": [0, 1, 2]
+      },
+      "Category": {
+        "type": "object",
+        "description": "A Trimble MAPS category for a place.",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Gets or sets the identifier.",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Gets or sets the name.",
+            "nullable": true
+          },
+          "drawStyle": { "$ref": "#/components/schemas/DrawStyle" },
+          "count": {
+            "type": "integer",
+            "description": "Gets or sets the number of places that have this category.",
+            "format": "int64"
+          }
+        }
+      },
+      "ContactModel": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "phone": { "type": "string", "format": "tel", "nullable": true },
+          "url": { "type": "string", "format": "uri", "nullable": true }
+        }
+      },
+      "ContactModelAttributeResponse": {
+        "type": "object",
+        "description": "Represents a response that has both Trimble and Customer-specific attributes",
+        "additionalProperties": false,
+        "properties": {
+          "default": { "$ref": "#/components/schemas/ContactModel" },
+          "custom": { "$ref": "#/components/schemas/ContactModel" }
+        }
+      },
+      "Coord": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "lat": { "type": "number", "format": "double" },
+          "lon": { "type": "number", "format": "double" }
+        }
+      },
+      "CoordinateSearchResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cooordinates": { "$ref": "#/components/schemas/Coord" },
+          "result": { "$ref": "#/components/schemas/PlaceSearchResult" }
+        }
+      },
+      "CustomPlaceIdCheckResult": {
+        "type": "object",
+        "description": "Response from checking status of Custom Place Ids.",
+        "additionalProperties": false,
+        "properties": {
+          "invalidIds": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "The list of Custom Place Ids that do not meet the requirements.",
+            "nullable": true
+          },
+          "assignedCustomPlaceIds": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "The list of Custom Place Ids that are already assigned to a Trimble Place.",
+            "nullable": true
+          },
+          "validIds": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "The list of unassigned, valid Custom Place Ids.",
+            "nullable": true
+          }
+        }
+      },
+      "CustomPlaceIdRequest": {
+        "type": "object",
+        "description": "Request object used to assign a Custom Place Id to a place.",
+        "additionalProperties": false,
+        "required": ["customPlaceId"],
+        "properties": {
+          "customPlaceId": {
+            "type": "string",
+            "description": "The Custom Place Id to assign.",
+            "maxLength": 24,
+            "minLength": 1
+          }
+        }
+      },
+      "CustomPlaceIdRequestBulk": {
+        "type": "object",
+        "description": "Request object used to assign a Custom Place Id to a place.",
+        "additionalProperties": false,
+        "required": ["customPlaceId", "trimblePlaceId"],
+        "properties": {
+          "trimblePlaceId": {
+            "type": "string",
+            "description": "The Trimble Place Id to assign to.",
+            "maxLength": 24,
+            "minLength": 0
+          },
+          "customPlaceId": {
+            "type": "string",
+            "description": "The Custom Place Id to assign.",
+            "maxLength": 24,
+            "minLength": 1
+          }
+        }
+      },
+      "CustomPlaceIdResult": {
+        "type": "object",
+        "description": "Result of a Custom Place Id assignment.",
+        "additionalProperties": false,
+        "properties": {
+          "customPlaceId": {
+            "type": "string",
+            "description": "The Custom Place Id to assign.",
+            "nullable": true
+          },
+          "trimblePlaceId": {
+            "type": "string",
+            "description": "The Trimble Place Id to assign to.",
+            "nullable": true
+          },
+          "error": { "$ref": "#/components/schemas/ApiError" }
+        }
+      },
+      "CustomPlaceIdResultBulk": {
+        "type": "object",
+        "description": "Response from bulk assignment of Custom Place Ids.",
+        "additionalProperties": false,
+        "properties": {
+          "failedCustomPlaceIdAssignments": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CustomPlaceIdResult" },
+            "description": "The list of Custom Place Ids that failed to be assigned to a Trimble Place.",
+            "nullable": true
+          },
+          "successfulCustomPlaceIdAssignments": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CustomPlaceIdResult" },
+            "description": "The list of Custom Place Ids that are successfully assigned to a Trimble Place.",
+            "nullable": true
+          }
+        }
+      },
+      "DayTimeModel": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "hours": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PeriodModel" },
+            "nullable": true
+          },
+          "formattedText": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          }
+        }
+      },
+      "DrawStyle": {
+        "type": "object",
+        "description": "The draw style of a category.",
+        "additionalProperties": false,
+        "properties": {
+          "icon": {
+            "type": "string",
+            "description": "Gets or sets the icon.",
+            "nullable": true
+          },
+          "shape": {
+            "type": "string",
+            "description": "Gets or sets the shape.",
+            "nullable": true
+          },
+          "color": {
+            "type": "string",
+            "description": "Gets or sets the color.",
+            "nullable": true
+          }
+        }
+      },
+      "ExternalAttributeModel": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "key": { "type": "string", "nullable": true },
+          "value": {
+            "type": "array",
+            "items": { "type": "string" },
+            "nullable": true
+          }
+        }
+      },
+      "FuelInformationModel": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "fuelPrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "fuelPriceRetail": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        }
+      },
+      "FacilityInformationModel": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "fuel": {
+            "type": "array",
+            "items": { "type": "string" },
+            "nullable": true
+          },
+          "repairServices": {
+            "type": "array",
+            "items": { "type": "string" },
+            "nullable": true
+          },
+          "amenities": {
+            "type": "array",
+            "items": { "type": "string" },
+            "nullable": true
+          },
+          "parkingInformation": {
+            "$ref": "#/components/schemas/ParkingInformationModel"
+          },
+          "fuelInformation": {
+            "$ref": "#/components/schemas/FuelInformationModel"
+          },
+          "hotelInformation": {
+            "$ref": "#/components/schemas/HotelInformationModel"
+          }
+        }
+      },
+      "Feature": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": { "$ref": "#/components/schemas/GeoJSONObjectType" },
+          "id": { "type": "string", "nullable": true },
+          "geometry": { "$ref": "#/components/schemas/IGeometryObject" },
+          "properties": {
+            "type": "object",
+            "additionalProperties": {},
+            "nullable": true
+          },
+          "bbox": {
+            "type": "array",
+            "items": { "type": "number", "format": "double" },
+            "nullable": true
+          },
+          "crs": { "$ref": "#/components/schemas/ICRSObject" }
+        }
+      },
+      "FeatureCollection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["features"],
+        "properties": {
+          "type": { "$ref": "#/components/schemas/GeoJSONObjectType" },
+          "features": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Feature" }
+          },
+          "bbox": {
+            "type": "array",
+            "items": { "type": "number", "format": "double" },
+            "nullable": true
+          },
+          "crs": { "$ref": "#/components/schemas/ICRSObject" }
+        }
+      },
+      "GeoJSONObjectType": {
+        "type": "integer",
+        "format": "int32",
+        "enum": [0, 1, 2, 3, 4, 5, 6, 7, 8]
+      },
+      "GeometryPoint": {
+        "type": "object",
+        "description": "Represents a specific point geometry.",
+        "additionalProperties": false,
+        "properties": {
+          "coordinates": { "$ref": "#/components/schemas/Point" }
+        }
+      },
+      "HotelInformationModel": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reservationUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "modified": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "checkIn": {
+            "type": "string",
+            "nullable": true
+          },
+          "checkOut": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ICRSObject": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": { "$ref": "#/components/schemas/CRSType" }
+        }
+      },
+      "IGeometryObject": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": { "$ref": "#/components/schemas/GeoJSONObjectType" }
+        }
+      },
+      "IPosition": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "altitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "readOnly": true
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double",
+            "readOnly": true
+          }
+        }
+      },
+      "IdRequest": {
+        "type": "object",
+        "description": "A JSON request object for working with multiple Ids.",
+        "additionalProperties": false,
+        "required": ["placeIds"],
+        "properties": {
+          "placeIds": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "A list of Place Ids."
+          }
+        }
+      },
+      "LineString": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["coordinates"],
+        "properties": {
+          "type": { "$ref": "#/components/schemas/GeoJSONObjectType" },
+          "coordinates": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/IPosition" }
+          },
+          "bbox": {
+            "type": "array",
+            "items": { "type": "number", "format": "double" },
+            "nullable": true
+          },
+          "crs": { "$ref": "#/components/schemas/ICRSObject" }
+        }
+      },
+      "Link": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "href": { "type": "string", "nullable": true },
+          "method": { "type": "string", "default": "GET", "nullable": true }
+        }
+      },
+      "ModificationReport": {
+        "type": "object",
+        "description": "A modification report listing all objects that have been modified.",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ModificationReportItem" },
+            "description": "A list of ModificationReportItem describing objects modified.",
+            "nullable": true
+          },
+          "lastModifiedRecord": {
+            "type": "string",
+            "description": "The ID of the last modified record. Used for paging purposes.",
+            "nullable": true,
+            "readOnly": true
+          },
+          "lastModifiedTimestamp": {
+            "type": "string",
+            "description": "The timestamp of the last modified record. Used for paging purposes.",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
+      "ModificationReportItem": {
+        "type": "object",
+        "description": "A report item listing the ID of the object, its modification type as well as time of change.",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The ID of a modified object.",
+            "nullable": true
+          },
+          "type": { "$ref": "#/components/schemas/ModificationType" },
+          "timestamp": {
+            "type": "string",
+            "description": "Timestamp of the object's change.",
+            "format": "date-time"
+          }
+        }
+      },
+      "ModificationType": {
+        "type": "integer",
+        "format": "int32",
+        "description": "The modification type of a report item.",
+        "enum": [0, 1]
+      },
+      "MultiPolygon": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["coordinates"],
+        "properties": {
+          "type": { "$ref": "#/components/schemas/GeoJSONObjectType" },
+          "coordinates": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Polygon" }
+          },
+          "bbox": {
+            "type": "array",
+            "items": { "type": "number", "format": "double" },
+            "nullable": true
+          },
+          "crs": { "$ref": "#/components/schemas/ICRSObject" }
+        }
+      },
+      "NotesModel": {
+        "type": "object",
+        "description": "Request object for assigning place notes to a place.",
+        "additionalProperties": false,
+        "required": ["notes"],
+        "properties": {
+          "notes": {
+            "type": "string",
+            "description": "The Notes to assign.",
+            "maxLength": 250,
+            "minLength": 1
+          },
+          "applicationName": { "type": "string", "nullable": true }
+        }
+      },
+      "NotesModelAttributeResponse": {
+        "type": "object",
+        "description": "Represents a response that has both Trimble and Customer-specific attributes",
+        "additionalProperties": false,
+        "properties": {
+          "default": { "$ref": "#/components/schemas/NotesModel" },
+          "custom": { "$ref": "#/components/schemas/NotesModel" }
+        }
+      },
+      "ObjectEnvelope": {
+        "type": "object",
+        "description": "Basic wrapper for API responses",
+        "additionalProperties": false,
+        "properties": {
+          "href": { "type": "string", "nullable": true },
+          "method": { "type": "string", "default": "GET", "nullable": true },
+          "data": { "description": "Gets or sets the data.", "nullable": true },
+          "errors": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ApiError" },
+            "description": "Gets or sets the errors.",
+            "nullable": true
+          }
+        }
+      },
+      "ObjectStatus": {
+        "type": "object",
+        "description": "Represents the result of a create, update, or delete operation in Places API.",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The Id of the item interacted with.",
+            "format": "int32",
+            "nullable": true
+          },
+          "success": {
+            "type": "boolean",
+            "description": "Indicates whether or not the operation was successful.",
+            "nullable": true
+          },
+          "lastModified": {
+            "type": "string",
+            "description": "Indicates the last time the object interacted with was modified.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "errorCode": {
+            "type": "integer",
+            "description": "An error code resulting from an unsuccessful operation.",
+            "format": "int64",
+            "nullable": true
+          }
+        }
+      },
+      "OperatingHoursModel": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sunday": { "$ref": "#/components/schemas/DayTimeModel" },
+          "monday": { "$ref": "#/components/schemas/DayTimeModel" },
+          "tuesday": { "$ref": "#/components/schemas/DayTimeModel" },
+          "wednesday": { "$ref": "#/components/schemas/DayTimeModel" },
+          "thursday": { "$ref": "#/components/schemas/DayTimeModel" },
+          "friday": { "$ref": "#/components/schemas/DayTimeModel" },
+          "saturday": { "$ref": "#/components/schemas/DayTimeModel" }
+        }
+      },
+      "OperatingHoursModelAttributeResponse": {
+        "type": "object",
+        "description": "Represents a response that has both Trimble and Customer-specific attributes",
+        "additionalProperties": false,
+        "properties": {
+          "default": { "$ref": "#/components/schemas/OperatingHoursModel" },
+          "custom": { "$ref": "#/components/schemas/OperatingHoursModel" }
+        }
+      },
+      "ParkingAvailabilityModel": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "availableCarParkingSpaces": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "availableTruckParkingSpaces": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "availableRvParkingSpaces": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        }
+      },
+      "ParkingInformationModel": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "carParkingSpaces": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "truckParkingSpaces": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "rvParkingSpaces": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "maximumParkingHours": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "types": {
+            "type": "array",
+            "items": { "type": "string" },
+            "nullable": true
+          },
+          "parkingAvailability": {
+            "$ref": "#/components/schemas/ParkingAvailabilityModel"
+          },
+          "reservationInformation": {
+            "$ref": "#/components/schemas/ReservationInformationModel"
+          }
+        }
+      },
+      "PeriodModel": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "open": {
+            "type": "string",
+            "maxLength": 4,
+            "minLength": 4,
+            "nullable": true
+          },
+          "close": {
+            "type": "string",
+            "maxLength": 4,
+            "minLength": 4,
+            "nullable": true
+          }
+        }
+      },
+      "Place": {
+        "type": "object",
+        "description": "A single Place.",
+        "additionalProperties": false,
+        "required": ["address", "geometry", "name"],
+        "properties": {
+          "brand": { "type": "string", "nullable": true },
+          "trimblePlaceId": {
+            "type": "string",
+            "description": "The unique Trimble identifier for this place.",
+            "nullable": true,
+            "readOnly": true,
+            "example": "0x6MTu_03diEyV9O5tusIVFg"
+          },
+          "customPlaceId": {
+            "type": "string",
+            "description": "Your company-specific identifier for this place.",
+            "nullable": true,
+            "example": "TRIMB57"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of a place.",
+            "example": "Schneider Dairy"
+          },
+          "setId": {
+            "type": "integer",
+            "description": "For company owned places, the Id of the place set containing this place.",
+            "format": "int64",
+            "nullable": true
+          },
+          "categoryName": {
+            "type": "string",
+            "description": "The name of the category assigned to this place.",
+            "nullable": true,
+            "example": "Distribution Center"
+          },
+          "address": { "$ref": "#/components/schemas/Address" },
+          "formattedAddress": {
+            "type": "string",
+            "description": "A display formatted address of this place.",
+            "nullable": true,
+            "example": "123 Main Street, Pittsburgh, PA  15212"
+          },
+          "geometry": { "$ref": "#/components/schemas/Point" },
+          "region": {
+            "type": "string",
+            "description": "The region of this place",
+            "nullable": true,
+            "readOnly": true
+          },
+          "breakApproved": {
+            "type": "boolean",
+            "description": "Indicates if this place is break approved.",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "Indicates if this place is permanently/temporarily closed.",
+            "nullable": true,
+            "readOnly": true,
+            "example": "Temporarily Closed"
+          },
+          "placeClassification": {
+            "type": "string",
+            "description": "Indicates the type of this place.",
+            "nullable": true,
+            "readOnly": true
+          },
+          "promotable": {
+            "type": "boolean",
+            "description": "Indicates if this Place can be made a public place by Trimble MAPS or if it's always private.",
+            "nullable": true
+          },
+          "lastModified": {
+            "type": "string",
+            "description": "The date and time this place was last updated.",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "restrictedFuelLocation": {
+            "type": "boolean",
+            "description": "Indicates if this place is a restricted fuel location.",
+            "nullable": true
+          }
+        }
+      },
+      "PlaceForSearch": {
+        "type": "object",
+        "description": "A single Place.",
+        "additionalProperties": false,
+        "required": ["address", "geometry", "name"],
+        "properties": {
+          "brand": { "type": "string", "nullable": true },
+          "trimblePlaceId": {
+            "type": "string",
+            "description": "The unique Trimble identifier for this place.",
+            "nullable": true,
+            "readOnly": true,
+            "example": "0x6MTu_03diEyV9O5tusIVFg"
+          },
+          "customPlaceId": {
+            "type": "string",
+            "description": "Your company-specific identifier for this place.",
+            "nullable": true,
+            "example": "TRIMB57"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of a place.",
+            "example": "Schneider Dairy"
+          },
+          "setId": {
+            "type": "integer",
+            "description": "For company owned places, the Id of the place set containing this place.",
+            "format": "int64",
+            "nullable": true
+          },
+          "categoryName": {
+            "type": "string",
+            "description": "The name of the category assigned to this place.",
+            "nullable": true,
+            "example": "Distribution Center"
+          },
+          "address": { "$ref": "#/components/schemas/Address" },
+          "formattedAddress": {
+            "type": "string",
+            "description": "A display formatted address of this place.",
+            "nullable": true,
+            "example": "123 Main Street, Pittsburgh, PA  15212"
+          },
+          "geometry": { "$ref": "#/components/schemas/Point" },
+          "region": {
+            "type": "string",
+            "description": "The region of this place",
+            "nullable": true,
+            "readOnly": true
+          },
+          "phone": {
+            "type": "string",
+            "description": "The phone number of a place.",
+            "nullable": true
+          },
+          "info": {
+            "type": "string",
+            "description": "Any company specific notes.",
+            "nullable": true
+          },
+          "breakApproved": {
+            "type": "boolean",
+            "description": "Indicates if this place is break approved.",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "Indicates if this place is permanently/temporarily closed.",
+            "nullable": true,
+            "readOnly": true,
+            "example": "Temporarily Closed"
+          },
+          "placeClassification": {
+            "type": "string",
+            "description": "Indicates the type of this place.",
+            "nullable": true,
+            "readOnly": true
+          },
+          "promotable": {
+            "type": "boolean",
+            "description": "Indicates if this Place can be made a public place by Trimble MAPS or if it's always private.",
+            "nullable": true
+          },
+          "lastModified": {
+            "type": "string",
+            "description": "The date and time this place was last updated.",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "restrictedFuelLocation": {
+            "type": "boolean",
+            "description": "Indicates if this place is a restricted fuel location.",
+            "nullable": true
+          }
+        }
+      },
+      "PlaceForSearchPagedCollection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "href": { "type": "string", "nullable": true },
+          "method": { "type": "string", "default": "GET", "nullable": true },
+          "offset": { "type": "integer", "format": "int32", "nullable": true },
+          "limit": { "type": "integer", "format": "int32", "nullable": true },
+          "size": { "type": "integer", "format": "int32" },
+          "first": { "$ref": "#/components/schemas/Link" },
+          "previous": { "$ref": "#/components/schemas/Link" },
+          "next": { "$ref": "#/components/schemas/Link" },
+          "last": { "$ref": "#/components/schemas/Link" },
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PlaceForSearch" },
+            "nullable": true
+          },
+          "dateCollected": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "PlacePagedCollection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "href": { "type": "string", "nullable": true },
+          "method": { "type": "string", "default": "GET", "nullable": true },
+          "offset": { "type": "integer", "format": "int32", "nullable": true },
+          "limit": { "type": "integer", "format": "int32", "nullable": true },
+          "size": { "type": "integer", "format": "int32" },
+          "first": { "$ref": "#/components/schemas/Link" },
+          "previous": { "$ref": "#/components/schemas/Link" },
+          "next": { "$ref": "#/components/schemas/Link" },
+          "last": { "$ref": "#/components/schemas/Link" },
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Place" },
+            "nullable": true
+          },
+          "dateCollected": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "PlaceRequest": {
+        "type": "object",
+        "description": "Required parameters are name, setId, address, and geometry.",
+        "additionalProperties": false,
+        "required": ["address", "geometry", "name", "setId"],
+        "properties": {
+          "brand": { "type": "string", "nullable": true },
+          "customPlaceId": {
+            "type": "string",
+            "description": "Your company-specific identifier for this place.",
+            "nullable": true,
+            "example": "TRIMB57"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of a place.",
+            "example": "Schneider Dairy"
+          },
+          "setId": {
+            "type": "integer",
+            "description": "For company owned places, the Id of the place set containing this place.",
+            "format": "int64",
+            "nullable": true
+          },
+          "categoryName": {
+            "type": "string",
+            "description": "The name of the category assigned to this place.",
+            "nullable": true,
+            "example": "Distribution Center"
+          },
+          "address": { "$ref": "#/components/schemas/Address" },
+          "formattedAddress": {
+            "type": "string",
+            "description": "A display formatted address of this place.",
+            "nullable": true,
+            "example": "123 Main Street, Pittsburgh, PA  15212"
+          },
+          "geometry": { "$ref": "#/components/schemas/Point" },
+          "region": {
+            "type": "string",
+            "description": "The region of this place",
+            "nullable": true,
+            "readOnly": true
+          },
+          "site": { "$ref": "#/components/schemas/Site" },
+          "contactInfo": { "$ref": "#/components/schemas/ContactModel" },
+          "notes": {
+            "type": "string",
+            "description": "Any company specific notes.",
+            "nullable": true
+          },
+          "facilityInformation": {
+            "$ref": "#/components/schemas/FacilityInformationModel"
+          },
+          "externalAttributes": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ExternalAttributeModel" },
+            "description": "The miscellaneous attributes from external integrations.",
+            "nullable": true
+          },
+          "breakApproved": {
+            "type": "boolean",
+            "description": "Indicates if this place is break approved.",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "Indicates if this place is permanently/temporarily closed.",
+            "nullable": true,
+            "readOnly": true,
+            "example": "Temporarily Closed"
+          },
+          "placeClassification": {
+            "type": "string",
+            "description": "Indicates the type of this place.",
+            "nullable": true,
+            "readOnly": true
+          },
+          "promotable": {
+            "type": "boolean",
+            "description": "Indicates if this Place can be made a public place by Trimble MAPS or if it's always private.",
+            "nullable": true
+          },
+          "restrictedFuelLocation": {
+            "type": "boolean",
+            "description": "Indicates if this place is a restricted fuel location.",
+            "nullable": true
+          }
+        }
+      },
+      "PlaceSearchResult": {
+        "type": "object",
+        "description": "The result of searching for places.",
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "type": "integer",
+            "description": "The number of places returned.",
+            "format": "int32",
+            "readOnly": true
+          },
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SearchDetails" },
+            "description": "The places found by your search.",
+            "nullable": true
+          }
+        }
+      },
+      "PlaceSet": {
+        "type": "object",
+        "description": "A set of company owned places.",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "setId": {
+            "type": "integer",
+            "description": "The place set identifier.",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the place set.",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[^/\\\\^\\*\\?\"<>\\|]*$"
+          },
+          "placeCounts": {
+            "type": "integer",
+            "description": "The number of places in a set.",
+            "format": "int32",
+            "readOnly": true
+          },
+          "errorCode": {
+            "type": "integer",
+            "description": "An error code resulting from an unsuccessful operation.",
+            "format": "int32",
+            "nullable": true,
+            "readOnly": true
+          },
+          "lastModified": {
+            "type": "string",
+            "description": "The last modified time of this place set.",
+            "nullable": true,
+            "readOnly": true
+          }
+        }
+      },
+      "PlaceUpdateRequest": {
+        "type": "object",
+        "description": "Represents custom attributes that can be assigned to a place.",
+        "additionalProperties": false,
+        "required": ["trimblePlaceId"],
+        "properties": {
+          "trimblePlaceId": {
+            "type": "string",
+            "description": "Gets or sets the custom place identifier.",
+            "maxLength": 24,
+            "minLength": 24
+          },
+          "customPlaceId": {
+            "type": "string",
+            "description": "Gets or sets the custom place identifier.",
+            "maxLength": 24,
+            "minLength": 1,
+            "nullable": true
+          },
+          "customPlaceName": {
+            "type": "string",
+            "description": "Gets or sets the custom place name.",
+            "nullable": true
+          },
+          "operatingHours": {
+            "$ref": "#/components/schemas/OperatingHoursModel"
+          },
+          "contactInfo": { "$ref": "#/components/schemas/ContactModel" },
+          "notes": {
+            "type": "string",
+            "description": "Gets or sets the notes.",
+            "nullable": true
+          }
+        }
+      },
+      "PlaceWithDetails": {
+        "type": "object",
+        "description": "A single Place.",
+        "additionalProperties": false,
+        "required": ["address", "geometry", "name"],
+        "properties": {
+          "brand": { "type": "string", "nullable": true },
+          "trimblePlaceId": {
+            "type": "string",
+            "description": "The unique Trimble identifier for this place.",
+            "nullable": true,
+            "readOnly": true,
+            "example": "0x6MTu_03diEyV9O5tusIVFg"
+          },
+          "customPlaceId": {
+            "type": "string",
+            "description": "Your company-specific identifier for this place.",
+            "nullable": true,
+            "example": "TRIMB57"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of a place.",
+            "example": "Schneider Dairy"
+          },
+          "setId": {
+            "type": "integer",
+            "description": "For company owned places, the Id of the place set containing this place.",
+            "format": "int64",
+            "nullable": true
+          },
+          "categoryName": {
+            "type": "string",
+            "description": "The name of the category assigned to this place.",
+            "nullable": true,
+            "example": "Distribution Center"
+          },
+          "address": { "$ref": "#/components/schemas/Address" },
+          "formattedAddress": {
+            "type": "string",
+            "description": "A display formatted address of this place.",
+            "nullable": true,
+            "example": "123 Main Street, Pittsburgh, PA  15212"
+          },
+          "geometry": { "$ref": "#/components/schemas/Point" },
+          "region": {
+            "type": "string",
+            "description": "The region of this place",
+            "nullable": true,
+            "readOnly": true
+          },
+          "site": { "$ref": "#/components/schemas/Site" },
+          "operatingHours": {
+            "$ref": "#/components/schemas/OperatingHoursModel"
+          },
+          "contactInfo": { "$ref": "#/components/schemas/ContactModel" },
+          "notes": {
+            "type": "string",
+            "description": "Any company specific notes.",
+            "nullable": true
+          },
+          "facilityInformation": {
+            "$ref": "#/components/schemas/FacilityInformationModel"
+          },
+          "externalAttributes": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ExternalAttributeModel" },
+            "description": "The miscellaneous attributes from external integrations.",
+            "nullable": true
+          },
+          "breakApproved": {
+            "type": "boolean",
+            "description": "Indicates if this place is break approved.",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "Indicates if this place is permanently/temporarily closed.",
+            "nullable": true,
+            "readOnly": true,
+            "example": "Temporarily Closed"
+          },
+          "placeClassification": {
+            "type": "string",
+            "description": "Indicates the type of this place.",
+            "nullable": true,
+            "readOnly": true
+          },
+          "promotable": {
+            "type": "boolean",
+            "description": "Indicates if this Place can be made a public place by Trimble MAPS or if it's always private.",
+            "nullable": true
+          },
+          "lastModified": {
+            "type": "string",
+            "description": "The date and time this place was last updated.",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "restrictedFuelLocation": {
+            "type": "boolean",
+            "description": "Indicates if this place is a restricted fuel location.",
+            "nullable": true
+          }
+        }
+      },
+      "PlaceWithDetailsPagedCollection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "href": { "type": "string", "nullable": true },
+          "method": { "type": "string", "default": "GET", "nullable": true },
+          "offset": { "type": "integer", "format": "int32", "nullable": true },
+          "limit": { "type": "integer", "format": "int32", "nullable": true },
+          "size": { "type": "integer", "format": "int32" },
+          "first": { "$ref": "#/components/schemas/Link" },
+          "previous": { "$ref": "#/components/schemas/Link" },
+          "next": { "$ref": "#/components/schemas/Link" },
+          "last": { "$ref": "#/components/schemas/Link" },
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PlaceWithDetails" },
+            "nullable": true
+          },
+          "dateCollected": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "Point": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["coordinates"],
+        "properties": {
+          "type": { "$ref": "#/components/schemas/GeoJSONObjectType" },
+          "coordinates": { "$ref": "#/components/schemas/IPosition" },
+          "bbox": {
+            "type": "array",
+            "items": { "type": "number", "format": "double" },
+            "nullable": true
+          },
+          "crs": { "$ref": "#/components/schemas/ICRSObject" }
+        }
+      },
+      "Polygon": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["coordinates"],
+        "properties": {
+          "type": { "$ref": "#/components/schemas/GeoJSONObjectType" },
+          "coordinates": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LineString" }
+          },
+          "bbox": {
+            "type": "array",
+            "items": { "type": "number", "format": "double" },
+            "nullable": true
+          },
+          "crs": { "$ref": "#/components/schemas/ICRSObject" }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "additionalProperties": {},
+        "properties": {
+          "type": { "type": "string", "nullable": true },
+          "title": { "type": "string", "nullable": true },
+          "status": { "type": "integer", "format": "int32", "nullable": true },
+          "detail": { "type": "string", "nullable": true },
+          "instance": { "type": "string", "nullable": true }
+        }
+      },
+      "ReservationInformationModel": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reservationUrl": { "type": "string", "nullable": true },
+          "reservationPhoneNumber": { "type": "string", "nullable": true },
+          "reservationPrices": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ReservationPriceModel" },
+            "nullable": true
+          }
+        }
+      },
+      "ReservationPriceModel": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "price": { "type": "number", "format": "double", "nullable": true },
+          "duration": { "type": "string", "nullable": true },
+          "currency": { "type": "string", "nullable": true }
+        }
+      },
+      "SearchDetails": {
+        "type": "object",
+        "description": "The result of a place search operation.",
+        "additionalProperties": false,
+        "properties": {
+          "trimblePlaceId": {
+            "type": "string",
+            "description": "The Trimble Place Id.",
+            "nullable": true,
+            "readOnly": true,
+            "example": "0x6MTu_03diEyV9O5tusIVFg"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of a place.",
+            "nullable": true,
+            "readOnly": true,
+            "example": "Place Name"
+          },
+          "siteName": {
+            "type": "string",
+            "description": "The name of a site.",
+            "nullable": true,
+            "readOnly": true,
+            "example": "Site Name"
+          },
+          "customPlaceId": {
+            "type": "string",
+            "description": "The Custom Place Id.",
+            "nullable": true,
+            "readOnly": true,
+            "example": "Company Name"
+          },
+          "breakApproved": {
+            "type": "boolean",
+            "description": "Indicates if this place is break approved.",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "Indicates if this place is permanently/temporarily closed.",
+            "nullable": true,
+            "example": "Temporarily Closed"
+          },
+          "placeClassification": {
+            "type": "string",
+            "description": "The type of a place.",
+            "nullable": true,
+            "readOnly": true,
+            "example": "Premium"
+          },
+          "categoryName": {
+            "type": "string",
+            "description": "The Category Name.",
+            "nullable": true,
+            "readOnly": true,
+            "example": "Truck Repair"
+          },
+          "address": { "$ref": "#/components/schemas/Address" },
+          "geometry": { "$ref": "#/components/schemas/Point" },
+          "region": {
+            "type": "string",
+            "description": "The region of this place",
+            "nullable": true
+          },
+          "distanceOffRoute": {
+            "type": "number",
+            "description": "The distance of this place from the route line.",
+            "format": "double"
+          },
+          "brand": { "type": "string", "nullable": true },
+          "restrictedFuelLocation": {
+            "type": "boolean",
+            "description": "Indicates if this place is a restricted fuel location.",
+            "nullable": true
+          }
+        }
+      },
+      "Site": {
+        "type": "object",
+        "description": "A polygon representing a known location.",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The unique identifier of this specific site.",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string",
+            "description": "The Name of the site.",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "description": "The type.",
+            "nullable": true
+          },
+          "gates": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SiteGate" },
+            "description": "All entry or exit gates for this site.",
+            "nullable": true
+          },
+          "geometry": { "$ref": "#/components/schemas/MultiPolygon" },
+          "lastModified": {
+            "type": "string",
+            "description": "The date and time this site was last updated.",
+            "format": "date-time",
+            "readOnly": true
+          }
+        }
+      },
+      "SiteGate": {
+        "type": "object",
+        "description": "An entry and/or exit location for a site.",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The identifier.",
+            "format": "int64"
+          },
+          "type": {
+            "type": "string",
+            "description": "The type.",
+            "nullable": true
+          },
+          "vehAllowed": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "The list of vehicle types allowed to use this gate.",
+            "nullable": true
+          },
+          "gateToSite": { "$ref": "#/components/schemas/GeometryPoint" },
+          "gateToRoad": { "$ref": "#/components/schemas/GeometryPoint" }
+        }
+      },
+      "TokenRequest": {
+        "type": "object",
+        "description": "Information required to generate a JWT to make authorized requests to Places API.",
+        "additionalProperties": false,
+        "required": ["apiKey"],
+        "properties": {
+          "apiKey": {
+            "type": "string",
+            "description": "The API Key.",
+            "minLength": 1,
+            "example": "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "apiKey",
+        "description": "Use the Bearer scheme format: \"Bearer {token}\" to enter the JWT token from the Authenticate endpoint. ",
+        "name": "Authorization",
+        "in": "header"
+      }
+    }
+  }
+}

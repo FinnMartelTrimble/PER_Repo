@@ -1,0 +1,4 @@
+User Query,Geocoding Match,Description
+Gullsjö Laberget 1 66491,"Gullsjö Laberget, 664 91 Grums, S, SE, Värmlands län","We don’t have house number information for this street, but we can be very confident we have the right street."
+266-8 MIDDLE ISLAND RD,"266 Middle Island Road, Medford, NY, Suffolk 11763","The house number has a “-8,” which we weren’t able to verify in our data, but we are confident in the rest of the match."
+"7340 LAZY CYN, 78252","7340 Lazy Trail, San Antonio, TX, Bexar 78250",The city matches the input ZIP though the ZIP codes don’t match. The street type is different as well but we are still confident we found the right location.
