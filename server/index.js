@@ -20,6 +20,7 @@ import {
   tmJoinName,
 } from "./join.js";
 import * as review from "./review.js";
+import { stopsForCopilotDispatch } from "./dispatch.js";
 
 // Optional .env — never required; missing file is fine.
 loadEnv({ path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".env") });
@@ -562,10 +563,17 @@ async function handleApi(req, res, url) {
       const body = (await readJson(req)) || {};
       const assetId =
         body.assetId || body.tspDriverId || store.getSettings().defaultAssetId || "Test_PRE";
-      // Modify often returns { success, message } only — re-fetch for tspDriverId.
+      // CoPilot uses device GPS as origin (D15): drop planned Origin; keep dest + intermediates.
+      const current = await trimble.getTrip(tripId);
+      const shaped = stopsForCopilotDispatch(current?.stops || []);
+      if (shaped.error) {
+        return sendJson(res, 400, { error: shaped.error });
+      }
+      // Modify often returns { success, message } only — re-fetch for tspDriverId / stops.
       await trimble.modifyTrip({
         tripId: Number(tripId) || tripId,
         tspDriverId: assetId,
+        stops: shaped.stops,
       });
       const trip = await trimble.getTrip(tripId);
       const record = store.upsertTrip({
@@ -580,10 +588,18 @@ async function handleApi(req, res, url) {
         tripId: record.alkTripId,
         action: "dispatch",
         source: "per",
-        detail: { assetId: record.assetId },
+        detail: {
+          assetId: record.assetId,
+          droppedOrigin: true,
+          stopCount: shaped.stops.length,
+        },
       });
       broadcast("trip", { action: "dispatch", trip: record });
-      return sendJson(res, 200, { trip, local: record });
+      return sendJson(res, 200, {
+        trip,
+        local: record,
+        dispatch: { droppedOrigin: true, stopCount: shaped.stops.length },
+      });
     }
 
     if (action === "route-path" && method === "GET") {
