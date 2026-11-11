@@ -22,27 +22,53 @@ async function main() {
 
   const end = new Date();
   const start = new Date(end.getTime() - 7 * 24 * 60 * 60 * 1000);
-  const body = {
+  const window = {
     startDate: start.toISOString().slice(0, 10),
     endDate: end.toISOString().slice(0, 10),
-    pageNumber: 1,
   };
-  console.log("rr search window", body);
+  console.log("rr search window", window);
 
-  const page1 = await trimble.rrSearch(body);
-  // Response may be array or { results, responseMessage }
-  const trips = Array.isArray(page1)
-    ? page1
-    : Array.isArray(page1?.results)
-      ? page1.results
-      : [];
+  function tripList(resp) {
+    if (Array.isArray(resp)) return resp;
+    if (Array.isArray(resp?.results)) return resp.results;
+    return [];
+  }
+
+  // Live account: page 0 has trips; page 1 often empty (KnownIssues #8 / #14).
+  const page0 = await trimble.rrSearch({ ...window, pageNumber: 0 });
+  const page1 = await trimble.rrSearch({ ...window, pageNumber: 1 });
+  const trips0 = tripList(page0);
+  const trips1 = tripList(page1);
+  const msg0 = String(page0?.responseMessage || "");
+  const msg1 = String(page1?.responseMessage || "");
   console.log(
-    "search page1 ok type=",
-    Array.isArray(page1) ? "array" : typeof page1,
-    "keys=",
-    page1 && !Array.isArray(page1) ? Object.keys(page1) : null,
+    "search page0 message=",
+    msg0 || "(empty)",
     "count=",
-    trips.length
+    trips0.length,
+    "totalPages=",
+    page0?.totalPages,
+    "totalTrips=",
+    page0?.totalTrips
+  );
+  console.log(
+    "search page1 message=",
+    msg1 || "(empty)",
+    "count=",
+    trips1.length,
+    "totalPages=",
+    page1?.totalPages,
+    "totalTrips=",
+    page1?.totalTrips
+  );
+  if (/error fetching trips from database/i.test(msg0)) {
+    console.log("search page0 soft-error — callers should fall back to page 1");
+  }
+
+  const trips = trips0.length ? trips0 : trips1;
+  assert(
+    trips0.length > 0 || trips1.length > 0 || /no trips found/i.test(msg0 + msg1),
+    "search returned neither trips nor a no-trips message"
   );
   if (trips[0]) {
     const t = trips[0];
@@ -57,19 +83,6 @@ async function main() {
       "startTime=",
       t.startTime
     );
-  }
-
-  // Confirm KnownIssues #8: page 0 soft-errors for search (HTTP 200 + error message)
-  try {
-    const p0 = await trimble.rrSearch({ ...body, pageNumber: 0 });
-    const msg = String(p0?.responseMessage || "");
-    if (/error fetching trips from database/i.test(msg)) {
-      console.log("search page0 soft-error as expected message=", msg);
-    } else {
-      console.log("search page0 http ok message=", msg || "(empty)", "count=", p0?.results?.length);
-    }
-  } catch (err) {
-    console.log("search page0 http failed status=", err.status);
   }
 
   // If we have a trip with external id, try gpspings page probing

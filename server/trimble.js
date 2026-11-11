@@ -237,7 +237,7 @@ async function rrFetch(pathname, { method = "GET", body } = {}) {
   return parsed;
 }
 
-/** RR search — stub-ready for poller (pages are 1-based; see KnownIssues #8). */
+/** RR search — callers try page 0 then fall back to 1 (KnownIssues #8 / #14). */
 export function rrSearch(requestBody) {
   return rrFetch("/api/v2/search", { method: "POST", body: requestBody });
 }

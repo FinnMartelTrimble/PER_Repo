@@ -55,12 +55,22 @@ function rrDateWindow(days = 7) {
   };
 }
 
-/** Paginate RR search (1-based pages; KnownIssues #8). */
-export async function searchAllRrTrips({ startDate, endDate, maxPages = 20 } = {}) {
+/**
+ * Paginate RR search — same strategy as Review (KnownIssues #8 / #14):
+ * try page 0 first (live account returns trips there); on soft-error fall back to 1.
+ */
+export async function searchAllRrTrips({
+  startDate,
+  endDate,
+  maxPages = 20,
+  startPage = 0,
+} = {}) {
   const window = startDate && endDate ? { startDate, endDate } : rrDateWindow(7);
   const trips = [];
-  let pageNumber = 1;
+  let pageNumber = startPage;
   let totalPages = 1;
+  let usedStart = startPage;
+  let softError = null;
 
   for (let i = 0; i < maxPages; i++) {
     await acquire("search");
@@ -70,6 +80,13 @@ export async function searchAllRrTrips({ startDate, endDate, maxPages = 20 } = {
     });
     const msg = String(resp?.responseMessage || "");
     if (/error fetching trips from database/i.test(msg)) {
+      if (pageNumber === startPage && startPage === 0) {
+        // Fall back to 1-based paging (historical KnownIssues #8 path).
+        pageNumber = 1;
+        usedStart = 1;
+        softError = msg;
+        continue;
+      }
       throw new Error(`RR search page ${pageNumber}: ${msg}`);
     }
     const page = Array.isArray(resp?.results)
@@ -78,11 +95,20 @@ export async function searchAllRrTrips({ startDate, endDate, maxPages = 20 } = {
         ? resp
         : [];
     trips.push(...page);
-    totalPages = Number(resp?.totalPages) || 1;
-    if (pageNumber >= totalPages) break;
-    pageNumber += 1;
+    const reportedPages = Number(resp?.totalPages);
+    totalPages = Number.isFinite(reportedPages) ? reportedPages : 1;
+
+    const next = pageNumber + 1;
+    // When 0-based, totalPages is count of pages; last index is totalPages-1.
+    if (usedStart === 0) {
+      if (next >= totalPages) break;
+    } else if (pageNumber >= totalPages) {
+      break;
+    }
+    if (!page.length && i > 0) break;
+    pageNumber = next;
   }
-  return { trips, window };
+  return { trips, window, startPage: usedStart, softError, totalPages };
 }
 
 async function listTmCompanyTrips() {
@@ -227,9 +253,16 @@ export async function runPoll({ reason = "timer" } = {}) {
       }
     }
 
-    const { trips: rrTrips, window } = await searchAllRrTrips();
+    const {
+      trips: rrTrips,
+      window,
+      startPage: rrStartPage,
+      softError: rrSoftError,
+    } = await searchAllRrTrips();
     summary.rrTrips = rrTrips.length;
     summary.rrWindow = window;
+    summary.rrStartPage = rrStartPage;
+    if (rrSoftError) summary.rrSoftError = rrSoftError;
     const rrIndex = indexRrByExternalId(rrTrips);
 
     const joinedBase = joinTrips(detailed, rrIndex, {
