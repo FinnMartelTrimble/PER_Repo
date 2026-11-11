@@ -1,5 +1,5 @@
 /**
- * PER local server — Plan UI + RR poller/bridge (DESIGN.md §12 steps 0–2).
+ * PER local server — Plan + Execute UI + RR poller/bridge (DESIGN.md §12 steps 0–3).
  * Listens on 127.0.0.1 only. TRIMBLE_API_KEY from process.env; .env optional.
  */
 
@@ -13,6 +13,12 @@ import * as store from "./store.js";
 import * as trimble from "./trimble.js";
 import { TrimbleError } from "./trimble.js";
 import * as poller from "./poller.js";
+import { fetchAllRrPings } from "./bridge.js";
+import {
+  buildJoinedTripView,
+  combineRrTimestamp,
+  tmJoinName,
+} from "./join.js";
 
 // Optional .env — never required; missing file is fine.
 loadEnv({ path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".env") });
@@ -79,6 +85,112 @@ function isPerCreatedTrip(tripLike) {
   const name = tripLike?.name || "";
   const flagged = tripLike?.perCreated === true;
   return flagged || String(tms).startsWith("PER-") || String(name).startsWith("PER-");
+}
+
+function stopCompleted(stop) {
+  const st = String(stop?.stopStatus || stop?.StopStatus || stop?.status || "").toLowerCase();
+  return st === "completed" || st === "arrived" || st === "departed";
+}
+
+function coordsOfStop(stop) {
+  const coords =
+    stop?.location?.coords ||
+    stop?.Location?.Coords ||
+    stop?.coords ||
+    {};
+  const lat = coords.lat ?? coords.Lat ?? stop?.lat ?? stop?.Lat;
+  const lon = coords.lon ?? coords.Lon ?? stop?.lon ?? stop?.Lon;
+  return {
+    lat: lat != null ? Number(lat) : null,
+    lon: lon != null ? Number(lon) : null,
+  };
+}
+
+function labelOfStop(stop) {
+  return (
+    stop?.location?.label ||
+    stop?.Location?.Label ||
+    stop?.stopName ||
+    stop?.StopName ||
+    stop?.location?.address?.streetAddress ||
+    stop?.Location?.Address?.StreetAddress ||
+    null
+  );
+}
+
+function addressOfStop(stop) {
+  return stop?.location?.address || stop?.Location?.Address || null;
+}
+
+/** Build TM modify/plan stop payload; first = Origin, last = Destination. */
+function toModifyStop(stop, index, total) {
+  const { lat, lon } = coordsOfStop(stop);
+  const label = labelOfStop(stop);
+  const address = addressOfStop(stop);
+  const plannedDuration =
+    stop.plannedDuration ?? stop.PlannedDuration ?? stop.dwellMinutes ?? 0;
+  const stopType =
+    index === 0 ? "Origin" : index === total - 1 ? "Destination" : "Work";
+  const out = {
+    stopType,
+    stopSequence: index,
+    plannedDuration: Number(plannedDuration) || 0,
+    location: {
+      label: label || undefined,
+      coords: {
+        lat: lat != null ? String(lat) : undefined,
+        lon: lon != null ? String(lon) : undefined,
+      },
+      address: address || undefined,
+    },
+  };
+  const status = stop.stopStatus || stop.StopStatus;
+  if (status) out.stopStatus = status;
+  return out;
+}
+
+function pingsToLine(pings) {
+  const coords = [];
+  for (const p of pings || []) {
+    const lat = Number(p.Latitude ?? p.latitude);
+    const lon = Number(p.Longitude ?? p.longitude);
+    if (Number.isFinite(lat) && Number.isFinite(lon)) {
+      coords.push([lon, lat]);
+    }
+  }
+  if (coords.length < 2) {
+    return {
+      type: "FeatureCollection",
+      features: coords.length
+        ? [
+            {
+              type: "Feature",
+              properties: {},
+              geometry: { type: "Point", coordinates: coords[0] },
+            },
+          ]
+        : [],
+    };
+  }
+  return {
+    type: "FeatureCollection",
+    features: [
+      {
+        type: "Feature",
+        properties: {},
+        geometry: { type: "LineString", coordinates: coords },
+      },
+    ],
+  };
+}
+
+function lastPingAtFromPings(pings) {
+  if (!pings?.length) return null;
+  const last = pings[pings.length - 1];
+  const ts = last?.Timestamp || last?.timestamp;
+  const offset = last?.utcOffset || last?.UtcOffset;
+  if (!ts) return null;
+  return combineRrTimestamp(ts, offset);
 }
 
 function contentType(filePath) {
@@ -249,6 +361,119 @@ async function handleApi(req, res, url) {
     return sendJson(res, 200, { trips: store.listTrips() });
   }
 
+  // Import / clear before /api/trips/:id so names are not treated as alkTripIds.
+  if (pathname === "/api/trips/import-candidates" && method === "GET") {
+    const { startDate, endDate } = defaultDateWindow();
+    const start = searchParams.get("startDate") || startDate;
+    const end = searchParams.get("endDate") || endDate;
+    const remote = await trimble.listCompanyTrips({
+      startDate: start,
+      endDate: end,
+      pageNumber: 1,
+      pageSize: Number(searchParams.get("pageSize") || 100),
+    });
+    const list = Array.isArray(remote) ? remote : [];
+    const localIds = new Set(store.listTrips().map((t) => String(t.alkTripId)));
+    const candidates = list
+      .filter((t) => t?.alkTripId != null && !localIds.has(String(t.alkTripId)))
+      .map((t) => ({
+        alkTripId: String(t.alkTripId),
+        name: t.name || null,
+        tmsTripId: t.tmsTripId || null,
+        assetId: t.tspDriverId || null,
+        tripStatus: t.tripStatus || t.status || null,
+      }));
+    return sendJson(res, 200, {
+      candidates,
+      window: { startDate: start, endDate: end },
+      companyCount: list.length,
+    });
+  }
+
+  if (pathname === "/api/trips/import" && method === "POST") {
+    const body = (await readJson(req)) || {};
+    const { startDate, endDate } = defaultDateWindow();
+    const remote = await trimble.listCompanyTrips({
+      startDate: body.startDate || startDate,
+      endDate: body.endDate || endDate,
+      pageNumber: 1,
+      pageSize: 100,
+    });
+    const list = Array.isArray(remote) ? remote : [];
+    const localIds = new Set(store.listTrips().map((t) => String(t.alkTripId)));
+    let selected = list.filter((t) => t?.alkTripId != null && !localIds.has(String(t.alkTripId)));
+    if (Array.isArray(body.tripIds) && body.tripIds.length) {
+      const want = new Set(body.tripIds.map(String));
+      selected = selected.filter((t) => want.has(String(t.alkTripId)));
+    } else if (!body.all) {
+      return sendJson(res, 400, {
+        error: "Pass { all: true } or { tripIds: [...] }",
+        available: selected.map((t) => String(t.alkTripId)),
+      });
+    }
+    const imported = [];
+    for (const t of selected) {
+      const record = store.upsertTrip({
+        alkTripId: t.alkTripId,
+        tmsTripId: t.tmsTripId || t.name,
+        name: t.name,
+        assetId: t.tspDriverId || null,
+        createdAt: new Date().toISOString(),
+        perCreated: false,
+        importedAt: new Date().toISOString(),
+        importedFrom: "company-trips",
+      });
+      store.appendChange({
+        tripId: record.alkTripId,
+        action: "import",
+        source: "per",
+        detail: { name: record.name, tmsTripId: record.tmsTripId },
+      });
+      imported.push(record);
+    }
+    broadcast("trip", { action: "import", count: imported.length });
+    return sendJson(res, 200, { imported, count: imported.length });
+  }
+
+  if (pathname === "/api/trips/clear" && method === "POST") {
+    const body = (await readJson(req)) || {};
+    if (!body.confirm) {
+      return sendJson(res, 400, {
+        error: "Pass { confirm: true } to clear PER-created trips only.",
+      });
+    }
+    const local = store.listTrips();
+    const targets = local.filter((t) => isPerCreatedTrip(t));
+    const deleted = [];
+    const skipped = [];
+    const errors = [];
+    for (const t of targets) {
+      try {
+        await trimble.deleteTrip(t.alkTripId);
+        store.removeTrip(t.alkTripId);
+        store.appendChange({
+          tripId: t.alkTripId,
+          action: "delete",
+          source: "per",
+          detail: { tmsTripId: t.tmsTripId, name: t.name, bulk: true },
+        });
+        deleted.push(String(t.alkTripId));
+      } catch (err) {
+        errors.push({ tripId: t.alkTripId, error: err.message });
+      }
+    }
+    for (const t of local) {
+      if (!isPerCreatedTrip(t)) skipped.push(String(t.alkTripId));
+    }
+    broadcast("trip", { action: "clear", deleted, skipped });
+    return sendJson(res, 200, {
+      deleted,
+      skipped,
+      errors,
+      note: "Only trips with tmsTripId/name starting with PER- (or perCreated) were deleted.",
+    });
+  }
+
   if (pathname === "/api/trips/plan" && method === "POST") {
     const body = await readJson(req);
     if (!body || !Array.isArray(body.stops) || body.stops.length < 2) {
@@ -325,7 +550,9 @@ async function handleApi(req, res, url) {
     return sendJson(res, 200, { result, deleted: alkTripId });
   }
 
-  const tripAction = pathname.match(/^\/api\/trips\/([^/]+)\/(dispatch|route-path|recalculate)$/);
+  const tripAction = pathname.match(
+    /^\/api\/trips\/([^/]+)\/(dispatch|route-path|recalculate|modify)$/
+  );
   if (tripAction) {
     const tripId = decodeURIComponent(tripAction[1]);
     const action = tripAction[2];
@@ -398,6 +625,225 @@ async function handleApi(req, res, url) {
       broadcast("trip", { action: "recalculate", tripId: String(tripId) });
       return sendJson(res, 200, { trip: result });
     }
+
+    // Insert / replace stops via TM Modify (Execute). Last write wins (D8).
+    if (action === "modify" && method === "PUT") {
+      const body = (await readJson(req)) || {};
+      const current = await trimble.getTrip(tripId);
+      const existing = Array.isArray(current?.stops) ? current.stops : [];
+      let nextStops;
+
+      if (Array.isArray(body.stops) && body.stops.length >= 2) {
+        nextStops = body.stops;
+      } else if (body.insert) {
+        const insertAt = Number(body.insertAt ?? body.insert.index);
+        const newStop = body.insert.stop || body.insert;
+        if (!Number.isFinite(insertAt) || insertAt < 0) {
+          return sendJson(res, 400, { error: "insertAt must be a non-negative index" });
+        }
+        const { lat, lon } = coordsOfStop(newStop);
+        if (lat == null || lon == null) {
+          return sendJson(res, 400, { error: "Inserted stop needs lat/lon" });
+        }
+        // TM forbids changing completed stops on InProgress trips.
+        let lastCompleted = -1;
+        for (let i = 0; i < existing.length; i++) {
+          if (stopCompleted(existing[i])) lastCompleted = i;
+        }
+        if (insertAt <= lastCompleted) {
+          return sendJson(res, 400, {
+            error: `Cannot insert at or before completed stop index ${lastCompleted}. Use index > ${lastCompleted}.`,
+            minInsertAt: lastCompleted + 1,
+          });
+        }
+        if (insertAt > existing.length) {
+          return sendJson(res, 400, {
+            error: `insertAt ${insertAt} is past end (length ${existing.length})`,
+          });
+        }
+        nextStops = [...existing];
+        nextStops.splice(insertAt, 0, {
+          stopType: "Work",
+          location: {
+            label: labelOfStop(newStop) || newStop.label,
+            coords: { lat: String(lat), lon: String(lon) },
+            address: addressOfStop(newStop) || newStop.address || undefined,
+          },
+          plannedDuration: Number(newStop.plannedDuration ?? newStop.dwellMinutes) || 0,
+        });
+      } else {
+        return sendJson(res, 400, {
+          error: "Provide stops[] (≥2) or insert: { insertAt, stop: { lat, lon, label } }",
+        });
+      }
+
+      const payloadStops = nextStops.map((s, i) => toModifyStop(s, i, nextStops.length));
+      await trimble.modifyTrip({
+        tripId: Number(tripId) || tripId,
+        stops: payloadStops,
+      });
+      const trip = await trimble.getTrip(tripId);
+      store.appendChange({
+        tripId: trip?.alkTripId || tripId,
+        action: "modify",
+        source: "per",
+        detail: {
+          stopCount: payloadStops.length,
+          insertAt: body.insertAt ?? body.insert?.index ?? null,
+        },
+      });
+      broadcast("trip", { action: "modify", tripId: String(trip?.alkTripId || tripId) });
+
+      let recalculated = null;
+      if (body.recalculate !== false) {
+        try {
+          const origin =
+            (trip?.stops || []).find((s) => String(s.stopType).toLowerCase() === "origin") ||
+            trip?.stops?.[0];
+          const c = origin?.location?.coords || origin?.Location?.Coords || {};
+          const lat = c.lat ?? c.Lat;
+          const lon = c.lon ?? c.Lon;
+          if (lat != null && lon != null) {
+            recalculated = await trimble.recalculateTrip({
+              tripId: Number(tripId) || tripId,
+              currentLocation: { coords: { lat: String(lat), lon: String(lon) } },
+              currentTime: new Date().toISOString(),
+            });
+            store.appendChange({
+              tripId: trip?.alkTripId || tripId,
+              action: "recalculate",
+              source: "per",
+              detail: { after: "modify" },
+            });
+          }
+        } catch (err) {
+          // Modify succeeded; surface recalc failure without failing the write.
+          recalculated = { error: err.message };
+        }
+      }
+      return sendJson(res, 200, {
+        trip: recalculated && !recalculated.error ? recalculated : trip,
+        modify: trip,
+        recalculate: recalculated,
+      });
+    }
+  }
+
+  // --- Execute: joined trips, focus, import, clear (DESIGN §8.2 / §12 step 3) ---
+
+  if (pathname === "/api/execute/trips" && method === "GET") {
+    let trips = poller.getLastJoinedTrips();
+    if (searchParams.get("refresh") === "1") {
+      const result = await poller.refreshNow();
+      if (result.ok === false) {
+        return sendJson(res, 502, { error: result.error, summary: result.summary, trips });
+      }
+      trips = result.trips || poller.getLastJoinedTrips();
+      return sendJson(res, 200, {
+        trips,
+        summary: result.summary,
+        health: result.health,
+        from: "refresh",
+      });
+    }
+    return sendJson(res, 200, {
+      trips,
+      summary: poller.getPollHealth().lastSummary,
+      health: poller.getPollHealth(),
+      from: "cache",
+    });
+  }
+
+  const execFocus = pathname.match(/^\/api\/execute\/trips\/([^/]+)$/);
+  if (execFocus && method === "GET") {
+    const tripId = decodeURIComponent(execFocus[1]);
+    const local = store.getTrip(tripId);
+    const tmTrip = await trimble.getTrip(tripId);
+    const cached = poller.findJoinedTrip(tripId);
+    const refreshSec = store.getSettings().refreshIntervalSec || 300;
+
+    let plannedPath = null;
+    try {
+      plannedPath = await trimble.getRoutePathLatest(tripId);
+    } catch (err) {
+      plannedPath = { error: err.message };
+    }
+
+    let pings = [];
+    let actualPath = null;
+    let lastPingAt = cached?.lastPingAt || null;
+    const rr = cached?.rr;
+    if (rr?.copilotTripId || rr?.externalTripId || tmJoinName(tmTrip)) {
+      try {
+        const pingResult = await fetchAllRrPings({
+          copilotTripId: rr?.copilotTripId || null,
+          externalTripId: rr?.externalTripId || tmJoinName(tmTrip) || null,
+        });
+        pings = Array.isArray(pingResult) ? pingResult : pingResult?.pings || [];
+        actualPath = pingsToLine(pings);
+        lastPingAt = lastPingAtFromPings(pings) || lastPingAt;
+      } catch (err) {
+        actualPath = { error: err.message };
+      }
+    }
+
+    const joined =
+      cached ||
+      buildJoinedTripView({
+        tmTrip,
+        localTrip: local,
+        refreshIntervalSec: refreshSec,
+        plannedPath: plannedPath?.error ? null : plannedPath,
+        actualPath: actualPath?.error ? null : actualPath,
+        lastPingAt,
+      });
+
+    const view = {
+      ...joined,
+      plannedPath: plannedPath?.error ? null : plannedPath,
+      actualPath: actualPath?.error ? null : actualPath,
+      lastPingAt,
+      stale:
+        joined.stale ??
+        buildJoinedTripView({
+          tmTrip,
+          localTrip: local,
+          rrTrip: joined.rr
+            ? {
+                tripID: joined.rr.copilotTripId,
+                externalTripID: joined.rr.externalTripId,
+                status: joined.status === "Awaiting CoPilot" ? null : joined.status,
+                oorDistance: joined.oorMiles,
+              }
+            : null,
+          lastPingAt,
+          refreshIntervalSec: refreshSec,
+        }).stale,
+    };
+
+    const changelog = store.getChangelog({ tripId: tmTrip?.alkTripId || tripId, limit: 100 });
+    const stops = Array.isArray(tmTrip?.stops) ? tmTrip.stops : [];
+    let lastCompleted = -1;
+    for (let i = 0; i < stops.length; i++) {
+      if (stopCompleted(stops[i])) lastCompleted = i;
+    }
+
+    return sendJson(res, 200, {
+      trip: view,
+      tm: tmTrip,
+      local,
+      changelog,
+      pingCount: pings.length,
+      modify: {
+        minInsertAt: lastCompleted + 1,
+        stopCount: stops.length,
+        perCreated: isPerCreatedTrip(local || tmTrip),
+      },
+      errors: {
+        plannedPath: plannedPath?.error || null,
+        actualPath: actualPath?.error || null,
+      },
+    });
   }
 
   // Custom routing profiles and assets for Plan UI.

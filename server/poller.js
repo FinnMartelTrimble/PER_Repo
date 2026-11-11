@@ -37,6 +37,9 @@ const health = {
   inFlight: false,
 };
 
+/** Last successful joined trip list for Execute UI (DESIGN §8.2). */
+let lastJoinedTrips = [];
+
 function defaultDateWindow(days = 7) {
   const end = new Date();
   const start = new Date(end.getTime() - days * 24 * 60 * 60 * 1000);
@@ -263,6 +266,7 @@ export async function runPoll({ reason = "timer" } = {}) {
       joined.push(withDerivedFields(trip, { offRoute, lastPingAt }));
     }
     joinedForBroadcast = joined;
+    lastJoinedTrips = joined;
 
     store.appendChange({
       tripId: null,
@@ -378,6 +382,16 @@ export function getPollHealth() {
 
 export function refreshNow() {
   return runPoll({ reason: "refresh_now" });
+}
+
+/** Cached joined trips from the last successful poll (may be empty). */
+export function getLastJoinedTrips() {
+  return lastJoinedTrips;
+}
+
+export function findJoinedTrip(alkTripId) {
+  const id = String(alkTripId);
+  return lastJoinedTrips.find((t) => String(t.id) === id) || null;
 }
 
 // Re-export small helpers used by routes/tests.

@@ -1,5 +1,7 @@
 const ROUTE_SOURCE = "per-route";
 const ROUTE_LAYER = "per-route-line";
+const BREADCRUMB_SOURCE = "per-breadcrumb";
+const BREADCRUMB_LAYER = "per-breadcrumb-line";
 
 /** Build a full Single Search-style label (DESIGN §8.1). */
 export function formatSearchLabel(location) {
@@ -119,6 +121,58 @@ export function clearRoutePath(map) {
   map.getSource(ROUTE_SOURCE).setData({
     type: "FeatureCollection",
     features: [],
+  });
+}
+
+/** Draw RR ping breadcrumb (GeoJSON FeatureCollection / LineString). */
+export function drawBreadcrumb(map, geojson) {
+  ensureBreadcrumbLayer(map);
+  const data = normalizeRouteGeoJson(geojson);
+  map.getSource(BREADCRUMB_SOURCE).setData(data);
+}
+
+export function clearBreadcrumb(map) {
+  if (!map?.getSource?.(BREADCRUMB_SOURCE)) return;
+  map.getSource(BREADCRUMB_SOURCE).setData({
+    type: "FeatureCollection",
+    features: [],
+  });
+}
+
+export function makeVehicleMarker(map, { lat, lon }) {
+  const el = document.createElement("div");
+  el.className = "per-vehicle-marker";
+  Object.assign(el.style, {
+    width: "16px",
+    height: "16px",
+    borderRadius: "50%",
+    background: "#c2410c",
+    border: "2px solid #fff",
+    boxShadow: "0 0 0 2px #c2410c, 0 1px 4px rgba(0,0,0,0.35)",
+  });
+  return new TrimbleMaps.Marker({ element: el }).setLngLat([lon, lat]).addTo(map);
+}
+
+function ensureBreadcrumbLayer(map) {
+  if (map.getSource(BREADCRUMB_SOURCE)) return;
+  map.addSource(BREADCRUMB_SOURCE, {
+    type: "geojson",
+    data: { type: "FeatureCollection", features: [] },
+  });
+  map.addLayer({
+    id: BREADCRUMB_LAYER,
+    type: "line",
+    source: BREADCRUMB_SOURCE,
+    layout: {
+      "line-join": "round",
+      "line-cap": "round",
+    },
+    paint: {
+      "line-color": "#c2410c",
+      "line-width": 3,
+      "line-opacity": 0.85,
+      "line-dasharray": [1.5, 1.2],
+    },
   });
 }
 
