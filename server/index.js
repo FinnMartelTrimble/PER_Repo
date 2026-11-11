@@ -1,5 +1,5 @@
 /**
- * PER local server — Plan + Execute UI + RR poller/bridge (DESIGN.md §12 steps 0–3).
+ * PER local server — Plan + Execute + Review UI + RR poller/bridge (DESIGN.md §12 steps 0–4).
  * Listens on 127.0.0.1 only. TRIMBLE_API_KEY from process.env; .env optional.
  */
 
@@ -19,6 +19,7 @@ import {
   combineRrTimestamp,
   tmJoinName,
 } from "./join.js";
+import * as review from "./review.js";
 
 // Optional .env — never required; missing file is fine.
 loadEnv({ path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".env") });
@@ -842,6 +843,71 @@ async function handleApi(req, res, url) {
       errors: {
         plannedPath: plannedPath?.error || null,
         actualPath: actualPath?.error || null,
+      },
+    });
+  }
+
+  // --- Review: RR search history + lazy gpspings (DESIGN §8.3 / §12 step 4) ---
+
+  if (pathname === "/api/review/trips" && method === "GET") {
+    const result = await review.searchReviewTrips({
+      startDate: searchParams.get("startDate"),
+      endDate: searchParams.get("endDate"),
+      status: searchParams.get("status") || "",
+      vehicle: searchParams.get("vehicle") || searchParams.get("asset") || "",
+      hasEvents: searchParams.get("hasEvents"),
+    });
+    return sendJson(res, 200, result);
+  }
+
+  const reviewRoute = pathname.match(/^\/api\/review\/trips\/([^/]+)\/route$/);
+  if (reviewRoute && method === "GET") {
+    const copilotTripId = decodeURIComponent(reviewRoute[1]);
+    const externalTripId = searchParams.get("externalTripId") || null;
+    const force = searchParams.get("force") === "1";
+    const result = await review.loadReviewRoute({
+      copilotTripId,
+      externalTripId,
+      force,
+    });
+    return sendJson(res, 200, {
+      tripId: copilotTripId,
+      ...result,
+    });
+  }
+
+  const reviewDetail = pathname.match(/^\/api\/review\/trips\/([^/]+)$/);
+  if (reviewDetail && method === "GET") {
+    const copilotTripId = decodeURIComponent(reviewDetail[1]);
+    const externalTripId = searchParams.get("externalTripId") || null;
+    let detail = null;
+    let detailError = null;
+    try {
+      detail = await trimble.rrGetTrip(copilotTripId);
+    } catch (err) {
+      detailError = err.message;
+    }
+    const events = await review.loadReviewEvents({
+      copilotTripId,
+      externalTripId,
+    });
+    const route = await review.loadReviewRoute({
+      copilotTripId,
+      externalTripId,
+    });
+    const summary = detail ? review.normalizeReviewTrip(detail) : null;
+    return sendJson(res, 200, {
+      tripId: copilotTripId,
+      trip: summary,
+      raw: detail,
+      events: events.events,
+      offRoute: events.offRoute,
+      route: route.geojson,
+      pingCount: route.pingCount,
+      routeCached: route.cached,
+      errors: {
+        detail: detailError,
+        route: route.error,
       },
     });
   }

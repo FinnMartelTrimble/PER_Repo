@@ -113,7 +113,16 @@ async function renderRoute({ tab, tripId }) {
     }
     return;
   }
-  state.viewCleanup = mountReview(root);
+  state.viewApi = mountReview(root, {
+    showToast,
+    getConfig: () => state.config,
+  });
+  state.viewCleanup = () => state.viewApi?.destroy();
+  try {
+    await state.viewApi.ready;
+  } catch (err) {
+    showToast("error", "Review view", err.message);
+  }
 }
 
 function wireShell() {

@@ -65,6 +65,31 @@ export const executeApi = {
   focus: (id) => api(`/api/execute/trips/${encodeURIComponent(id)}`),
 };
 
+export const reviewApi = {
+  trips: (params = {}) => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) {
+      if (v === undefined || v === null || v === "") continue;
+      q.set(k, String(v));
+    }
+    const qs = q.toString();
+    return api(`/api/review/trips${qs ? `?${qs}` : ""}`);
+  },
+  route: (id, { externalTripId, force = false } = {}) => {
+    const q = new URLSearchParams();
+    if (externalTripId) q.set("externalTripId", externalTripId);
+    if (force) q.set("force", "1");
+    const qs = q.toString();
+    return api(`/api/review/trips/${encodeURIComponent(id)}/route${qs ? `?${qs}` : ""}`);
+  },
+  detail: (id, { externalTripId } = {}) => {
+    const q = new URLSearchParams();
+    if (externalTripId) q.set("externalTripId", externalTripId);
+    const qs = q.toString();
+    return api(`/api/review/trips/${encodeURIComponent(id)}${qs ? `?${qs}` : ""}`);
+  },
+};
+
 export const configApi = {
   get: () => api("/api/config"),
   health: () => api("/api/health"),

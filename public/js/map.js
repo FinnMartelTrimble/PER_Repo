@@ -2,6 +2,11 @@ const ROUTE_SOURCE = "per-route";
 const ROUTE_LAYER = "per-route-line";
 const BREADCRUMB_SOURCE = "per-breadcrumb";
 const BREADCRUMB_LAYER = "per-breadcrumb-line";
+const REVIEW_SOURCE = "per-review-routes";
+const REVIEW_LAYER = "per-review-routes-line";
+const REVIEW_PLACEHOLDER_LAYER = "per-review-routes-placeholder";
+const REVIEW_POINT_LAYER = "per-review-routes-point";
+const REVIEW_HIT_LAYER = "per-review-routes-hit";
 
 /** Build a full Single Search-style label (DESIGN §8.1). */
 export function formatSearchLabel(location) {
@@ -151,6 +156,162 @@ export function makeVehicleMarker(map, { lat, lon }) {
     boxShadow: "0 0 0 2px #c2410c, 0 1px 4px rgba(0,0,0,0.35)",
   });
   return new TrimbleMaps.Marker({ element: el }).setLngLat([lon, lat]).addTo(map);
+}
+
+/** Multi-route FeatureCollection for Review (clickable). */
+export function drawReviewRoutes(map, featureCollection, { fit = true } = {}) {
+  ensureReviewLayer(map);
+  const data = normalizeRouteGeoJson(featureCollection);
+  map.getSource(REVIEW_SOURCE).setData(data);
+  if (fit) fitToGeoJson(map, data);
+}
+
+export function clearReviewRoutes(map) {
+  if (!map?.getSource?.(REVIEW_SOURCE)) return;
+  map.getSource(REVIEW_SOURCE).setData({
+    type: "FeatureCollection",
+    features: [],
+  });
+}
+
+export function setReviewRouteFilter(map, selectedTripId) {
+  if (!map?.getLayer?.(REVIEW_LAYER)) return;
+  const id = selectedTripId ? String(selectedTripId) : null;
+  if (!id) {
+    map.setFilter(REVIEW_LAYER, [
+      "all",
+      ["!=", ["get", "kind"], "placeholder"],
+      ["==", ["geometry-type"], "LineString"],
+    ]);
+    map.setFilter(REVIEW_PLACEHOLDER_LAYER, ["==", ["get", "kind"], "placeholder"]);
+    map.setFilter(REVIEW_POINT_LAYER, ["==", ["geometry-type"], "Point"]);
+    map.setPaintProperty(REVIEW_LAYER, "line-opacity", 0.85);
+    map.setPaintProperty(REVIEW_PLACEHOLDER_LAYER, "line-opacity", 0.7);
+    return;
+  }
+  map.setFilter(REVIEW_LAYER, [
+    "all",
+    ["==", ["get", "tripId"], id],
+    ["!=", ["get", "kind"], "placeholder"],
+    ["==", ["geometry-type"], "LineString"],
+  ]);
+  map.setFilter(REVIEW_PLACEHOLDER_LAYER, [
+    "all",
+    ["==", ["get", "tripId"], id],
+    ["==", ["get", "kind"], "placeholder"],
+  ]);
+  map.setFilter(REVIEW_POINT_LAYER, [
+    "all",
+    ["==", ["get", "tripId"], id],
+    ["==", ["geometry-type"], "Point"],
+  ]);
+  map.setPaintProperty(REVIEW_LAYER, "line-opacity", 1);
+  map.setPaintProperty(REVIEW_PLACEHOLDER_LAYER, "line-opacity", 1);
+}
+
+export function onReviewRouteClick(map, handler) {
+  if (!map) return () => {};
+  ensureReviewLayer(map);
+  const layers = [REVIEW_HIT_LAYER, REVIEW_POINT_LAYER, REVIEW_LAYER, REVIEW_PLACEHOLDER_LAYER];
+  const onClick = (e) => {
+    const feats = map.queryRenderedFeatures(e.point, { layers });
+    const tripId = feats[0]?.properties?.tripId;
+    if (tripId != null) handler(String(tripId), e);
+  };
+  const onEnter = () => {
+    map.getCanvas().style.cursor = "pointer";
+  };
+  const onLeave = () => {
+    map.getCanvas().style.cursor = "";
+  };
+  for (const layer of layers) {
+    map.on("click", layer, onClick);
+    map.on("mouseenter", layer, onEnter);
+    map.on("mouseleave", layer, onLeave);
+  }
+  return () => {
+    try {
+      for (const layer of layers) {
+        map.off("click", layer, onClick);
+        map.off("mouseenter", layer, onEnter);
+        map.off("mouseleave", layer, onLeave);
+      }
+    } catch {
+      /* ignore */
+    }
+  };
+}
+
+function ensureReviewLayer(map) {
+  if (map.getSource(REVIEW_SOURCE)) return;
+  map.addSource(REVIEW_SOURCE, {
+    type: "geojson",
+    data: { type: "FeatureCollection", features: [] },
+  });
+  map.addLayer({
+    id: REVIEW_PLACEHOLDER_LAYER,
+    type: "line",
+    source: REVIEW_SOURCE,
+    filter: ["==", ["get", "kind"], "placeholder"],
+    layout: {
+      "line-join": "round",
+      "line-cap": "round",
+    },
+    paint: {
+      "line-color": "#7a8a99",
+      "line-width": 2.5,
+      "line-opacity": 0.7,
+      "line-dasharray": [1.2, 1.4],
+    },
+  });
+  map.addLayer({
+    id: REVIEW_LAYER,
+    type: "line",
+    source: REVIEW_SOURCE,
+    filter: [
+      "all",
+      ["!=", ["get", "kind"], "placeholder"],
+      ["==", ["geometry-type"], "LineString"],
+    ],
+    layout: {
+      "line-join": "round",
+      "line-cap": "round",
+    },
+    paint: {
+      "line-color": "#0063a3",
+      "line-width": 4,
+      "line-opacity": 0.85,
+    },
+  });
+  map.addLayer({
+    id: REVIEW_POINT_LAYER,
+    type: "circle",
+    source: REVIEW_SOURCE,
+    filter: ["==", ["geometry-type"], "Point"],
+    paint: {
+      "circle-radius": 6,
+      "circle-color": "#0063a3",
+      "circle-stroke-width": 2,
+      "circle-stroke-color": "#ffffff",
+      "circle-opacity": 0.95,
+    },
+  });
+  // Wider invisible hit target for easier clicking (lines).
+  map.addLayer({
+    id: REVIEW_HIT_LAYER,
+    type: "line",
+    source: REVIEW_SOURCE,
+    filter: ["==", ["geometry-type"], "LineString"],
+    layout: {
+      "line-join": "round",
+      "line-cap": "round",
+    },
+    paint: {
+      "line-color": "#000000",
+      "line-width": 14,
+      "line-opacity": 0,
+    },
+  });
 }
 
 function ensureBreadcrumbLayer(map) {
