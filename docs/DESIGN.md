@@ -1,7 +1,7 @@
 # PER (Plan, Execute, Review): design
 
-Status: planning. No code exists. A first Plan build was made and then deleted so the design could be revisited; what it
-taught us is recorded in section 14.
+Status: server foundation in progress. A first Plan build was made and then deleted so the design could be revisited; what it
+taught us is recorded in section 14. Section 15 records what the server foundation shipped.
 
 ## 1. Purpose and audience
 
@@ -22,7 +22,7 @@ a single API key, multi-user accounts, hosting. Everything runs locally at no co
 | D4 | PER forwards new RR pings into TM `POST /trip/gpsposition`. ETA and trip visuals come from TM. |
 | D5 | The two systems are joined on `TM trip name == RR externalTripId`. |
 | D6 | RR is polled every 5 minutes by default. The interval is a setting, and there is a Refresh now button. RR's polling cost is still unknown. |
-| D7 | Local Node server plus plain HTML and JavaScript front end. API key in `.env`. |
+| D7 | Local Node server plus plain HTML and JavaScript front end. `TRIMBLE_API_KEY` from `process.env` (shell / cloud secrets). Optional `.env` via dotenv if present — never required. |
 | D8 | Last write wins. Every change PER makes is written to a change log. |
 | D9 | Order of work: Plan, then Execute, then Review. |
 | D10 | A GPS simulator, owned by the user, pushes fake pings to RR. PER ships no simulator. |
@@ -104,8 +104,8 @@ RR status values: `Planned`, `InProgress`, `Completed`, `Canceled`, `Modified`.
 
 ## 7. Server design
 
-Nothing exists yet. Planned files: `server/trimble.js` (API clients), `server/store.js` (JSON store), `server/index.js`
-(routes, SSE, static), plus:
+Foundation files (shipped): `server/trimble.js` (TM + RR + Single Search + identity helpers), `server/store.js`
+(`data/per.json`), `server/index.js` (proxy routes, SSE scaffolding, static `public/`). Still to add for later steps:
 
 1. `server/limiter.js`. A token bucket per RR endpoint: `gpspings` 1 per second, `search` 100 per minute, `trip` 5 per
    second. All RR calls go through it.
@@ -114,9 +114,10 @@ Nothing exists yet. Planned files: `server/trimble.js` (API clients), `server/st
    to TM `gpsposition` in time order, advance the cursor only after TM accepts them.
 4. `server/poller.js`. On the refresh timer or on demand: list known and company trips, search RR for them, run the
    bridge for in-progress trips, refresh TM trips for ETA, then broadcast over SSE.
-5. Routes: routing profiles, assets, plan, dispatch, route path, stop insert, recalculate, clear, refresh now, RR trip
-   detail, settings, SSE, and `reverse` (reverse geocode for map clicks). There is no forward-search proxy because forward
-   search runs in the browser through the add-on (D12).
+5. Remaining Plan/Execute routes: dispatch, route path, stop insert, recalculate, clear (bulk), refresh now, RR trip
+   detail. Foundation already exposes plan/get/list/delete, `reverse`, `/api/config`, `/api/events` (SSE), settings,
+   thin `/api/profiles` and `/api/assets`. There is no forward-search proxy because forward search runs in the browser
+   through the add-on (D12).
 
 Bridge details that matter:
 - RR ping `Timestamp` is local time with a separate `utcOffset` (for example `-0400`). Combine them into ISO-8601 with
@@ -215,9 +216,13 @@ public/
 
 ## 10. Security and configuration
 
-- `.env` holds the API key and is not committed. The server listens on `127.0.0.1` only.
-- The Maps SDK needs a key in the browser, so `/api/config` returns it. A maps-only key would be better beyond the demo.
-- Clear and delete are restricted to PER-created trips on the server, not only in the UI.
+- `TRIMBLE_API_KEY` is read from `process.env`. An optional `.env` (gitignored) may be loaded via dotenv; missing `.env`
+  must not crash startup. Never log or print the key value.
+- The server listens on `127.0.0.1` only.
+- The Maps SDK needs a key in the browser, so `/api/config` returns `mapsApiKey` when the server-held key is present.
+  A maps-only key would be better beyond the demo.
+- Clear and delete are restricted to PER-created trips on the server (`PER-` name / `tmsTripId`, or `perCreated` in the
+  local store), not only in the UI.
 
 ## 11. Testing
 
@@ -266,3 +271,46 @@ Behavior confirmed against the live APIs, to save rediscovery:
   before mapping it to a stop (lat, lon, label, address).
 - The map loads with `TrimbleMaps.Map` and the `TRANSPORTATION` style, and uses `[lon, lat]` order throughout.
 - Test data: use asset `Test_PRE`; the user loads the data.
+
+## 15. Server foundation (shipped) and setup
+
+### What exists
+
+| Piece | Notes |
+|-------|--------|
+| `server/trimble.js` | TM plan/get/list/delete/modify/recalc/routePath/gpsposition; Single Search reverse; RR token + search/gpspings/getTrip helpers; routing-profile + Account Manager token helpers |
+| `server/store.js` | `data/per.json` (gitignored): settings, trips, cursors, changelog (cap 5000) |
+| `server/index.js` | `127.0.0.1:3000`, static `public/`, SSE `/api/events`, proxies listed below |
+| `public/` | Minimal smoke page only — full Plan UI is the next task |
+| `scripts/smoke-tm.js` | Live plan → get → list → reverse → delete against TM |
+
+### HTTP surface (foundation)
+
+- `GET /api/health`, `GET /api/config`, `GET|PUT /api/settings`
+- `GET /api/events` (SSE)
+- `GET /api/reverse?lat=&lon=`
+- `POST /api/trips/plan`, `GET /api/trips`, `GET /api/trips/:id`, `DELETE /api/trips/:id` (PER-created only)
+- `GET /api/profiles`, `GET /api/assets`, `GET /api/changelog`
+
+### Setup (local / cloud agent)
+
+1. Node 20+ (`npm` available).
+2. `npm install` at repo root (installs `dotenv` only; no bundler).
+3. Export `TRIMBLE_API_KEY` in the environment. Optionally copy `.env.example` → `.env` — not required if the key is already in the environment (cloud secrets / shell).
+4. Confirm key presence without printing it: `[ -n "$TRIMBLE_API_KEY" ] && echo set`.
+5. `npm start` → http://127.0.0.1:3000/
+6. Live smoke without the UI: `npm run smoke`
+
+### Live API notes confirmed in this slice
+
+- TM auth header is the raw API key (`Authorization: <key>`), not Bearer.
+- `DELETE /trip/{alkTripId}` works; `DELETE /trip?tripId=` returned 404 in live checks — client uses the path form.
+- Reverse geocode: Single Search `GET /{region}/api/search?query=lat,lon&authToken=…`.
+
+### Open for next tasks (not blockers for foundation)
+
+- Full Plan UI (Modus shell, map, Single Search control, planned-trips drawer).
+- Wire dispatch / route path / recalculate into UI routes (clients already stubbed in `trimble.js`).
+- Poller, limiter, join, bridge (RR → TM gpsposition).
+- RR token expiry field when poller lands; cache currently assumes ~50 minutes.
+- Live-confirmed this slice: Account Manager `/authenticate` returns a Bearer token usable for `GET /users` (assets include `Test_PRE`).
