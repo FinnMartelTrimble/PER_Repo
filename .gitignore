@@ -7,3 +7,6 @@ data/
 # The unzipped reference docs contain paths longer than Windows allows (260 characters),
 # which makes `git add` fail. Documentation.zip in the same folder carries the same content.
 Files/Context/Documentation/
+
+# Large sample apps kept locally for reference only.
+Files/Context/Demo_Apps/
