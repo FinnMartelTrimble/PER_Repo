@@ -1,16 +1,497 @@
-export function mountReview(root) {
+import { reviewApi } from "../api.js";
+import {
+  clearReviewRoutes,
+  createMap,
+  drawReviewRoutes,
+  onReviewRouteClick,
+  setReviewRouteFilter,
+} from "../map.js";
+
+const RR_STATUSES = ["Planned", "InProgress", "Completed", "Canceled", "Modified"];
+
+function escapeHtml(s) {
+  return String(s ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function escapeAttr(s) {
+  return escapeHtml(s).replaceAll("'", "&#39;");
+}
+
+function statusClass(status) {
+  const s = String(status || "");
+  if (s === "InProgress") return "in-progress";
+  if (s === "Completed") return "completed";
+  if (s === "Canceled") return "canceled";
+  if (s === "Modified") return "warn";
+  return "";
+}
+
+function fmtMiles(n) {
+  if (n == null || !Number.isFinite(Number(n))) return "—";
+  return Number(n).toFixed(1);
+}
+
+function fmtMin(n) {
+  if (n == null || !Number.isFinite(Number(n))) return "—";
+  const m = Math.round(Number(n));
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60);
+  return `${h}h ${m % 60}m`;
+}
+
+function fmtWhen(iso) {
+  if (!iso) return "—";
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return String(iso);
+  return new Date(ms).toLocaleString();
+}
+
+function defaultDates() {
+  const end = new Date();
+  const start = new Date(end.getTime() - 7 * 24 * 60 * 60_000);
+  return {
+    startDate: start.toISOString().slice(0, 10),
+    endDate: end.toISOString().slice(0, 10),
+  };
+}
+
+function placeLabel(place) {
+  if (!place) return "—";
+  return place.label || place.address || "—";
+}
+
+/**
+ * @param {HTMLElement} root
+ * @param {{ showToast: Function, getConfig: Function }} ctx
+ */
+export function mountReview(root, ctx) {
+  const dates = defaultDates();
+  const state = {
+    trips: [],
+    window: dates,
+    filterStatus: "",
+    filterVehicle: "",
+    filterEvents: "",
+    selectedId: null,
+    detail: null,
+    map: null,
+    mapReady: null,
+    routeUnsub: null,
+    routeFeatures: new Map(), // tripId -> Feature
+    loadingRoutes: new Set(),
+    busy: false,
+    loadToken: 0,
+  };
+
   root.innerHTML = `
-    <section class="placeholder-view">
-      <div>
-        <h1>Review</h1>
-        <p>
-          Historical RR search, map/table analysis, and lazy gpspings routes
-          come after Execute.
-        </p>
+    <section class="review-view" id="review-root">
+      <div class="review-toolbar">
+        <div>
+          <h1 class="section-title">Review</h1>
+          <p class="section-sub">Historical RR trips. Routes load lazily (gpspings 1/s). Gray dashed lines are origin→destination placeholders.</p>
+        </div>
+        <div class="review-filters">
+          <label class="filter-field">
+            <span>From</span>
+            <input id="rv-start" type="date" value="${escapeAttr(dates.startDate)}" />
+          </label>
+          <label class="filter-field">
+            <span>To</span>
+            <input id="rv-end" type="date" value="${escapeAttr(dates.endDate)}" />
+          </label>
+          <label class="filter-field">
+            <span>Status</span>
+            <select id="rv-status">
+              <option value="">All</option>
+              ${RR_STATUSES.map((s) => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join("")}
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Vehicle / asset</span>
+            <input id="rv-vehicle" type="text" placeholder="Name or ID" />
+          </label>
+          <label class="filter-field">
+            <span>Events</span>
+            <select id="rv-events">
+              <option value="">Any</option>
+              <option value="true">Has events</option>
+              <option value="false">No events</option>
+            </select>
+          </label>
+          <modus-wc-button id="rv-btn-search" color="primary" size="sm">Search</modus-wc-button>
+          <modus-wc-button id="rv-btn-clear-sel" color="secondary" size="sm">Show all</modus-wc-button>
+        </div>
+      </div>
+      <div class="review-body">
+        <div class="review-table-pane">
+          <div id="rv-table-wrap" class="review-table-wrap">
+            <p class="empty-state">Searching Route Reporter…</p>
+          </div>
+          <aside id="rv-detail" class="review-detail" hidden></aside>
+        </div>
+        <div class="review-map-wrap">
+          <div id="review-map"></div>
+          <div class="map-click-hint" id="rv-map-hint">Click a route or table row for detail</div>
+        </div>
       </div>
     </section>
   `;
-  return () => {
-    root.innerHTML = "";
+
+  const els = {
+    tableWrap: root.querySelector("#rv-table-wrap"),
+    detail: root.querySelector("#rv-detail"),
+    start: root.querySelector("#rv-start"),
+    end: root.querySelector("#rv-end"),
+    status: root.querySelector("#rv-status"),
+    vehicle: root.querySelector("#rv-vehicle"),
+    events: root.querySelector("#rv-events"),
+    btnSearch: root.querySelector("#rv-btn-search"),
+    btnClearSel: root.querySelector("#rv-btn-clear-sel"),
+    mapHint: root.querySelector("#rv-map-hint"),
+  };
+
+  function buildFeatureCollection(selectedOnly = false) {
+    const features = [];
+    for (const trip of state.trips) {
+      if (selectedOnly && state.selectedId && trip.id !== state.selectedId) continue;
+      const feat = state.routeFeatures.get(trip.id);
+      if (feat) {
+        features.push(feat);
+        continue;
+      }
+      if (trip.placeholderPath) {
+        features.push(trip.placeholderPath);
+      }
+    }
+    return { type: "FeatureCollection", features };
+  }
+
+  function refreshMap({ fit = false } = {}) {
+    if (!state.map) return;
+    const selectedOnly = Boolean(state.selectedId);
+    drawReviewRoutes(state.map, buildFeatureCollection(selectedOnly), { fit });
+    setReviewRouteFilter(state.map, null);
+  }
+
+  function renderTable() {
+    const rows = state.trips;
+    if (!rows.length) {
+      els.tableWrap.innerHTML = `<p class="empty-state">No RR trips in this window. Try a ≤7 day range on this account, or run trips through CoPilot / the GPS simulator.</p>`;
+      return;
+    }
+    els.tableWrap.innerHTML = `
+      <table class="trips-table review-trips">
+        <thead>
+          <tr>
+            <th>Trip</th>
+            <th>Vehicle</th>
+            <th>Origin</th>
+            <th>Destination</th>
+            <th>Status</th>
+            <th>Plan / Act mi</th>
+            <th>OOR</th>
+            <th>Events</th>
+            <th>Started</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows
+            .map((t) => {
+              const selected = t.id === state.selectedId ? "is-selected" : "";
+              const routeState = state.routeFeatures.has(t.id)
+                ? state.routeFeatures.get(t.id)?.properties?.kind === "actual"
+                  ? "route"
+                  : "partial"
+                : t.placeholderPath
+                  ? "placeholder"
+                  : state.loadingRoutes.has(t.id)
+                    ? "loading"
+                    : "none";
+              return `
+              <tr class="${selected}" data-trip="${escapeAttr(t.id || "")}">
+                <td>
+                  <div>${escapeHtml(t.externalTripId || t.id || "—")}</div>
+                  <div class="hint">${escapeHtml(t.id || "")}</div>
+                  <div class="route-state ${routeState}">${escapeHtml(routeState)}</div>
+                </td>
+                <td>${escapeHtml(t.vehicleName || t.vehicleId || "—")}</td>
+                <td>${escapeHtml(placeLabel(t.origin))}</td>
+                <td>${escapeHtml(placeLabel(t.destination))}</td>
+                <td><span class="status-pill ${statusClass(t.status)}">${escapeHtml(t.status || "—")}</span></td>
+                <td>${escapeHtml(fmtMiles(t.plannedDistance))} / ${escapeHtml(fmtMiles(t.actualDistance))}</td>
+                <td>${escapeHtml(fmtMiles(t.oorMiles))}</td>
+                <td>${escapeHtml(String((t.numberOfRoutingEvents || 0) + (t.numberOfSafetyEvents || 0)))}</td>
+                <td>${escapeHtml(fmtWhen(t.startTime))}</td>
+              </tr>`;
+            })
+            .join("")}
+        </tbody>
+      </table>
+    `;
+    els.tableWrap.querySelectorAll("tr[data-trip]").forEach((tr) => {
+      tr.addEventListener("click", () => selectTrip(tr.getAttribute("data-trip")));
+    });
+  }
+
+  function renderDetail() {
+    if (!state.selectedId) {
+      els.detail.hidden = true;
+      els.detail.innerHTML = "";
+      return;
+    }
+    const trip = state.trips.find((t) => t.id === state.selectedId);
+    const d = state.detail;
+    const t = d?.trip || trip;
+    if (!t) {
+      els.detail.hidden = true;
+      return;
+    }
+    const events = d?.events || [];
+    const eventLines = events.length
+      ? events
+          .slice(0, 12)
+          .map(
+            (ev) =>
+              `<li><strong>${escapeHtml(ev.eventType || "event")}</strong> · ${escapeHtml(fmtWhen(ev.timestamp))}${
+                ev.oorMileage != null ? ` · OOR ${escapeHtml(String(ev.oorMileage))}` : ""
+              }</li>`
+          )
+          .join("")
+      : `<li class="hint">No road events loaded${d?.errors?.detail ? ` (${escapeHtml(d.errors.detail)})` : ""}.</li>`;
+
+    els.detail.hidden = false;
+    els.detail.innerHTML = `
+      <div class="review-detail-header">
+        <div>
+          <strong>${escapeHtml(t.externalTripId || t.id)}</strong>
+          <div class="hint">${escapeHtml(t.id || "")}</div>
+        </div>
+        <span class="status-pill ${statusClass(t.status)}">${escapeHtml(t.status || "—")}</span>
+      </div>
+      <dl class="review-stats">
+        <div><dt>Planned</dt><dd>${escapeHtml(fmtMiles(t.plannedDistance))} mi · ${escapeHtml(fmtMin(t.plannedDuration))}</dd></div>
+        <div><dt>Actual</dt><dd>${escapeHtml(fmtMiles(t.actualDistance))} mi · ${escapeHtml(fmtMin(t.actualDuration))}</dd></div>
+        <div><dt>OOR</dt><dd>${escapeHtml(fmtMiles(t.oorMiles))} mi</dd></div>
+        <div><dt>Tolls</dt><dd>$${escapeHtml(
+          t.actualTollCost != null ? Number(t.actualTollCost).toFixed(2) : t.plannedTollCost != null ? Number(t.plannedTollCost).toFixed(2) : "—"
+        )}</dd></div>
+        <div><dt>Stops</dt><dd>${escapeHtml(t.numberOfStops != null ? String(t.numberOfStops) : "—")}</dd></div>
+        <div><dt>Pings</dt><dd>${escapeHtml(String(d?.pingCount ?? "…"))}${d?.offRoute ? " · off route" : ""}</dd></div>
+      </dl>
+      <p class="hint">${escapeHtml(placeLabel(t.origin))} → ${escapeHtml(placeLabel(t.destination))}</p>
+      <h3 class="side-heading">Events</h3>
+      <ul class="changelog-list">${eventLines}</ul>
+    `;
+  }
+
+  async function ensureMap() {
+    if (state.map) return state.map;
+    const cfg = ctx.getConfig?.() || {};
+    if (!cfg.mapsApiKey || typeof TrimbleMaps === "undefined") {
+      throw new Error("Maps SDK or maps API key unavailable");
+    }
+    TrimbleMaps.setAPIKey(cfg.mapsApiKey);
+    state.map = createMap(root.querySelector("#review-map"), {
+      center: [-76.62, 39.32],
+      zoom: 8,
+    });
+    state.mapReady = new Promise((resolve) => {
+      state.map.on("load", () => resolve());
+    });
+    await state.mapReady;
+    state.routeUnsub = onReviewRouteClick(state.map, (tripId) => selectTrip(tripId));
+    return state.map;
+  }
+
+  async function loadRouteForTrip(trip, { preferVisible = false } = {}) {
+    if (!trip?.id || state.routeFeatures.has(trip.id) || state.loadingRoutes.has(trip.id)) {
+      return;
+    }
+    state.loadingRoutes.add(trip.id);
+    try {
+      const result = await reviewApi.route(trip.id, {
+        externalTripId: trip.externalTripId || undefined,
+      });
+      const features = result?.geojson?.features || [];
+      if (features.length) {
+        const feat = {
+          ...features[0],
+          properties: {
+            ...(features[0].properties || {}),
+            tripId: trip.id,
+            kind: features[0].geometry?.type === "Point" ? "partial" : "actual",
+            loaded: true,
+          },
+        };
+        state.routeFeatures.set(trip.id, feat);
+      } else if (trip.placeholderPath) {
+        state.routeFeatures.set(trip.id, trip.placeholderPath);
+      }
+    } catch (err) {
+      ctx.showToast?.("error", "Route load", err.message);
+    } finally {
+      state.loadingRoutes.delete(trip.id);
+      renderTable();
+      if (!preferVisible || !state.selectedId || state.selectedId === trip.id) {
+        refreshMap({ fit: Boolean(state.selectedId && state.selectedId === trip.id) });
+      }
+    }
+  }
+
+  /**
+   * Lazy gpspings: selected first, then visible table rows (rate-limited on server).
+   */
+  function queueLazyRoutes() {
+    const ordered = [];
+    if (state.selectedId) {
+      const sel = state.trips.find((t) => t.id === state.selectedId);
+      if (sel) ordered.push(sel);
+    }
+    for (const t of state.trips) {
+      if (!ordered.includes(t)) ordered.push(t);
+    }
+    // Cap concurrent schedule; server limiter enforces 1/s.
+    let i = 0;
+    const pump = () => {
+      if (i >= ordered.length) return;
+      const trip = ordered[i++];
+      loadRouteForTrip(trip).finally(() => {
+        // slight stagger so UI stays responsive
+        setTimeout(pump, 50);
+      });
+    };
+    pump();
+  }
+
+  async function selectTrip(tripId) {
+    if (!tripId) return;
+    state.selectedId = tripId;
+    state.detail = null;
+    renderTable();
+    renderDetail();
+    refreshMap({ fit: true });
+    els.mapHint.textContent = "Loading route detail…";
+    try {
+      const detail = await reviewApi.detail(tripId, {
+        externalTripId: state.trips.find((t) => t.id === tripId)?.externalTripId || undefined,
+      });
+      state.detail = detail;
+      if (detail?.route?.features?.length) {
+        const feat = {
+          ...detail.route.features[0],
+          properties: {
+            ...(detail.route.features[0].properties || {}),
+            tripId,
+            kind:
+              detail.route.features[0].geometry?.type === "Point" ? "partial" : "actual",
+            loaded: true,
+          },
+        };
+        state.routeFeatures.set(tripId, feat);
+      }
+      renderDetail();
+      renderTable();
+      refreshMap({ fit: true });
+      els.mapHint.textContent = "Click Show all to restore every route";
+    } catch (err) {
+      ctx.showToast?.("error", "Review detail", err.message);
+      els.mapHint.textContent = "Detail failed — try another trip";
+    }
+  }
+
+  function clearSelection() {
+    state.selectedId = null;
+    state.detail = null;
+    renderTable();
+    renderDetail();
+    refreshMap({ fit: true });
+    els.mapHint.textContent = "Click a route or table row for detail";
+  }
+
+  async function runSearch() {
+    if (state.busy) return;
+    state.busy = true;
+    const token = ++state.loadToken;
+    els.btnSearch.disabled = true;
+    state.selectedId = null;
+    state.detail = null;
+    state.routeFeatures.clear();
+    state.trips = [];
+    renderTable();
+    renderDetail();
+    els.tableWrap.innerHTML = `<p class="empty-state">Searching Route Reporter…</p>`;
+
+    const params = {
+      startDate: els.start.value,
+      endDate: els.end.value,
+      status: els.status.value,
+      vehicle: els.vehicle.value.trim(),
+      hasEvents: els.events.value,
+    };
+
+    try {
+      await ensureMap();
+      const result = await reviewApi.trips(params);
+      if (token !== state.loadToken) return;
+      state.trips = Array.isArray(result.trips) ? result.trips : [];
+      state.window = result.window || params;
+      renderTable();
+      renderDetail();
+      refreshMap({ fit: true });
+      if (!state.trips.length) {
+        els.mapHint.textContent = "No trips — try a shorter date range (≤7 days on this account)";
+        ctx.showToast?.(
+          "warning",
+          "No RR trips",
+          `Window ${state.window.startDate} → ${state.window.endDate}`
+        );
+      } else {
+        els.mapHint.textContent = `${state.trips.length} trips — loading routes…`;
+        queueLazyRoutes();
+        ctx.showToast?.(
+          "success",
+          "Review search",
+          `${state.trips.length} trip${state.trips.length === 1 ? "" : "s"}`
+        );
+      }
+    } catch (err) {
+      if (token !== state.loadToken) return;
+      els.tableWrap.innerHTML = `<p class="empty-state">Search failed: ${escapeHtml(err.message)}</p>`;
+      ctx.showToast?.("error", "Review search", err.message);
+    } finally {
+      state.busy = false;
+      els.btnSearch.disabled = false;
+    }
+  }
+
+  els.btnSearch.addEventListener("click", () => runSearch());
+  els.btnClearSel.addEventListener("click", () => clearSelection());
+  els.vehicle.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") runSearch();
+  });
+
+  const ready = runSearch();
+
+  return {
+    ready,
+    destroy() {
+      state.loadToken += 1;
+      if (typeof state.routeUnsub === "function") state.routeUnsub();
+      clearReviewRoutes(state.map);
+      try {
+        state.map?.remove?.();
+      } catch {
+        /* ignore */
+      }
+      state.map = null;
+      root.innerHTML = "";
+    },
+    onPoll() {
+      /* Review uses its own RR search; poller cache is Execute-only. */
+    },
   };
 }

@@ -589,6 +589,132 @@ body {
   inset: 0;
 }
 
+.review-view {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  min-height: 0;
+}
+
+.review-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem 0.65rem;
+  border-bottom: 1px solid var(--per-line);
+  background: var(--per-panel);
+}
+
+.review-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+.review-body {
+  display: grid;
+  grid-template-columns: minmax(22rem, 42%) 1fr;
+  min-height: 0;
+  height: 100%;
+}
+
+.review-table-pane {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 0;
+  border-right: 1px solid var(--per-line);
+  background: var(--per-panel);
+}
+
+.review-table-wrap {
+  overflow: auto;
+  padding: 0.35rem 1rem 0.85rem;
+  min-height: 0;
+}
+
+.review-trips tr {
+  cursor: pointer;
+}
+
+.review-trips tr.is-selected {
+  background: var(--per-accent-soft);
+}
+
+.route-state {
+  margin-top: 0.15rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--per-muted);
+}
+
+.route-state.route {
+  color: var(--per-accent);
+}
+
+.route-state.placeholder {
+  color: #6b7c8c;
+}
+
+.route-state.loading {
+  color: #9a7b2f;
+}
+
+.review-detail {
+  border-top: 1px solid var(--per-line);
+  padding: 0.75rem 1rem 0.9rem;
+  background: #f8fafc;
+  max-height: 40%;
+  overflow: auto;
+}
+
+.review-detail-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin-bottom: 0.55rem;
+}
+
+.review-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem 0.75rem;
+  margin: 0 0 0.55rem;
+}
+
+.review-stats dt {
+  font-size: 0.68rem;
+  color: var(--per-muted);
+}
+
+.review-stats dd {
+  margin: 0.05rem 0 0;
+  font-size: 0.85rem;
+}
+
+.side-heading {
+  margin: 0.45rem 0 0.2rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--per-muted);
+}
+
+.review-map-wrap {
+  position: relative;
+  min-height: 0;
+  background: #d9e2eb;
+}
+
+#review-map {
+  position: absolute;
+  inset: 0;
+}
+
 .placeholder-view {
   height: 100%;
   display: grid;
@@ -662,6 +788,16 @@ body {
   }
 
   .execute-side {
+    border-right: none;
+    border-bottom: 1px solid var(--per-line);
+  }
+
+  .review-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(14rem, 48%) 1fr;
+  }
+
+  .review-table-pane {
     border-right: none;
     border-bottom: 1px solid var(--per-line);
   }

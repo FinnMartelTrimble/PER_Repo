@@ -1,8 +1,9 @@
 # PER (Plan, Execute, Review): design
 
-Status: Execute UI shipped (build order §12 step 3). Plan UI is steps 0–1; poller / RR→TM bridge is step 2. A first Plan
-build was made and then deleted so the design could be revisited; what it taught us is recorded in section 14. Section 15
-records the server foundation; section 16 the Plan UI; section 17 the poller/bridge; section 18 the Execute UI.
+Status: Review UI shipped (build order §12 step 4). Plan UI is steps 0–1; poller / RR→TM bridge is step 2; Execute is
+step 3. A first Plan build was made and then deleted so the design could be revisited; what it taught us is recorded in
+section 14. Section 15 records the server foundation; section 16 the Plan UI; section 17 the poller/bridge; section 18
+the Execute UI; section 19 the Review UI.
 
 ## 1. Purpose and audience
 
@@ -117,7 +118,9 @@ poller routes + SSE, static `public/` plus `/vendor/modus/` for Modus WC 2.0).
 4. `server/poller.js` — timer (default 300s) + `POST /api/refresh`; company+local TM universe, RR search, join, bridge,
    SSE `poll` event with health + joined trips; caches last joined list for Execute.
 5. Execute routes: joined trip list/focus, modify (insert stop + optional recalculate), Company Trips import, bulk clear
-   (PER-created only). Still to add: Review UI and lazy RR history loading.
+   (PER-created only).
+6. Review routes: RR search (date windows split at 32 days per API docs), lazy `gpspings` routes with cache, road events
+   for the detail panel.
 
 Bridge details that matter:
 - RR ping `Timestamp` is local time with a separate `utcOffset` (for example `-0400`). Combine them into ISO-8601 with
@@ -200,15 +203,16 @@ public/
 - Clear: `POST /api/trips/clear` with `{ confirm: true }` deletes only PER-created trips (`tmsTripId` / name starts with
   `PER-`, or `perCreated`). Confirmed in the UI first.
 
-### 8.3 Review
+### 8.3 Review (shipped)
 
-- Filters: date range, asset or vehicle, status, has events.
-- Map view: all matching routes drawn together. Clicking a route zooms to it and removes the others. A detail panel shows
-  planned versus actual distance and duration, OOR miles, events (off-route, safety), stops and tolls.
-- Table view: same filters and rows, with a toggle between map and table.
+- Filters: date range, asset or vehicle, status, has events. Search hits RR directly (not the Execute join cache).
+- Layout: table alongside the map (same filters). Selecting a row or route zooms to that trip and hides the others;
+  **Show all** restores the full set. A detail strip under the table shows planned versus actual distance and duration,
+  OOR miles, tolls, stops, ping count, and road events.
 - Loading: the list comes from RR search (summary fields only). Route lines load lazily, because `gpspings` is limited
-  to 1 request per second. Visible trips load first and results are cached. Until a trip's pings arrive, draw a straight
-  origin-to-destination line.
+  to 1 request per second. The selected trip loads first, then the rest; results are cached ~10 minutes. Until a trip's
+  pings arrive, draw a straight origin→destination line when both ends have coordinates; otherwise pin the origin when
+  its address embeds `latN,lonW` (common in RR origin addresses).
 
 ## 9. Error handling and observability
 
@@ -314,7 +318,7 @@ Behavior confirmed against the live APIs, to save rediscovery:
 
 ### Open for next tasks
 
-- Review UI.
+- Polish / demo script / broader tests (§12 step 5).
 - End-to-end GPS forward once the user loads simulator pings on `Test_PRE` (Known Issues #12).
 
 ## 16. Plan UI (shipped)
@@ -328,7 +332,7 @@ Behavior confirmed against the live APIs, to save rediscovery:
 | Shell | Top bar: brand, Plan / Execute / Review tabs (hash routes), refresh chip + Refresh now (wired in §17), settings utility panel |
 | Plan tab | Left options + stops, full-height map with Single Search top-left, map-click reverse via `/api/reverse`, custom profiles only, Plan + Dispatch (`Test_PRE` default), planned-trips drawer (dispatch / recalc / clear) |
 | Execute tab | Joined trip table (RR status), focus map/ETA, insert stop, Company Trips import, clear PER-* only (§18) |
-| Review | Placeholder until step 4 |
+| Review | Filters, table + map, lazy gpspings, detail strip (§19) |
 
 ### Live checks in this slice
 
@@ -396,3 +400,30 @@ Behavior confirmed against the live APIs, to save rediscovery:
 ### Needs user
 
 - GPS simulator on `Test_PRE` (or another asset) for a trip whose TM name equals RR `externalTripId`, to verify live breadcrumb / ETA updates and bridge forward end-to-end.
+
+## 19. Review UI (shipped)
+
+### What exists
+
+| Piece | Notes |
+|-------|--------|
+| `server/review.js` | Date-window split (≤32 days), RR search pagination (page 0 first, fall back to 1), normalize summaries, placeholder O→D / origin pin, lazy gpspings cache, road events |
+| `GET /api/review/trips` | Query: `startDate`, `endDate`, `status`, `vehicle`/`asset`, `hasEvents` |
+| `GET /api/review/trips/:id/route` | Lazy RR `gpspings` → GeoJSON (limiter 1/s, cached) |
+| `GET /api/review/trips/:id` | Detail + events + route |
+| `public/js/views/review.js` | Filters, table alongside map, selection focus, lazy route queue |
+| Hash | `#/review` |
+| Smoke | `npm run smoke:review` |
+
+### Live checks in this slice
+
+- API key present (`[ -n "$TRIMBLE_API_KEY" ]`); value never printed.
+- RR search in a 7-day window returned **6** trips (all `Canceled`, vehicle `Tablet`) on **page 0**; page 1 empty.
+- Windows longer than **7 days** soft-error (`Error fetching trips from database`) on this account — see Known Issues #14/#15.
+- Lazy route: sample trip had **1** GPS ping (Point on map); road events empty.
+- Unit tests include date split / coord parse / normalize (`npm test`).
+
+### Needs user
+
+- GPS simulator (or real CoPilot trips) with multi-ping breadcrumbs and `externalTripId` for richer Review routes and event detail.
+- Confirm whether RR search max window / paging (0- vs 1-based) is account-specific; poller still uses page 1 (Execute join may miss trips until aligned — Known Issues #14).
