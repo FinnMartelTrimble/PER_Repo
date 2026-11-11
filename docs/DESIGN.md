@@ -116,7 +116,8 @@ poller routes + SSE, static `public/` plus `/vendor/modus/` for Modus WC 2.0).
 3. `server/bridge.js` — for InProgress trips: fetch RR pings, cursor filter, `POST /trip/gpsposition`, advance cursor
    only after accept; log region rejections and continue.
 4. `server/poller.js` — timer (default 300s) + `POST /api/refresh`; company+local TM universe, RR search, join, bridge,
-   SSE `poll` event with health + joined trips; caches last joined list for Execute.
+   SSE `poll` event with health + joined trips; caches last joined list for Execute. On-demand refresh is **queued**
+   behind any in-flight poll (never a deferred no-op with a stale cache — Known Issues #17).
 5. Execute routes: joined trip list/focus, modify (insert stop + optional recalculate), Company Trips import, bulk clear
    (PER-created only).
 6. Review routes: RR search (date windows split at 32 days per API docs), lazy `gpspings` routes with cache, road events
@@ -350,7 +351,7 @@ Behavior confirmed against the live APIs, to save rediscovery:
 | `server/limiter.js` | Token buckets; waits logged; stats on poll health |
 | `server/join.js` | Join key, status, off-route, stale, ping conversion (unit tested) |
 | `server/bridge.js` | Cursored RR `gpspings` → TM `gpsposition`; changelog on forward / reject |
-| `server/poller.js` | Interval + Refresh now; SSE `poll`; change log `poll` / `poll_error` |
+| `server/poller.js` | Interval + Refresh now (queued, coalesced); SSE `poll`; change log `poll` / `poll_error` |
 | Shell UI | Refresh chip (last / next / fwd / queue), **Refresh now** button, settings interval reschedules |
 
 ### HTTP surface (added)
@@ -382,7 +383,7 @@ Behavior confirmed against the live APIs, to save rediscovery:
 
 | Piece | Notes |
 |-------|--------|
-| `GET /api/execute/trips` | Cached joined trips from last poll; `?refresh=1` runs the poller |
+| `GET /api/execute/trips` | Cached joined trips from last poll; `?refresh=1` queues a real poll (waits out in-flight work) |
 | `GET /api/execute/trips/:id` | Focus: joined view + TM trip + route path + RR breadcrumb + changelog + min insert index |
 | `PUT /api/trips/:id/modify` | Insert stop (or full `stops[]`); optional recalculate; changelog |
 | `GET /api/trips/import-candidates` · `POST /api/trips/import` | Company Trips not in local store |

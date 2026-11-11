@@ -26,6 +26,11 @@ let running = false;
 let broadcastFn = () => {};
 let started = false;
 
+/** Serializes polls so Refresh never returns a stale deferred cache hit. */
+let pollChain = Promise.resolve();
+/** Shared in-flight refresh so concurrent Refresh clicks coalesce to one poll. */
+let pendingRefresh = null;
+
 const health = {
   lastStartedAt: null,
   lastFinishedAt: null,
@@ -201,12 +206,9 @@ function withDerivedFields(trip, { offRoute = false, lastPingAt = null } = {}) {
 }
 
 /**
- * One full poll cycle.
+ * One full poll cycle body (must only run one at a time — see enqueuePoll).
  */
-export async function runPoll({ reason = "timer" } = {}) {
-  if (running) {
-    return { deferred: true, reason: "already_running", health: getPollHealth() };
-  }
+async function executePoll({ reason = "timer" } = {}) {
   running = true;
   health.inFlight = true;
   health.lastStartedAt = new Date().toISOString();
@@ -356,6 +358,31 @@ export async function runPoll({ reason = "timer" } = {}) {
   return { ...outcome, health: snap };
 }
 
+/**
+ * Queue a poll behind any in-flight work so Refresh always re-searches RR
+ * instead of returning `{ deferred: true }` with a stale joined cache.
+ */
+function enqueuePoll(reason) {
+  const job = pollChain.then(() => executePoll({ reason }));
+  pollChain = job.then(
+    () => {},
+    () => {}
+  );
+  return job;
+}
+
+/**
+ * One full poll cycle.
+ * Timer ticks skip when a poll is already running/queued (no backlog).
+ * refresh_now is always enqueued and waits its turn (see refreshNow).
+ */
+export async function runPoll({ reason = "timer" } = {}) {
+  if (reason !== "refresh_now" && (running || health.inFlight)) {
+    return { deferred: true, reason: "already_running", health: getPollHealth() };
+  }
+  return enqueuePoll(reason);
+}
+
 function clearTimer() {
   if (timer) {
     clearTimeout(timer);
@@ -413,8 +440,17 @@ export function getPollHealth() {
   };
 }
 
+/**
+ * On-demand refresh for Execute / shell.
+ * Concurrent callers share one queued poll so the UI never gets a deferred
+ * empty payload while a timer poll is mid-flight (stale "Awaiting CoPilot").
+ */
 export function refreshNow() {
-  return runPoll({ reason: "refresh_now" });
+  if (pendingRefresh) return pendingRefresh;
+  pendingRefresh = enqueuePoll("refresh_now").finally(() => {
+    pendingRefresh = null;
+  });
+  return pendingRefresh;
 }
 
 /** Cached joined trips from the last successful poll (may be empty). */
