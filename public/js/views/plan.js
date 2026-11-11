@@ -1,0 +1,634 @@
+import { configApi, tripsApi } from "../api.js";
+import {
+  addSingleSearch,
+  clearMarkers,
+  clearRoutePath,
+  coordsFromSearchLocation,
+  createMap,
+  drawRoutePath,
+  formatSearchLabel,
+  makeStopMarker,
+} from "../map.js";
+
+function defaultTripName() {
+  const stamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
+  return `PER-${stamp}`;
+}
+
+function stopRole(index, total) {
+  if (index === 0) return "Origin";
+  if (index === total - 1) return "Destination";
+  return "Stop";
+}
+
+function tmStopType(index, total) {
+  if (index === 0) return "Origin";
+  if (index === total - 1) return "Destination";
+  return "Work";
+}
+
+function toTmStop(stop, index, total) {
+  const plannedDuration = Number(stop.dwellMinutes) || 0;
+  return {
+    stopType: tmStopType(index, total),
+    stopSequence: index,
+    plannedDuration,
+    location: {
+      label: stop.label,
+      coords: {
+        lat: String(stop.lat),
+        lon: String(stop.lon),
+      },
+      address: stop.address || undefined,
+    },
+  };
+}
+
+function normalizeProfiles(payload) {
+  const rows = Array.isArray(payload?.data)
+    ? payload.data
+    : Array.isArray(payload)
+      ? payload
+      : [];
+  return rows
+    .map((p) => ({
+      id: String(p.routingProfileId ?? p.id ?? ""),
+      name: p.name || p.profileName || `Profile ${p.routingProfileId ?? p.id}`,
+    }))
+    .filter((p) => p.id);
+}
+
+function normalizeAssets(payload) {
+  const rows = Array.isArray(payload) ? payload : payload?.users || payload?.data || [];
+  const out = [];
+  for (const user of rows) {
+    const assignments = user.assignments || user.Assignments || [];
+    if (Array.isArray(assignments) && assignments.length) {
+      for (const a of assignments) {
+        const id = a.externalId || a.ExternalId || a.assetId || a.tspDriverId;
+        if (id) {
+          out.push({
+            id: String(id),
+            label: `${id}${user.userName || user.name ? ` · ${user.userName || user.name}` : ""}`,
+          });
+        }
+      }
+    }
+    const direct = user.externalId || user.ExternalId;
+    if (direct) {
+      out.push({
+        id: String(direct),
+        label: String(direct),
+      });
+    }
+  }
+  const seen = new Set();
+  return out.filter((a) => {
+    if (seen.has(a.id)) return false;
+    seen.add(a.id);
+    return true;
+  });
+}
+
+function formatMiles(n) {
+  if (n == null || Number.isNaN(Number(n))) return "—";
+  return `${Number(n).toFixed(1)} mi`;
+}
+
+function formatMinutes(n) {
+  if (n == null || Number.isNaN(Number(n))) return "—";
+  const m = Math.round(Number(n));
+  const h = Math.floor(m / 60);
+  const rem = m % 60;
+  return h ? `${h}h ${rem}m` : `${rem} min`;
+}
+
+function planLabel(local) {
+  if (local?.assetId) return "Dispatched";
+  return "Planned";
+}
+
+/**
+ * @param {HTMLElement} root
+ * @param {{ showToast: Function, getConfig: Function }} ctx
+ */
+export function mountPlan(root, ctx) {
+  const state = {
+    stops: [],
+    markers: [],
+    map: null,
+    search: null,
+    profiles: [],
+    assets: [],
+    lastTrip: null,
+    summary: null,
+    busy: false,
+    clickHandler: null,
+  };
+
+  root.innerHTML = `
+    <section class="plan-view">
+      <aside class="plan-side">
+        <div>
+          <h1 class="section-title">Plan a trip</h1>
+          <p class="section-sub">Search on the map or click to add stops. First is origin, last is destination.</p>
+        </div>
+        <div class="field-stack">
+          <modus-wc-text-input id="plan-name" label="Trip name"></modus-wc-text-input>
+          <modus-wc-text-input id="plan-start" label="Planned start" type="datetime-local"></modus-wc-text-input>
+          <modus-wc-select id="plan-profile" label="Custom routing profile"></modus-wc-select>
+          <modus-wc-number-input id="plan-ooc" label="OOC threshold (miles, optional)" min="0.1" max="100" step="0.1" placeholder="Omit for account default"></modus-wc-number-input>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+            <strong style="font-size:0.85rem;">Stops</strong>
+            <modus-wc-button id="btn-clear-stops" color="tertiary" size="sm">Clear</modus-wc-button>
+          </div>
+          <ul id="stops-list" class="stops-list"></ul>
+        </div>
+        <div id="plan-summary" class="summary-box" hidden></div>
+        <div class="plan-actions">
+          <modus-wc-button id="btn-plan" color="primary" full-width>Plan</modus-wc-button>
+          <modus-wc-button id="btn-dispatch" color="secondary" full-width>Dispatch</modus-wc-button>
+        </div>
+      </aside>
+      <div class="plan-map-wrap">
+        <div id="plan-map"></div>
+        <div class="map-click-hint">Click map to reverse-geocode a stop · Search top-left</div>
+      </div>
+      <section class="plan-drawer">
+        <div class="plan-drawer-header">
+          <h2>Planned trips</h2>
+          <modus-wc-button id="btn-refresh-trips" color="tertiary" size="sm">Refresh</modus-wc-button>
+        </div>
+        <div class="plan-drawer-body">
+          <div id="trips-drawer"></div>
+        </div>
+      </section>
+    </section>
+  `;
+
+  const els = {
+    name: root.querySelector("#plan-name"),
+    start: root.querySelector("#plan-start"),
+    profile: root.querySelector("#plan-profile"),
+    ooc: root.querySelector("#plan-ooc"),
+    stopsList: root.querySelector("#stops-list"),
+    summary: root.querySelector("#plan-summary"),
+    drawer: root.querySelector("#trips-drawer"),
+    btnPlan: root.querySelector("#btn-plan"),
+    btnDispatch: root.querySelector("#btn-dispatch"),
+    btnClearStops: root.querySelector("#btn-clear-stops"),
+    btnRefreshTrips: root.querySelector("#btn-refresh-trips"),
+  };
+
+  els.name.value = defaultTripName();
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  els.start.value = now.toISOString().slice(0, 16);
+
+  function setBusy(busy) {
+    state.busy = busy;
+    els.btnPlan.disabled = busy;
+    els.btnDispatch.disabled = busy;
+  }
+
+  function renderStops() {
+    if (!state.stops.length) {
+      els.stopsList.innerHTML = `<li class="empty-state">No stops yet. Use search or click the map.</li>`;
+      return;
+    }
+    els.stopsList.innerHTML = state.stops
+      .map((s, i) => {
+        const role = stopRole(i, state.stops.length);
+        return `
+          <li class="stop-item" data-i="${i}">
+            <span class="stop-index">${i + 1}</span>
+            <div class="stop-meta">
+              <div class="stop-role">${role}</div>
+              <div class="stop-label">${escapeHtml(s.label)}</div>
+              <label style="font-size:0.72rem;color:var(--per-muted);display:inline-flex;gap:0.35rem;align-items:center;margin-top:0.25rem;">
+                Dwell (min)
+                <input type="number" min="0" step="1" value="${s.dwellMinutes || 0}" data-dwell="${i}" style="width:4rem;font:inherit;font-size:0.75rem;padding:0.1rem 0.25rem;border:1px solid var(--per-line);" />
+              </label>
+            </div>
+            <div class="stop-actions">
+              <button type="button" data-up="${i}" ${i === 0 ? "disabled" : ""}>Up</button>
+              <button type="button" data-down="${i}" ${i === state.stops.length - 1 ? "disabled" : ""}>Down</button>
+              <button type="button" data-remove="${i}">Remove</button>
+            </div>
+          </li>`;
+      })
+      .join("");
+  }
+
+  function syncMarkers() {
+    clearMarkers(state.markers);
+    if (!state.map) return;
+    state.stops.forEach((s, i) => {
+      const marker = makeStopMarker(state.map, {
+        lat: s.lat,
+        lon: s.lon,
+        index: i + 1,
+        color: i === 0 ? "#0b7a45" : i === state.stops.length - 1 ? "#b42318" : "#0063a3",
+      });
+      state.markers.push(marker);
+    });
+  }
+
+  function addStop({ lat, lon, label, address }) {
+    state.stops.push({
+      lat,
+      lon,
+      label: label || `${lat.toFixed(5)}, ${lon.toFixed(5)}`,
+      address: address || null,
+      dwellMinutes: 0,
+    });
+    state.summary = null;
+    state.lastTrip = null;
+    els.summary.hidden = true;
+    clearRoutePath(state.map);
+    renderStops();
+    syncMarkers();
+  }
+
+  function renderSummary(trip) {
+    if (!trip) {
+      els.summary.hidden = true;
+      return;
+    }
+    const stops = trip.stops || [];
+    const etaLines = stops
+      .map((s, i) => {
+        const label = s.location?.label || s.Location?.Label || stopRole(i, stops.length);
+        const eta = s.eta || s.ETA || s.plannedArrivalTime || s.earliestArrivalTime;
+        return `<li>${escapeHtml(String(label).slice(0, 48))}${eta ? ` — ${escapeHtml(String(eta))}` : ""}</li>`;
+      })
+      .join("");
+    els.summary.hidden = false;
+    els.summary.innerHTML = `
+      <strong>Route summary</strong>
+      Distance ${formatMiles(trip.tripDistance ?? trip.distance)} ·
+      Duration ${formatMinutes(trip.tripDuration ?? trip.durationMinutes ?? trip.hoursOfServiceDuration)} ·
+      Cost ${trip.tripCost != null ? Number(trip.tripCost).toFixed(2) : "—"} ·
+      Tolls ${trip.tollCost != null ? Number(trip.tollCost).toFixed(2) : "—"}
+      ${etaLines ? `<ul>${etaLines}</ul>` : ""}
+    `;
+  }
+
+  async function loadRoutePath(alkTripId) {
+    try {
+      const { routePath } = await tripsApi.routePath(alkTripId);
+      if (state.map) drawRoutePath(state.map, routePath);
+    } catch (err) {
+      ctx.showToast("warning", "Route path", err.message);
+    }
+  }
+
+  async function refreshDrawer() {
+    try {
+      const { trips } = await tripsApi.local();
+      const sorted = [...trips].sort((a, b) =>
+        String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
+      );
+      if (!sorted.length) {
+        els.drawer.innerHTML = `<p class="empty-state">No planned trips yet. Plan a route to see it here.</p>`;
+        return;
+      }
+      const defaultAsset = ctx.getConfig()?.defaultAssetId || "Test_PRE";
+      els.drawer.innerHTML = `
+        <table class="trips-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Status</th>
+              <th>Asset</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sorted
+              .map((t) => {
+                const status = planLabel(t);
+                return `
+                <tr data-id="${escapeAttr(t.alkTripId)}">
+                  <td>
+                    <div>${escapeHtml(t.name || t.tmsTripId || t.alkTripId)}</div>
+                    <div class="hint">${escapeHtml(String(t.alkTripId))}</div>
+                  </td>
+                  <td><span class="status-pill ${t.assetId ? "dispatched" : ""}">${status}</span></td>
+                  <td>
+                    <input type="text" data-asset="${escapeAttr(t.alkTripId)}" value="${escapeAttr(t.assetId || defaultAsset)}" aria-label="Asset for ${escapeAttr(t.name || t.alkTripId)}" />
+                  </td>
+                  <td class="row-actions">
+                    <modus-wc-button data-dispatch="${escapeAttr(t.alkTripId)}" color="primary" size="sm">Dispatch</modus-wc-button>
+                    <modus-wc-button data-recalc="${escapeAttr(t.alkTripId)}" color="secondary" size="sm">Recalc</modus-wc-button>
+                    <modus-wc-button data-clear="${escapeAttr(t.alkTripId)}" color="danger" size="sm">Clear</modus-wc-button>
+                  </td>
+                </tr>`;
+              })
+              .join("")}
+          </tbody>
+        </table>`;
+    } catch (err) {
+      els.drawer.innerHTML = `<p class="empty-state">Could not load trips: ${escapeHtml(err.message)}</p>`;
+    }
+  }
+
+  async function planTrip({ dispatchAfter = false } = {}) {
+    if (state.busy) return;
+    if (state.stops.length < 2) {
+      ctx.showToast("warning", "Need stops", "Add at least an origin and destination.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const name = (els.name.value || "").trim() || defaultTripName();
+      const startLocal = els.start.value;
+      const plannedStartTime = startLocal
+        ? new Date(startLocal).toISOString()
+        : new Date().toISOString();
+      const profileId = els.profile.value;
+      const oocRaw = els.ooc.value;
+      const body = {
+        name,
+        tmsTripId: name,
+        region: "NA",
+        plannedStartTime,
+        stops: state.stops.map((s, i) => toTmStop(s, i, state.stops.length)),
+      };
+      if (profileId) body.routingProfile = { routingProfileId: Number(profileId) || profileId };
+      // TM rejects 0; only send when the user sets a positive value (0.1–100).
+      const ooc = Number(oocRaw);
+      if (oocRaw !== "" && oocRaw != null && Number.isFinite(ooc) && ooc > 0) {
+        body.oocThreshold = ooc;
+      }
+
+      if (dispatchAfter) {
+        const asset =
+          prompt("Dispatch asset ID", ctx.getConfig()?.defaultAssetId || "Test_PRE") || "";
+        if (!asset.trim()) {
+          ctx.showToast("info", "Dispatch canceled", "No asset provided.");
+          return;
+        }
+        body.tspDriverId = asset.trim();
+      }
+
+      const result = await tripsApi.plan(body);
+      state.lastTrip = result.trip;
+      state.summary = result.trip;
+      renderSummary(result.trip);
+      await loadRoutePath(result.trip.alkTripId);
+
+      if (dispatchAfter && body.tspDriverId) {
+        // Plan already sent tspDriverId; still record via dispatch route if needed for store label.
+        try {
+          await tripsApi.dispatch(result.trip.alkTripId, body.tspDriverId);
+        } catch {
+          /* plan already included driver; store upsert may have asset */
+        }
+        ctx.showToast("success", "Dispatched", `${name} → ${body.tspDriverId}`);
+      } else {
+        ctx.showToast("success", "Planned", `${name} (${result.trip.alkTripId})`);
+      }
+
+      els.name.value = defaultTripName();
+      await refreshDrawer();
+    } catch (err) {
+      ctx.showToast("error", "Plan failed", err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function initMap() {
+    const cfg = ctx.getConfig();
+    if (!cfg?.mapsApiKey) {
+      ctx.showToast("error", "Maps key missing", "TRIMBLE_API_KEY is not available via /api/config.");
+      return;
+    }
+    TrimbleMaps.setAPIKey(cfg.mapsApiKey);
+    state.map = createMap("plan-map");
+    await new Promise((resolve) => state.map.on("load", resolve));
+    state.search = addSingleSearch(state.map, {
+      onLocation: (location) => {
+        const coords = coordsFromSearchLocation(location);
+        if (!coords) {
+          ctx.showToast("warning", "Search", "Selected location had no coordinates.");
+          return;
+        }
+        const address = location.Address
+          ? {
+              streetAddress: location.Address.StreetAddress,
+              city: location.Address.City,
+              state: location.Address.State,
+              zip: location.Address.Zip,
+              county: location.Address.County,
+              country: location.Address.Country,
+            }
+          : null;
+        addStop({
+          ...coords,
+          label: formatSearchLabel(location),
+          address,
+        });
+      },
+    });
+    state.clickHandler = async (e) => {
+      if (state.busy) return;
+      const { lng, lat } = e.lngLat;
+      try {
+        const rev = await configApi.reverse(lat, lng);
+        addStop({
+          lat,
+          lon: lng,
+          label: rev.label || `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+          address: rev.location?.Address
+            ? {
+                streetAddress: rev.location.Address.StreetAddress,
+                city: rev.location.Address.City,
+                state: rev.location.Address.State,
+                zip: rev.location.Address.Zip,
+                county: rev.location.Address.County,
+                country: rev.location.Address.Country,
+              }
+            : null,
+        });
+      } catch (err) {
+        ctx.showToast("error", "Reverse geocode", err.message);
+      }
+    };
+    state.map.on("click", state.clickHandler);
+  }
+
+  async function loadOptions() {
+    try {
+      const [profilesRaw, assetsRaw] = await Promise.all([
+        configApi.profiles(),
+        configApi.assets(),
+      ]);
+      state.profiles = normalizeProfiles(profilesRaw);
+      state.assets = normalizeAssets(assetsRaw);
+      els.profile.options = [
+        { label: "Account default", value: "" },
+        ...state.profiles.map((p) => ({ label: p.name, value: p.id })),
+      ];
+      els.profile.value = "";
+      const hasTest = state.assets.some((a) => a.id === "Test_PRE");
+      if (!hasTest) {
+        // Still allow typing Test_PRE in dispatch prompts / drawer.
+      }
+    } catch (err) {
+      ctx.showToast("warning", "Options", `Profiles/assets: ${err.message}`);
+      els.profile.options = [{ label: "Account default", value: "" }];
+    }
+  }
+
+  // Events
+  els.btnClearStops.addEventListener("buttonClick", () => {
+    state.stops = [];
+    state.lastTrip = null;
+    renderStops();
+    syncMarkers();
+    clearRoutePath(state.map);
+    els.summary.hidden = true;
+  });
+  // Modus buttons may emit custom events; also listen to click for reliability.
+  els.btnClearStops.addEventListener("click", () => {
+    state.stops = [];
+    state.lastTrip = null;
+    renderStops();
+    syncMarkers();
+    if (state.map) clearRoutePath(state.map);
+    els.summary.hidden = true;
+  });
+
+  els.btnPlan.addEventListener("click", () => planTrip({ dispatchAfter: false }));
+  els.btnDispatch.addEventListener("click", () => planTrip({ dispatchAfter: true }));
+  els.btnRefreshTrips.addEventListener("click", () => refreshDrawer());
+
+  els.stopsList.addEventListener("click", (e) => {
+    const up = e.target.closest("[data-up]");
+    const down = e.target.closest("[data-down]");
+    const remove = e.target.closest("[data-remove]");
+    if (up) {
+      const i = Number(up.getAttribute("data-up"));
+      if (i > 0) {
+        const tmp = state.stops[i - 1];
+        state.stops[i - 1] = state.stops[i];
+        state.stops[i] = tmp;
+        renderStops();
+        syncMarkers();
+      }
+    } else if (down) {
+      const i = Number(down.getAttribute("data-down"));
+      if (i < state.stops.length - 1) {
+        const tmp = state.stops[i + 1];
+        state.stops[i + 1] = state.stops[i];
+        state.stops[i] = tmp;
+        renderStops();
+        syncMarkers();
+      }
+    } else if (remove) {
+      const i = Number(remove.getAttribute("data-remove"));
+      state.stops.splice(i, 1);
+      renderStops();
+      syncMarkers();
+      if (state.map) clearRoutePath(state.map);
+    }
+  });
+
+  els.stopsList.addEventListener("change", (e) => {
+    const dwell = e.target.closest("[data-dwell]");
+    if (!dwell) return;
+    const i = Number(dwell.getAttribute("data-dwell"));
+    state.stops[i].dwellMinutes = Number(dwell.value) || 0;
+  });
+
+  els.drawer.addEventListener("click", async (e) => {
+    const dispatchBtn = e.target.closest("[data-dispatch]");
+    const recalcBtn = e.target.closest("[data-recalc]");
+    const clearBtn = e.target.closest("[data-clear]");
+    if (dispatchBtn) {
+      const id = dispatchBtn.getAttribute("data-dispatch");
+      const input = els.drawer.querySelector(`input[data-asset="${CSS.escape(id)}"]`);
+      const assetId = (input?.value || ctx.getConfig()?.defaultAssetId || "Test_PRE").trim();
+      try {
+        setBusy(true);
+        await tripsApi.dispatch(id, assetId);
+        ctx.showToast("success", "Dispatched", `${id} → ${assetId}`);
+        await refreshDrawer();
+      } catch (err) {
+        ctx.showToast("error", "Dispatch failed", err.message);
+      } finally {
+        setBusy(false);
+      }
+    } else if (recalcBtn) {
+      const id = recalcBtn.getAttribute("data-recalc");
+      try {
+        setBusy(true);
+        const { trip } = await tripsApi.recalculate(id);
+        ctx.showToast("success", "Recalculated", String(id));
+        renderSummary(trip);
+        await loadRoutePath(id);
+        await refreshDrawer();
+      } catch (err) {
+        ctx.showToast("error", "Recalculate failed", err.message);
+      } finally {
+        setBusy(false);
+      }
+    } else if (clearBtn) {
+      const id = clearBtn.getAttribute("data-clear");
+      if (!confirm(`Clear PER trip ${id}? This deletes it from Trip Management.`)) return;
+      try {
+        setBusy(true);
+        await tripsApi.remove(id);
+        ctx.showToast("success", "Cleared", String(id));
+        if (state.lastTrip && String(state.lastTrip.alkTripId) === String(id)) {
+          state.lastTrip = null;
+          els.summary.hidden = true;
+          if (state.map) clearRoutePath(state.map);
+        }
+        await refreshDrawer();
+      } catch (err) {
+        ctx.showToast("error", "Clear failed", err.message);
+      } finally {
+        setBusy(false);
+      }
+    }
+  });
+
+  renderStops();
+  const boot = Promise.all([initMap(), loadOptions(), refreshDrawer()]);
+
+  return {
+    destroy() {
+      if (state.map && state.clickHandler) state.map.off("click", state.clickHandler);
+      clearMarkers(state.markers);
+      if (state.map) {
+        try {
+          state.map.remove();
+        } catch {
+          /* ignore */
+        }
+      }
+      root.innerHTML = "";
+    },
+    onTripEvent() {
+      refreshDrawer();
+    },
+    ready: boot,
+  };
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function escapeAttr(s) {
+  return escapeHtml(s).replaceAll("'", "&#39;");
+}

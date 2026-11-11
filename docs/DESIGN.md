@@ -1,7 +1,8 @@
 # PER (Plan, Execute, Review): design
 
-Status: server foundation in progress. A first Plan build was made and then deleted so the design could be revisited; what it
-taught us is recorded in section 14. Section 15 records what the server foundation shipped.
+Status: Plan UI shipped (build order §12 steps 0–1). A first Plan build was made and then deleted so the design could be
+revisited; what it taught us is recorded in section 14. Section 15 records the server foundation; section 16 records the
+Plan UI.
 
 ## 1. Purpose and audience
 
@@ -104,8 +105,9 @@ RR status values: `Planned`, `InProgress`, `Completed`, `Canceled`, `Modified`.
 
 ## 7. Server design
 
-Foundation files (shipped): `server/trimble.js` (TM + RR + Single Search + identity helpers), `server/store.js`
-(`data/per.json`), `server/index.js` (proxy routes, SSE scaffolding, static `public/`). Still to add for later steps:
+Shipped: `server/trimble.js` (TM + RR + Single Search + identity helpers), `server/store.js` (`data/per.json`),
+`server/index.js` (proxy routes including Plan dispatch / route-path / recalculate, SSE scaffolding, static `public/`
+plus `/vendor/modus/` for Modus WC 2.0). Still to add for later steps:
 
 1. `server/limiter.js`. A token bucket per RR endpoint: `gpspings` 1 per second, `search` 100 per minute, `trip` 5 per
    second. All RR calls go through it.
@@ -114,9 +116,9 @@ Foundation files (shipped): `server/trimble.js` (TM + RR + Single Search + ident
    to TM `gpsposition` in time order, advance the cursor only after TM accepts them.
 4. `server/poller.js`. On the refresh timer or on demand: list known and company trips, search RR for them, run the
    bridge for in-progress trips, refresh TM trips for ETA, then broadcast over SSE.
-5. Remaining Plan/Execute routes: dispatch, route path, stop insert, recalculate, clear (bulk), refresh now, RR trip
-   detail. Foundation already exposes plan/get/list/delete, `reverse`, `/api/config`, `/api/events` (SSE), settings,
-   thin `/api/profiles` and `/api/assets`. There is no forward-search proxy because forward search runs in the browser
+5. Remaining Execute/Review routes: stop insert, clear (bulk), refresh now, RR trip detail. Plan already exposes
+   plan/get/list/delete/dispatch/route-path/recalculate, `reverse`, `/api/config`, `/api/events` (SSE), settings,
+   `/api/profiles` and `/api/assets`. There is no forward-search proxy because forward search runs in the browser
    through the add-on (D12).
 
 Bridge details that matter:
@@ -264,13 +266,15 @@ Behavior confirmed against the live APIs, to save rediscovery:
 - Assets come from Account Manager users with at least one assignment; `externalId` is the asset ID. This account has
   `CPIK_Asset`, `NNSDK_Demo_Asset`, `Tablet` and `Test_PRE`.
 - TM Recalculate needs the origin as `currentLocation` and the current time.
-- TM Route Path (`routePath/latest`) returns a GeoJSON `MultiLineString`.
+- TM Route Path (`routePath/latest`) returns a GeoJSON `Feature` whose `geometry` is a `MultiLineString` (plus
+  `tMinutes` / `tDistance`).
 - Single Search labels arrive as `<place>, <street>, <city>, <state>, US, <county> <ZIP>`. We keep them whole (section 8.1).
-- The add-on docs show SDK 4.2.10 with add-on 2.1.0; the first build used SDK 4.2.5. Use one SDK version for all pages.
-- Open for the first build: the exact fields on `evt.location` are not listed in the add-on docs. Log one and check
-  before mapping it to a stop (lat, lon, label, address).
+- The add-on docs show SDK 4.2.10 with add-on 2.1.0; Plan UI uses those CDN versions consistently.
+- `evt.location` from the Single Search add-on includes `Coords.Lat` / `Coords.Lon`, `ShortString`, `Address`, and
+  `ResultType`. PER maps those into stops and calls `removeMarker()` so the control marker does not duplicate ours.
 - The map loads with `TrimbleMaps.Map` and the `TRANSPORTATION` style, and uses `[lon, lat]` order throughout.
 - Test data: use asset `Test_PRE`; the user loads the data.
+- TM Modify (dispatch) often returns `{ success, message }` only — re-GET the trip to read `tspDriverId`.
 
 ## 15. Server foundation (shipped) and setup
 
@@ -280,22 +284,22 @@ Behavior confirmed against the live APIs, to save rediscovery:
 |-------|--------|
 | `server/trimble.js` | TM plan/get/list/delete/modify/recalc/routePath/gpsposition; Single Search reverse; RR token + search/gpspings/getTrip helpers; routing-profile + Account Manager token helpers |
 | `server/store.js` | `data/per.json` (gitignored): settings, trips, cursors, changelog (cap 5000) |
-| `server/index.js` | `127.0.0.1:3000`, static `public/`, SSE `/api/events`, proxies listed below |
-| `public/` | Minimal smoke page only — full Plan UI is the next task |
+| `server/index.js` | `127.0.0.1:3000`, static `public/` + `/vendor/modus/`, SSE `/api/events`, proxies listed below |
 | `scripts/smoke-tm.js` | Live plan → get → list → reverse → delete against TM |
 
-### HTTP surface (foundation)
+### HTTP surface (foundation + Plan)
 
 - `GET /api/health`, `GET /api/config`, `GET|PUT /api/settings`
 - `GET /api/events` (SSE)
 - `GET /api/reverse?lat=&lon=`
-- `POST /api/trips/plan`, `GET /api/trips`, `GET /api/trips/:id`, `DELETE /api/trips/:id` (PER-created only)
+- `POST /api/trips/plan`, `GET /api/trips`, `GET /api/trips/local`, `GET /api/trips/:id`, `DELETE /api/trips/:id` (PER-created only)
+- `POST /api/trips/:id/dispatch`, `GET /api/trips/:id/route-path`, `PUT /api/trips/:id/recalculate`
 - `GET /api/profiles`, `GET /api/assets`, `GET /api/changelog`
 
 ### Setup (local / cloud agent)
 
 1. Node 20+ (`npm` available).
-2. `npm install` at repo root (installs `dotenv` only; no bundler).
+2. `npm install` at repo root (`dotenv` + `@trimble-oss/moduswebcomponents`; no bundler). Maps SDK / Single Search load from the Trimble CDN.
 3. Export `TRIMBLE_API_KEY` in the environment. Optionally copy `.env.example` → `.env` — not required if the key is already in the environment (cloud secrets / shell).
 4. Confirm key presence without printing it: `[ -n "$TRIMBLE_API_KEY" ] && echo set`.
 5. `npm start` → http://127.0.0.1:3000/
@@ -307,10 +311,27 @@ Behavior confirmed against the live APIs, to save rediscovery:
 - `DELETE /trip/{alkTripId}` works; `DELETE /trip?tripId=` returned 404 in live checks — client uses the path form.
 - Reverse geocode: Single Search `GET /{region}/api/search?query=lat,lon&authToken=…`.
 
-### Open for next tasks (not blockers for foundation)
+### Open for next tasks
 
-- Full Plan UI (Modus shell, map, Single Search control, planned-trips drawer).
-- Wire dispatch / route path / recalculate into UI routes (clients already stubbed in `trimble.js`).
-- Poller, limiter, join, bridge (RR → TM gpsposition).
+- Poller, limiter, join, bridge (RR → TM gpsposition); wire Refresh now on the shell chip.
+- Execute and Review UIs.
 - RR token expiry field when poller lands; cache currently assumes ~50 minutes.
-- Live-confirmed this slice: Account Manager `/authenticate` returns a Bearer token usable for `GET /users` (assets include `Test_PRE`).
+
+## 16. Plan UI (shipped)
+
+### Front end
+
+| Piece | Notes |
+|-------|--------|
+| Modus WC 2.0 | `@trimble-oss/moduswebcomponents` served at `/vendor/modus/`; `defineCustomElements` with `resourcesUrl` `/vendor/modus/modus-wc/` |
+| Maps | Trimble Maps JS SDK **4.2.10** + Single Search add-on **2.1.0** from CDN; key from `GET /api/config` (`mapsApiKey`, never logged) |
+| Shell | Top bar: brand, Plan / Execute / Review tabs (hash routes), refresh chip (SSE placeholder until poller), settings utility panel |
+| Plan tab | Left options + stops, full-height map with Single Search top-left, map-click reverse via `/api/reverse`, custom profiles only, Plan + Dispatch (`Test_PRE` default), planned-trips drawer (dispatch / recalc / clear) |
+| Execute / Review | Placeholder views until later build steps |
+
+### Live checks in this slice
+
+- Custom profiles list (`data[]`, 19 on this account) and assets including `Test_PRE`.
+- Plan with optional `routingProfileId` → route path Feature drawn on map → dispatch `Test_PRE` (re-GET confirms `tspDriverId`) → recalculate → delete.
+- Reverse geocode label for Arvada sample.
+- Browser Plan UI: map + Single Search top-left, map-click reverse stops, Plan/Dispatch/Clear. TM rejects `oocThreshold: 0` — UI omits the field unless the user sets a positive value.
