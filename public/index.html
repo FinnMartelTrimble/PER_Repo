@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PER — server foundation smoke</title>
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <strong>PER</strong>
+      <span class="muted">server foundation smoke (Plan UI next)</span>
+      <span id="key-status" class="chip">checking…</span>
+    </header>
+
+    <main class="layout">
+      <section>
+        <h1>Trip Management smoke</h1>
+        <p class="muted">
+          Plans a short Denver → Arvada trip via the local proxy, then lists / gets /
+          deletes it. Full Plan UI is the next task.
+        </p>
+        <div class="actions">
+          <button id="btn-plan" type="button">Plan smoke trip</button>
+          <button id="btn-list" type="button">List company trips</button>
+          <button id="btn-reverse" type="button">Reverse geocode sample</button>
+          <button id="btn-delete" type="button" disabled>Delete last planned</button>
+        </div>
+        <pre id="out" class="out">Ready.</pre>
+      </section>
+
+      <aside>
+        <h2>SSE</h2>
+        <pre id="sse" class="out small">connecting…</pre>
+      </aside>
+    </main>
+
+    <script type="module" src="/js/api.js"></script>
+    <script type="module" src="/js/smoke.js"></script>
+  </body>
+</html>
