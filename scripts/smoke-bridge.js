@@ -1,0 +1,82 @@
+/**
+ * Live poller/bridge smoke (read + poll cycle). Never prints secrets.
+ * Forwards only when an InProgress RR trip matches a TM name — needs user GPS data.
+ */
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { config as loadEnv } from "dotenv";
+
+loadEnv({
+  path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".env"),
+});
+
+import * as trimble from "../server/trimble.js";
+import * as poller from "../server/poller.js";
+import * as store from "../server/store.js";
+import { combineRrTimestamp, convertRrPingToTmLocation } from "../server/join.js";
+
+function assert(cond, msg) {
+  if (!cond) throw new Error(msg);
+}
+
+async function main() {
+  assert(trimble.hasApiKey(), "TRIMBLE_API_KEY is not set");
+  console.log("TRIMBLE_API_KEY: set");
+
+  // Conversion sanity (no network).
+  const loc = convertRrPingToTmLocation({
+    PingNumber: 1,
+    Latitude: 39.739236,
+    Longitude: -104.990251,
+    Timestamp: "2026-11-11T12:00:00",
+    utcOffset: "-0700",
+    Direction: "SE",
+    Speed: 30,
+  });
+  assert(loc.deviceDT === "2026-11-11T12:00:00-07:00", "deviceDT mismatch");
+  assert(loc.heading === 135, "heading mismatch");
+  console.log("convert ok", loc.coords.lat, loc.coords.lon, loc.deviceDT);
+
+  const result = await poller.runPoll({ reason: "smoke" });
+  console.log("poll ok=", result.ok, "summary=", JSON.stringify(result.summary));
+  assert(result.ok !== false || result.error, "poll returned unexpected shape");
+
+  const health = poller.getPollHealth();
+  console.log(
+    "health finished=",
+    health.lastFinishedAt,
+    "durationMs=",
+    health.lastDurationMs,
+    "error=",
+    health.lastError
+  );
+
+  const changes = store.getChangelog({ limit: 5 });
+  console.log(
+    "changelog tail=",
+    changes.map((c) => `${c.action}@${c.at}`).join(", ")
+  );
+
+  // Note for operator: without RR InProgress trips joined to TM names, forwarded=0.
+  if ((result.summary?.pingsForwarded || 0) === 0) {
+    console.log(
+      "NOTE: no pings forwarded — need GPS simulator data on an InProgress RR trip whose externalTripId matches a TM trip name (e.g. Test_PRE / PER-*)."
+    );
+  }
+
+  // Soft-check KnownIssues #8 shape without failing the smoke.
+  const msg = combineRrTimestamp("2020-01-01T00:00:00", "-0400");
+  assert(msg.endsWith("-04:00"), "offset helper");
+
+  if (result.ok === false) {
+    console.error("BRIDGE SMOKE FAIL", result.error);
+    process.exit(1);
+  }
+  console.log("BRIDGE SMOKE PASS");
+}
+
+main().catch((err) => {
+  console.error("BRIDGE SMOKE FAIL", err.message);
+  if (err.body) console.error("detail status=", err.status);
+  process.exit(1);
+});

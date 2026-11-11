@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  convertRrPingToTmLocation,
+  combineRrTimestamp,
+  pingNumberOf,
+} from "../join.js";
+
+/** Cursor filtering logic mirrored for unit coverage without live TM/RR. */
+function filterNewPings(pings, cursor) {
+  const lastNum = Number(cursor.lastForwardedPingNumber) || 0;
+  return pings.filter((p) => {
+    const n = pingNumberOf(p);
+    if (n != null) return n > lastNum;
+    if (!cursor.lastForwardedAt) return true;
+    const ts = Date.parse(
+      combineRrTimestamp(p.Timestamp || p.timestamp, p.utcOffset || p.UtcOffset) || 0
+    );
+    return Number.isFinite(ts) && ts > Date.parse(cursor.lastForwardedAt);
+  });
+}
+
+test("cursor drops already forwarded ping numbers", () => {
+  const pings = [
+    { PingNumber: 1, Latitude: 1, Longitude: 2, Timestamp: "2024-01-01T00:00:01", utcOffset: "+0000" },
+    { PingNumber: 2, Latitude: 1, Longitude: 2, Timestamp: "2024-01-01T00:00:02", utcOffset: "+0000" },
+    { PingNumber: 3, Latitude: 1, Longitude: 2, Timestamp: "2024-01-01T00:00:03", utcOffset: "+0000" },
+  ];
+  const fresh = filterNewPings(pings, { lastForwardedPingNumber: 2, lastForwardedAt: null });
+  assert.deepEqual(
+    fresh.map((p) => p.PingNumber),
+    [3]
+  );
+  const locs = fresh.map((p) => convertRrPingToTmLocation(p));
+  assert.equal(locs[0].deviceDT, "2024-01-01T00:00:03+00:00");
+});

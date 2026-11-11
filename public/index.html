@@ -42,8 +42,15 @@
             id="refresh-chip"
             size="sm"
             variant="outline"
-            label="Refresh: awaiting poller"
+            label="Refresh: starting…"
           ></modus-wc-chip>
+          <modus-wc-button
+            id="btn-refresh-now"
+            color="secondary"
+            size="sm"
+            button-aria-label="Refresh now"
+            >Refresh now</modus-wc-button
+          >
           <modus-wc-chip
             id="key-chip"
             size="sm"
@@ -95,8 +102,9 @@
             >
           </div>
           <p class="hint">
-            Poller / Refresh now land in the next build step. Interval is stored
-            now for when that ships.
+            RR is polled on this interval (default 300s). Use Refresh now in the
+            header to run a poll immediately. Status comes from Route Reporter
+            only — TM trip status is not shown on Execute.
           </p>
         </div>
       </modus-wc-utility-panel>

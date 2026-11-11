@@ -1,0 +1,138 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  pickCurrentRrTrip,
+  indexRrByExternalId,
+  deriveOffRoute,
+  deriveStale,
+  combineRrTimestamp,
+  compassToDegrees,
+  formatCoord,
+  convertRrPingToTmLocation,
+  joinTrips,
+  pingNumberOf,
+} from "../join.js";
+
+test("pickCurrentRrTrip uses latest startTime", () => {
+  const { current, others } = pickCurrentRrTrip([
+    { externalTripID: "A", tripID: "1", startTime: "2026-01-01T10:00:00Z", status: "Modified" },
+    { externalTripID: "A", tripID: "2", startTime: "2026-01-02T10:00:00Z", status: "InProgress" },
+  ]);
+  assert.equal(current.tripID, "2");
+  assert.equal(others.length, 1);
+  assert.equal(others[0].tripID, "1");
+});
+
+test("indexRrByExternalId groups duplicates", () => {
+  const map = indexRrByExternalId([
+    { externalTripID: "PER-1", tripID: "a" },
+    { externalTripId: "PER-1", tripID: "b" },
+    { externalTripID: "PER-2", tripID: "c" },
+    { tripID: "d" },
+  ]);
+  assert.equal(map.get("PER-1").length, 2);
+  assert.equal(map.get("PER-2").length, 1);
+  assert.equal(map.has("undefined"), false);
+});
+
+test("deriveOffRoute Left without Rejoin", () => {
+  assert.equal(
+    deriveOffRoute([
+      { eventType: "Left Route", timestamp: "2026-01-01T12:00:00", utcOffset: "-0500" },
+    ]),
+    true
+  );
+  assert.equal(
+    deriveOffRoute([
+      { eventType: "Left Route", timestamp: "2026-01-01T12:00:00", utcOffset: "-0500" },
+      { eventType: "Rejoined Route", timestamp: "2026-01-01T12:30:00", utcOffset: "-0500" },
+    ]),
+    false
+  );
+});
+
+test("deriveStale only for InProgress beyond 3 intervals", () => {
+  const now = Date.parse("2026-01-01T12:00:00Z");
+  assert.equal(
+    deriveStale({
+      status: "InProgress",
+      lastPingAt: "2026-01-01T11:00:00Z",
+      refreshIntervalSec: 300,
+      now,
+    }),
+    true
+  );
+  assert.equal(
+    deriveStale({
+      status: "InProgress",
+      lastPingAt: "2026-01-01T11:50:00Z",
+      refreshIntervalSec: 300,
+      now,
+    }),
+    false
+  );
+  assert.equal(
+    deriveStale({
+      status: "Completed",
+      lastPingAt: "2026-01-01T11:00:00Z",
+      refreshIntervalSec: 300,
+      now,
+    }),
+    false
+  );
+});
+
+test("combineRrTimestamp attaches offset", () => {
+  assert.equal(combineRrTimestamp("2024-09-30T10:45:08", "-0400"), "2024-09-30T10:45:08-04:00");
+  assert.equal(combineRrTimestamp("2024-09-30T10:45:08Z", "-0400"), "2024-09-30T10:45:08Z");
+});
+
+test("compassToDegrees and formatCoord", () => {
+  assert.equal(compassToDegrees("NE"), 45);
+  assert.equal(compassToDegrees("n"), 0);
+  assert.equal(formatCoord(34.0522), "34.0522");
+  assert.equal(formatCoord(34.05), "34.0500");
+});
+
+test("convertRrPingToTmLocation handles PascalCase", () => {
+  const loc = convertRrPingToTmLocation({
+    PingNumber: 42,
+    Latitude: 34.0522,
+    Longitude: -118.2437,
+    Timestamp: "2024-09-30T10:45:08",
+    utcOffset: "-0400",
+    Direction: "NE",
+    Speed: 46.2,
+    Altitude: 305.4,
+  });
+  assert.equal(loc.coords.lat, "34.0522");
+  assert.equal(loc.coords.lon, "-118.2437");
+  assert.equal(loc.deviceDT, "2024-09-30T10:45:08-04:00");
+  assert.equal(loc.heading, 45);
+  assert.equal(loc.speed, 46);
+  assert.equal(loc.altitude, 305);
+  assert.equal(pingNumberOf({ PingNumber: 42 }), 42);
+});
+
+test("joinTrips uses RR status not TM status", () => {
+  const rrIndex = indexRrByExternalId([
+    {
+      externalTripID: "PER-JOIN",
+      tripID: "99",
+      status: "InProgress",
+      startTime: "2026-01-01T00:00:00Z",
+      oorDistance: 1.25,
+    },
+  ]);
+  const [view] = joinTrips(
+    [{ alkTripId: 1, name: "PER-JOIN", tripStatus: "Planned", tspDriverId: "Test_PRE", stops: [] }],
+    rrIndex
+  );
+  assert.equal(view.status, "InProgress");
+  assert.equal(view._tmTripStatus, "Planned");
+  assert.equal(view.oorMiles, 1.25);
+  assert.equal(view.rr.copilotTripId, "99");
+
+  const [waiting] = joinTrips([{ alkTripId: 2, name: "NO-MATCH", tripStatus: "Dispatched" }], rrIndex);
+  assert.equal(waiting.status, "Awaiting CoPilot");
+});

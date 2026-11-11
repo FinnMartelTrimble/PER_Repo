@@ -1,0 +1,341 @@
+/**
+ * RR → TM GPS bridge (DESIGN.md §7).
+ * For each in-progress joined trip: fetch RR pings, drop those at or before
+ * the stored cursor, convert, POST TM /trip/gpsposition in time order, and
+ * advance the cursor only after TM accepts them.
+ */
+
+import * as store from "./store.js";
+import * as trimble from "./trimble.js";
+import { TrimbleError } from "./trimble.js";
+import { acquire } from "./limiter.js";
+import {
+  convertRrPingToTmLocation,
+  pingNumberOf,
+  combineRrTimestamp,
+  rrExternalId,
+} from "./join.js";
+
+function pickPingList(gpsResponse) {
+  const results = Array.isArray(gpsResponse?.results)
+    ? gpsResponse.results
+    : Array.isArray(gpsResponse)
+      ? gpsResponse
+      : [];
+  const pings = [];
+  for (const row of results) {
+    const list = row?.gpsPings || row?.GpsPings || [];
+    if (Array.isArray(list)) pings.push(...list);
+  }
+  // Some responses may return a flat list of pings.
+  if (!pings.length && results.length && pingNumberOf(results[0]) != null) {
+    return results;
+  }
+  return pings;
+}
+
+function sortPings(pings) {
+  return [...pings].sort((a, b) => {
+    const na = pingNumberOf(a);
+    const nb = pingNumberOf(b);
+    if (na != null && nb != null && na !== nb) return na - nb;
+    const ta =
+      Date.parse(
+        combineRrTimestamp(
+          a.Timestamp || a.timestamp,
+          a.utcOffset || a.UtcOffset
+        ) || 0
+      ) || 0;
+    const tb =
+      Date.parse(
+        combineRrTimestamp(
+          b.Timestamp || b.timestamp,
+          b.utcOffset || b.UtcOffset
+        ) || 0
+      ) || 0;
+    return ta - tb;
+  });
+}
+
+/**
+ * Fetch all pages of RR gpspings for a trip.
+ * Docs sample pageNumber 0; search uses 1-based. We try startPage (default 0)
+ * and if RR returns the known soft error, retry from 1.
+ */
+export async function fetchAllRrPings({
+  copilotTripId,
+  externalTripId,
+  startPage = 0,
+  maxPages = 50,
+} = {}) {
+  const all = [];
+  let pageNumber = startPage;
+  let totalPages = null;
+  let usedStart = startPage;
+
+  for (let i = 0; i < maxPages; i++) {
+    await acquire("gpspings");
+    const body = { pageNumber };
+    if (copilotTripId) body.copilotTripId = String(copilotTripId);
+    else if (externalTripId) body.externalTripId = String(externalTripId);
+    else throw new Error("fetchAllRrPings requires copilotTripId or externalTripId");
+
+    let resp;
+    try {
+      resp = await trimble.rrGpsPings(body);
+    } catch (err) {
+      if (pageNumber === 0 && startPage === 0) {
+        // Fall back to 1-based paging.
+        pageNumber = 1;
+        usedStart = 1;
+        continue;
+      }
+      throw err;
+    }
+
+    const msg = String(resp?.responseMessage || "");
+    if (/error fetching/i.test(msg) && pageNumber === 0) {
+      pageNumber = 1;
+      usedStart = 1;
+      continue;
+    }
+
+    const pagePings = pickPingList(resp);
+    all.push(...pagePings);
+
+    totalPages = Number(resp?.totalPages);
+    const current = Number(resp?.pageNumber);
+    if (Number.isFinite(totalPages) && Number.isFinite(current) && current + 1 < totalPages) {
+      pageNumber = current + 1;
+      continue;
+    }
+    // If totalPages unknown: stop when a page returns no pings (after first).
+    if (!Number.isFinite(totalPages) && i > 0 && pagePings.length === 0) break;
+    if (!Number.isFinite(totalPages) && pagePings.length === 0 && i === 0) break;
+    if (Number.isFinite(totalPages) && (current + 1 >= totalPages || pagePings.length === 0)) break;
+    if (!Number.isFinite(totalPages)) {
+      // Heuristic: one page is often enough; stop unless page looked full.
+      break;
+    }
+    pageNumber += 1;
+  }
+
+  return { pings: sortPings(all), startPage: usedStart };
+}
+
+/**
+ * Forward new RR pings for one joined / local trip into TM.
+ *
+ * @param {object} args
+ * @param {string|number} args.alkTripId
+ * @param {string} [args.tmsTripId]
+ * @param {string} [args.name] join key / RR externalTripId
+ * @param {string} [args.copilotTripId]
+ * @param {string} [args.status] RR status — only InProgress is forwarded
+ */
+export async function bridgeTrip({
+  alkTripId,
+  tmsTripId,
+  name,
+  copilotTripId,
+  status,
+  force = false,
+} = {}) {
+  const id = String(alkTripId);
+  const result = {
+    alkTripId: id,
+    name: name || null,
+    status: status || null,
+    fetched: 0,
+    newPings: 0,
+    forwarded: 0,
+    skipped: false,
+    error: null,
+    cursor: null,
+    lastPingAt: null,
+  };
+
+  if (!force && String(status) !== "InProgress") {
+    result.skipped = true;
+    return result;
+  }
+
+  const cursor = store.getCursor(id);
+  const externalTripId = name || null;
+
+  let pings;
+  try {
+    const fetched = await fetchAllRrPings({
+      copilotTripId: copilotTripId || cursor.lastRrCopilotTripId,
+      externalTripId: copilotTripId ? null : externalTripId,
+    });
+    pings = fetched.pings;
+  } catch (err) {
+    result.error = err?.message || String(err);
+    store.appendChange({
+      tripId: id,
+      action: "bridge_error",
+      source: "bridge",
+      detail: { phase: "gpspings", error: result.error, status: err?.status },
+    });
+    return result;
+  }
+
+  result.fetched = pings.length;
+  result.lastPingAt = lastPingAtFromPings(pings);
+  const lastNum = Number(cursor.lastForwardedPingNumber) || 0;
+  const fresh = pings.filter((p) => {
+    const n = pingNumberOf(p);
+    if (n != null) return n > lastNum;
+    // No ping number: fall back to timestamp after lastForwardedAt.
+    if (!cursor.lastForwardedAt) return true;
+    const ts = Date.parse(
+      combineRrTimestamp(p.Timestamp || p.timestamp, p.utcOffset || p.UtcOffset) || 0
+    );
+    return Number.isFinite(ts) && ts > Date.parse(cursor.lastForwardedAt);
+  });
+  result.newPings = fresh.length;
+  if (!fresh.length) {
+    result.cursor = cursor;
+    return result;
+  }
+
+  const locations = [];
+  for (const ping of fresh) {
+    try {
+      locations.push({
+        location: convertRrPingToTmLocation(ping),
+        pingNumber: pingNumberOf(ping),
+        raw: ping,
+      });
+    } catch (err) {
+      store.appendChange({
+        tripId: id,
+        action: "bridge_ping_skip",
+        source: "bridge",
+        detail: { error: err.message, pingNumber: pingNumberOf(ping) },
+      });
+    }
+  }
+
+  if (!locations.length) {
+    result.cursor = cursor;
+    return result;
+  }
+
+  // Send in time / ping order. Batch all accepted into one TM call; on region
+  // rejection, fall back to one-at-a-time so earlier pings still advance.
+  const tmBodyBase = {};
+  if (tmsTripId) tmBodyBase.tmsTripId = String(tmsTripId);
+  else tmBodyBase.tripId = Number(id) || id;
+
+  let forwarded = 0;
+  let lastAcceptedNumber = lastNum;
+  let lastAcceptedAt = cursor.lastForwardedAt;
+
+  async function sendLocations(chunk) {
+    const body = {
+      ...tmBodyBase,
+      locations: chunk.map((c) => c.location),
+    };
+    return trimble.updateGpsPositions(body);
+  }
+
+  try {
+    await sendLocations(locations);
+    forwarded = locations.length;
+    const last = locations[locations.length - 1];
+    if (last.pingNumber != null) lastAcceptedNumber = last.pingNumber;
+    lastAcceptedAt = last.location.deviceDT || new Date().toISOString();
+  } catch (err) {
+    // Region / validation rejections: try sequentially and keep going.
+    const regionish =
+      err instanceof TrimbleError ||
+      /region|position|gps|invalid/i.test(String(err?.message || ""));
+    if (!regionish) {
+      result.error = err?.message || String(err);
+      store.appendChange({
+        tripId: id,
+        action: "bridge_error",
+        source: "bridge",
+        detail: { phase: "gpsposition", error: result.error, status: err?.status },
+      });
+      return result;
+    }
+    for (const item of locations) {
+      try {
+        await sendLocations([item]);
+        forwarded += 1;
+        if (item.pingNumber != null) lastAcceptedNumber = item.pingNumber;
+        lastAcceptedAt = item.location.deviceDT || new Date().toISOString();
+      } catch (oneErr) {
+        store.appendChange({
+          tripId: id,
+          action: "bridge_ping_rejected",
+          source: "bridge",
+          detail: {
+            pingNumber: item.pingNumber,
+            error: oneErr?.message || String(oneErr),
+            status: oneErr?.status,
+          },
+        });
+        // Keep going (DESIGN: log rejection and continue).
+      }
+    }
+  }
+
+  result.forwarded = forwarded;
+  if (forwarded > 0) {
+    const nextCursor = store.setCursor(id, {
+      lastForwardedPingNumber: lastAcceptedNumber,
+      lastForwardedAt: lastAcceptedAt,
+      lastRrCopilotTripId: copilotTripId || cursor.lastRrCopilotTripId || null,
+    });
+    result.cursor = nextCursor;
+    store.appendChange({
+      tripId: id,
+      action: "bridge_forward",
+      source: "bridge",
+      detail: {
+        forwarded,
+        lastForwardedPingNumber: lastAcceptedNumber,
+        externalTripId: externalTripId || rrExternalId({ externalTripId }),
+        copilotTripId: copilotTripId || null,
+      },
+    });
+  } else {
+    result.cursor = cursor;
+  }
+
+  return result;
+}
+
+/**
+ * Bridge every InProgress joined trip. Returns per-trip results.
+ */
+export async function bridgeInProgressTrips(joinedTrips) {
+  const results = [];
+  for (const trip of joinedTrips || []) {
+    if (String(trip.status) !== "InProgress") continue;
+    const local = trip.id ? store.getTrip(trip.id) : null;
+    const r = await bridgeTrip({
+      alkTripId: trip.id,
+      tmsTripId: local?.tmsTripId || trip.name,
+      name: trip.name,
+      copilotTripId: trip.rr?.copilotTripId || null,
+      status: trip.status,
+    });
+    results.push(r);
+  }
+  return results;
+}
+
+export function lastPingAtFromPings(pings) {
+  if (!pings?.length) return null;
+  const sorted = sortPings(pings);
+  const ping = sorted[sorted.length - 1];
+  return (
+    combineRrTimestamp(ping.Timestamp || ping.timestamp, ping.utcOffset || ping.UtcOffset) ||
+    null
+  );
+}

@@ -9,6 +9,7 @@
 
 const TM_BASE = "https://tripmanagement.trimblemaps.com/api";
 const RR_BASE = "https://routereporterservice.trimblemaps.com";
+const IDENTITY_BASE = "https://api.trimblemaps.com";
 const SINGLE_SEARCH_BASE = "https://singlesearch.alk.com";
 const ROUTING_API_BASE = "https://api.trimblemaps.com";
 const ACCOUNT_MANAGER_BASE = "https://accounts-api.trimblemaps.com/api/v1";
@@ -181,7 +182,8 @@ async function getRrToken() {
   if (rrTokenCache.token && rrTokenCache.expiresAt > now + 60_000) {
     return rrTokenCache.token;
   }
-  const res = await fetch(`${RR_BASE}/identity/v2/token`, {
+  // Auth lives on api.trimblemaps.com (not RR_BASE) — see RR OpenAPI auth note.
+  const res = await fetch(`${IDENTITY_BASE}/identity/v2/token`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({ apiKey: key }),
@@ -194,7 +196,7 @@ async function getRrToken() {
       service: "route-reporter",
     });
   }
-  const token = parsed?.token || parsed?.access_token;
+  const token = parsed?.access_token || parsed?.token;
   if (!token) {
     throw new TrimbleError("Route Reporter token response missing token", {
       status: 502,
@@ -202,8 +204,13 @@ async function getRrToken() {
       service: "route-reporter",
     });
   }
-  // RR docs do not always return expires; cache for 50 minutes.
-  rrTokenCache = { token, expiresAt: now + 50 * 60_000 };
+  const expiresInSec = Number(parsed?.expires_in);
+  const expiresAt = Number.isFinite(expiresInSec) && expiresInSec > 0
+    ? now + expiresInSec * 1000
+    : parsed?.expires
+      ? Date.parse(parsed.expires) || now + 50 * 60_000
+      : now + 50 * 60_000;
+  rrTokenCache = { token, expiresAt };
   return token;
 }
 
@@ -242,6 +249,11 @@ export function rrGpsPings(requestBody) {
 export function rrGetTrip(copilotTripId) {
   const url = `/api/v1/trip?copilotTripId=${encodeURIComponent(copilotTripId)}`;
   return rrFetch(url);
+}
+
+/** RR road events — used for off-route (Left Route / Rejoined Route). */
+export function rrRoadEvents(requestBody) {
+  return rrFetch("/api/v2/road_events", { method: "POST", body: requestBody });
 }
 
 /* -------------------------------------------------------------------------- */
@@ -346,6 +358,7 @@ export async function listAssets() {
 export const endpoints = {
   TM_BASE,
   RR_BASE,
+  IDENTITY_BASE,
   SINGLE_SEARCH_BASE,
   ROUTING_API_BASE,
   ACCOUNT_MANAGER_BASE,

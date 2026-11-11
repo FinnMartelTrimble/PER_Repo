@@ -4,8 +4,10 @@ export function mountExecute(root) {
       <div>
         <h1>Execute</h1>
         <p>
-          Live operations (trip table, focus map, modify stops, Company Trips
-          import, clear PER-* trips) ship after the RR poller / bridge step.
+          Full Execute UI (trip table, focus, modify, import, clear) is the next
+          slice. The RR→TM poller/bridge is already running: use
+          <strong>Refresh now</strong> and the header chip for poll health.
+          Trip status will come from Route Reporter only (not TM).
         </p>
       </div>
     </section>
