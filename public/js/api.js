@@ -49,6 +49,20 @@ export const tripsApi = {
       method: "PUT",
       body: body || {},
     }),
+  modify: (id, body) =>
+    api(`/api/trips/${encodeURIComponent(id)}/modify`, {
+      method: "PUT",
+      body: body || {},
+    }),
+  importCandidates: () => api("/api/trips/import-candidates"),
+  importTrips: (body) => api("/api/trips/import", { method: "POST", body }),
+  clearPerTrips: () => api("/api/trips/clear", { method: "POST", body: { confirm: true } }),
+};
+
+export const executeApi = {
+  trips: ({ refresh = false } = {}) =>
+    api(`/api/execute/trips${refresh ? "?refresh=1" : ""}`),
+  focus: (id) => api(`/api/execute/trips/${encodeURIComponent(id)}`),
 };
 
 export const configApi = {

@@ -1,8 +1,8 @@
 # PER (Plan, Execute, Review): design
 
-Status: Poller / RR→TM bridge shipped (build order §12 step 2). Plan UI is steps 0–1. A first Plan build was made and then
-deleted so the design could be revisited; what it taught us is recorded in section 14. Section 15 records the server
-foundation; section 16 the Plan UI; section 17 the poller/bridge.
+Status: Execute UI shipped (build order §12 step 3). Plan UI is steps 0–1; poller / RR→TM bridge is step 2. A first Plan
+build was made and then deleted so the design could be revisited; what it taught us is recorded in section 14. Section 15
+records the server foundation; section 16 the Plan UI; section 17 the poller/bridge; section 18 the Execute UI.
 
 ## 1. Purpose and audience
 
@@ -105,9 +105,9 @@ RR status values: `Planned`, `InProgress`, `Completed`, `Canceled`, `Modified`.
 
 ## 7. Server design
 
-Shipped (steps 0–2): `server/trimble.js` (TM + RR + Single Search + identity helpers), `server/store.js` (`data/per.json`),
-`server/limiter.js`, `server/join.js`, `server/bridge.js`, `server/poller.js`, `server/index.js` (Plan proxies + poller
-routes + SSE, static `public/` plus `/vendor/modus/` for Modus WC 2.0).
+Shipped (steps 0–3): `server/trimble.js` (TM + RR + Single Search + identity helpers), `server/store.js` (`data/per.json`),
+`server/limiter.js`, `server/join.js`, `server/bridge.js`, `server/poller.js`, `server/index.js` (Plan + Execute proxies +
+poller routes + SSE, static `public/` plus `/vendor/modus/` for Modus WC 2.0).
 
 1. `server/limiter.js` — token bucket per RR endpoint: `gpspings` 1/s, `search` 100/min, `trip` / `road_events` 5/s.
 2. `server/join.js` — join on `TM name === RR externalTripId`, RR status (or "Awaiting CoPilot"), off-route / stale,
@@ -115,10 +115,9 @@ routes + SSE, static `public/` plus `/vendor/modus/` for Modus WC 2.0).
 3. `server/bridge.js` — for InProgress trips: fetch RR pings, cursor filter, `POST /trip/gpsposition`, advance cursor
    only after accept; log region rejections and continue.
 4. `server/poller.js` — timer (default 300s) + `POST /api/refresh`; company+local TM universe, RR search, join, bridge,
-   SSE `poll` event with health + joined trips.
-5. Still to add for Execute/Review: stop insert, clear (bulk), RR trip detail routes, full Execute/Review UI. Plan already
-   exposes plan/get/list/delete/dispatch/route-path/recalculate, `reverse`, `/api/config`, `/api/events` (SSE), settings,
-   `/api/profiles`, `/api/assets`, plus `/api/refresh` and `/api/poll`.
+   SSE `poll` event with health + joined trips; caches last joined list for Execute.
+5. Execute routes: joined trip list/focus, modify (insert stop + optional recalculate), Company Trips import, bulk clear
+   (PER-created only). Still to add: Review UI and lazy RR history loading.
 
 Bridge details that matter:
 - RR ping `Timestamp` is local time with a separate `utcOffset` (for example `-0400`). Combine them into ISO-8601 with
@@ -187,17 +186,19 @@ public/
   traffic, or be cleared.
 - Dispatch: TM Modify Trip with `tspDriverId`. CoPilot receives it through the existing TM connection.
 
-### 8.2 Execute
+### 8.2 Execute (shipped)
 
-- Standard view: table with trip ID, asset ID, origin, destination, status, OOR miles, ETA. Filters for status and asset.
-  Updated by SSE.
-- Trip focus (click a row): map with planned route, live breadcrumb and last position. Side panel with stops, ETA per stop,
-  OOR miles, off-route and no-signal flags, and the change log for the trip.
-- Modify: search or click the map, choose the index, and PER calls TM Modify Trip. TM forbids changing completed stops on
-  an in-progress trip, so the index choices are limited to stops after the current one. Recalculate afterwards.
-- Import (URL launch flow): trips that exist in TM but not in PER (created by a CoPilot URL launch, name equals the external
-  ID) are pulled in from TM Company Trips and listed.
-- Clear trips button at the bottom of the table. It acts only on PER-created trips and confirms first.
+- Standard view: table with trip ID, asset ID, origin, destination, **RR status** (never TM status), OOR miles, ETA.
+  Filters for status and asset. Updated by SSE `poll` and an Execute Refresh that runs the poller.
+- Trip focus (`#/execute/<alkTripId>`): map with TM planned route, RR breadcrumb and last position. Side panel with stops,
+  ETA per stop, OOR miles, off-route / no-signal flags, and the change log for the trip.
+- Modify: search or click the map, choose the insert index, `PUT /api/trips/:id/modify`. TM forbids changing completed
+  stops on an in-progress trip, so index choices start after the last completed stop. Recalculate runs afterwards by
+  default. Every write goes to the change log (D8).
+- Import: `GET /api/trips/import-candidates` + `POST /api/trips/import` pull Company Trips not yet in the local store
+  (`perCreated: false`). Clear still ignores non-`PER-*` imports.
+- Clear: `POST /api/trips/clear` with `{ confirm: true }` deletes only PER-created trips (`tmsTripId` / name starts with
+  `PER-`, or `perCreated`). Confirmed in the UI first.
 
 ### 8.3 Review
 
@@ -313,7 +314,7 @@ Behavior confirmed against the live APIs, to save rediscovery:
 
 ### Open for next tasks
 
-- Execute UI (table, focus, modify, import, clear) and Review UI.
+- Review UI.
 - End-to-end GPS forward once the user loads simulator pings on `Test_PRE` (Known Issues #12).
 
 ## 16. Plan UI (shipped)
@@ -326,7 +327,8 @@ Behavior confirmed against the live APIs, to save rediscovery:
 | Maps | Trimble Maps JS SDK **4.2.10** + Single Search add-on **2.1.0** from CDN; key from `GET /api/config` (`mapsApiKey`, never logged) |
 | Shell | Top bar: brand, Plan / Execute / Review tabs (hash routes), refresh chip + Refresh now (wired in §17), settings utility panel |
 | Plan tab | Left options + stops, full-height map with Single Search top-left, map-click reverse via `/api/reverse`, custom profiles only, Plan + Dispatch (`Test_PRE` default), planned-trips drawer (dispatch / recalc / clear) |
-| Execute / Review | Placeholder views until later build steps |
+| Execute tab | Joined trip table (RR status), focus map/ETA, insert stop, Company Trips import, clear PER-* only (§18) |
+| Review | Placeholder until step 4 |
 
 ### Live checks in this slice
 
@@ -368,3 +370,29 @@ Behavior confirmed against the live APIs, to save rediscovery:
 - `npm test` — pure unit tests
 - `npm run smoke:rr` — RR token + search
 - `npm run smoke:bridge` — one poll cycle (forward count stays 0 without GPS data)
+- `npm run smoke:execute` — Execute API surface (joined list, import candidates, clear guard)
+
+## 18. Execute UI (shipped)
+
+### What exists
+
+| Piece | Notes |
+|-------|--------|
+| `GET /api/execute/trips` | Cached joined trips from last poll; `?refresh=1` runs the poller |
+| `GET /api/execute/trips/:id` | Focus: joined view + TM trip + route path + RR breadcrumb + changelog + min insert index |
+| `PUT /api/trips/:id/modify` | Insert stop (or full `stops[]`); optional recalculate; changelog |
+| `GET /api/trips/import-candidates` · `POST /api/trips/import` | Company Trips not in local store |
+| `POST /api/trips/clear` | Bulk delete PER-created only (`confirm: true`) |
+| `public/js/views/execute.js` | Table, filters, focus map, modify, import, clear |
+| Hash | `#/execute`, `#/execute/<alkTripId>` |
+
+### Live checks in this slice
+
+- API key present (`[ -n "$TRIMBLE_API_KEY" ]`); value never printed.
+- Poller join list + Execute refresh; Company Trips import-candidates; clear rejects without `confirm` and only targets `PER-*`.
+- Focus returns TM route path when a trip exists; RR breadcrumb empty when no pings (Known Issues #12).
+- Unit tests still pass (`npm test`).
+
+### Needs user
+
+- GPS simulator on `Test_PRE` (or another asset) for a trip whose TM name equals RR `externalTripId`, to verify live breadcrumb / ETA updates and bridge forward end-to-end.

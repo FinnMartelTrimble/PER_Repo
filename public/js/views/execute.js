@@ -1,18 +1,717 @@
-export function mountExecute(root) {
+import { configApi, executeApi, tripsApi } from "../api.js";
+import {
+  addSingleSearch,
+  clearBreadcrumb,
+  clearMarkers,
+  clearRoutePath,
+  coordsFromSearchLocation,
+  createMap,
+  drawBreadcrumb,
+  drawRoutePath,
+  formatSearchLabel,
+  makeStopMarker,
+  makeVehicleMarker,
+} from "../map.js";
+
+const RR_STATUSES = [
+  "Awaiting CoPilot",
+  "Planned",
+  "InProgress",
+  "Completed",
+  "Canceled",
+  "Modified",
+];
+
+function escapeHtml(s) {
+  return String(s ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function escapeAttr(s) {
+  return escapeHtml(s).replaceAll("'", "&#39;");
+}
+
+function stopLabel(stop) {
+  if (!stop) return "—";
+  if (typeof stop === "string") return stop;
+  return stop.label || `${stop.lat ?? "?"}, ${stop.lon ?? "?"}`;
+}
+
+function formatEta(eta) {
+  if (!eta) return "—";
+  const ms = Date.parse(eta);
+  if (!Number.isFinite(ms)) return String(eta);
+  return new Date(ms).toLocaleString();
+}
+
+function statusClass(status) {
+  const s = String(status || "");
+  if (s === "InProgress") return "in-progress";
+  if (s === "Completed") return "completed";
+  if (s === "Canceled") return "canceled";
+  if (s === "Awaiting CoPilot") return "awaiting";
+  return "";
+}
+
+function isPerClearable(trip, localMap) {
+  const local = trip?.id ? localMap?.get(String(trip.id)) : null;
+  const tms = local?.tmsTripId || trip?.name || "";
+  const name = trip?.name || local?.name || "";
+  if (local?.perCreated === true) return true;
+  return String(tms).startsWith("PER-") || String(name).startsWith("PER-");
+}
+
+/**
+ * @param {HTMLElement} root
+ * @param {{ showToast: Function, getConfig: Function, tripId?: string|null }} ctx
+ */
+export function mountExecute(root, ctx) {
+  const state = {
+    trips: [],
+    localById: new Map(),
+    filterStatus: "",
+    filterAsset: "",
+    focusId: ctx.tripId || null,
+    focus: null,
+    map: null,
+    search: null,
+    markers: [],
+    vehicle: null,
+    clickHandler: null,
+    pendingInsert: null,
+    busy: false,
+    importOpen: false,
+    candidates: [],
+  };
+
   root.innerHTML = `
-    <section class="placeholder-view">
-      <div>
-        <h1>Execute</h1>
-        <p>
-          Full Execute UI (trip table, focus, modify, import, clear) is the next
-          slice. The RR→TM poller/bridge is already running: use
-          <strong>Refresh now</strong> and the header chip for poll health.
-          Trip status will come from Route Reporter only (not TM).
-        </p>
+    <section class="execute-view" id="execute-root">
+      <div class="execute-table-pane" id="execute-table-pane">
+        <div class="execute-toolbar">
+          <div>
+            <h1 class="section-title">Execute</h1>
+            <p class="section-sub">Status from Route Reporter only. Map / ETA from Trip Management after the bridge.</p>
+          </div>
+          <div class="execute-filters">
+            <label class="filter-field">
+              <span>Status</span>
+              <select id="ex-filter-status">
+                <option value="">All</option>
+                ${RR_STATUSES.map((s) => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join("")}
+              </select>
+            </label>
+            <label class="filter-field">
+              <span>Asset</span>
+              <input id="ex-filter-asset" type="text" placeholder="Asset ID" />
+            </label>
+            <modus-wc-button id="ex-btn-refresh" color="secondary" size="sm">Refresh</modus-wc-button>
+            <modus-wc-button id="ex-btn-import" color="secondary" size="sm">Import</modus-wc-button>
+          </div>
+        </div>
+        <div id="ex-import-panel" class="import-panel" hidden></div>
+        <div id="ex-table-wrap" class="execute-table-wrap">
+          <p class="empty-state">Loading trips…</p>
+        </div>
+        <div class="execute-footer">
+          <p class="hint">Clear deletes only PER-created trips (<code>PER-*</code>) from TM and the local store. Shared-account trips are never touched.</p>
+          <modus-wc-button id="ex-btn-clear" color="danger" size="sm">Clear PER trips</modus-wc-button>
+        </div>
+      </div>
+      <div class="execute-focus-pane" id="execute-focus-pane" hidden>
+        <aside class="execute-side" id="execute-side"></aside>
+        <div class="execute-map-wrap">
+          <div id="execute-map"></div>
+          <div class="map-click-hint" id="ex-map-hint" hidden>Search or click map to pick an insert stop</div>
+        </div>
       </div>
     </section>
   `;
-  return () => {
-    root.innerHTML = "";
+
+  const els = {
+    tablePane: root.querySelector("#execute-table-pane"),
+    focusPane: root.querySelector("#execute-focus-pane"),
+    tableWrap: root.querySelector("#ex-table-wrap"),
+    importPanel: root.querySelector("#ex-import-panel"),
+    side: root.querySelector("#execute-side"),
+    filterStatus: root.querySelector("#ex-filter-status"),
+    filterAsset: root.querySelector("#ex-filter-asset"),
+    btnRefresh: root.querySelector("#ex-btn-refresh"),
+    btnImport: root.querySelector("#ex-btn-import"),
+    btnClear: root.querySelector("#ex-btn-clear"),
+    mapHint: root.querySelector("#ex-map-hint"),
+  };
+
+  function filteredTrips() {
+    return state.trips.filter((t) => {
+      if (state.filterStatus && String(t.status) !== state.filterStatus) return false;
+      if (state.filterAsset) {
+        const asset = String(t.assetId || "").toLowerCase();
+        if (!asset.includes(state.filterAsset.toLowerCase())) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderTable() {
+    const rows = filteredTrips();
+    if (!rows.length) {
+      els.tableWrap.innerHTML = `<p class="empty-state">No trips match. Plan/dispatch a PER trip, import Company Trips, or wait for the poller. Status stays “Awaiting CoPilot” until RR sees a matching externalTripId.</p>`;
+      return;
+    }
+    els.tableWrap.innerHTML = `
+      <table class="trips-table execute-trips">
+        <thead>
+          <tr>
+            <th>Trip</th>
+            <th>Asset</th>
+            <th>Origin</th>
+            <th>Destination</th>
+            <th>Status (RR)</th>
+            <th>OOR mi</th>
+            <th>ETA</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows
+            .map((t) => {
+              const flags = [
+                t.offRoute ? "Off route" : null,
+                t.stale ? "No signal" : null,
+              ]
+                .filter(Boolean)
+                .join(" · ");
+              return `
+              <tr data-focus="${escapeAttr(t.id || "")}">
+                <td>
+                  <div>${escapeHtml(t.name || t.id)}</div>
+                  <div class="hint">${escapeHtml(String(t.id || ""))}</div>
+                </td>
+                <td>${escapeHtml(t.assetId || "—")}</td>
+                <td>${escapeHtml(stopLabel(t.origin))}</td>
+                <td>${escapeHtml(stopLabel(t.destination))}</td>
+                <td>
+                  <span class="status-pill ${statusClass(t.status)}">${escapeHtml(t.status || "—")}</span>
+                  ${flags ? `<div class="flag-line">${escapeHtml(flags)}</div>` : ""}
+                </td>
+                <td>${t.oorMiles != null ? escapeHtml(Number(t.oorMiles).toFixed(1)) : "—"}</td>
+                <td>
+                  <div>${escapeHtml(formatEta(t.eta))}</div>
+                  ${
+                    t.remainingMinutes != null
+                      ? `<div class="hint">${escapeHtml(String(t.remainingMinutes))} min</div>`
+                      : ""
+                  }
+                </td>
+                <td class="row-actions">
+                  <modus-wc-button data-open="${escapeAttr(t.id || "")}" color="primary" size="sm" ${t.id ? "" : "disabled"}>Focus</modus-wc-button>
+                </td>
+              </tr>`;
+            })
+            .join("")}
+        </tbody>
+      </table>`;
+  }
+
+  function showTable() {
+    state.focusId = null;
+    state.focus = null;
+    state.pendingInsert = null;
+    teardownMap();
+    els.focusPane.hidden = true;
+    els.tablePane.hidden = false;
+    if (location.hash.startsWith("#/execute/")) {
+      location.hash = "#/execute";
+    }
+  }
+
+  function showFocusChrome() {
+    els.tablePane.hidden = true;
+    els.focusPane.hidden = false;
+  }
+
+  function renderSide() {
+    const f = state.focus;
+    if (!f) {
+      els.side.innerHTML = `<p class="empty-state">Select a trip.</p>`;
+      return;
+    }
+    const trip = f.trip || {};
+    const modify = f.modify || {};
+    const stops = trip.stops || [];
+    const minInsert = modify.minInsertAt ?? 0;
+    const insertOptions = [];
+    for (let i = minInsert; i <= stops.length; i++) {
+      const label =
+        i >= stops.length
+          ? `End (new destination)`
+          : `Before stop ${i + 1} (${escapeHtml(stopLabel(stops[i]).slice(0, 32))})`;
+      insertOptions.push(`<option value="${i}">${label}</option>`);
+    }
+
+    const changelog = (f.changelog || [])
+      .slice()
+      .reverse()
+      .slice(0, 40)
+      .map(
+        (c) =>
+          `<li><span class="hint">${escapeHtml(c.at)}</span> <strong>${escapeHtml(c.action)}</strong> ${escapeHtml(c.source || "")}</li>`
+      )
+      .join("");
+
+    const pending = state.pendingInsert
+      ? `<div class="summary-box">
+          <strong>Pending insert</strong>
+          ${escapeHtml(state.pendingInsert.label)}
+          <div class="hint">${escapeHtml(String(state.pendingInsert.lat))}, ${escapeHtml(String(state.pendingInsert.lon))}</div>
+        </div>`
+      : `<p class="hint">Search top-left or click the map to choose a stop to insert.</p>`;
+
+    els.side.innerHTML = `
+      <div class="execute-side-header">
+        <modus-wc-button id="ex-btn-back" color="tertiary" size="sm">← Trips</modus-wc-button>
+        <h2 class="section-title">${escapeHtml(trip.name || trip.id)}</h2>
+        <p class="section-sub">ID ${escapeHtml(String(trip.id || ""))} · Asset ${escapeHtml(trip.assetId || "—")}</p>
+      </div>
+      <div class="flag-row">
+        <span class="status-pill ${statusClass(trip.status)}">${escapeHtml(trip.status || "—")}</span>
+        ${trip.offRoute ? `<span class="status-pill danger">Off route</span>` : ""}
+        ${trip.stale ? `<span class="status-pill warn">No signal</span>` : ""}
+      </div>
+      <div class="summary-box">
+        <strong>TM ETA / OOR</strong>
+        ETA ${escapeHtml(formatEta(trip.eta))}
+        ${trip.remainingMinutes != null ? ` · ${escapeHtml(String(trip.remainingMinutes))} min left` : ""}
+        · OOR ${trip.oorMiles != null ? escapeHtml(Number(trip.oorMiles).toFixed(1)) : "—"} mi
+        ${trip.lastPingAt ? `<div class="hint">Last ping ${escapeHtml(formatEta(trip.lastPingAt))}</div>` : `<div class="hint">No RR pings yet</div>`}
+        ${f.pingCount != null ? `<div class="hint">${escapeHtml(String(f.pingCount))} ping(s) loaded</div>` : ""}
+      </div>
+      <div>
+        <strong class="section-title" style="font-size:0.85rem;">Stops</strong>
+        <ul class="stops-list" id="ex-stops">
+          ${
+            stops.length
+              ? stops
+                  .map((s, i) => {
+                    const done = String(s.status || "").toLowerCase() === "completed";
+                    return `<li class="stop-item">
+                      <span class="stop-index">${i + 1}</span>
+                      <div class="stop-meta">
+                        <div class="stop-role">${escapeHtml(s.stopType || "Stop")}${done ? " · done" : ""}</div>
+                        <div class="stop-label">${escapeHtml(stopLabel(s))}</div>
+                        <div class="hint">ETA ${escapeHtml(formatEta(s.eta))}</div>
+                      </div>
+                    </li>`;
+                  })
+                  .join("")
+              : `<li class="empty-state">No stops</li>`
+          }
+        </ul>
+      </div>
+      <div class="modify-box">
+        <strong class="section-title" style="font-size:0.85rem;">Insert stop</strong>
+        ${pending}
+        <label class="filter-field" style="margin-top:0.5rem;">
+          <span>Insert at</span>
+          <select id="ex-insert-at">${insertOptions.join("")}</select>
+        </label>
+        <div class="plan-actions" style="margin-top:0.5rem;">
+          <modus-wc-button id="ex-btn-apply-insert" color="primary" size="sm" ${state.pendingInsert ? "" : "disabled"}>Apply insert</modus-wc-button>
+          <modus-wc-button id="ex-btn-clear-pending" color="tertiary" size="sm">Clear pick</modus-wc-button>
+        </div>
+        <p class="hint">Completed stops cannot be changed (TM). Index choices start after the last completed stop.</p>
+      </div>
+      <div>
+        <strong class="section-title" style="font-size:0.85rem;">Change log</strong>
+        <ul class="changelog-list">${changelog || `<li class="empty-state">No entries</li>`}</ul>
+      </div>
+    `;
+
+    els.side.querySelector("#ex-btn-back")?.addEventListener("click", () => showTable());
+    els.side.querySelector("#ex-btn-clear-pending")?.addEventListener("click", () => {
+      state.pendingInsert = null;
+      renderSide();
+    });
+    els.side.querySelector("#ex-btn-apply-insert")?.addEventListener("click", () => applyInsert());
+  }
+
+  function teardownMap() {
+    if (state.map && state.clickHandler) {
+      try {
+        state.map.off("click", state.clickHandler);
+      } catch {
+        /* ignore */
+      }
+    }
+    clearMarkers(state.markers);
+    if (state.vehicle) {
+      try {
+        state.vehicle.remove();
+      } catch {
+        /* ignore */
+      }
+      state.vehicle = null;
+    }
+    if (state.map) {
+      try {
+        clearRoutePath(state.map);
+        clearBreadcrumb(state.map);
+        state.map.remove();
+      } catch {
+        /* ignore */
+      }
+      state.map = null;
+    }
+    state.search = null;
+    state.clickHandler = null;
+  }
+
+  async function ensureMap() {
+    if (state.map) return state.map;
+    const cfg = ctx.getConfig();
+    if (!cfg?.mapsApiKey) {
+      ctx.showToast("error", "Maps key missing", "TRIMBLE_API_KEY is not available via /api/config.");
+      return null;
+    }
+    TrimbleMaps.setAPIKey(cfg.mapsApiKey);
+    state.map = createMap("execute-map");
+    await new Promise((resolve) => state.map.on("load", resolve));
+    state.search = addSingleSearch(state.map, {
+      onLocation: (location) => {
+        const coords = coordsFromSearchLocation(location);
+        if (!coords) {
+          ctx.showToast("warning", "Search", "Selected location had no coordinates.");
+          return;
+        }
+        state.pendingInsert = {
+          ...coords,
+          label: formatSearchLabel(location),
+          address: location.Address || null,
+        };
+        renderSide();
+        ctx.showToast("info", "Stop picked", state.pendingInsert.label);
+      },
+    });
+    state.clickHandler = async (e) => {
+      if (state.busy) return;
+      const { lng, lat } = e.lngLat;
+      try {
+        const rev = await configApi.reverse(lat, lng);
+        state.pendingInsert = {
+          lat,
+          lon: lng,
+          label: rev.label || `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+          address: rev.location?.Address || null,
+        };
+        renderSide();
+      } catch (err) {
+        ctx.showToast("error", "Reverse geocode", err.message);
+      }
+    };
+    state.map.on("click", state.clickHandler);
+    els.mapHint.hidden = false;
+    return state.map;
+  }
+
+  async function paintFocusMap() {
+    const map = await ensureMap();
+    if (!map || !state.focus) return;
+    clearMarkers(state.markers);
+    if (state.vehicle) {
+      try {
+        state.vehicle.remove();
+      } catch {
+        /* ignore */
+      }
+      state.vehicle = null;
+    }
+    const trip = state.focus.trip || {};
+    if (trip.plannedPath) {
+      try {
+        drawRoutePath(map, trip.plannedPath);
+      } catch {
+        /* ignore */
+      }
+    } else {
+      clearRoutePath(map);
+    }
+    if (trip.actualPath) {
+      try {
+        drawBreadcrumb(map, trip.actualPath);
+      } catch {
+        /* ignore */
+      }
+    } else {
+      clearBreadcrumb(map);
+    }
+    (trip.stops || []).forEach((s, i) => {
+      if (s.lat == null || s.lon == null) return;
+      state.markers.push(
+        makeStopMarker(map, {
+          lat: s.lat,
+          lon: s.lon,
+          index: i + 1,
+          color: i === 0 ? "#0b7a45" : i === trip.stops.length - 1 ? "#b42318" : "#0063a3",
+        })
+      );
+    });
+    // Last ping as vehicle marker
+    const feats = trip.actualPath?.features || [];
+    let lastCoord = null;
+    for (const f of feats) {
+      const g = f.geometry;
+      if (!g) continue;
+      if (g.type === "Point") lastCoord = g.coordinates;
+      else if (g.type === "LineString" && g.coordinates?.length) {
+        lastCoord = g.coordinates[g.coordinates.length - 1];
+      }
+    }
+    if (lastCoord) {
+      state.vehicle = makeVehicleMarker(map, { lon: lastCoord[0], lat: lastCoord[1] });
+    }
+  }
+
+  async function openFocus(tripId) {
+    if (!tripId) return;
+    state.focusId = String(tripId);
+    showFocusChrome();
+    els.side.innerHTML = `<p class="empty-state">Loading focus…</p>`;
+    if (`#/execute/${tripId}` !== location.hash) {
+      location.hash = `#/execute/${encodeURIComponent(tripId)}`;
+    }
+    try {
+      state.busy = true;
+      const detail = await executeApi.focus(tripId);
+      state.focus = detail;
+      renderSide();
+      await paintFocusMap();
+      if (detail.errors?.plannedPath) {
+        ctx.showToast("warning", "Route path", detail.errors.plannedPath);
+      }
+      if (detail.errors?.actualPath) {
+        ctx.showToast("warning", "Breadcrumb", detail.errors.actualPath);
+      }
+    } catch (err) {
+      ctx.showToast("error", "Focus failed", err.message);
+      showTable();
+    } finally {
+      state.busy = false;
+    }
+  }
+
+  async function applyInsert() {
+    if (!state.focusId || !state.pendingInsert) return;
+    const select = els.side.querySelector("#ex-insert-at");
+    const insertAt = Number(select?.value);
+    if (!Number.isFinite(insertAt)) {
+      ctx.showToast("warning", "Insert", "Choose an insert index.");
+      return;
+    }
+    state.busy = true;
+    try {
+      await tripsApi.modify(state.focusId, {
+        insertAt,
+        insert: {
+          lat: state.pendingInsert.lat,
+          lon: state.pendingInsert.lon,
+          label: state.pendingInsert.label,
+          address: state.pendingInsert.address,
+        },
+        recalculate: true,
+      });
+      ctx.showToast("success", "Stop inserted", `At index ${insertAt}`);
+      state.pendingInsert = null;
+      await openFocus(state.focusId);
+      await loadTrips({ soft: true });
+    } catch (err) {
+      ctx.showToast("error", "Modify failed", err.message);
+    } finally {
+      state.busy = false;
+    }
+  }
+
+  async function loadLocalMap() {
+    try {
+      const { trips } = await tripsApi.local();
+      state.localById = new Map((trips || []).map((t) => [String(t.alkTripId), t]));
+    } catch {
+      state.localById = new Map();
+    }
+  }
+
+  async function loadTrips({ refresh = false, soft = false } = {}) {
+    if (!soft) {
+      els.tableWrap.innerHTML = `<p class="empty-state">Loading trips…</p>`;
+    }
+    try {
+      await loadLocalMap();
+      const data = await executeApi.trips({ refresh });
+      state.trips = Array.isArray(data.trips) ? data.trips : [];
+      renderTable();
+    } catch (err) {
+      els.tableWrap.innerHTML = `<p class="empty-state">Could not load Execute trips: ${escapeHtml(err.message)}</p>`;
+      ctx.showToast("error", "Execute trips", err.message);
+    }
+  }
+
+  async function loadImportPanel() {
+    try {
+      const data = await tripsApi.importCandidates();
+      state.candidates = data.candidates || [];
+      state.importOpen = true;
+      if (!state.candidates.length) {
+        els.importPanel.hidden = false;
+        els.importPanel.innerHTML = `<p class="hint">No Company Trips outside the local store in the current window (${escapeHtml(data.window?.startDate || "")} → ${escapeHtml(data.window?.endDate || "")}). Company count: ${escapeHtml(String(data.companyCount ?? 0))}.</p>`;
+        return;
+      }
+      els.importPanel.hidden = false;
+      els.importPanel.innerHTML = `
+        <div class="import-header">
+          <strong>Import Company Trips</strong>
+          <span class="hint">${state.candidates.length} not in local store</span>
+        </div>
+        <ul class="import-list">
+          ${state.candidates
+            .map(
+              (c) => `
+            <li>
+              <label>
+                <input type="checkbox" data-import-id="${escapeAttr(c.alkTripId)}" checked />
+                <span>${escapeHtml(c.name || c.alkTripId)} <span class="hint">${escapeHtml(c.alkTripId)}${c.assetId ? ` · ${escapeHtml(c.assetId)}` : ""}</span></span>
+              </label>
+            </li>`
+            )
+            .join("")}
+        </ul>
+        <div class="import-actions">
+          <modus-wc-button id="ex-btn-import-run" color="primary" size="sm">Import selected</modus-wc-button>
+          <modus-wc-button id="ex-btn-import-close" color="tertiary" size="sm">Close</modus-wc-button>
+        </div>
+        <p class="hint">Imported trips are listed for Execute/join. Clear still only deletes PER-* / perCreated trips.</p>
+      `;
+      els.importPanel.querySelector("#ex-btn-import-close")?.addEventListener("click", () => {
+        state.importOpen = false;
+        els.importPanel.hidden = true;
+      });
+      els.importPanel.querySelector("#ex-btn-import-run")?.addEventListener("click", async () => {
+        const ids = [...els.importPanel.querySelectorAll("input[data-import-id]:checked")].map(
+          (el) => el.getAttribute("data-import-id")
+        );
+        if (!ids.length) {
+          ctx.showToast("info", "Import", "Nothing selected.");
+          return;
+        }
+        try {
+          const result = await tripsApi.importTrips({ tripIds: ids });
+          ctx.showToast("success", "Imported", `${result.count} trip(s)`);
+          els.importPanel.hidden = true;
+          state.importOpen = false;
+          await loadTrips({ refresh: true });
+        } catch (err) {
+          ctx.showToast("error", "Import failed", err.message);
+        }
+      });
+    } catch (err) {
+      ctx.showToast("error", "Import candidates", err.message);
+    }
+  }
+
+  els.filterStatus.addEventListener("change", () => {
+    state.filterStatus = els.filterStatus.value;
+    renderTable();
+  });
+  els.filterAsset.addEventListener("input", () => {
+    state.filterAsset = els.filterAsset.value.trim();
+    renderTable();
+  });
+  els.btnRefresh.addEventListener("click", async () => {
+    els.btnRefresh.disabled = true;
+    try {
+      await loadTrips({ refresh: true });
+      ctx.showToast("success", "Execute refreshed", `${state.trips.length} trip(s)`);
+      if (state.focusId) await openFocus(state.focusId);
+    } finally {
+      els.btnRefresh.disabled = false;
+    }
+  });
+  els.btnImport.addEventListener("click", () => loadImportPanel());
+  els.btnClear.addEventListener("click", async () => {
+    const perCount = state.trips.filter((t) => isPerClearable(t, state.localById)).length;
+    const localPer = [...state.localById.values()].filter(
+      (t) =>
+        t.perCreated === true ||
+        String(t.tmsTripId || "").startsWith("PER-") ||
+        String(t.name || "").startsWith("PER-")
+    ).length;
+    if (
+      !confirm(
+        `Clear PER-created trips only?\n\nThis deletes trips whose tmsTripId/name starts with PER- from Trip Management and the local store.\nApprox. local PER trips: ${localPer} (table PER-visible: ${perCount}).\n\nOther shared-account trips are never deleted.`
+      )
+    ) {
+      return;
+    }
+    try {
+      const result = await tripsApi.clearPerTrips();
+      ctx.showToast(
+        "success",
+        "Cleared",
+        `Deleted ${result.deleted?.length || 0}; skipped ${result.skipped?.length || 0}`
+      );
+      if (state.focusId && (result.deleted || []).includes(String(state.focusId))) {
+        showTable();
+      }
+      await loadTrips({ refresh: true });
+    } catch (err) {
+      ctx.showToast("error", "Clear failed", err.message);
+    }
+  });
+
+  els.tableWrap.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-open]");
+    const row = e.target.closest("tr[data-focus]");
+    const id = btn?.getAttribute("data-open") || row?.getAttribute("data-focus");
+    if (id) openFocus(id);
+  });
+
+  const boot = (async () => {
+    await loadTrips({ refresh: false });
+    // If cache empty (server just started before first poll finished), soft-refresh once.
+    if (!state.trips.length) {
+      try {
+        await loadTrips({ refresh: true });
+      } catch {
+        /* already toasted */
+      }
+    }
+    if (state.focusId) {
+      await openFocus(state.focusId);
+    }
+  })();
+
+  return {
+    destroy() {
+      teardownMap();
+      root.innerHTML = "";
+    },
+    onPoll(data) {
+      if (Array.isArray(data?.trips)) {
+        state.trips = data.trips;
+        renderTable();
+      }
+      if (state.focusId && !els.focusPane.hidden) {
+        openFocus(state.focusId);
+      }
+    },
+    onTripEvent() {
+      loadTrips({ soft: true });
+    },
+    setTripId(tripId) {
+      if (tripId) openFocus(tripId);
+      else showTable();
+    },
+    ready: boot,
   };
 }

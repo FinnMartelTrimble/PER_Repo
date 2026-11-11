@@ -33,8 +33,10 @@ function showToast(variant, title, description) {
 
 function parseRoute() {
   const hash = (location.hash || "#/plan").replace(/^#\/?/, "");
-  const [tab] = hash.split("/");
-  return TAB_ROUTES.includes(tab) ? tab : "plan";
+  const parts = hash.split("/").filter(Boolean);
+  const tab = TAB_ROUTES.includes(parts[0]) ? parts[0] : "plan";
+  const tripId = tab === "execute" && parts[1] ? decodeURIComponent(parts[1]) : null;
+  return { tab, tripId };
 }
 
 function setTabIndex(route) {
@@ -68,16 +70,23 @@ function applyPollHealth(health, summary) {
   }
 }
 
-async function renderRoute(route) {
-  state.route = route;
-  setTabIndex(route);
+async function renderRoute({ tab, tripId }) {
+  const sameExecute =
+    tab === "execute" && state.route === "execute" && state.viewApi?.setTripId;
+  if (sameExecute) {
+    state.viewApi.setTripId(tripId);
+    return;
+  }
+
+  state.route = tab;
+  setTabIndex(tab);
   const root = document.getElementById("view-root");
   if (typeof state.viewCleanup === "function") state.viewCleanup();
   else if (state.viewApi?.destroy) state.viewApi.destroy();
   state.viewCleanup = null;
   state.viewApi = null;
 
-  if (route === "plan") {
+  if (tab === "plan") {
     state.viewApi = mountPlan(root, {
       showToast,
       getConfig: () => state.config,
@@ -90,8 +99,18 @@ async function renderRoute(route) {
     }
     return;
   }
-  if (route === "execute") {
-    state.viewCleanup = mountExecute(root);
+  if (tab === "execute") {
+    state.viewApi = mountExecute(root, {
+      showToast,
+      getConfig: () => state.config,
+      tripId,
+    });
+    state.viewCleanup = () => state.viewApi?.destroy();
+    try {
+      await state.viewApi.ready;
+    } catch (err) {
+      showToast("error", "Execute view", err.message);
+    }
     return;
   }
   state.viewCleanup = mountReview(root);
@@ -107,12 +126,19 @@ function wireShell() {
   tabs.addEventListener("tabChange", (e) => {
     const idx = e.detail?.newTab ?? 0;
     const route = TAB_ROUTES[idx] || "plan";
-    if (`#/${route}` !== location.hash) location.hash = `#/${route}`;
+    const target = `#/${route}`;
+    if (!location.hash.startsWith(target)) location.hash = target;
   });
 
   window.addEventListener("hashchange", () => {
-    const route = parseRoute();
-    if (route !== state.route) renderRoute(route);
+    const next = parseRoute();
+    if (next.tab !== state.route) {
+      renderRoute(next);
+      return;
+    }
+    if (next.tab === "execute" && state.viewApi?.setTripId) {
+      state.viewApi.setTripId(next.tripId);
+    }
   });
 
   const units = document.getElementById("setting-units");
