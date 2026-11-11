@@ -12,6 +12,7 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@trimble-oss/moduswebcomponents": "^1.22.2",
     "dotenv": "^16.4.7"
   }
 }

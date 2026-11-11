@@ -1,5 +1,5 @@
 /**
- * PER local server — foundation (DESIGN.md §12 step 0/1 server slice).
+ * PER local server — Plan UI + foundation (DESIGN.md §12 steps 0–1).
  * Listens on 127.0.0.1 only. TRIMBLE_API_KEY from process.env; .env optional.
  */
 
@@ -19,6 +19,7 @@ loadEnv({ path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..",
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const PUBLIC_DIR = path.join(ROOT, "public");
+const MODUS_DIR = path.join(ROOT, "node_modules", "@trimble-oss", "moduswebcomponents");
 const HOST = "127.0.0.1";
 const PORT = Number(process.env.PORT || 3000);
 
@@ -85,29 +86,45 @@ function contentType(filePath) {
     {
       ".html": "text/html; charset=utf-8",
       ".js": "text/javascript; charset=utf-8",
+      ".mjs": "text/javascript; charset=utf-8",
       ".css": "text/css; charset=utf-8",
       ".json": "application/json; charset=utf-8",
+      ".map": "application/json; charset=utf-8",
       ".svg": "image/svg+xml",
       ".png": "image/png",
+      ".woff": "font/woff",
+      ".woff2": "font/woff2",
+      ".ttf": "font/ttf",
       ".ico": "image/x-icon",
     }[ext] || "application/octet-stream"
   );
 }
 
-function serveStatic(req, res, urlPath) {
-  let rel = decodeURIComponent(urlPath.split("?")[0]);
-  if (rel === "/" || rel === "") rel = "/index.html";
-  const filePath = path.normalize(path.join(PUBLIC_DIR, rel));
-  if (!filePath.startsWith(PUBLIC_DIR)) {
+function serveFile(res, filePath, rootDir) {
+  const normalized = path.normalize(filePath);
+  if (!normalized.startsWith(rootDir)) {
     res.writeHead(403).end("Forbidden");
     return;
   }
-  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+  if (!fs.existsSync(normalized) || fs.statSync(normalized).isDirectory()) {
     res.writeHead(404).end("Not found");
     return;
   }
-  res.writeHead(200, { "Content-Type": contentType(filePath) });
-  fs.createReadStream(filePath).pipe(res);
+  res.writeHead(200, {
+    "Content-Type": contentType(normalized),
+    "Cache-Control": normalized.includes("node_modules") ? "public, max-age=3600" : "no-store",
+  });
+  fs.createReadStream(normalized).pipe(res);
+}
+
+function serveStatic(req, res, urlPath) {
+  let rel = decodeURIComponent(urlPath.split("?")[0]);
+  if (rel.startsWith("/vendor/modus/")) {
+    const vendorRel = rel.slice("/vendor/modus/".length);
+    return serveFile(res, path.join(MODUS_DIR, vendorRel), MODUS_DIR);
+  }
+  if (rel === "/" || rel === "") rel = "/index.html";
+  return serveFile(res, path.join(PUBLIC_DIR, rel), PUBLIC_DIR);
 }
 
 function defaultDateWindow() {
@@ -198,6 +215,10 @@ async function handleApi(req, res, url) {
     });
   }
 
+  if (pathname === "/api/trips/local" && method === "GET") {
+    return sendJson(res, 200, { trips: store.listTrips() });
+  }
+
   if (pathname === "/api/trips/plan" && method === "POST") {
     const body = await readJson(req);
     if (!body || !Array.isArray(body.stops) || body.stops.length < 2) {
@@ -274,7 +295,82 @@ async function handleApi(req, res, url) {
     return sendJson(res, 200, { result, deleted: alkTripId });
   }
 
-  // Thin stubs used by the upcoming Plan UI (live-backed already).
+  const tripAction = pathname.match(/^\/api\/trips\/([^/]+)\/(dispatch|route-path|recalculate)$/);
+  if (tripAction) {
+    const tripId = decodeURIComponent(tripAction[1]);
+    const action = tripAction[2];
+
+    if (action === "dispatch" && method === "POST") {
+      const body = (await readJson(req)) || {};
+      const assetId =
+        body.assetId || body.tspDriverId || store.getSettings().defaultAssetId || "Test_PRE";
+      // Modify often returns { success, message } only — re-fetch for tspDriverId.
+      await trimble.modifyTrip({
+        tripId: Number(tripId) || tripId,
+        tspDriverId: assetId,
+      });
+      const trip = await trimble.getTrip(tripId);
+      const record = store.upsertTrip({
+        alkTripId: trip?.alkTripId || tripId,
+        tmsTripId: trip?.tmsTripId,
+        name: trip?.name,
+        assetId: trip?.tspDriverId || assetId,
+        dispatchedAt: new Date().toISOString(),
+        perCreated: true,
+      });
+      store.appendChange({
+        tripId: record.alkTripId,
+        action: "dispatch",
+        source: "per",
+        detail: { assetId: record.assetId },
+      });
+      broadcast("trip", { action: "dispatch", trip: record });
+      return sendJson(res, 200, { trip, local: record });
+    }
+
+    if (action === "route-path" && method === "GET") {
+      const pathGeo = await trimble.getRoutePathLatest(tripId);
+      return sendJson(res, 200, { routePath: pathGeo });
+    }
+
+    if (action === "recalculate" && method === "PUT") {
+      const body = (await readJson(req)) || {};
+      let currentLocation = body.currentLocation;
+      let currentTime = body.currentTime || new Date().toISOString();
+      if (!currentLocation) {
+        const trip = await trimble.getTrip(tripId);
+        const origin = (trip?.stops || []).find(
+          (s) => String(s.stopType).toLowerCase() === "origin"
+        ) || trip?.stops?.[0];
+        const coords = origin?.location?.coords || origin?.Location?.Coords || origin?.coords;
+        const lat = coords?.lat ?? coords?.Lat;
+        const lon = coords?.lon ?? coords?.Lon;
+        if (lat == null || lon == null) {
+          return sendJson(res, 400, {
+            error: "Could not derive origin as currentLocation for recalculate",
+          });
+        }
+        currentLocation = {
+          coords: { lat: String(lat), lon: String(lon) },
+        };
+      }
+      const result = await trimble.recalculateTrip({
+        tripId: Number(tripId) || tripId,
+        currentLocation,
+        currentTime,
+      });
+      store.appendChange({
+        tripId,
+        action: "recalculate",
+        source: "per",
+        detail: { currentTime },
+      });
+      broadcast("trip", { action: "recalculate", tripId: String(tripId) });
+      return sendJson(res, 200, { trip: result });
+    }
+  }
+
+  // Custom routing profiles and assets for Plan UI.
   if (pathname === "/api/profiles" && method === "GET") {
     const data = await trimble.listCustomRoutingProfiles();
     return sendJson(res, 200, data);
