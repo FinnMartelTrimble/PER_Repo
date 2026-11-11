@@ -16,7 +16,7 @@ export async function api(path, { method = "GET", body } = {}) {
     data = text;
   }
   if (!res.ok) {
-    const err = new Error((data && data.error) || `HTTP ${res.status}`);
+    const err = new Error((data && (data.error || data.description)) || `HTTP ${res.status}`);
     err.status = res.status;
     err.data = data;
     throw err;
@@ -31,3 +31,32 @@ export function connectSse(onEvent) {
   es.onerror = () => onEvent("error", { message: "SSE connection error" });
   return es;
 }
+
+export const tripsApi = {
+  plan: (body) => api("/api/trips/plan", { method: "POST", body }),
+  get: (id) => api(`/api/trips/${encodeURIComponent(id)}`),
+  local: () => api("/api/trips/local"),
+  remove: (id) => api(`/api/trips/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  dispatch: (id, assetId) =>
+    api(`/api/trips/${encodeURIComponent(id)}/dispatch`, {
+      method: "POST",
+      body: { assetId },
+    }),
+  routePath: (id) => api(`/api/trips/${encodeURIComponent(id)}/route-path`),
+  recalculate: (id, body) =>
+    api(`/api/trips/${encodeURIComponent(id)}/recalculate`, {
+      method: "PUT",
+      body: body || {},
+    }),
+};
+
+export const configApi = {
+  get: () => api("/api/config"),
+  health: () => api("/api/health"),
+  settings: () => api("/api/settings"),
+  saveSettings: (body) => api("/api/settings", { method: "PUT", body }),
+  profiles: () => api("/api/profiles"),
+  assets: () => api("/api/assets"),
+  reverse: (lat, lon) =>
+    api(`/api/reverse?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`),
+};

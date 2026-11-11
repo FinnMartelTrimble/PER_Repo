@@ -13,3 +13,4 @@ Items we have consciously decided not to solve in the MVP. Fix later.
 | 7 | Polling | Route Reporter polling cost is unknown. Default refresh is 5 minutes. | Revisit when the Route Reporter product manager answers. | Open |
 | 8 | Route Reporter | `/api/v2/search` returns an error for `pageNumber` 0 and works from 1, which contradicts the docs. | Use 1-based pages. Recheck with real data. | Open |
 | 9 | Plan | Only custom routing profiles are offered. Trimble default profiles are not pulled down. | Accepted. Add the defaults later if wanted. | Open |
+| 10 | Plan | TM Plan Trip rejects `oocThreshold: 0` ("must be between 0 and 100") even though 0 is in the stated range. | Omit the field unless the user sets a positive value. | Open |
