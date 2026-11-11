@@ -129,8 +129,8 @@ Bridge details that matter:
 - TM requires lat and lon strings with at least 4 and ideally 6 decimals.
 - TM rejects pings outside the region set at planning time. Log the rejection and keep going.
 - RR speed units are not documented. Pass it through and check against the simulator.
-- RR `/api/v2/search` pages are 1-based in practice. Page 0 returns "Error fetching trips from database"; page 1 works. Check
-  `gpspings` paging against real data.
+- RR `/api/v2/search` paging has flipped on this account: **page 0 returns trips**; page 1 may be empty. Review and the
+  poller both try page 0 first, then fall back to 1 on soft-error (Known Issues #8 / #14). Check `gpspings` the same way.
 - RR search accepts at most a 32-day range. Longer Review ranges are split into 32-day requests.
 
 Polling cost (D6): default 300 seconds, one search plus one `gpspings` call per in-progress trip. `gpspings` has no "since"
@@ -363,8 +363,8 @@ Behavior confirmed against the live APIs, to save rediscovery:
 ### Live checks in this slice
 
 - RR auth: `POST https://api.trimblemaps.com/identity/v2/token` → `access_token` (RR host identity path 404).
-- RR `POST /api/v2/search` page 1 returns `{ responseMessage, results, pageNumber, totalPages, totalTrips }` (0 trips in window on this account).
-- Search page 0 soft-error message confirmed (Known Issues #8).
+- RR `POST /api/v2/search` returns `{ responseMessage, results, pageNumber, totalPages, totalTrips }`. Live account puts
+  trips on **page 0**; poller now matches Review (0 then fallback 1 — Known Issues #8 / #14 fixed).
 - Poller cycle: TM company list + RR search + join + changelog; `POST /api/refresh` and interval reschedule via settings.
 - Unit tests: join, limiter, cursor (`npm test`).
 - **Not verified live:** forwarding real GPS pings (no InProgress RR trips / pings on account — Known Issues #12). User must run the GPS simulator against a dispatched trip named to match `externalTripId`.
@@ -426,4 +426,4 @@ Behavior confirmed against the live APIs, to save rediscovery:
 ### Needs user
 
 - GPS simulator (or real CoPilot trips) with multi-ping breadcrumbs and `externalTripId` for richer Review routes and event detail.
-- Confirm whether RR search max window / paging (0- vs 1-based) is account-specific; poller still uses page 1 (Execute join may miss trips until aligned — Known Issues #14).
+- Confirm with RR PM whether search max window / paging (0- vs 1-based) is account-specific (Known Issues #8 / #15).

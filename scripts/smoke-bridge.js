@@ -37,9 +37,33 @@ async function main() {
   assert(loc.heading === 135, "heading mismatch");
   console.log("convert ok", loc.coords.lat, loc.coords.lon, loc.deviceDT);
 
+  // Direct search (same path poller uses) — page 0 first per KnownIssues #14.
+  const searched = await poller.searchAllRrTrips();
+  console.log(
+    "poller search startPage=",
+    searched.startPage,
+    "count=",
+    searched.trips.length,
+    "window=",
+    searched.window,
+    "softError=",
+    searched.softError || "(none)"
+  );
+
   const result = await poller.runPoll({ reason: "smoke" });
   console.log("poll ok=", result.ok, "summary=", JSON.stringify(result.summary));
   assert(result.ok !== false || result.error, "poll returned unexpected shape");
+  assert(
+    result.summary?.rrStartPage === 0 || result.summary?.rrStartPage === 1,
+    "poll summary missing rrStartPage"
+  );
+  if (searched.trips.length > 0) {
+    assert(
+      (result.summary?.rrTrips || 0) >= searched.trips.length ||
+        result.summary?.rrTrips === searched.trips.length,
+      "poll rrTrips should match searchAllRrTrips"
+    );
+  }
 
   const health = poller.getPollHealth();
   console.log(
