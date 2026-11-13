@@ -95,6 +95,12 @@ export const configApi = {
   health: () => api("/api/health"),
   settings: () => api("/api/settings"),
   saveSettings: (body) => api("/api/settings", { method: "PUT", body }),
+  /** Set TRIMBLE_API_KEY for this process. Never log the key. */
+  setApiKey: ({ apiKey, persistToEnv = false }) =>
+    api("/api/config/api-key", {
+      method: "POST",
+      body: { apiKey, persistToEnv: Boolean(persistToEnv) },
+    }),
   poll: () => api("/api/poll"),
   refreshNow: () => api("/api/refresh", { method: "POST" }),
   profiles: () => api("/api/profiles"),

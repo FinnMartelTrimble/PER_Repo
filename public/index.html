@@ -87,6 +87,21 @@
       >
         <div class="settings-body">
           <span class="settings-label">Settings</span>
+          <modus-wc-text-input
+            id="setting-api-key"
+            class="settings-field settings-field-api-key"
+            label="Trimble API key"
+            size="sm"
+            type="password"
+            autocomplete="off"
+            placeholder="Enter key if missing"
+          ></modus-wc-text-input>
+          <modus-wc-checkbox
+            id="setting-persist-env"
+            class="settings-field settings-field-persist"
+            label="Save to .env"
+            size="sm"
+          ></modus-wc-checkbox>
           <modus-wc-number-input
             id="setting-refresh"
             class="settings-field settings-field-refresh"
@@ -117,8 +132,8 @@
             size="sm"
             >Save</modus-wc-button
           >
-          <p class="hint settings-hint" title="RR is polled on this interval (default 300s). Use Refresh now in the header to run a poll immediately. Status comes from Route Reporter only — TM trip status is not shown on Execute.">
-            RR poll interval · Refresh now for immediate · RR status only
+          <p class="hint settings-hint" title="API key defaults to this process only. Check Save to .env to write the gitignored local file. RR is polled on the interval (default 300s). Use Refresh now for an immediate poll. Status comes from Route Reporter only — TM trip status is not shown on Execute.">
+            Key: runtime by default · optional .env · RR poll / Refresh now
           </p>
         </div>
       </aside>
