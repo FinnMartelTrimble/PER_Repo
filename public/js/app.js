@@ -70,6 +70,12 @@ function applyPollHealth(health, summary) {
   }
 }
 
+function applyKeyChip(hasApiKey) {
+  const keyChip = document.getElementById("key-chip");
+  keyChip.label = hasApiKey ? "API key set" : "API key missing";
+  keyChip.hasError = !hasApiKey;
+}
+
 async function renderRoute({ tab, tripId }) {
   const sameExecute =
     tab === "execute" && state.route === "execute" && state.viewApi?.setTripId;
@@ -159,17 +165,35 @@ function wireShell() {
   const banner = document.getElementById("settings-banner");
   const shell = document.getElementById("app");
   const settingsBtn = document.getElementById("btn-settings");
+  const keyChip = document.getElementById("key-chip");
+  const apiKeyInput = document.getElementById("setting-api-key");
+  const persistEnv = document.getElementById("setting-persist-env");
 
-  function setSettingsOpen(open) {
+  function setSettingsOpen(open, { focusKey = false } = {}) {
     banner.hidden = !open;
     shell.classList.toggle("settings-open", open);
     settingsBtn.setAttribute("button-aria-label", open ? "Close settings" : "Open settings");
     settingsBtn.textContent = open ? "Close settings" : "Settings";
+    if (open && focusKey) {
+      requestAnimationFrame(() => {
+        try {
+          apiKeyInput.focus?.();
+        } catch {
+          /* ignore */
+        }
+      });
+    }
   }
 
   settingsBtn.addEventListener("click", () => {
     setSettingsOpen(banner.hidden);
   });
+
+  keyChip.addEventListener("click", () => {
+    setSettingsOpen(true, { focusKey: true });
+  });
+  keyChip.style.cursor = "pointer";
+  keyChip.title = "Open API key settings";
 
   document.getElementById("btn-refresh-now").addEventListener("click", async () => {
     const btn = document.getElementById("btn-refresh-now");
@@ -202,6 +226,27 @@ function wireShell() {
       const refreshIntervalSec = Number(document.getElementById("setting-refresh").value) || 300;
       const defaultAssetId = document.getElementById("setting-asset").value || "Test_PRE";
       const unitsVal = document.getElementById("setting-units").value || "miles";
+      const keyVal = (apiKeyInput.value || "").trim();
+      const wantPersist = persistEnv.value === true;
+
+      let keyNote = "";
+      if (keyVal) {
+        const keyResult = await configApi.setApiKey({
+          apiKey: keyVal,
+          persistToEnv: wantPersist,
+        });
+        state.config = {
+          ...state.config,
+          hasApiKey: true,
+          mapsApiKey: keyResult.mapsApiKey || state.config?.mapsApiKey,
+        };
+        applyKeyChip(true);
+        apiKeyInput.value = "";
+        persistEnv.value = false;
+        keyNote = keyResult.persisted ? " · API key saved to .env" : " · API key set (runtime)";
+        // Never log keyVal / mapsApiKey.
+      }
+
       const saved = await configApi.saveSettings({
         refreshIntervalSec,
         defaultAssetId,
@@ -219,10 +264,11 @@ function wireShell() {
       showToast(
         "success",
         "Settings saved",
-        `Interval ${saved.refreshIntervalSec}s · asset ${saved.defaultAssetId}`
+        `Interval ${saved.refreshIntervalSec}s · asset ${saved.defaultAssetId}${keyNote}`
       );
       setSettingsOpen(false);
     } catch (err) {
+      // Do not include submitted key material in toasts.
       showToast("error", "Settings", err.message);
     }
   });
@@ -234,9 +280,7 @@ async function boot() {
 
   try {
     state.config = await configApi.get();
-    const keyChip = document.getElementById("key-chip");
-    keyChip.label = state.config.hasApiKey ? "API key set" : "API key missing";
-    if (!state.config.hasApiKey) keyChip.hasError = true;
+    applyKeyChip(Boolean(state.config.hasApiKey));
 
     const settings = await configApi.settings();
     document.getElementById("setting-refresh").value = String(settings.refreshIntervalSec ?? 300);
@@ -256,6 +300,7 @@ async function boot() {
   } catch (err) {
     showToast("error", "Config", err.message);
     state.config = { hasApiKey: false, mapsApiKey: null, defaultAssetId: "Test_PRE" };
+    applyKeyChip(false);
   }
 
   connectSse((type, data) => {

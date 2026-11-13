@@ -1,6 +1,7 @@
 /**
  * PER local server — Plan + Execute + Review UI + RR poller/bridge (DESIGN.md §12 steps 0–4).
- * Listens on 127.0.0.1 only. TRIMBLE_API_KEY from process.env; .env optional.
+ * Listens on 127.0.0.1 only. TRIMBLE_API_KEY from process.env / optional .env, or
+ * runtime via POST /api/config/api-key (UI). Never log the key value.
  */
 
 import http from "node:http";
@@ -29,10 +30,30 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const PUBLIC_DIR = path.join(ROOT, "public");
 const MODUS_DIR = path.join(ROOT, "node_modules", "@trimble-oss", "moduswebcomponents");
+const ENV_PATH = path.join(ROOT, ".env");
 const HOST = "127.0.0.1";
 const PORT = Number(process.env.PORT || 3000);
 
 const sseClients = new Set();
+
+/**
+ * Write TRIMBLE_API_KEY into gitignored .env (create or replace the line).
+ * Never logs the key or file contents.
+ */
+function persistApiKeyToEnvFile(key) {
+  let content = "";
+  if (fs.existsSync(ENV_PATH)) {
+    content = fs.readFileSync(ENV_PATH, "utf8");
+  }
+  const line = `TRIMBLE_API_KEY=${key}`;
+  if (/^TRIMBLE_API_KEY=/m.test(content)) {
+    content = content.replace(/^TRIMBLE_API_KEY=.*$/m, line);
+  } else {
+    content = content.trimEnd();
+    content = content ? `${content}\n${line}\n` : `${line}\n`;
+  }
+  fs.writeFileSync(ENV_PATH, content, { encoding: "utf8", mode: 0o600 });
+}
 
 function sendJson(res, status, body) {
   const payload = JSON.stringify(body);
@@ -263,13 +284,46 @@ async function handleApi(req, res, url) {
 
   if (pathname === "/api/config" && method === "GET") {
     // Maps SDK needs a key in the browser (DESIGN §10). Same demo key for now.
-    const key = process.env.TRIMBLE_API_KEY || null;
+    // Never log mapsApiKey / the raw key.
+    const key = trimble.getApiKey();
     return sendJson(res, 200, {
       hasApiKey: Boolean(key),
       mapsApiKey: key,
       defaultAssetId: store.getSettings().defaultAssetId || "Test_PRE",
       refreshIntervalSec: store.getSettings().refreshIntervalSec,
       poll: poller.getPollHealth(),
+    });
+  }
+
+  if (pathname === "/api/config/api-key" && method === "POST") {
+    // Runtime set for this process. Optional persistToEnv writes gitignored .env.
+    // Response never echoes the key; errors never include the submitted value.
+    const body = await readJson(req);
+    const apiKey = typeof body?.apiKey === "string" ? body.apiKey : "";
+    const persistToEnv = body?.persistToEnv === true;
+    try {
+      trimble.setApiKey(apiKey);
+    } catch (err) {
+      return sendError(res, err);
+    }
+    let persisted = false;
+    if (persistToEnv) {
+      try {
+        persistApiKeyToEnvFile(apiKey.trim());
+        persisted = true;
+      } catch (err) {
+        console.error("[per] failed to write .env (key was set in memory)");
+        return sendJson(res, 500, {
+          error: "API key set for this process, but saving to .env failed",
+          hasApiKey: true,
+          persisted: false,
+        });
+      }
+    }
+    return sendJson(res, 200, {
+      hasApiKey: true,
+      persisted,
+      mapsApiKey: trimble.getApiKey(),
     });
   }
 

@@ -169,6 +169,17 @@ body {
   min-width: 0;
 }
 
+.settings-field-api-key {
+  width: 14rem;
+}
+
+.settings-field-persist {
+  flex: 0 0 auto;
+  align-self: center;
+  margin-top: 0.85rem;
+  white-space: nowrap;
+}
+
 .settings-field-refresh {
   width: 8.5rem;
 }

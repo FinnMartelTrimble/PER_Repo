@@ -4,7 +4,8 @@
  * - Route Reporter and some other APIs use Bearer tokens from identity endpoints.
  * - Single Search reverse uses authToken query param.
  *
- * TRIMBLE_API_KEY comes from process.env only. Never log the key value.
+ * TRIMBLE_API_KEY from process.env (shell / optional .env) or a runtime override
+ * set via the UI for this process lifetime. Never log the key value.
  */
 
 const TM_BASE = "https://tripmanagement.trimblemaps.com/api";
@@ -13,6 +14,9 @@ const IDENTITY_BASE = "https://api.trimblemaps.com";
 const SINGLE_SEARCH_BASE = "https://singlesearch.alk.com";
 const ROUTING_API_BASE = "https://api.trimblemaps.com";
 const ACCOUNT_MANAGER_BASE = "https://accounts-api.trimblemaps.com/api/v1";
+
+/** In-memory override for this process; takes precedence over process.env. */
+let runtimeApiKey = null;
 
 export class TrimbleError extends Error {
   constructor(message, { status, body, service } = {}) {
@@ -24,15 +28,47 @@ export class TrimbleError extends Error {
   }
 }
 
+export function getApiKey() {
+  return runtimeApiKey || process.env.TRIMBLE_API_KEY || null;
+}
+
 export function hasApiKey() {
-  return Boolean(process.env.TRIMBLE_API_KEY);
+  return Boolean(getApiKey());
+}
+
+/**
+ * Set the API key for this process. Does not log or return the key.
+ * Clears cached identity tokens so the next call uses the new key.
+ */
+export function setApiKey(key) {
+  if (typeof key !== "string" || !key.trim()) {
+    throw new TrimbleError("API key is required", { status: 400, service: "config" });
+  }
+  const trimmed = key.trim();
+  runtimeApiKey = trimmed;
+  // Keep process.env in sync so any direct env reads stay consistent this process.
+  process.env.TRIMBLE_API_KEY = trimmed;
+  clearTokenCaches();
+  return { hasApiKey: true };
+}
+
+/** Test helper: drop the in-memory override (does not clear process.env). */
+export function clearRuntimeApiKey() {
+  runtimeApiKey = null;
+  clearTokenCaches();
+}
+
+function clearTokenCaches() {
+  rrTokenCache = { token: null, expiresAt: 0 };
+  routingTokenCache = { token: null, expiresAt: 0 };
+  amTokenCache = { token: null, expiresAt: 0 };
 }
 
 function requireApiKey() {
-  const key = process.env.TRIMBLE_API_KEY;
+  const key = getApiKey();
   if (!key) {
     throw new TrimbleError(
-      "TRIMBLE_API_KEY is not set. Export it in the environment (optional .env is supported).",
+      "TRIMBLE_API_KEY is not set. Set it in Settings, export it in the environment, or use an optional .env.",
       { status: 503, service: "config" }
     );
   }

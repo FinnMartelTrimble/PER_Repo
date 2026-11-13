@@ -24,7 +24,7 @@ a single API key, multi-user accounts, hosting. Everything runs locally at no co
 | D4 | PER forwards new RR pings into TM `POST /trip/gpsposition`. ETA and trip visuals come from TM. |
 | D5 | The two systems are joined on `TM trip name == RR externalTripId`. |
 | D6 | RR is polled every 5 minutes by default. The interval is a setting, and there is a Refresh now button. RR's polling cost is still unknown. |
-| D7 | Local Node server plus plain HTML and JavaScript front end. `TRIMBLE_API_KEY` from `process.env` (shell / cloud secrets). Optional `.env` via dotenv if present — never required. |
+| D7 | Local Node server plus plain HTML and JavaScript front end. `TRIMBLE_API_KEY` from `process.env` (shell / cloud secrets), optional `.env` via dotenv if present, or a runtime value entered in Settings (process lifetime by default; optional “Save to .env”). Never required at startup — missing key yields 503s until set. Never log the key. |
 | D8 | Last write wins. Every change PER makes is written to a change log. |
 | D9 | Order of work: Plan, then Execute, then Review. |
 | D10 | A GPS simulator, owned by the user, pushes fake pings to RR. PER ships no simulator. |
@@ -226,11 +226,15 @@ public/
 
 ## 10. Security and configuration
 
-- `TRIMBLE_API_KEY` is read from `process.env`. An optional `.env` (gitignored) may be loaded via dotenv; missing `.env`
-  must not crash startup. Never log or print the key value.
+- `TRIMBLE_API_KEY` is held on the server. Sources (in precedence): a runtime value set via Settings /
+  `POST /api/config/api-key`, then `process.env` (shell / cloud secrets). An optional `.env` (gitignored) may be loaded
+  via dotenv at startup; missing `.env` must not crash startup. The Settings UI can supply the key for this process
+  without restart (default); “Save to .env” is an explicit opt-in for local persistence. Never log or print the key
+  value, and never echo it in error messages.
 - The server listens on `127.0.0.1` only.
-- The Maps SDK needs a key in the browser, so `/api/config` returns `mapsApiKey` when the server-held key is present.
-  A maps-only key would be better beyond the demo.
+- The Maps SDK needs a key in the browser, so `/api/config` returns `mapsApiKey` when the server-held key is present
+  (also returned once from the set-key response so the UI can refresh Maps without a second round trip). A maps-only
+  key would be better beyond the demo.
 - Clear and delete are restricted to PER-created trips on the server (`PER-` name / `tmsTripId`, or `perCreated` in the
   local store), not only in the UI.
 
@@ -300,7 +304,7 @@ Behavior confirmed against the live APIs, to save rediscovery:
 
 ### HTTP surface (foundation + Plan)
 
-- `GET /api/health`, `GET /api/config`, `GET|PUT /api/settings`
+- `GET /api/health`, `GET /api/config`, `POST /api/config/api-key` (runtime key; optional `persistToEnv`), `GET|PUT /api/settings`
 - `GET /api/events` (SSE)
 - `GET /api/reverse?lat=&lon=`
 - `POST /api/trips/plan`, `GET /api/trips`, `GET /api/trips/local`, `GET /api/trips/:id`, `DELETE /api/trips/:id` (PER-created only)
@@ -311,8 +315,9 @@ Behavior confirmed against the live APIs, to save rediscovery:
 
 1. Node 20+ (`npm` available).
 2. `npm install` at repo root (`dotenv` + `@trimble-oss/moduswebcomponents`; no bundler). Maps SDK / Single Search load from the Trimble CDN.
-3. Export `TRIMBLE_API_KEY` in the environment. Optionally copy `.env.example` → `.env` — not required if the key is already in the environment (cloud secrets / shell).
-4. Confirm key presence without printing it: `[ -n "$TRIMBLE_API_KEY" ] && echo set`.
+3. Export `TRIMBLE_API_KEY` in the environment, or copy `.env.example` → `.env`, or start without a key and enter it in
+   Settings (header chip or Settings → password field → Save; runtime-only unless “Save to .env” is checked).
+4. Confirm key presence without printing it: `[ -n "$TRIMBLE_API_KEY" ] && echo set` (or check the header chip after UI save).
 5. `npm start` → http://127.0.0.1:3000/
 6. Live smoke without the UI: `npm run smoke`
 
