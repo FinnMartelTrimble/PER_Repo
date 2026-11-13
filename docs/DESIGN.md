@@ -159,7 +159,7 @@ Folders:
 ```
 public/
   index.html
-  css/app.css          layout only, Modus tokens for everything else
+  css/app.css          layout + `--per-*` aliases to Modus WC semantic tokens (`light-dark` / OS `prefers-color-scheme`; do not force light-only)
   js/app.js            shell and router
   js/api.js            fetch wrapper and SSE client
   js/map.js            shared map helpers (routes, markers, breadcrumb)
