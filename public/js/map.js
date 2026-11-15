@@ -1,5 +1,6 @@
 const ROUTE_SOURCE = "per-route";
 const ROUTE_LAYER = "per-route-line";
+const ROUTE_HIT_LAYER = "per-route-hit";
 const BREADCRUMB_SOURCE = "per-breadcrumb";
 const BREADCRUMB_LAYER = "per-breadcrumb-line";
 const REVIEW_SOURCE = "per-review-routes";
@@ -114,11 +115,12 @@ export function clearMarkers(markers) {
 }
 
 /** Draw TM routePath GeoJSON (MultiLineString / Feature / FeatureCollection). */
-export function drawRoutePath(map, routePath) {
+export function drawRoutePath(map, routePath, { fit = true } = {}) {
   ensureRouteLayer(map);
   const geojson = normalizeRouteGeoJson(routePath);
   map.getSource(ROUTE_SOURCE).setData(geojson);
-  fitToGeoJson(map, geojson);
+  if (fit) fitToGeoJson(map, geojson);
+  return geojson;
 }
 
 export function clearRoutePath(map) {
@@ -127,6 +129,313 @@ export function clearRoutePath(map) {
     type: "FeatureCollection",
     features: [],
   });
+}
+
+/**
+ * Enable Plan-tab route shaping: drag the polyline (or midpoint handles) to insert a
+ * TM Waypoint via, or drag an existing via marker to move it.
+ * @returns {() => void} disposer
+ */
+export function enableRouteShaping(map, options = {}) {
+  const {
+    stops = [],
+    routeGeoJson = null,
+    onInsertVia,
+    onMoveVia,
+    isBusy = () => false,
+  } = options;
+  if (!map || typeof onInsertVia !== "function") return () => {};
+
+  ensureRouteLayer(map);
+  const markers = [];
+  let disposed = false;
+  let draggingLine = null;
+  let suppressClickUntil = 0;
+
+  const pathCoords = flattenRouteCoords(routeGeoJson);
+  const normalizedStops = (stops || [])
+    .map((s, i) => {
+      const lat = Number(s.lat ?? s.location?.coords?.lat ?? s.Location?.Coords?.Lat);
+      const lon = Number(s.lon ?? s.location?.coords?.lon ?? s.Location?.Coords?.Lon);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+      const stopType = s.stopType || s.StopType || null;
+      const waypoint =
+        s.waypoint === true ||
+        s.isViaPoint === true ||
+        String(stopType || "").toLowerCase() === "waypoint";
+      return { ...s, lat, lon, index: i, stopType, waypoint };
+    })
+    .filter(Boolean);
+
+  function makeHandleEl(kind) {
+    const el = document.createElement("div");
+    el.className = kind === "via" ? "per-via-marker" : "per-route-midpoint";
+    el.title =
+      kind === "via"
+        ? "Drag to move this via point"
+        : "Drag to shape the route (insert via)";
+    Object.assign(el.style, {
+      width: kind === "via" ? "16px" : "12px",
+      height: kind === "via" ? "16px" : "12px",
+      borderRadius: "50%",
+      background: kind === "via" ? "#5b6770" : "#ffffff",
+      border: kind === "via" ? "2px solid #fff" : "2px solid #0063a3",
+      boxShadow: "0 1px 4px rgba(0,0,0,0.35)",
+      cursor: "grab",
+      pointerEvents: "auto",
+    });
+    return el;
+  }
+
+  // Existing via/waypoint stops: draggable markers.
+  for (const stop of normalizedStops) {
+    if (!stop.waypoint) continue;
+    if (stop.index === 0 || stop.index === normalizedStops.length - 1) continue;
+    const el = makeHandleEl("via");
+    const marker = new TrimbleMaps.Marker({ element: el, draggable: true })
+      .setLngLat([stop.lon, stop.lat])
+      .addTo(map);
+    marker.on("dragstart", () => {
+      suppressClickUntil = Date.now() + 400;
+      try {
+        map.dragPan.disable();
+      } catch {
+        /* ignore */
+      }
+    });
+    marker.on("dragend", async () => {
+      try {
+        map.dragPan.enable();
+      } catch {
+        /* ignore */
+      }
+      if (disposed || isBusy()) return;
+      const ll = marker.getLngLat();
+      suppressClickUntil = Date.now() + 400;
+      if (typeof onMoveVia === "function") {
+        await onMoveVia({ lat: ll.lat, lon: ll.lng, stopIndex: stop.index });
+      }
+    });
+    markers.push(marker);
+  }
+
+  // Midpoint insert handles between consecutive stops (along TM path when available).
+  for (let i = 0; i < normalizedStops.length - 1; i++) {
+    const a = normalizedStops[i];
+    const b = normalizedStops[i + 1];
+    const mid = midpointAlongPath(pathCoords, a, b) || {
+      lon: (a.lon + b.lon) / 2,
+      lat: (a.lat + b.lat) / 2,
+    };
+    const el = makeHandleEl("mid");
+    const marker = new TrimbleMaps.Marker({ element: el, draggable: true })
+      .setLngLat([mid.lon, mid.lat])
+      .addTo(map);
+    const insertAt = i + 1;
+    marker.on("dragstart", () => {
+      suppressClickUntil = Date.now() + 400;
+      try {
+        map.dragPan.disable();
+      } catch {
+        /* ignore */
+      }
+    });
+    marker.on("dragend", async () => {
+      try {
+        map.dragPan.enable();
+      } catch {
+        /* ignore */
+      }
+      if (disposed || isBusy()) return;
+      const ll = marker.getLngLat();
+      suppressClickUntil = Date.now() + 400;
+      await onInsertVia({ lat: ll.lat, lon: ll.lng, insertAt });
+    });
+    markers.push(marker);
+  }
+
+  const onLineEnter = () => {
+    if (!draggingLine) map.getCanvas().style.cursor = "grab";
+  };
+  const onLineLeave = () => {
+    if (!draggingLine) map.getCanvas().style.cursor = "";
+  };
+  const onLineMouseDown = (e) => {
+    if (disposed || isBusy()) return;
+    if (e.originalEvent?.button != null && e.originalEvent.button !== 0) return;
+    e.preventDefault?.();
+    suppressClickUntil = Date.now() + 800;
+    const startLngLat = e.lngLat;
+    const insertAt = insertIndexForPoint(normalizedStops, pathCoords, startLngLat.lat, startLngLat.lng);
+    const el = makeHandleEl("mid");
+    const ghost = new TrimbleMaps.Marker({ element: el, draggable: false })
+      .setLngLat([startLngLat.lng, startLngLat.lat])
+      .addTo(map);
+    markers.push(ghost);
+    draggingLine = { ghost, insertAt };
+    try {
+      map.dragPan.disable();
+    } catch {
+      /* ignore */
+    }
+    map.getCanvas().style.cursor = "grabbing";
+  };
+  const onMouseMove = (e) => {
+    if (!draggingLine) return;
+    draggingLine.ghost.setLngLat([e.lngLat.lng, e.lngLat.lat]);
+  };
+  const onMouseUp = async (e) => {
+    if (!draggingLine) return;
+    const { ghost, insertAt } = draggingLine;
+    draggingLine = null;
+    try {
+      map.dragPan.enable();
+    } catch {
+      /* ignore */
+    }
+    map.getCanvas().style.cursor = "";
+    const ll = e?.lngLat || ghost.getLngLat();
+    try {
+      ghost.remove();
+    } catch {
+      /* ignore */
+    }
+    const idx = markers.indexOf(ghost);
+    if (idx >= 0) markers.splice(idx, 1);
+    suppressClickUntil = Date.now() + 400;
+    if (disposed || isBusy()) return;
+    await onInsertVia({ lat: ll.lat, lon: ll.lng, insertAt });
+  };
+
+  map.on("mouseenter", ROUTE_HIT_LAYER, onLineEnter);
+  map.on("mouseleave", ROUTE_HIT_LAYER, onLineLeave);
+  map.on("mousedown", ROUTE_HIT_LAYER, onLineMouseDown);
+  map.on("mousemove", onMouseMove);
+  map.on("mouseup", onMouseUp);
+
+  return {
+    dispose() {
+      disposed = true;
+      draggingLine = null;
+      try {
+        map.off("mouseenter", ROUTE_HIT_LAYER, onLineEnter);
+        map.off("mouseleave", ROUTE_HIT_LAYER, onLineLeave);
+        map.off("mousedown", ROUTE_HIT_LAYER, onLineMouseDown);
+        map.off("mousemove", onMouseMove);
+        map.off("mouseup", onMouseUp);
+        map.dragPan.enable();
+        map.getCanvas().style.cursor = "";
+      } catch {
+        /* ignore */
+      }
+      clearMarkers(markers);
+    },
+    shouldSuppressMapClick() {
+      return Date.now() < suppressClickUntil || Boolean(draggingLine);
+    },
+  };
+}
+
+export function flattenRouteCoords(routePath) {
+  const geojson = normalizeRouteGeoJson(routePath);
+  const coords = [];
+  for (const f of geojson.features || []) {
+    collectCoords(f.geometry, coords);
+  }
+  return coords;
+}
+
+function haversineMeters(lon1, lat1, lon2, lat2) {
+  const R = 6371000;
+  const toRad = (d) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+function projectPointOnSegment(px, py, ax, ay, bx, by) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const len2 = dx * dx + dy * dy;
+  if (len2 === 0) return { x: ax, y: ay, t: 0, dist: haversineMeters(px, py, ax, ay) };
+  let t = ((px - ax) * dx + (py - ay) * dy) / len2;
+  t = Math.max(0, Math.min(1, t));
+  const x = ax + t * dx;
+  const y = ay + t * dy;
+  return { x, y, t, dist: haversineMeters(px, py, x, y) };
+}
+
+/** Distance along flattened path (meters) from start to nearest point on path. */
+function distanceAlongPath(coords, lon, lat) {
+  if (!coords?.length) return 0;
+  let best = { dist: Infinity, along: 0 };
+  let along = 0;
+  for (let i = 0; i < coords.length - 1; i++) {
+    const [ax, ay] = coords[i];
+    const [bx, by] = coords[i + 1];
+    const segLen = haversineMeters(ax, ay, bx, by);
+    const proj = projectPointOnSegment(lon, lat, ax, ay, bx, by);
+    if (proj.dist < best.dist) {
+      best = { dist: proj.dist, along: along + proj.t * segLen };
+    }
+    along += segLen;
+  }
+  if (coords.length === 1) {
+    return 0;
+  }
+  return best.along;
+}
+
+export function insertIndexForPoint(stops, pathCoords, lat, lon) {
+  if (!stops?.length || stops.length < 2) return 1;
+  const pointAlong = pathCoords?.length
+    ? distanceAlongPath(pathCoords, lon, lat)
+    : null;
+  let insertAt = 1;
+  if (pointAlong == null) {
+    // Fallback: nearest stop that is "before" by crude lon/lat distance chain.
+    let bestI = 0;
+    let bestD = Infinity;
+    for (let i = 0; i < stops.length; i++) {
+      const d = haversineMeters(lon, lat, stops[i].lon, stops[i].lat);
+      if (d < bestD) {
+        bestD = d;
+        bestI = i;
+      }
+    }
+    insertAt = Math.min(Math.max(bestI, 1), stops.length - 1);
+    return insertAt;
+  }
+  for (let i = 0; i < stops.length - 1; i++) {
+    const d = distanceAlongPath(pathCoords, stops[i].lon, stops[i].lat);
+    if (d <= pointAlong + 1) insertAt = i + 1;
+  }
+  if (insertAt < 1) insertAt = 1;
+  if (insertAt > stops.length - 1) insertAt = stops.length - 1;
+  return insertAt;
+}
+
+function midpointAlongPath(pathCoords, a, b) {
+  if (!pathCoords?.length) return null;
+  const aAlong = distanceAlongPath(pathCoords, a.lon, a.lat);
+  const bAlong = distanceAlongPath(pathCoords, b.lon, b.lat);
+  const target = (aAlong + bAlong) / 2;
+  let along = 0;
+  for (let i = 0; i < pathCoords.length - 1; i++) {
+    const [ax, ay] = pathCoords[i];
+    const [bx, by] = pathCoords[i + 1];
+    const segLen = haversineMeters(ax, ay, bx, by);
+    if (along + segLen >= target) {
+      const t = segLen ? (target - along) / segLen : 0;
+      return { lon: ax + t * (bx - ax), lat: ay + t * (by - ay) };
+    }
+    along += segLen;
+  }
+  const last = pathCoords[pathCoords.length - 1];
+  return last ? { lon: last[0], lat: last[1] } : null;
 }
 
 /** Draw RR ping breadcrumb (GeoJSON FeatureCollection / LineString). */
@@ -355,6 +664,21 @@ function ensureRouteLayer(map) {
       "line-color": "#0063a3",
       "line-width": 4,
       "line-opacity": 0.9,
+    },
+  });
+  // Wider invisible hit target so Plan can drag the polyline to insert vias.
+  map.addLayer({
+    id: ROUTE_HIT_LAYER,
+    type: "line",
+    source: ROUTE_SOURCE,
+    layout: {
+      "line-join": "round",
+      "line-cap": "round",
+    },
+    paint: {
+      "line-color": "#000000",
+      "line-width": 16,
+      "line-opacity": 0,
     },
   });
 }

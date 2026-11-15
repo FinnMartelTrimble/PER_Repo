@@ -187,9 +187,13 @@ public/
   stop is the origin and the last is the destination.
 - Plan route: calls TM Plan Trip and draws the TM route path. A summary shows distance, duration, cost, tolls, and an ETA
   per stop.
+- Route shaping (after Plan, or when selecting a planned trip that has a path): drag the drawn polyline or its midpoint
+  handles to insert a TM `Waypoint` via; drag an existing via marker to move it. Each gesture calls
+  `PUT /api/trips/:id/modify` (insert or full `stops[]`) with `recalculate: true`, then redraws `routePath`. Loading and
+  error toasts; map-click add-stop is suppressed during a drag. Changelog entries follow D8.
 - Two actions: Plan (keeps it in the planned trips drawer) and Dispatch (asks for an asset ID, default `Test_PRE`).
-- Planned trips drawer: table of planned trips. Each row can enter an asset ID and dispatch at any time, recalculate for
-  traffic, or be cleared.
+- Planned trips drawer: table of planned trips. Click a row to load its path and enable shaping. Each row can enter an
+  asset ID and dispatch at any time, recalculate for traffic, or be cleared.
 - Dispatch: TM Modify Trip with `tspDriverId` and stops that omit the planned Origin (D15). CoPilot receives it through the existing TM connection and starts from device GPS.
 
 ### 8.2 Execute (shipped)
@@ -341,7 +345,7 @@ Behavior confirmed against the live APIs, to save rediscovery:
 | Modus WC 2.0 | `@trimble-oss/moduswebcomponents` served at `/vendor/modus/`; `defineCustomElements` with `resourcesUrl` `/vendor/modus/modus-wc/` |
 | Maps | Trimble Maps JS SDK **4.2.10** + Single Search add-on **2.1.0** from CDN; key from `GET /api/config` (`mapsApiKey`, never logged) |
 | Shell | Top bar: brand (PER letters column-aligned over Plan / Execute / Review), tabs (hash routes), refresh chip + Refresh now (wired in §17), settings bottom banner (toggled from header) |
-| Plan tab | Left options + stops, full-height map with Single Search top-left, map-click reverse via `/api/reverse`, custom profiles only, Plan + Dispatch (`Test_PRE` default; Plan never sets `tspDriverId` — dispatch Modify drops Origin per D15 then assigns the asset), planned-trips drawer (dispatch / recalc / clear) |
+| Plan tab | Left options + stops, full-height map with Single Search top-left, map-click reverse via `/api/reverse`, custom profiles only, Plan + Dispatch (`Test_PRE` default; Plan never sets `tspDriverId` — dispatch Modify drops Origin per D15 then assigns the asset), drag route path to insert/move TM Waypoint vias (modify + recalc + redraw), planned-trips drawer (select / dispatch / recalc / clear) |
 | Execute tab | Joined trip table (RR status), focus map/ETA, insert stop, Company Trips import, clear PER-* only (§18) |
 | Review | Filters, table + map, lazy gpspings, detail strip (§19) |
 
@@ -395,7 +399,7 @@ Behavior confirmed against the live APIs, to save rediscovery:
 |-------|--------|
 | `GET /api/execute/trips` | Cached joined trips from last poll; `?refresh=1` queues a real poll (waits out in-flight work) |
 | `GET /api/execute/trips/:id` | Focus: joined view + TM trip + route path + RR breadcrumb + changelog + min insert index |
-| `PUT /api/trips/:id/modify` | Insert stop (or full `stops[]`); optional recalculate; changelog |
+| `PUT /api/trips/:id/modify` | Insert stop (or full `stops[]`); optional `Waypoint` via / `asWaypoint`; optional recalculate; changelog |
 | `GET /api/trips/import-candidates` · `POST /api/trips/import` | Company Trips not in local store |
 | `POST /api/trips/clear` | Bulk delete PER-created only (`confirm: true`) |
 | `public/js/views/execute.js` | Table, filters, focus map, modify, import, clear |
