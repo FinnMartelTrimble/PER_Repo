@@ -1,13 +1,49 @@
 :root {
-  --per-bg: #eef2f6;
-  --per-ink: #1a2332;
-  --per-muted: #5c6b7a;
-  --per-line: #c9d3de;
-  --per-panel: #ffffff;
-  --per-accent: #0063a3;
-  --per-accent-soft: #e5f1f9;
-  --per-success: #0b7a45;
-  --per-danger: #b42318;
+  /* App tokens map to Modus WC 2.0 semantic colors (auto light/dark via color-scheme). */
+  --per-bg: var(--modus-wc-color-base-page);
+  --per-ink: var(--modus-wc-color-base-content);
+  --per-muted: var(--modus-wc-color-base-content-low-contrast);
+  --per-line: light-dark(
+    var(--modus-wc-color-gray-1),
+    var(--modus-wc-color-gray-7)
+  );
+  --per-panel: light-dark(
+    var(--modus-wc-color-white),
+    var(--modus-wc-color-gray-9)
+  );
+  --per-panel-soft: light-dark(
+    var(--modus-wc-color-gray-01),
+    var(--modus-wc-color-gray-8)
+  );
+  --per-panel-muted: light-dark(
+    var(--modus-wc-color-gray-02),
+    var(--modus-wc-color-gray-8)
+  );
+  --per-chrome: light-dark(
+    var(--modus-wc-color-gray-0),
+    var(--modus-wc-color-gray-8)
+  );
+  --per-glass: light-dark(
+    color-mix(in srgb, var(--modus-wc-color-white) 92%, transparent),
+    color-mix(in srgb, var(--modus-wc-color-trimble-gray) 92%, transparent)
+  );
+  --per-glass-solid: light-dark(
+    color-mix(in srgb, var(--modus-wc-color-white) 96%, transparent),
+    color-mix(in srgb, var(--modus-wc-color-trimble-gray) 96%, transparent)
+  );
+  --per-wash-a: light-dark(
+    color-mix(in srgb, var(--modus-wc-color-blue-pale) 70%, transparent),
+    color-mix(in srgb, var(--modus-wc-color-blue-dark) 35%, transparent)
+  );
+  --per-wash-b: light-dark(
+    color-mix(in srgb, var(--modus-wc-color-gray-0) 80%, transparent),
+    color-mix(in srgb, var(--modus-wc-color-gray-9) 40%, transparent)
+  );
+  --per-accent: var(--modus-wc-color-primary);
+  --per-accent-soft: var(--modus-wc-color-primary-pale);
+  --per-success: var(--modus-wc-color-success);
+  --per-danger: var(--modus-wc-color-error);
+  --per-warning: var(--modus-wc-color-warning);
   --per-header-h: 3.5rem;
   --per-settings-h: 4.25rem;
   --per-plan-panel-w: 22.5rem;
@@ -27,10 +63,16 @@ body {
   margin: 0;
   color: var(--per-ink);
   background:
-    radial-gradient(900px 420px at 0% -5%, #d7e7f5 0%, transparent 55%),
-    radial-gradient(700px 360px at 100% 0%, #dde5ee 0%, transparent 50%),
+    radial-gradient(900px 420px at 0% -5%, var(--per-wash-a) 0%, transparent 55%),
+    radial-gradient(700px 360px at 100% 0%, var(--per-wash-b) 0%, transparent 50%),
     var(--per-bg);
-  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+  font-family: var(
+    --modus-wc-font-family,
+    "Open Sans",
+    "Segoe UI",
+    "Helvetica Neue",
+    sans-serif
+  );
 }
 
 .app-shell {
@@ -51,7 +93,7 @@ body {
   gap: 1rem;
   padding: 0 1rem;
   border-bottom: 1px solid var(--per-line);
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--per-glass);
   backdrop-filter: blur(8px);
   z-index: 20;
 }
@@ -82,6 +124,7 @@ body {
   font-size: 1.15rem;
   font-weight: 700;
   letter-spacing: 0;
+  color: var(--per-ink);
 }
 
 .brand-sub {
@@ -132,7 +175,7 @@ body {
 .settings-banner {
   grid-row: 3;
   border-top: 1px solid var(--per-line);
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--per-glass-solid);
   backdrop-filter: blur(8px);
   z-index: 25;
   min-height: 0;
@@ -242,7 +285,7 @@ body {
   grid-column: 2;
   position: relative;
   min-height: 0;
-  background: #d9e2eb;
+  background: var(--per-chrome);
 }
 
 #plan-map {
@@ -273,6 +316,7 @@ body {
   margin: 0;
   font-size: 0.95rem;
   font-weight: 650;
+  color: var(--per-ink);
 }
 
 .plan-drawer-body {
@@ -285,6 +329,7 @@ body {
   margin: 0;
   font-size: 0.95rem;
   font-weight: 650;
+  color: var(--per-ink);
 }
 
 .section-sub {
@@ -315,7 +360,7 @@ body {
   align-items: start;
   padding: 0.55rem 0.6rem;
   border: 1px solid var(--per-line);
-  background: #f8fafc;
+  background: var(--per-panel-soft);
 }
 
 .stop-index {
@@ -326,7 +371,7 @@ body {
   place-items: center;
   font-size: 0.75rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--modus-wc-color-primary-content);
   background: var(--per-accent);
 }
 
@@ -345,6 +390,7 @@ body {
   font-size: 0.82rem;
   line-height: 1.3;
   word-break: break-word;
+  color: var(--per-ink);
 }
 
 .stop-actions {
@@ -357,7 +403,7 @@ body {
 .icon-btn {
   appearance: none;
   border: 1px solid var(--per-line);
-  background: #fff;
+  background: var(--per-panel);
   color: var(--per-ink);
   font: inherit;
   font-size: 0.72rem;
@@ -381,6 +427,7 @@ body {
 .summary-box {
   border: 1px solid var(--per-line);
   background: var(--per-accent-soft);
+  color: var(--per-ink);
   padding: 0.65rem 0.75rem;
   font-size: 0.82rem;
   line-height: 1.4;
@@ -406,6 +453,7 @@ body {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.8rem;
+  color: var(--per-ink);
 }
 
 .trips-table th,
@@ -437,20 +485,56 @@ body {
   font-size: 0.78rem;
   padding: 0.2rem 0.35rem;
   border: 1px solid var(--per-line);
+  background: var(--per-panel);
+  color: var(--per-ink);
 }
 
 .status-pill {
   display: inline-block;
   padding: 0.1rem 0.45rem;
   border: 1px solid var(--per-line);
-  background: #f3f6f9;
+  background: var(--per-panel-muted);
+  color: var(--per-ink);
   font-size: 0.72rem;
 }
 
-.status-pill.dispatched {
-  border-color: #9ec9a8;
-  background: #e8f6ec;
+.status-pill.dispatched,
+.status-pill.in-progress {
+  border-color: light-dark(
+    var(--modus-wc-color-green-light),
+    var(--modus-wc-color-green)
+  );
+  background: var(--modus-wc-color-success-pale);
   color: var(--per-success);
+}
+
+.status-pill.completed {
+  border-color: var(--per-line);
+  background: var(--per-panel-muted);
+  color: var(--per-muted);
+}
+
+.status-pill.canceled,
+.status-pill.danger {
+  border-color: light-dark(
+    var(--modus-wc-color-red-light),
+    var(--modus-wc-color-red)
+  );
+  background: var(--modus-wc-color-error-pale);
+  color: var(--per-danger);
+}
+
+.status-pill.awaiting,
+.status-pill.warn {
+  border-color: light-dark(
+    var(--modus-wc-color-yellow-dark),
+    var(--modus-wc-color-yellow)
+  );
+  background: var(--modus-wc-color-warning-pale);
+  color: light-dark(
+    var(--modus-wc-color-gray-9),
+    var(--modus-wc-color-gray-10)
+  );
 }
 
 /* ---- Execute layout ---- */
@@ -503,7 +587,8 @@ body {
   padding: 0.3rem 0.45rem;
   border: 1px solid var(--per-line);
   min-width: 8rem;
-  background: #fff;
+  background: var(--per-panel);
+  color-scheme: light dark;
 }
 
 .execute-table-wrap {
@@ -521,7 +606,7 @@ body {
   gap: 0.75rem;
   padding: 0.65rem 1rem;
   border-top: 1px solid var(--per-line);
-  background: #f8fafc;
+  background: var(--per-panel-soft);
 }
 
 .execute-footer .hint {
@@ -535,45 +620,13 @@ body {
   color: var(--per-danger);
 }
 
-.status-pill.in-progress {
-  border-color: #9ec9a8;
-  background: #e8f6ec;
-  color: var(--per-success);
-}
-
-.status-pill.completed {
-  border-color: #b7c4d1;
-  background: #eef2f6;
-}
-
-.status-pill.canceled {
-  border-color: #e3b4b0;
-  background: #fdecea;
-  color: var(--per-danger);
-}
-
-.status-pill.awaiting {
-  border-color: #d6c28a;
-  background: #fff8e8;
-}
-
-.status-pill.danger {
-  border-color: #e3b4b0;
-  background: #fdecea;
-  color: var(--per-danger);
-}
-
-.status-pill.warn {
-  border-color: #d6c28a;
-  background: #fff8e8;
-}
-
 .import-panel {
   margin: 0 1rem;
   padding: 0.65rem 0.75rem;
   border: 1px solid var(--per-line);
   border-top: none;
   background: var(--per-accent-soft);
+  color: var(--per-ink);
 }
 
 .import-header {
@@ -599,6 +652,7 @@ body {
   gap: 0.45rem;
   align-items: flex-start;
   font-size: 0.82rem;
+  color: var(--per-ink);
 }
 
 .import-actions {
@@ -640,7 +694,8 @@ body {
 .modify-box {
   border: 1px solid var(--per-line);
   padding: 0.65rem 0.7rem;
-  background: #f8fafc;
+  background: var(--per-panel-soft);
+  color: var(--per-ink);
 }
 
 .changelog-list {
@@ -653,12 +708,13 @@ body {
   font-size: 0.75rem;
   max-height: 12rem;
   overflow: auto;
+  color: var(--per-ink);
 }
 
 .execute-map-wrap {
   position: relative;
   min-height: 0;
-  background: #d9e2eb;
+  background: var(--per-chrome);
 }
 
 #execute-map {
@@ -733,19 +789,20 @@ body {
 }
 
 .route-state.placeholder {
-  color: #6b7c8c;
+  color: var(--per-muted);
 }
 
 .route-state.loading {
-  color: #9a7b2f;
+  color: var(--per-warning);
 }
 
 .review-detail {
   border-top: 1px solid var(--per-line);
   padding: 0.75rem 1rem 0.9rem;
-  background: #f8fafc;
+  background: var(--per-panel-soft);
   max-height: 40%;
   overflow: auto;
+  color: var(--per-ink);
 }
 
 .review-detail-header {
@@ -771,6 +828,7 @@ body {
 .review-stats dd {
   margin: 0.05rem 0 0;
   font-size: 0.85rem;
+  color: var(--per-ink);
 }
 
 .side-heading {
@@ -784,7 +842,7 @@ body {
 .review-map-wrap {
   position: relative;
   min-height: 0;
-  background: #d9e2eb;
+  background: var(--per-chrome);
 }
 
 #review-map {
@@ -798,6 +856,7 @@ body {
   place-items: center;
   padding: 2rem;
   text-align: center;
+  color: var(--per-ink);
 }
 
 .placeholder-view h1 {
@@ -816,7 +875,7 @@ body {
   left: 0.75rem;
   bottom: 0.75rem;
   z-index: 5;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--per-glass);
   border: 1px solid var(--per-line);
   padding: 0.35rem 0.55rem;
   font-size: 0.75rem;
