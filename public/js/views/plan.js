@@ -108,6 +108,69 @@ function planLabel(local) {
   return "Planned";
 }
 
+/** Display / entry format for Planned start (local, 24h). */
+const PLAN_START_PLACEHOLDER = "YYYY-MM-DD HH:mm";
+
+function pad2(n) {
+  return String(n).padStart(2, "0");
+}
+
+/** Prefill value: local now as `YYYY-MM-DD HH:mm`. */
+function formatPlanStartLocal(date = new Date()) {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())} ${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+}
+
+/**
+ * Parse Planned start text into a Date (local wall time).
+ * Accepts: `YYYY-MM-DD HH:mm`, optional `:ss`, `T` or space separator,
+ * and full ISO strings with offset/`Z`.
+ * @param {string} raw
+ * @returns {Date|null}
+ */
+function parsePlanStartInput(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return null;
+
+  // Local wall-clock: YYYY-MM-DD[ T]HH:mm[:ss]
+  const localMatch = s.match(
+    /^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?$/
+  );
+  if (localMatch) {
+    const [, y, mo, d, h, mi, sec] = localMatch;
+    const year = Number(y);
+    const month = Number(mo);
+    const day = Number(d);
+    const hour = Number(h);
+    const minute = Number(mi);
+    const second = Number(sec || 0);
+    if (
+      month < 1 ||
+      month > 12 ||
+      day < 1 ||
+      day > 31 ||
+      hour > 23 ||
+      minute > 59 ||
+      second > 59
+    ) {
+      return null;
+    }
+    const dt = new Date(year, month - 1, day, hour, minute, second);
+    if (
+      dt.getFullYear() !== year ||
+      dt.getMonth() !== month - 1 ||
+      dt.getDate() !== day
+    ) {
+      return null;
+    }
+    return dt;
+  }
+
+  // ISO with timezone (Z or ±offset)
+  const iso = new Date(s);
+  if (!Number.isNaN(iso.getTime())) return iso;
+  return null;
+}
+
 /**
  * @param {HTMLElement} root
  * @param {{ showToast: Function, getConfig: Function }} ctx
@@ -135,7 +198,7 @@ export function mountPlan(root, ctx) {
         </div>
         <div class="field-stack">
           <modus-wc-text-input id="plan-name" label="Trip name"></modus-wc-text-input>
-          <modus-wc-text-input id="plan-start" label="Planned start" type="datetime-local"></modus-wc-text-input>
+          <modus-wc-text-input id="plan-start" label="Planned start" type="text" placeholder="${PLAN_START_PLACEHOLDER}"></modus-wc-text-input>
           <modus-wc-select id="plan-profile" label="Custom routing profile"></modus-wc-select>
           <modus-wc-number-input id="plan-ooc" label="OOC threshold (miles, optional)" min="0.1" max="100" step="0.1" placeholder="Omit for account default"></modus-wc-number-input>
         </div>
@@ -183,9 +246,7 @@ export function mountPlan(root, ctx) {
   };
 
   els.name.value = defaultTripName();
-  const now = new Date();
-  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-  els.start.value = now.toISOString().slice(0, 16);
+  els.start.value = formatPlanStartLocal();
 
   function setBusy(busy) {
     state.busy = busy;
@@ -344,10 +405,22 @@ export function mountPlan(root, ctx) {
     setBusy(true);
     try {
       const name = (els.name.value || "").trim() || defaultTripName();
-      const startLocal = els.start.value;
-      const plannedStartTime = startLocal
-        ? new Date(startLocal).toISOString()
-        : new Date().toISOString();
+      const startRaw = (els.start.value || "").trim();
+      let plannedStartTime;
+      if (!startRaw) {
+        plannedStartTime = new Date().toISOString();
+      } else {
+        const parsed = parsePlanStartInput(startRaw);
+        if (!parsed) {
+          ctx.showToast(
+            "warning",
+            "Invalid start time",
+            `Use ${PLAN_START_PLACEHOLDER} (24-hour local).`
+          );
+          return;
+        }
+        plannedStartTime = parsed.toISOString();
+      }
       const profileId = els.profile.value;
       const oocRaw = els.ooc.value;
       const body = {
