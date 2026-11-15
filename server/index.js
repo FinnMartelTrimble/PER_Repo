@@ -145,6 +145,14 @@ function addressOfStop(stop) {
   return stop?.location?.address || stop?.Location?.Address || null;
 }
 
+/** True when a stop is a TM via/shape waypoint (not a work stop). */
+function isWaypointStop(stop) {
+  if (!stop || typeof stop !== "object") return false;
+  if (stop.waypoint === true || stop.isViaPoint === true) return true;
+  const t = String(stop.stopType || stop.StopType || "").toLowerCase();
+  return t === "waypoint";
+}
+
 /** Build TM modify/plan stop payload; first = Origin, last = Destination. */
 function toModifyStop(stop, index, total) {
   const { lat, lon } = coordsOfStop(stop);
@@ -152,8 +160,13 @@ function toModifyStop(stop, index, total) {
   const address = addressOfStop(stop);
   const plannedDuration =
     stop.plannedDuration ?? stop.PlannedDuration ?? stop.dwellMinutes ?? 0;
-  const stopType =
-    index === 0 ? "Origin" : index === total - 1 ? "Destination" : "Work";
+  const rawType = stop.stopType || stop.StopType;
+  let stopType;
+  if (index === 0) stopType = "Origin";
+  else if (index === total - 1) stopType = "Destination";
+  else if (isWaypointStop(stop)) stopType = "Waypoint";
+  else if (rawType && !/^(origin|destination)$/i.test(String(rawType))) stopType = rawType;
+  else stopType = "Work";
   const out = {
     stopType,
     stopSequence: index,
@@ -167,6 +180,7 @@ function toModifyStop(stop, index, total) {
       address: address || undefined,
     },
   };
+  if (stopType === "Waypoint") out.waypoint = true;
   const status = stop.stopStatus || stop.StopStatus;
   if (status) out.stopStatus = status;
   return out;
@@ -732,9 +746,15 @@ async function handleApi(req, res, url) {
             error: `insertAt ${insertAt} is past end (length ${existing.length})`,
           });
         }
+        const via =
+          isWaypointStop(newStop) ||
+          newStop.stopType === "Waypoint" ||
+          body.insert?.asWaypoint === true ||
+          body.asWaypoint === true;
         nextStops = [...existing];
         nextStops.splice(insertAt, 0, {
-          stopType: "Work",
+          stopType: via ? "Waypoint" : "Work",
+          waypoint: via || undefined,
           location: {
             label: labelOfStop(newStop) || newStop.label,
             coords: { lat: String(lat), lon: String(lon) },

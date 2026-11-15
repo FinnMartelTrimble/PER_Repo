@@ -6,6 +6,7 @@ import {
   coordsFromSearchLocation,
   createMap,
   drawRoutePath,
+  enableRouteShaping,
   formatSearchLabel,
   makeStopMarker,
 } from "../map.js";
@@ -124,6 +125,9 @@ export function mountPlan(root, ctx) {
     summary: null,
     busy: false,
     clickHandler: null,
+    shapeCtrl: null,
+    routeGeoJson: null,
+    shapingTripId: null,
   };
 
   root.innerHTML = `
@@ -154,7 +158,9 @@ export function mountPlan(root, ctx) {
       </aside>
       <div class="plan-map-wrap">
         <div id="plan-map"></div>
-        <div class="map-click-hint">Click map to reverse-geocode a stop · Search top-left</div>
+        <div class="map-click-hint" id="plan-map-hint">
+          Click map to reverse-geocode a stop · Search top-left
+        </div>
       </div>
       <section class="plan-drawer">
         <div class="plan-drawer-header">
@@ -180,6 +186,7 @@ export function mountPlan(root, ctx) {
     btnDispatch: root.querySelector("#btn-dispatch"),
     btnClearStops: root.querySelector("#btn-clear-stops"),
     btnRefreshTrips: root.querySelector("#btn-refresh-trips"),
+    mapHint: root.querySelector("#plan-map-hint"),
   };
 
   els.name.value = defaultTripName();
@@ -247,6 +254,7 @@ export function mountPlan(root, ctx) {
     state.summary = null;
     state.lastTrip = null;
     els.summary.hidden = true;
+    clearShapeInteraction();
     clearRoutePath(state.map);
     renderStops();
     syncMarkers();
@@ -276,12 +284,210 @@ export function mountPlan(root, ctx) {
     `;
   }
 
-  async function loadRoutePath(alkTripId) {
+  function clearShapeInteraction({ resetHint = true, clearGeo = true } = {}) {
+    if (state.shapeCtrl) {
+      try {
+        state.shapeCtrl.dispose();
+      } catch {
+        /* ignore */
+      }
+      state.shapeCtrl = null;
+    }
+    if (clearGeo) state.routeGeoJson = null;
+    state.shapingTripId = null;
+    if (resetHint && els.mapHint) {
+      els.mapHint.textContent =
+        "Click map to reverse-geocode a stop · Search top-left";
+    }
+  }
+
+  function tmStopsFromTrip(trip) {
+    const raw = trip?.stops || [];
+    return raw
+      .map((s, i) => {
+        const c = s.location?.coords || s.Location?.Coords || {};
+        const lat = Number(c.lat ?? c.Lat ?? s.lat);
+        const lon = Number(c.lon ?? c.Lon ?? s.lon);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+        return {
+          lat,
+          lon,
+          label: s.location?.label || s.Location?.Label || s.label || `Stop ${i + 1}`,
+          address: s.location?.address || s.Location?.Address || null,
+          stopType: s.stopType || s.StopType || null,
+          waypoint: s.waypoint === true || String(s.stopType || "").toLowerCase() === "waypoint",
+          plannedDuration: Number(s.plannedDuration ?? s.PlannedDuration) || 0,
+          stopStatus: s.stopStatus || s.StopStatus || null,
+        };
+      })
+      .filter(Boolean);
+  }
+
+  async function loadRoutePath(alkTripId, { fit = true, enableShape = true } = {}) {
     try {
       const { routePath } = await tripsApi.routePath(alkTripId);
-      if (state.map) drawRoutePath(state.map, routePath);
+      if (state.map) {
+        state.routeGeoJson = drawRoutePath(state.map, routePath, { fit });
+      }
+      if (enableShape) {
+        await enableShapingForTrip(alkTripId);
+      }
     } catch (err) {
       ctx.showToast("warning", "Route path", err.message);
+    }
+  }
+
+  async function enableShapingForTrip(alkTripId) {
+    if (!state.map || !alkTripId) return;
+    // Keep the current route GeoJSON; only tear down prior handles/listeners.
+    clearShapeInteraction({ resetHint: false, clearGeo: false });
+    let trip = state.lastTrip;
+    if (!trip || String(trip.alkTripId) !== String(alkTripId)) {
+      try {
+        const res = await tripsApi.get(alkTripId);
+        trip = res.trip;
+        state.lastTrip = trip;
+      } catch (err) {
+        ctx.showToast("warning", "Trip", err.message);
+        return;
+      }
+    }
+    const stops = tmStopsFromTrip(trip);
+    if (stops.length < 2) return;
+    state.shapingTripId = String(alkTripId);
+    if (els.mapHint) {
+      els.mapHint.textContent =
+        "Drag the route or white handles to shape it (via waypoints) · Click map to add stops";
+    }
+    state.shapeCtrl = enableRouteShaping(state.map, {
+      stops,
+      routeGeoJson: state.routeGeoJson,
+      isBusy: () => state.busy,
+      onInsertVia: async ({ lat, lon, insertAt }) => {
+        await applyViaShape({ lat, lon, insertAt, mode: "insert" });
+      },
+      onMoveVia: async ({ lat, lon, stopIndex }) => {
+        await applyViaShape({ lat, lon, stopIndex, mode: "move" });
+      },
+    });
+  }
+
+  async function applyViaShape({ lat, lon, insertAt, stopIndex, mode }) {
+    const tripId = state.shapingTripId || state.lastTrip?.alkTripId;
+    if (!tripId || state.busy) return;
+    setBusy(true);
+    ctx.showToast("info", "Shaping route", "Updating via waypoint…");
+    try {
+      let result;
+      if (mode === "move") {
+        const current = state.lastTrip || (await tripsApi.get(tripId)).trip;
+        const stops = tmStopsFromTrip(current);
+        if (stopIndex <= 0 || stopIndex >= stops.length - 1) {
+          throw new Error("Cannot move origin or destination via route drag");
+        }
+        stops[stopIndex] = {
+          ...stops[stopIndex],
+          lat,
+          lon,
+          label: `Via ${lat.toFixed(5)}, ${lon.toFixed(5)}`,
+          stopType: "Waypoint",
+          waypoint: true,
+        };
+        result = await tripsApi.modify(tripId, {
+          stops: stops.map((s, i) => ({
+            stopType:
+              i === 0
+                ? "Origin"
+                : i === stops.length - 1
+                  ? "Destination"
+                  : s.waypoint || String(s.stopType).toLowerCase() === "waypoint"
+                    ? "Waypoint"
+                    : s.stopType || "Work",
+            plannedDuration: s.plannedDuration || 0,
+            location: {
+              label: s.label,
+              coords: { lat: String(s.lat), lon: String(s.lon) },
+              address: s.address || undefined,
+            },
+          })),
+          recalculate: true,
+        });
+      } else {
+        result = await tripsApi.modify(tripId, {
+          insertAt,
+          insert: {
+            lat,
+            lon,
+            label: `Via ${lat.toFixed(5)}, ${lon.toFixed(5)}`,
+            stopType: "Waypoint",
+            waypoint: true,
+          },
+          asWaypoint: true,
+          recalculate: true,
+        });
+      }
+      const trip = result.trip || result.modify;
+      if (result.recalculate?.error) {
+        ctx.showToast("warning", "Via saved", `Recalculate: ${result.recalculate.error}`);
+      } else {
+        ctx.showToast("success", "Route shaped", "Via waypoint applied");
+      }
+      state.lastTrip = trip;
+      renderSummary(trip);
+      const tmStops = tmStopsFromTrip(trip);
+      if (tmStops.length) {
+        state.stops = tmStops.map((s) => ({
+          lat: s.lat,
+          lon: s.lon,
+          label: s.label,
+          address: s.address,
+          dwellMinutes: s.plannedDuration || 0,
+        }));
+        renderStops();
+        syncMarkers();
+      }
+      clearShapeInteraction({ resetHint: false, clearGeo: false });
+      await loadRoutePath(tripId, { fit: false, enableShape: true });
+      await refreshDrawer();
+    } catch (err) {
+      ctx.showToast("error", "Shape failed", err.message);
+      // Re-enable handles on the previous path.
+      try {
+        await enableShapingForTrip(tripId);
+      } catch {
+        /* ignore */
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function selectPlannedTrip(alkTripId) {
+    if (!alkTripId || state.busy) return;
+    setBusy(true);
+    try {
+      const { trip } = await tripsApi.get(alkTripId);
+      state.lastTrip = trip;
+      renderSummary(trip);
+      // Mirror TM stops into the side list for context (read-only selection).
+      const tmStops = tmStopsFromTrip(trip);
+      if (tmStops.length) {
+        state.stops = tmStops.map((s) => ({
+          lat: s.lat,
+          lon: s.lon,
+          label: s.label,
+          address: s.address,
+          dwellMinutes: s.plannedDuration || 0,
+        }));
+        renderStops();
+        syncMarkers();
+      }
+      await loadRoutePath(alkTripId, { fit: true, enableShape: true });
+      ctx.showToast("info", "Trip selected", trip.name || String(alkTripId));
+    } catch (err) {
+      ctx.showToast("error", "Select failed", err.message);
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -434,6 +640,7 @@ export function mountPlan(root, ctx) {
     });
     state.clickHandler = async (e) => {
       if (state.busy) return;
+      if (state.shapeCtrl?.shouldSuppressMapClick?.()) return;
       const { lng, lat } = e.lngLat;
       try {
         const rev = await configApi.reverse(lat, lng);
@@ -482,24 +689,20 @@ export function mountPlan(root, ctx) {
     }
   }
 
-  // Events
-  els.btnClearStops.addEventListener("buttonClick", () => {
+  function clearStopsUi() {
     state.stops = [];
     state.lastTrip = null;
-    renderStops();
-    syncMarkers();
-    clearRoutePath(state.map);
-    els.summary.hidden = true;
-  });
-  // Modus buttons may emit custom events; also listen to click for reliability.
-  els.btnClearStops.addEventListener("click", () => {
-    state.stops = [];
-    state.lastTrip = null;
+    clearShapeInteraction();
     renderStops();
     syncMarkers();
     if (state.map) clearRoutePath(state.map);
     els.summary.hidden = true;
-  });
+  }
+
+  // Events
+  els.btnClearStops.addEventListener("buttonClick", clearStopsUi);
+  // Modus buttons may emit custom events; also listen to click for reliability.
+  els.btnClearStops.addEventListener("click", clearStopsUi);
 
   els.btnPlan.addEventListener("click", () => planTrip({ dispatchAfter: false }));
   els.btnDispatch.addEventListener("click", () => planTrip({ dispatchAfter: true }));
@@ -530,6 +733,8 @@ export function mountPlan(root, ctx) {
     } else if (remove) {
       const i = Number(remove.getAttribute("data-remove"));
       state.stops.splice(i, 1);
+      state.lastTrip = null;
+      clearShapeInteraction();
       renderStops();
       syncMarkers();
       if (state.map) clearRoutePath(state.map);
@@ -547,6 +752,7 @@ export function mountPlan(root, ctx) {
     const dispatchBtn = e.target.closest("[data-dispatch]");
     const recalcBtn = e.target.closest("[data-recalc]");
     const clearBtn = e.target.closest("[data-clear]");
+    const row = e.target.closest("tr[data-id]");
     if (dispatchBtn) {
       const id = dispatchBtn.getAttribute("data-dispatch");
       const input = els.drawer.querySelector(`input[data-asset="${CSS.escape(id)}"]`);
@@ -566,9 +772,10 @@ export function mountPlan(root, ctx) {
       try {
         setBusy(true);
         const { trip } = await tripsApi.recalculate(id);
+        state.lastTrip = trip;
         ctx.showToast("success", "Recalculated", String(id));
         renderSummary(trip);
-        await loadRoutePath(id);
+        await loadRoutePath(id, { fit: true, enableShape: true });
         await refreshDrawer();
       } catch (err) {
         ctx.showToast("error", "Recalculate failed", err.message);
@@ -585,6 +792,7 @@ export function mountPlan(root, ctx) {
         if (state.lastTrip && String(state.lastTrip.alkTripId) === String(id)) {
           state.lastTrip = null;
           els.summary.hidden = true;
+          clearShapeInteraction();
           if (state.map) clearRoutePath(state.map);
         }
         await refreshDrawer();
@@ -593,6 +801,9 @@ export function mountPlan(root, ctx) {
       } finally {
         setBusy(false);
       }
+    } else if (row && !e.target.closest("input, button, modus-wc-button, a")) {
+      const id = row.getAttribute("data-id");
+      if (id) await selectPlannedTrip(id);
     }
   });
 
@@ -601,6 +812,7 @@ export function mountPlan(root, ctx) {
 
   return {
     destroy() {
+      clearShapeInteraction();
       if (state.map && state.clickHandler) state.map.off("click", state.clickHandler);
       clearMarkers(state.markers);
       if (state.map) {
