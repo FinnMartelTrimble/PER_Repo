@@ -241,6 +241,26 @@ body {
   margin-top: 0.85rem;
 }
 
+.settings-account-link {
+  flex: 0 0 auto;
+  align-self: center;
+  margin-top: 0.85rem;
+  color: var(--per-accent);
+  font-family: var(--modus-wc-font-family);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.settings-account-link:hover,
+.settings-account-link:focus-visible {
+  color: var(--per-ink);
+  text-decoration: underline;
+  outline: none;
+}
+
 .settings-hint {
   flex: 1 1 10rem;
   min-width: 8rem;
@@ -913,7 +933,8 @@ body {
     white-space: normal;
   }
 
-  .settings-save {
+  .settings-save,
+  .settings-account-link {
     margin-top: 0.85rem;
   }
 
