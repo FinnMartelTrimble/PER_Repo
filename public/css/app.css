@@ -722,11 +722,20 @@ body {
   inset: 0;
 }
 
+/* Review: map on top; filters + table drawer below (matches Plan / Execute). */
 .review-view {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr minmax(18rem, 38%);
   height: 100%;
   min-height: 0;
+}
+
+.review-map-wrap {
+  grid-row: 1;
+  position: relative;
+  min-height: 0;
+  background: var(--per-chrome);
 }
 
 .review-toolbar {
@@ -747,18 +756,12 @@ body {
   align-items: flex-end;
 }
 
-.review-body {
-  display: grid;
-  grid-template-columns: minmax(22rem, 42%) 1fr;
-  min-height: 0;
-  height: 100%;
-}
-
 .review-table-pane {
+  grid-row: 2;
   display: grid;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: auto 1fr auto;
   min-height: 0;
-  border-right: 1px solid var(--per-line);
+  border-top: 1px solid var(--per-line);
   background: var(--per-panel);
 }
 
@@ -837,12 +840,6 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--per-muted);
-}
-
-.review-map-wrap {
-  position: relative;
-  min-height: 0;
-  background: var(--per-chrome);
 }
 
 #review-map {
@@ -948,13 +945,7 @@ body {
     border-bottom: 1px solid var(--per-line);
   }
 
-  .review-body {
-    grid-template-columns: 1fr;
-    grid-template-rows: minmax(14rem, 48%) 1fr;
-  }
-
-  .review-table-pane {
-    border-right: none;
-    border-bottom: 1px solid var(--per-line);
+  .review-view {
+    grid-template-rows: minmax(14rem, 55%) minmax(12rem, 45%);
   }
 }

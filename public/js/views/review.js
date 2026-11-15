@@ -89,54 +89,52 @@ export function mountReview(root, ctx) {
 
   root.innerHTML = `
     <section class="review-view" id="review-root">
-      <div class="review-toolbar">
-        <div>
-          <h1 class="section-title">Review</h1>
-          <p class="section-sub">Historical RR trips. Routes load lazily (gpspings 1/s). Gray dashed lines are origin→destination placeholders.</p>
-        </div>
-        <div class="review-filters">
-          <label class="filter-field">
-            <span>From</span>
-            <input id="rv-start" type="date" value="${escapeAttr(dates.startDate)}" />
-          </label>
-          <label class="filter-field">
-            <span>To</span>
-            <input id="rv-end" type="date" value="${escapeAttr(dates.endDate)}" />
-          </label>
-          <label class="filter-field">
-            <span>Status</span>
-            <select id="rv-status">
-              <option value="">All</option>
-              ${RR_STATUSES.map((s) => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join("")}
-            </select>
-          </label>
-          <label class="filter-field">
-            <span>Vehicle / asset</span>
-            <input id="rv-vehicle" type="text" placeholder="Name or ID" />
-          </label>
-          <label class="filter-field">
-            <span>Events</span>
-            <select id="rv-events">
-              <option value="">Any</option>
-              <option value="true">Has events</option>
-              <option value="false">No events</option>
-            </select>
-          </label>
-          <modus-wc-button id="rv-btn-search" color="primary" size="sm">Search</modus-wc-button>
-          <modus-wc-button id="rv-btn-clear-sel" color="secondary" size="sm">Show all</modus-wc-button>
-        </div>
+      <div class="review-map-wrap">
+        <div id="review-map"></div>
+        <div class="map-click-hint" id="rv-map-hint">Click a route or table row for detail</div>
       </div>
-      <div class="review-body">
-        <div class="review-table-pane">
-          <div id="rv-table-wrap" class="review-table-wrap">
-            <p class="empty-state">Searching Route Reporter…</p>
+      <div class="review-table-pane">
+        <div class="review-toolbar">
+          <div>
+            <h1 class="section-title">Review</h1>
+            <p class="section-sub">Historical RR trips. Routes load lazily (gpspings 1/s). Gray dashed lines are origin→destination placeholders.</p>
           </div>
-          <aside id="rv-detail" class="review-detail" hidden></aside>
+          <div class="review-filters">
+            <label class="filter-field">
+              <span>From</span>
+              <input id="rv-start" type="date" value="${escapeAttr(dates.startDate)}" />
+            </label>
+            <label class="filter-field">
+              <span>To</span>
+              <input id="rv-end" type="date" value="${escapeAttr(dates.endDate)}" />
+            </label>
+            <label class="filter-field">
+              <span>Status</span>
+              <select id="rv-status">
+                <option value="">All</option>
+                ${RR_STATUSES.map((s) => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join("")}
+              </select>
+            </label>
+            <label class="filter-field">
+              <span>Vehicle / asset</span>
+              <input id="rv-vehicle" type="text" placeholder="Name or ID" />
+            </label>
+            <label class="filter-field">
+              <span>Events</span>
+              <select id="rv-events">
+                <option value="">Any</option>
+                <option value="true">Has events</option>
+                <option value="false">No events</option>
+              </select>
+            </label>
+            <modus-wc-button id="rv-btn-search" color="primary" size="sm">Search</modus-wc-button>
+            <modus-wc-button id="rv-btn-clear-sel" color="secondary" size="sm">Show all</modus-wc-button>
+          </div>
         </div>
-        <div class="review-map-wrap">
-          <div id="review-map"></div>
-          <div class="map-click-hint" id="rv-map-hint">Click a route or table row for detail</div>
+        <div id="rv-table-wrap" class="review-table-wrap">
+          <p class="empty-state">Searching Route Reporter…</p>
         </div>
+        <aside id="rv-detail" class="review-detail" hidden></aside>
       </div>
     </section>
   `;
