@@ -89,6 +89,15 @@ export function mountExecute(root, ctx) {
 
   root.innerHTML = `
     <section class="execute-view" id="execute-root">
+      <div class="execute-focus-pane" id="execute-focus-pane">
+        <aside class="execute-side" id="execute-side">
+          <p class="empty-state">Select a trip.</p>
+        </aside>
+        <div class="execute-map-wrap">
+          <div id="execute-map"></div>
+          <div class="map-click-hint" id="ex-map-hint" hidden>Search or click map to pick an insert stop</div>
+        </div>
+      </div>
       <div class="execute-table-pane" id="execute-table-pane">
         <div class="execute-toolbar">
           <div>
@@ -118,13 +127,6 @@ export function mountExecute(root, ctx) {
         <div class="execute-footer">
           <p class="hint">Clear deletes only PER-created trips (<code>PER-*</code>) from TM and the local store. Shared-account trips are never touched.</p>
           <modus-wc-button id="ex-btn-clear" color="danger" size="sm">Clear PER trips</modus-wc-button>
-        </div>
-      </div>
-      <div class="execute-focus-pane" id="execute-focus-pane" hidden>
-        <aside class="execute-side" id="execute-side"></aside>
-        <div class="execute-map-wrap">
-          <div id="execute-map"></div>
-          <div class="map-click-hint" id="ex-map-hint" hidden>Search or click map to pick an insert stop</div>
         </div>
       </div>
     </section>
@@ -221,16 +223,11 @@ export function mountExecute(root, ctx) {
     state.focus = null;
     state.pendingInsert = null;
     teardownMap();
-    els.focusPane.hidden = true;
-    els.tablePane.hidden = false;
+    renderSide();
+    if (els.mapHint) els.mapHint.hidden = true;
     if (location.hash.startsWith("#/execute/")) {
       location.hash = "#/execute";
     }
-  }
-
-  function showFocusChrome() {
-    els.tablePane.hidden = true;
-    els.focusPane.hidden = false;
   }
 
   function renderSide() {
@@ -477,7 +474,6 @@ export function mountExecute(root, ctx) {
   async function openFocus(tripId) {
     if (!tripId) return;
     state.focusId = String(tripId);
-    showFocusChrome();
     els.side.innerHTML = `<p class="empty-state">Loading focus…</p>`;
     if (`#/execute/${tripId}` !== location.hash) {
       location.hash = `#/execute/${encodeURIComponent(tripId)}`;
@@ -701,7 +697,7 @@ export function mountExecute(root, ctx) {
         state.trips = data.trips;
         renderTable();
       }
-      if (state.focusId && !els.focusPane.hidden) {
+      if (state.focusId) {
         openFocus(state.focusId);
       }
     },
