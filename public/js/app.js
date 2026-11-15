@@ -45,20 +45,23 @@ function setTabIndex(route) {
   tabs.activeTabIndex = idx;
 }
 
+function formatChipTime(iso) {
+  return new Date(iso).toLocaleTimeString(undefined, {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
 function formatPollChip(health, summary) {
   if (!health) return "Refresh: …";
   if (health.inFlight) return "Refreshing…";
   if (health.lastError) return `Poll error · ${health.lastError.slice(0, 48)}`;
-  const last = health.lastFinishedAt
-    ? new Date(health.lastFinishedAt).toLocaleTimeString()
-    : "—";
-  const next = health.nextRefreshAt
-    ? new Date(health.nextRefreshAt).toLocaleTimeString()
-    : "—";
+  const last = health.lastFinishedAt ? formatChipTime(health.lastFinishedAt) : "—";
+  const next = health.nextRefreshAt ? formatChipTime(health.nextRefreshAt) : "—";
   const fwd = summary?.pingsForwarded;
   const wait = health.limiterWaiting > 0 ? ` · queue ${health.limiterWaiting}` : "";
-  const fwdBit = fwd != null ? ` · fwd ${fwd}` : "";
-  return `Last ${last} · next ${next}${fwdBit}${wait}`;
+  const fwdBit = fwd != null ? ` · forwarded ${fwd}` : "";
+  return `Last refresh ${last} · Next refresh ${next}${fwdBit}${wait}`;
 }
 
 function applyPollHealth(health, summary) {
