@@ -896,6 +896,89 @@ body {
     0 0 0 1px light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.05)) inset;
 }
 
+/*
+ * Glass floats: keep map show-through, boost type contrast with scrims + shadows.
+ */
+.plan-side,
+.plan-drawer,
+.per-float-card,
+.review-table-pane.review-table-float {
+  --per-on-glass-ink: light-dark(
+    var(--modus-wc-color-gray-10),
+    var(--modus-wc-color-gray-0)
+  );
+  --per-on-glass-muted: light-dark(
+    var(--modus-wc-color-gray-8),
+    var(--modus-wc-color-gray-1)
+  );
+  --per-on-glass-scrim: light-dark(
+    color-mix(in srgb, var(--modus-wc-color-white) 58%, transparent),
+    color-mix(in srgb, var(--modus-wc-color-trimble-gray) 62%, transparent)
+  );
+  --per-glass-text-shadow: light-dark(
+    0 0 1px rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(0, 0, 0, 0.55)
+  );
+  color: var(--per-on-glass-ink);
+}
+
+.plan-side .section-title,
+.plan-drawer-header h2,
+.per-float-card .section-title,
+.review-toolbar .section-title {
+  color: var(--per-on-glass-ink);
+  text-shadow: var(--per-glass-text-shadow);
+}
+
+.plan-side .section-sub,
+.plan-side .hint,
+.plan-drawer .hint,
+.per-float-card .section-sub,
+.per-float-card .hint,
+.review-table-float .hint {
+  color: var(--per-on-glass-muted);
+  text-shadow: var(--per-glass-text-shadow);
+}
+
+.plan-drawer-header,
+.plan-drawer-body,
+.execute-table-pane .execute-toolbar,
+.execute-table-wrap,
+.review-table-float .review-toolbar,
+.review-table-wrap {
+  background: var(--per-on-glass-scrim);
+}
+
+.plan-drawer .trips-table,
+.per-float-card .trips-table {
+  color: var(--per-on-glass-ink);
+}
+
+.plan-drawer .trips-table th,
+.per-float-card .trips-table th {
+  color: var(--per-on-glass-muted);
+  text-shadow: var(--per-glass-text-shadow);
+}
+
+.plan-drawer .trips-table td,
+.per-float-card .trips-table td,
+.plan-drawer .trips-table .hint,
+.per-float-card .trips-table .hint {
+  text-shadow: var(--per-glass-text-shadow);
+}
+
+.plan-drawer .trips-table button.plan-route-link,
+.per-float-card .trips-table button.plan-route-link {
+  font-weight: 600;
+  text-shadow: var(--per-glass-text-shadow);
+}
+
+.plan-drawer .empty-state,
+.per-float-card .empty-state {
+  color: var(--per-on-glass-muted);
+  text-shadow: var(--per-glass-text-shadow);
+}
+
 .per-search-host {
   width: 100%;
 }
@@ -951,7 +1034,7 @@ body {
 }
 
 .execute-table-pane.per-float-card .execute-toolbar {
-  background: color-mix(in srgb, var(--per-glass) 55%, transparent);
+  background: var(--per-on-glass-scrim);
 }
 
 .execute-filters {
@@ -1190,7 +1273,7 @@ body {
 }
 
 .review-table-pane.review-table-float .review-toolbar {
-  background: color-mix(in srgb, var(--per-glass) 55%, transparent);
+  background: var(--per-on-glass-scrim);
 }
 
 .review-filters {

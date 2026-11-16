@@ -306,16 +306,23 @@ export function mountPlan(root, ctx) {
   }
 
   function syncMarkers() {
-    syncStopMarkers(state.map, state.markers, state.stops);
+    const tripId = state.focusedTripId;
+    syncStopMarkers(
+      state.map,
+      state.markers,
+      state.stops,
+      tripId ? { tripId } : {}
+    );
   }
 
-  function syncMapMarkersAfterRoute(routePath) {
+  function syncMapMarkersAfterRoute(routePath, tripId) {
     if (!state.map) return;
+    const id = tripId ?? state.focusedTripId;
     if (state.stops?.length >= 2) {
       syncMarkers();
       return;
     }
-    syncRouteEndpointMarkers(state.map, state.markers, { routePath });
+    syncRouteEndpointMarkers(state.map, state.markers, { routePath, tripId: id });
   }
 
   function addStop({ lat, lon, label, address }) {
@@ -462,7 +469,7 @@ export function mountPlan(root, ctx) {
           tripId: alkTripId,
           color: routeColorForId(alkTripId),
         });
-        syncMapMarkersAfterRoute(routePath);
+        syncMapMarkersAfterRoute(routePath, alkTripId);
       }
       if (enableShape && state.modifyEnabled) {
         await enableShapingForTrip(alkTripId);
