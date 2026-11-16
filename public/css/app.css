@@ -628,6 +628,11 @@ body {
   background: var(--per-glass-solid);
 }
 
+.plan-map-back[hidden],
+.execute-map-back[hidden] {
+  display: none !important;
+}
+
 .plan-drawer .per-map-split-handle {
   border-radius: 14px 14px 0 0;
 }
