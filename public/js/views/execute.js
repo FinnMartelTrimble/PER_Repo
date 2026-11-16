@@ -835,10 +835,17 @@ export function mountExecute(root, ctx) {
         "Cleared",
         `Deleted ${result.deleted?.length || 0}; skipped ${result.skipped?.length || 0}`
       );
-      if (state.focusId && (result.deleted || []).includes(String(state.focusId))) {
-        showTable();
-      }
       await loadTrips({ refresh: true });
+      const deleted = (result.deleted || []).map(String);
+      if (
+        state.focusId &&
+        (deleted.includes(String(state.focusId)) ||
+          !state.trips.some((t) => String(t.id) === String(state.focusId)))
+      ) {
+        showTable();
+      } else if (state.focusId) {
+        await paintFocusMap();
+      }
     } catch (err) {
       ctx.showToast("error", "Clear failed", err.message);
     }

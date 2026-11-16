@@ -438,6 +438,19 @@ export function mountPlan(root, ctx) {
     await enterOverviewMode({ fit: true });
   }
 
+  /** Reconcile map overlays with drawer trip list (overview or focused trip). */
+  async function refreshPlanMap({ fit = true } = {}) {
+    if (!state.map) return;
+    if (!state.focusedTripId) {
+      await enterOverviewMode({ fit });
+      return;
+    }
+    await loadRoutePath(state.focusedTripId, {
+      fit,
+      enableShape: state.modifyEnabled,
+    });
+  }
+
   function tmStopsFromTrip(trip) {
     const raw = trip?.stops || [];
     return raw
@@ -903,9 +916,7 @@ export function mountPlan(root, ctx) {
 
   els.btnPlan.addEventListener("click", () => planTrip({ dispatchAfter: false }));
   els.btnDispatch.addEventListener("click", () => planTrip({ dispatchAfter: true }));
-  els.btnRefreshTrips.addEventListener("click", () =>
-    state.focusedTripId ? refreshDrawer() : enterOverviewMode({ fit: false })
-  );
+  els.btnRefreshTrips.addEventListener("click", () => refreshPlanMap({ fit: false }));
   els.mapBack?.addEventListener("click", () => exitFocusedToOverview());
 
   root.addEventListener("click", (e) => {
@@ -970,6 +981,7 @@ export function mountPlan(root, ctx) {
         await tripsApi.dispatch(id, assetId);
         ctx.showToast("success", "Dispatched", `${id} → ${assetId}`);
         await refreshDrawer();
+        if (!state.focusedTripId) await refreshPlanMap({ fit: false });
       } catch (err) {
         ctx.showToast("error", "Dispatch failed", err.message);
       } finally {
@@ -1005,10 +1017,10 @@ export function mountPlan(root, ctx) {
         }
         if (state.focusedTripId && String(state.focusedTripId) === String(id)) {
           state.focusedTripId = null;
-          await enterOverviewMode({ fit: true });
-        } else {
-          await refreshDrawer();
+          syncMapBackButton();
         }
+        await refreshDrawer();
+        await refreshPlanMap({ fit: !state.focusedTripId });
       } catch (err) {
         ctx.showToast("error", "Clear failed", err.message);
       } finally {
