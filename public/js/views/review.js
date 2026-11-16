@@ -98,7 +98,7 @@ export function mountReview(root, ctx) {
         <div class="review-toolbar">
           <div>
             <h1 class="section-title">Review</h1>
-            <p class="section-sub">Historical RR trips. Routes load lazily (gpspings 1/s). Gray dashed lines are origin→destination placeholders.</p>
+            <p class="section-sub">Historical RR trips. Routes load lazily (gpspings 1/s). Dashed lines are origin→destination placeholders; each trip keeps its own map color.</p>
           </div>
           <div class="review-filters">
             <label class="filter-field">
