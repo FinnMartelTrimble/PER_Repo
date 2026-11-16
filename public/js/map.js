@@ -94,21 +94,27 @@ function stopMarkerLabel(index, total) {
   return String(index + 1);
 }
 
+function markerColorForRoute({ color, tripId } = {}) {
+  if (color) return color;
+  if (tripId != null && tripId !== "") return routeColorForId(tripId);
+  return PRIMARY_ROUTE_COLOR;
+}
+
 /** Origin/destination pins when only a route polyline is visible (clears when `clear` is true). */
 export function syncRouteEndpointMarkers(map, markers, opts = {}) {
-  const { clear = true, tripId, ...rest } = opts;
+  const { clear = true, tripId, color, ...rest } = opts;
   if (clear) clearMarkers(markers);
   if (!map) return;
   const { origin, destination } = resolveRouteEndpoints(rest);
   if (!origin && !destination) return;
+  const lineColor = markerColorForRoute({ color, tripId });
   if (origin) {
     markers.push(
       makeStopMarker(map, {
         lat: origin.lat,
         lon: origin.lon,
         label: "O",
-        color: STOP_COLOR_ORIGIN,
-        tripId,
+        color: lineColor,
       })
     );
   }
@@ -123,8 +129,7 @@ export function syncRouteEndpointMarkers(map, markers, opts = {}) {
         lat: destination.lat,
         lon: destination.lon,
         label: "D",
-        color: STOP_COLOR_DESTINATION,
-        tripId,
+        color: lineColor,
       })
     );
   }
@@ -140,19 +145,23 @@ export function syncRouteEndpointMarkersBatch(map, markers, items, { clear = tru
 }
 
 /** Numbered stop pins for Plan/Execute (clears and repopulates `markers`). */
-export function syncStopMarkers(map, markers, stops) {
+export function syncStopMarkers(map, markers, stops, { tripId, color } = {}) {
   clearMarkers(markers);
   if (!map || !stops?.length) return;
   const total = stops.length;
+  const routeColor =
+    tripId != null || color ? markerColorForRoute({ tripId, color }) : null;
   stops.forEach((s, i) => {
     const pt = coordsFromStopLike(s);
     if (!pt) return;
-    const color = stopMarkerColor({
-      index: i,
-      total,
-      role: s.role,
-      stopType: s.stopType ?? s.StopType,
-    });
+    const color =
+      routeColor ??
+      stopMarkerColor({
+        index: i,
+        total,
+        role: s.role,
+        stopType: s.stopType ?? s.StopType,
+      });
     markers.push(
       makeStopMarker(map, {
         lat: pt.lat,

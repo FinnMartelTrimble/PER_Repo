@@ -619,8 +619,9 @@ export function mountExecute(root, ctx) {
       clearBreadcrumb(map);
     }
     const stops = trip.stops || [];
+    const tripKey = trip.id || trip.alkTripId || state.focusId;
     if (stops.length >= 2) {
-      syncStopMarkers(map, state.markers, stops);
+      syncStopMarkers(map, state.markers, stops, { tripId: tripKey });
     } else {
       syncRouteEndpointMarkers(map, state.markers, {
         routePath: trip.plannedPath,
