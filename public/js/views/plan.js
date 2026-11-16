@@ -11,6 +11,7 @@ import {
   coordsFromSearchLocation,
   createMap,
   drawRoutePath,
+  drawRoutePathBatch,
   enableRouteShaping,
   formatSearchLabel,
   syncStopMarkers,
@@ -197,20 +198,31 @@ export function mountPlan(root, ctx) {
     shapeCtrl: null,
     routeGeoJson: null,
     shapingTripId: null,
+    focusedTripId: null,
+    modifyEnabled: false,
+    overviewTripIds: [],
   };
 
   root.innerHTML = `
     <section class="plan-view">
+      <div class="plan-map-wrap">
+        <div id="plan-map"></div>
+        <button type="button" id="plan-map-back" class="plan-map-back" hidden aria-label="Back to route overview">←</button>
+        <div id="plan-map-overview" class="plan-map-overview" hidden></div>
+        <div class="map-click-hint" id="plan-map-hint">
+          Click map to reverse-geocode a stop · Search in the plan panel
+        </div>
+      </div>
       <aside class="plan-side">
+        <div id="plan-search-host" class="plan-search-host" aria-label="Search for a stop"></div>
         <div>
           <h1 class="section-title">Plan a trip</h1>
-          <p class="section-sub">Search on the map or click to add stops. First is origin, last is destination.</p>
+          <p class="section-sub">Search above or click the map to add stops. First is origin, last is destination.</p>
         </div>
         <div class="field-stack">
           <modus-wc-text-input id="plan-name" label="Trip name"></modus-wc-text-input>
           <modus-wc-text-input id="plan-start" label="Planned start" type="text" placeholder="${PLAN_START_PLACEHOLDER}"></modus-wc-text-input>
           <modus-wc-select id="plan-profile" label="Custom routing profile"></modus-wc-select>
-          <modus-wc-number-input id="plan-ooc" label="OOC threshold (miles, optional)" min="0.1" max="100" step="0.1" placeholder="Omit for account default"></modus-wc-number-input>
         </div>
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
@@ -225,12 +237,6 @@ export function mountPlan(root, ctx) {
           <modus-wc-button id="btn-dispatch" color="secondary" full-width>Dispatch</modus-wc-button>
         </div>
       </aside>
-      <div class="plan-map-wrap">
-        <div id="plan-map"></div>
-        <div class="map-click-hint" id="plan-map-hint">
-          Click map to reverse-geocode a stop · Search top-left
-        </div>
-      </div>
       <section class="plan-drawer">
         ${MAP_SPLIT_HANDLE_HTML}
         <div class="plan-drawer-header">
@@ -248,7 +254,9 @@ export function mountPlan(root, ctx) {
     name: root.querySelector("#plan-name"),
     start: root.querySelector("#plan-start"),
     profile: root.querySelector("#plan-profile"),
-    ooc: root.querySelector("#plan-ooc"),
+    searchHost: root.querySelector("#plan-search-host"),
+    mapBack: root.querySelector("#plan-map-back"),
+    mapOverview: root.querySelector("#plan-map-overview"),
     stopsList: root.querySelector("#stops-list"),
     summary: root.querySelector("#plan-summary"),
     drawer: root.querySelector("#trips-drawer"),
@@ -288,8 +296,8 @@ export function mountPlan(root, ctx) {
               </label>
             </div>
             <div class="stop-actions">
-              <button type="button" data-up="${i}" ${i === 0 ? "disabled" : ""}>Up</button>
-              <button type="button" data-down="${i}" ${i === state.stops.length - 1 ? "disabled" : ""}>Down</button>
+              <button type="button" data-up="${i}" ${i === 0 ? "disabled" : ""} title="Move up" aria-label="Move stop up">↑</button>
+              <button type="button" data-down="${i}" ${i === state.stops.length - 1 ? "disabled" : ""} title="Move down" aria-label="Move stop down">↓</button>
               <button type="button" data-remove="${i}">Remove</button>
             </div>
           </li>`;
@@ -355,8 +363,82 @@ export function mountPlan(root, ctx) {
     state.shapingTripId = null;
     if (resetHint && els.mapHint) {
       els.mapHint.textContent =
-        "Click map to reverse-geocode a stop · Search top-left";
+        "Click map to reverse-geocode a stop · Search in the plan panel";
     }
+    state.modifyEnabled = false;
+  }
+
+  function setOverviewChrome(visible) {
+    if (els.mapOverview) els.mapOverview.hidden = !visible;
+    if (els.mapBack) els.mapBack.hidden = visible;
+  }
+
+  async function recentPlannedTrips(limit = 10) {
+    const { trips } = await tripsApi.local();
+    const sorted = [...(trips || [])].sort((a, b) =>
+      String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
+    );
+    return sorted.slice(0, limit);
+  }
+
+  function renderOverviewPanel(trips) {
+    if (!els.mapOverview) return;
+    if (!trips?.length) {
+      els.mapOverview.innerHTML = `<p class="hint">No planned routes yet.</p>`;
+      return;
+    }
+    els.mapOverview.innerHTML = `
+      <h3>Recent routes</h3>
+      <ul>
+        ${trips
+          .map(
+            (t) => `
+          <li>
+            <button type="button" class="plan-route-link" data-focus-trip="${escapeAttr(t.alkTripId)}">
+              ${escapeHtml(t.name || t.tmsTripId || t.alkTripId)}
+            </button>
+          </li>`
+          )
+          .join("")}
+      </ul>`;
+  }
+
+  async function enterOverviewMode({ fit = true } = {}) {
+    state.focusedTripId = null;
+    state.modifyEnabled = false;
+    clearShapeInteraction({ resetHint: true, clearGeo: true });
+    if (state.map) clearRoutePath(state.map);
+    setOverviewChrome(true);
+    try {
+      const trips = await recentPlannedTrips(10);
+      state.overviewTripIds = trips.map((t) => String(t.alkTripId));
+      renderOverviewPanel(trips);
+      if (state.map && trips.length) {
+        const paths = await Promise.all(
+          trips.map(async (t) => {
+            try {
+              const { routePath } = await tripsApi.routePath(t.alkTripId);
+              return { tripId: t.alkTripId, routePath };
+            } catch {
+              return null;
+            }
+          })
+        );
+        drawRoutePathBatch(
+          state.map,
+          paths.filter(Boolean),
+          { fit }
+        );
+      }
+      await refreshDrawer();
+    } catch (err) {
+      ctx.showToast("warning", "Overview", err.message);
+    }
+  }
+
+  async function exitFocusedToOverview() {
+    await enterOverviewMode({ fit: true });
+    ctx.showToast("info", "Overview", "Showing up to 10 recent planned routes");
   }
 
   function tmStopsFromTrip(trip) {
@@ -381,7 +463,7 @@ export function mountPlan(root, ctx) {
       .filter(Boolean);
   }
 
-  async function loadRoutePath(alkTripId, { fit = true, enableShape = true } = {}) {
+  async function loadRoutePath(alkTripId, { fit = true, enableShape = false } = {}) {
     try {
       const { routePath } = await tripsApi.routePath(alkTripId);
       if (state.map) {
@@ -391,12 +473,31 @@ export function mountPlan(root, ctx) {
           color: routeColorForId(alkTripId),
         });
       }
-      if (enableShape) {
+      if (enableShape && state.modifyEnabled) {
         await enableShapingForTrip(alkTripId);
       }
     } catch (err) {
       ctx.showToast("warning", "Route path", err.message);
     }
+  }
+
+  async function toggleModifyForFocused() {
+    const tripId = state.focusedTripId || state.lastTrip?.alkTripId;
+    if (!tripId) {
+      ctx.showToast("info", "Modify", "Select a planned trip first.");
+      return;
+    }
+    state.modifyEnabled = !state.modifyEnabled;
+    if (state.modifyEnabled) {
+      await enableShapingForTrip(tripId);
+      ctx.showToast("info", "Modify", "Drag the route to shape it.");
+    } else {
+      clearShapeInteraction({ resetHint: false, clearGeo: false });
+      if (els.mapHint) {
+        els.mapHint.textContent = "Focused trip · click Modify to shape the route";
+      }
+    }
+    await refreshDrawer();
   }
 
   async function enableShapingForTrip(alkTripId) {
@@ -509,6 +610,7 @@ export function mountPlan(root, ctx) {
         syncMarkers();
       }
       clearShapeInteraction({ resetHint: false, clearGeo: false });
+      state.modifyEnabled = true;
       await loadRoutePath(tripId, { fit: false, enableShape: true });
       await refreshDrawer();
     } catch (err) {
@@ -528,6 +630,10 @@ export function mountPlan(root, ctx) {
     if (!alkTripId || state.busy) return;
     setBusy(true);
     try {
+      state.focusedTripId = String(alkTripId);
+      state.modifyEnabled = false;
+      setOverviewChrome(false);
+      clearShapeInteraction({ resetHint: false, clearGeo: false });
       const { trip } = await tripsApi.get(alkTripId);
       state.lastTrip = trip;
       renderSummary(trip);
@@ -544,7 +650,11 @@ export function mountPlan(root, ctx) {
         renderStops();
         syncMarkers();
       }
-      await loadRoutePath(alkTripId, { fit: true, enableShape: true });
+      await loadRoutePath(alkTripId, { fit: true, enableShape: false });
+      if (els.mapHint) {
+        els.mapHint.textContent = "Focused trip · click Modify to shape the route";
+      }
+      await refreshDrawer();
       ctx.showToast("info", "Trip selected", trip.name || String(alkTripId));
     } catch (err) {
       ctx.showToast("error", "Select failed", err.message);
@@ -555,10 +665,7 @@ export function mountPlan(root, ctx) {
 
   async function refreshDrawer() {
     try {
-      const { trips } = await tripsApi.local();
-      const sorted = [...trips].sort((a, b) =>
-        String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
-      );
+      const sorted = await recentPlannedTrips(100);
       if (!sorted.length) {
         els.drawer.innerHTML = `<p class="empty-state">No planned trips yet. Plan a route to see it here.</p>`;
         return;
@@ -578,10 +685,15 @@ export function mountPlan(root, ctx) {
             ${sorted
               .map((t) => {
                 const status = planLabel(t);
+                const isFocused =
+                  state.focusedTripId && String(state.focusedTripId) === String(t.alkTripId);
+                const selectedRow = isFocused ? "is-selected" : "";
                 return `
-                <tr data-id="${escapeAttr(t.alkTripId)}">
+                <tr data-id="${escapeAttr(t.alkTripId)}" class="${selectedRow}">
                   <td>
-                    <div>${escapeHtml(t.name || t.tmsTripId || t.alkTripId)}</div>
+                    <button type="button" class="plan-route-link" data-focus-trip="${escapeAttr(t.alkTripId)}">
+                      ${escapeHtml(t.name || t.tmsTripId || t.alkTripId)}
+                    </button>
                     <div class="hint">${escapeHtml(String(t.alkTripId))}</div>
                   </td>
                   <td><span class="status-pill ${t.assetId ? "dispatched" : ""}">${status}</span></td>
@@ -590,8 +702,19 @@ export function mountPlan(root, ctx) {
                   </td>
                   <td class="row-actions">
                     <modus-wc-button data-dispatch="${escapeAttr(t.alkTripId)}" color="primary" size="sm">Dispatch</modus-wc-button>
-                    <modus-wc-button data-recalc="${escapeAttr(t.alkTripId)}" color="secondary" size="sm">Recalc</modus-wc-button>
+                    ${
+                      isFocused
+                        ? `<modus-wc-button data-modify="${escapeAttr(t.alkTripId)}" color="secondary" size="sm" ${
+                            state.modifyEnabled ? 'data-active="1"' : ""
+                          }>Modify</modus-wc-button>`
+                        : ""
+                    }
                     <modus-wc-button data-clear="${escapeAttr(t.alkTripId)}" color="danger" size="sm">Clear</modus-wc-button>
+                    ${
+                      isFocused
+                        ? `<modus-wc-button data-recalc="${escapeAttr(t.alkTripId)}" color="secondary" size="sm">Recalc</modus-wc-button>`
+                        : ""
+                    }
                   </td>
                 </tr>`;
               })
@@ -629,7 +752,6 @@ export function mountPlan(root, ctx) {
         plannedStartTime = parsed.toISOString();
       }
       const profileId = els.profile.value;
-      const oocRaw = els.ooc.value;
       const body = {
         name,
         tmsTripId: name,
@@ -638,11 +760,6 @@ export function mountPlan(root, ctx) {
         stops: state.stops.map((s, i) => toTmStop(s, i, state.stops.length)),
       };
       if (profileId) body.routingProfile = { routingProfileId: Number(profileId) || profileId };
-      // TM rejects 0; only send when the user sets a positive value (0.1–100).
-      const ooc = Number(oocRaw);
-      if (oocRaw !== "" && oocRaw != null && Number.isFinite(ooc) && ooc > 0) {
-        body.oocThreshold = ooc;
-      }
 
       // Plan keeps origin for preview/routing. Dispatch (D15) drops origin + sets asset —
       // never put tspDriverId on Plan itself or CoPilot may receive Origin before the drop.
@@ -658,10 +775,6 @@ export function mountPlan(root, ctx) {
       }
 
       const result = await tripsApi.plan(body);
-      state.lastTrip = result.trip;
-      state.summary = result.trip;
-      renderSummary(result.trip);
-      await loadRoutePath(result.trip.alkTripId);
 
       if (dispatchAfter && dispatchAsset) {
         await tripsApi.dispatch(result.trip.alkTripId, dispatchAsset);
@@ -670,8 +783,19 @@ export function mountPlan(root, ctx) {
         ctx.showToast("success", "Planned", `${name} (${result.trip.alkTripId})`);
       }
 
+      state.stops = [];
+      state.lastTrip = null;
+      state.summary = null;
+      state.focusedTripId = null;
+      state.modifyEnabled = false;
+      clearShapeInteraction();
+      renderStops();
+      syncMarkers();
+      if (state.map) clearRoutePath(state.map);
+      els.summary.hidden = true;
       els.name.value = defaultTripName();
       await refreshDrawer();
+      await enterOverviewMode({ fit: true });
     } catch (err) {
       ctx.showToast("error", "Plan failed", err.message);
     } finally {
@@ -689,6 +813,7 @@ export function mountPlan(root, ctx) {
     state.map = createMap("plan-map");
     await new Promise((resolve) => state.map.on("load", resolve));
     state.search = addSingleSearch(state.map, {
+      container: els.searchHost,
       onLocation: (location) => {
         const coords = coordsFromSearchLocation(location);
         if (!coords) {
@@ -780,7 +905,17 @@ export function mountPlan(root, ctx) {
 
   els.btnPlan.addEventListener("click", () => planTrip({ dispatchAfter: false }));
   els.btnDispatch.addEventListener("click", () => planTrip({ dispatchAfter: true }));
-  els.btnRefreshTrips.addEventListener("click", () => refreshDrawer());
+  els.btnRefreshTrips.addEventListener("click", () =>
+    state.focusedTripId ? refreshDrawer() : enterOverviewMode({ fit: false })
+  );
+  els.mapBack?.addEventListener("click", () => exitFocusedToOverview());
+
+  root.addEventListener("click", (e) => {
+    const focusBtn = e.target.closest("[data-focus-trip]");
+    if (!focusBtn) return;
+    const id = focusBtn.getAttribute("data-focus-trip");
+    if (id) selectPlannedTrip(id);
+  });
 
   els.stopsList.addEventListener("click", (e) => {
     const up = e.target.closest("[data-up]");
@@ -824,6 +959,7 @@ export function mountPlan(root, ctx) {
 
   els.drawer.addEventListener("click", async (e) => {
     const dispatchBtn = e.target.closest("[data-dispatch]");
+    const modifyBtn = e.target.closest("[data-modify]");
     const recalcBtn = e.target.closest("[data-recalc]");
     const clearBtn = e.target.closest("[data-clear]");
     const row = e.target.closest("tr[data-id]");
@@ -841,6 +977,8 @@ export function mountPlan(root, ctx) {
       } finally {
         setBusy(false);
       }
+    } else if (modifyBtn) {
+      await toggleModifyForFocused();
     } else if (recalcBtn) {
       const id = recalcBtn.getAttribute("data-recalc");
       try {
@@ -866,10 +1004,13 @@ export function mountPlan(root, ctx) {
         if (state.lastTrip && String(state.lastTrip.alkTripId) === String(id)) {
           state.lastTrip = null;
           els.summary.hidden = true;
-          clearShapeInteraction();
-          if (state.map) clearRoutePath(state.map);
         }
-        await refreshDrawer();
+        if (state.focusedTripId && String(state.focusedTripId) === String(id)) {
+          state.focusedTripId = null;
+          await enterOverviewMode({ fit: true });
+        } else {
+          await refreshDrawer();
+        }
       } catch (err) {
         ctx.showToast("error", "Clear failed", err.message);
       } finally {
@@ -888,8 +1029,9 @@ export function mountPlan(root, ctx) {
     defaultDrawerPx: 216,
     onLayout: () => resizeMapIfReady(state.map),
   });
-  const boot = Promise.all([initMap(), loadOptions(), refreshDrawer()]).then(() => {
+  const boot = Promise.all([initMap(), loadOptions()]).then(async () => {
     resizeMapIfReady(state.map);
+    await enterOverviewMode({ fit: true });
   });
 
   return {

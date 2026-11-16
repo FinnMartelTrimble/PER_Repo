@@ -166,7 +166,37 @@ export function createMap(container, { center = [-104.9903, 39.7392], zoom = 10 
   });
 }
 
-export function addSingleSearch(map, { onLocation } = {}) {
+function mountSearchControlDom(map, ctrl, container) {
+  if (!container) {
+    map.addControl(ctrl, "top-left");
+    return;
+  }
+  if (typeof ctrl.onAdd === "function") {
+    const el = ctrl.onAdd(map);
+    container.appendChild(el);
+    el.classList?.add("per-ss-in-panel");
+    return;
+  }
+  map.addControl(ctrl, "top-left");
+  const move = () => {
+    const root = map.getContainer();
+    const ss = root.querySelector(".trimblemaps-ctrl-ssinput");
+    if (!ss) return;
+    let host = ss.closest(".trimblemaps-ctrl") || ss.parentElement;
+    if (host && host.parentElement !== container) {
+      container.appendChild(host);
+      host.style.position = "relative";
+      host.style.inset = "auto";
+      host.style.margin = "0";
+      host.style.boxShadow = "none";
+      host.classList.add("per-ss-in-panel");
+    }
+  };
+  queueMicrotask(move);
+  map.once("load", move);
+}
+
+export function addSingleSearch(map, { onLocation, container } = {}) {
   const ctrl = new TrimbleMapsControl.SingleSearch({
     placeholderText: "Search for a stop",
     doneTypingInterval: 700,
@@ -187,7 +217,7 @@ export function addSingleSearch(map, { onLocation } = {}) {
       closeBox: false,
     },
   });
-  map.addControl(ctrl, "top-left");
+  mountSearchControlDom(map, ctrl, container);
   ctrl.on("locationselected", (evt) => {
     const location = evt.location;
     if (typeof ctrl.removeMarker === "function") ctrl.removeMarker();
@@ -257,6 +287,35 @@ export function clearRoutePath(map) {
     type: "FeatureCollection",
     features: [],
   });
+}
+
+/** Draw multiple TM route paths on the shared Plan route layer. */
+export function drawRoutePathBatch(map, items, { fit = true } = {}) {
+  ensureRouteLayer(map);
+  const features = [];
+  for (const item of items || []) {
+    const { routePath, tripId, color } = item || {};
+    if (!routePath) continue;
+    const lineColor = resolveRouteColor({ color, tripId });
+    const base = normalizeRouteGeoJson(routePath);
+    for (const f of base.features || []) {
+      features.push({
+        ...f,
+        properties: {
+          ...(f.properties || {}),
+          ...(tripId != null && tripId !== "" ? { tripId: String(tripId) } : {}),
+          routeColor: lineColor,
+        },
+      });
+    }
+  }
+  const geojson = { type: "FeatureCollection", features };
+  if (map.getLayer(ROUTE_LAYER)) {
+    map.setPaintProperty(ROUTE_LAYER, "line-color", ROUTE_COLOR_EXPR);
+  }
+  map.getSource(ROUTE_SOURCE).setData(geojson);
+  if (fit) fitToGeoJson(map, geojson);
+  return geojson;
 }
 
 /**
