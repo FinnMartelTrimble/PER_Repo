@@ -1,5 +1,10 @@
 import { reviewApi } from "../api.js";
 import {
+  MAP_SPLIT_HANDLE_HTML,
+  mountMapDrawerSplit,
+  resizeMapIfReady,
+} from "../split-resize.js";
+import {
   clearReviewRoutes,
   createMap,
   drawReviewRoutes,
@@ -95,6 +100,7 @@ export function mountReview(root, ctx) {
         <div class="map-click-hint" id="rv-map-hint">Click a route or table row for detail</div>
       </div>
       <div class="review-table-pane">
+        ${MAP_SPLIT_HANDLE_HTML}
         <div class="review-toolbar">
           <div>
             <h1 class="section-title">Review</h1>
@@ -491,11 +497,19 @@ export function mountReview(root, ctx) {
     if (e.key === "Enter") runSearch();
   });
 
+  let splitTeardown = () => {};
+  splitTeardown = mountMapDrawerSplit(root.querySelector(".review-view"), {
+    storageKey: "review",
+    defaultDrawerPx: 288,
+    onLayout: () => resizeMapIfReady(state.map),
+  });
+
   const ready = runSearch();
 
   return {
     ready,
     destroy() {
+      splitTeardown();
       state.loadToken += 1;
       if (typeof state.routeUnsub === "function") state.routeUnsub();
       clearReviewRoutes(state.map);

@@ -1,0 +1,140 @@
+/**
+ * Draggable split between map (grid row 1) and drawer/table (row 2) on Plan / Execute / Review.
+ * Drag the handle down to give the map more room.
+ */
+
+const STORAGE_PREFIX = "per-split-drawer:";
+
+function readStoredPx(storageKey, fallbackPx) {
+  try {
+    const raw = localStorage.getItem(`${STORAGE_PREFIX}${storageKey}`);
+    const n = Number(raw);
+    if (Number.isFinite(n) && n > 0) return n;
+  } catch {
+    /* ignore */
+  }
+  return fallbackPx;
+}
+
+function storePx(storageKey, px) {
+  try {
+    localStorage.setItem(`${STORAGE_PREFIX}${storageKey}`, String(Math.round(px)));
+  } catch {
+    /* ignore */
+  }
+}
+
+function clampDrawerPx(container, drawerPx, { minDrawerPx, minMapPx }) {
+  const maxH = container.getBoundingClientRect().height;
+  const cap = Math.max(minDrawerPx, maxH - minMapPx);
+  return Math.min(Math.max(drawerPx, minDrawerPx), cap);
+}
+
+export const MAP_SPLIT_HANDLE_HTML = `<div
+  class="per-map-split-handle"
+  data-per-split-handle
+  role="separator"
+  aria-orientation="horizontal"
+  aria-label="Drag to resize map"
+  tabindex="0"
+></div>`;
+
+/**
+ * @param {HTMLElement} viewEl Root grid (`.plan-view` | `.execute-view` | `.review-view`)
+ * @param {{
+ *   storageKey: string,
+ *   defaultDrawerPx?: number,
+ *   minDrawerPx?: number,
+ *   minMapPx?: number,
+ *   onLayout?: () => void,
+ * }} opts
+ */
+export function mountMapDrawerSplit(viewEl, opts) {
+  const handle = viewEl.querySelector("[data-per-split-handle]");
+  if (!viewEl || !handle) return () => {};
+
+  const minDrawerPx = opts.minDrawerPx ?? 140;
+  const minMapPx = opts.minMapPx ?? 200;
+  const defaultDrawerPx = opts.defaultDrawerPx ?? 288;
+  let drawerPx = readStoredPx(opts.storageKey, defaultDrawerPx);
+
+  function apply() {
+    drawerPx = clampDrawerPx(viewEl, drawerPx, { minDrawerPx, minMapPx });
+    viewEl.style.gridTemplateRows = `1fr ${Math.round(drawerPx)}px`;
+    storePx(opts.storageKey, drawerPx);
+    opts.onLayout?.();
+  }
+
+  apply();
+
+  const ro = new ResizeObserver(() => {
+    drawerPx = clampDrawerPx(viewEl, drawerPx, { minDrawerPx, minMapPx });
+    viewEl.style.gridTemplateRows = `1fr ${Math.round(drawerPx)}px`;
+    opts.onLayout?.();
+  });
+  ro.observe(viewEl);
+
+  let dragging = false;
+  let startY = 0;
+  let startDrawer = 0;
+
+  const onMove = (ev) => {
+    if (!dragging) return;
+    const dy = ev.clientY - startY;
+    drawerPx = startDrawer - dy;
+    apply();
+  };
+
+  const endDrag = (ev) => {
+    if (!dragging) return;
+    dragging = false;
+    handle.classList.remove("is-dragging");
+    handle.releasePointerCapture(ev.pointerId);
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", endDrag);
+    window.removeEventListener("pointercancel", endDrag);
+  };
+
+  handle.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    dragging = true;
+    startY = e.clientY;
+    startDrawer = drawerPx;
+    handle.classList.add("is-dragging");
+    handle.setPointerCapture(e.pointerId);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
+  });
+
+  handle.addEventListener("keydown", (e) => {
+    const step = e.shiftKey ? 40 : 16;
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      drawerPx += step;
+      apply();
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      drawerPx -= step;
+      apply();
+    }
+  });
+
+  return () => {
+    ro.disconnect();
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", endDrag);
+    window.removeEventListener("pointercancel", endDrag);
+  };
+}
+
+export function resizeMapIfReady(map) {
+  if (map && typeof map.resize === "function") {
+    try {
+      map.resize();
+    } catch {
+      /* ignore */
+    }
+  }
+}
