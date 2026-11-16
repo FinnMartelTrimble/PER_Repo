@@ -5,6 +5,7 @@ import {
   combineRrTimestamp,
   pingNumberOf,
 } from "../join.js";
+import { pickPingList } from "../bridge.js";
 
 /** Cursor filtering logic mirrored for unit coverage without live TM/RR. */
 function filterNewPings(pings, cursor) {
@@ -19,6 +20,28 @@ function filterNewPings(pings, cursor) {
     return Number.isFinite(ts) && ts > Date.parse(cursor.lastForwardedAt);
   });
 }
+
+test("pickPingList reads nested gpsPings and flat pings", () => {
+  const nested = pickPingList({
+    results: [{ gpsPings: [{ PingNumber: 1, Latitude: 1, Longitude: 2 }] }],
+  });
+  assert.equal(nested.length, 1);
+  assert.equal(nested[0].PingNumber, 1);
+
+  assert.deepEqual(
+    pickPingList({
+      gpsPings: [{ PingNumber: 2, Latitude: 3, Longitude: 4 }],
+    }).map((p) => p.PingNumber),
+    [2]
+  );
+
+  assert.deepEqual(
+    pickPingList({
+      results: [{ PingNumber: 3, Latitude: 5, Longitude: 6 }],
+    }).map((p) => p.PingNumber),
+    [3]
+  );
+});
 
 test("cursor drops already forwarded ping numbers", () => {
   const pings = [

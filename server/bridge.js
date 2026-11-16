@@ -16,15 +16,34 @@ import {
   rrExternalId,
 } from "./join.js";
 
-function pickPingList(gpsResponse) {
+export function pickPingList(gpsResponse) {
+  if (!gpsResponse) return [];
+
+  const topLevel = gpsResponse.gpsPings || gpsResponse.GpsPings;
+  if (Array.isArray(topLevel) && topLevel.length) return topLevel;
+
   const results = Array.isArray(gpsResponse?.results)
     ? gpsResponse.results
-    : Array.isArray(gpsResponse)
-      ? gpsResponse
-      : [];
+    : Array.isArray(gpsResponse?.data?.results)
+      ? gpsResponse.data.results
+      : Array.isArray(gpsResponse)
+        ? gpsResponse
+        : [];
   const pings = [];
   for (const row of results) {
-    const list = row?.gpsPings || row?.GpsPings || [];
+    if (!row || typeof row !== "object") continue;
+    const lat = row.Latitude ?? row.latitude;
+    const lon = row.Longitude ?? row.longitude;
+    if (pingNumberOf(row) != null || (lat != null && lon != null)) {
+      pings.push(row);
+      continue;
+    }
+    const list =
+      row.gpsPings ||
+      row.GpsPings ||
+      row.gpsPingList ||
+      row.GpsPingList ||
+      [];
     if (Array.isArray(list)) pings.push(...list);
   }
   // Some responses may return a flat list of pings.
@@ -58,6 +77,23 @@ function sortPings(pings) {
 }
 
 /**
+ * KnownIssues #8/#14: page 0 can be HTTP 200 with zero rows when totalPages is unset.
+ */
+export function shouldFallbackGpspingsToPageOne({
+  pagePings,
+  totalPages,
+  pageNumber,
+  usedStart,
+} = {}) {
+  return (
+    !(pagePings?.length > 0) &&
+    !Number.isFinite(Number(totalPages)) &&
+    pageNumber === 0 &&
+    usedStart === 0
+  );
+}
+
+/**
  * Fetch all pages of RR gpspings for a trip.
  * Docs sample pageNumber 0; search uses 1-based. We try startPage (default 0)
  * and if RR returns the known soft error, retry from 1.
@@ -67,7 +103,9 @@ export async function fetchAllRrPings({
   externalTripId,
   startPage = 0,
   maxPages = 50,
+  rrGpsPingsFn,
 } = {}) {
+  const rrGpsPings = rrGpsPingsFn || trimble.rrGpsPings;
   const all = [];
   let pageNumber = startPage;
   let totalPages = null;
@@ -82,7 +120,7 @@ export async function fetchAllRrPings({
 
     let resp;
     try {
-      resp = await trimble.rrGpsPings(body);
+      resp = await rrGpsPings(body);
     } catch (err) {
       if (pageNumber === 0 && startPage === 0) {
         // Fall back to 1-based paging.
@@ -101,6 +139,20 @@ export async function fetchAllRrPings({
     }
 
     const pagePings = pickPingList(resp);
+
+    if (
+      shouldFallbackGpspingsToPageOne({
+        pagePings,
+        totalPages: resp?.totalPages,
+        pageNumber,
+        usedStart,
+      })
+    ) {
+      pageNumber = 1;
+      usedStart = 1;
+      continue;
+    }
+
     all.push(...pagePings);
 
     totalPages = Number(resp?.totalPages);

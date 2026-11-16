@@ -866,13 +866,21 @@ async function handleApi(req, res, url) {
     let actualPath = null;
     let lastPingAt = cached?.lastPingAt || null;
     const rr = cached?.rr;
-    if (rr?.copilotTripId || rr?.externalTripId || tmJoinName(tmTrip)) {
+    const externalTripId = rr?.externalTripId || tmJoinName(tmTrip) || null;
+    if (rr?.copilotTripId || externalTripId) {
       try {
-        const pingResult = await fetchAllRrPings({
+        let pingResult = await fetchAllRrPings({
           copilotTripId: rr?.copilotTripId || null,
-          externalTripId: rr?.externalTripId || tmJoinName(tmTrip) || null,
+          externalTripId: rr?.copilotTripId ? null : externalTripId,
         });
         pings = Array.isArray(pingResult) ? pingResult : pingResult?.pings || [];
+        if (!pings.length && rr?.copilotTripId && externalTripId) {
+          pingResult = await fetchAllRrPings({
+            copilotTripId: null,
+            externalTripId,
+          });
+          pings = Array.isArray(pingResult) ? pingResult : pingResult?.pings || [];
+        }
         actualPath = pingsToLine(pings);
         lastPingAt = lastPingAtFromPings(pings) || lastPingAt;
       } catch (err) {
