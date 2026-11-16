@@ -377,8 +377,9 @@ export function mountPlan(root, ctx) {
     state.modifyEnabled = false;
   }
 
-  function setOverviewChrome(visible) {
-    if (els.mapBack) els.mapBack.hidden = visible;
+  function syncMapBackButton() {
+    if (!els.mapBack) return;
+    els.mapBack.hidden = !state.focusedTripId;
   }
 
   async function recentPlannedTrips(limit = 10) {
@@ -397,7 +398,7 @@ export function mountPlan(root, ctx) {
       clearRoutePath(state.map);
       clearMarkers(state.markers);
     }
-    setOverviewChrome(true);
+    syncMapBackButton();
     try {
       const trips = await recentPlannedTrips(10);
       state.overviewTripIds = trips.map((t) => String(t.alkTripId));
@@ -622,7 +623,7 @@ export function mountPlan(root, ctx) {
     try {
       state.focusedTripId = String(alkTripId);
       state.modifyEnabled = false;
-      setOverviewChrome(false);
+      syncMapBackButton();
       clearShapeInteraction({ resetHint: false, clearGeo: false });
       const { trip } = await tripsApi.get(alkTripId);
       state.lastTrip = trip;
