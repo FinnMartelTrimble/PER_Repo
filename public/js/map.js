@@ -12,6 +12,65 @@ const REVIEW_HIT_LAYER = "per-review-routes-hit";
 /** Primary / fallback planned-route stroke (Trimble blue). */
 export const PRIMARY_ROUTE_COLOR = "#0063a3";
 
+/** Stop marker colors: origin, intermediate stop/via, destination. */
+export const STOP_COLOR_ORIGIN = "#0b7a45";
+export const STOP_COLOR_VIA = "#0063a3";
+export const STOP_COLOR_DESTINATION = "#b42318";
+
+const ROUTE_LINE_OPACITY = 0.58;
+const ROUTE_LINE_WIDTH = 3.5;
+const ROUTE_LINE_BLUR = 0.35;
+
+function stopRoleFromIndex(index, total) {
+  if (index <= 0) return "origin";
+  if (total != null && index >= total - 1) return "destination";
+  return "via";
+}
+
+/** Resolve marker fill from TM stop role or list position. */
+export function stopMarkerColor({ index, total, role, stopType } = {}) {
+  const raw = role ?? stopType;
+  if (raw != null && raw !== "") {
+    const r = String(raw).toLowerCase();
+    if (r === "origin") return STOP_COLOR_ORIGIN;
+    if (r === "destination") return STOP_COLOR_DESTINATION;
+    return STOP_COLOR_VIA;
+  }
+  if (index != null && total != null) {
+    return stopMarkerColor({ role: stopRoleFromIndex(index, total) });
+  }
+  return STOP_COLOR_VIA;
+}
+
+/** Numbered stop pins for Plan/Execute (clears and repopulates `markers`). */
+export function syncStopMarkers(map, markers, stops) {
+  clearMarkers(markers);
+  if (!map || !stops?.length) return;
+  stops.forEach((s, i) => {
+    const lat = Number(
+      s.lat ?? s.location?.coords?.lat ?? s.Location?.Coords?.Lat ?? s.location?.Coords?.Lat
+    );
+    const lon = Number(
+      s.lon ?? s.location?.coords?.lon ?? s.Location?.Coords?.Lon ?? s.location?.Coords?.Lon
+    );
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+    const color = stopMarkerColor({
+      index: i,
+      total: stops.length,
+      role: s.role,
+      stopType: s.stopType ?? s.StopType,
+    });
+    markers.push(
+      makeStopMarker(map, {
+        lat,
+        lon,
+        index: i + 1,
+        color,
+      })
+    );
+  });
+}
+
 /**
  * Small high-contrast palette for multi-trip overlays.
  * Same trip id always maps to the same index via {@link routeColorForId}.
@@ -107,7 +166,37 @@ export function createMap(container, { center = [-104.9903, 39.7392], zoom = 10 
   });
 }
 
-export function addSingleSearch(map, { onLocation } = {}) {
+function mountSearchControlDom(map, ctrl, container) {
+  if (!container) {
+    map.addControl(ctrl, "top-left");
+    return;
+  }
+  if (typeof ctrl.onAdd === "function") {
+    const el = ctrl.onAdd(map);
+    container.appendChild(el);
+    el.classList?.add("per-ss-in-panel");
+    return;
+  }
+  map.addControl(ctrl, "top-left");
+  const move = () => {
+    const root = map.getContainer();
+    const ss = root.querySelector(".trimblemaps-ctrl-ssinput");
+    if (!ss) return;
+    let host = ss.closest(".trimblemaps-ctrl") || ss.parentElement;
+    if (host && host.parentElement !== container) {
+      container.appendChild(host);
+      host.style.position = "relative";
+      host.style.inset = "auto";
+      host.style.margin = "0";
+      host.style.boxShadow = "none";
+      host.classList.add("per-ss-in-panel");
+    }
+  };
+  queueMicrotask(move);
+  map.once("load", move);
+}
+
+export function addSingleSearch(map, { onLocation, container } = {}) {
   const ctrl = new TrimbleMapsControl.SingleSearch({
     placeholderText: "Search for a stop",
     doneTypingInterval: 700,
@@ -128,16 +217,52 @@ export function addSingleSearch(map, { onLocation } = {}) {
       closeBox: false,
     },
   });
-  map.addControl(ctrl, "top-left");
+  mountSearchControlDom(map, ctrl, container);
   ctrl.on("locationselected", (evt) => {
     const location = evt.location;
     if (typeof ctrl.removeMarker === "function") ctrl.removeMarker();
     if (onLocation) onLocation(location);
   });
+  if (container) attachSingleSearchToContainer(map, container);
   return ctrl;
 }
 
-export function makeStopMarker(map, { lat, lon, index, color = "#0063a3" }) {
+/** Move Trimble Single Search DOM from the map control stack into a panel host. */
+export function attachSingleSearchToContainer(map, container) {
+  if (!map || !container) return;
+  const root = map.getContainer?.();
+  if (!root) return;
+  const controls = root.querySelectorAll(
+    ".trimblemaps-ctrl-top-left, .trimblemaps-ctrl-ssinput, .trimblemaps-ctrl"
+  );
+  let wrapper = null;
+  for (const el of controls) {
+    if (el.querySelector?.(".trimblemaps-ctrl-ssinput") || el.classList.contains("trimblemaps-ctrl-ssinput")) {
+      wrapper = el.classList.contains("trimblemaps-ctrl") ? el : el.closest(".trimblemaps-ctrl");
+      break;
+    }
+  }
+  if (!wrapper) {
+    const inner = root.querySelector(".trimblemaps-ctrl-ssinput");
+    wrapper = inner?.closest(".trimblemaps-ctrl") || inner?.parentElement;
+  }
+  if (!wrapper) return;
+  wrapper.classList.add("per-search-in-panel");
+  Object.assign(wrapper.style, {
+    position: "relative",
+    top: "auto",
+    left: "auto",
+    right: "auto",
+    bottom: "auto",
+    margin: "0",
+    width: "100%",
+    maxWidth: "100%",
+    boxSizing: "border-box",
+  });
+  container.appendChild(wrapper);
+}
+
+export function makeStopMarker(map, { lat, lon, index, color = STOP_COLOR_VIA }) {
   const el = document.createElement("div");
   el.className = "per-stop-marker";
   el.textContent = String(index);
@@ -198,6 +323,35 @@ export function clearRoutePath(map) {
     type: "FeatureCollection",
     features: [],
   });
+}
+
+/** Draw multiple TM route paths on the shared Plan route layer. */
+export function drawRoutePathBatch(map, items, { fit = true } = {}) {
+  ensureRouteLayer(map);
+  const features = [];
+  for (const item of items || []) {
+    const { routePath, tripId, color } = item || {};
+    if (!routePath) continue;
+    const lineColor = resolveRouteColor({ color, tripId });
+    const base = normalizeRouteGeoJson(routePath);
+    for (const f of base.features || []) {
+      features.push({
+        ...f,
+        properties: {
+          ...(f.properties || {}),
+          ...(tripId != null && tripId !== "" ? { tripId: String(tripId) } : {}),
+          routeColor: lineColor,
+        },
+      });
+    }
+  }
+  const geojson = { type: "FeatureCollection", features };
+  if (map.getLayer(ROUTE_LAYER)) {
+    map.setPaintProperty(ROUTE_LAYER, "line-color", ROUTE_COLOR_EXPR);
+  }
+  map.getSource(ROUTE_SOURCE).setData(geojson);
+  if (fit) fitToGeoJson(map, geojson);
+  return geojson;
 }
 
 /**
@@ -563,8 +717,8 @@ export function setReviewRouteFilter(map, selectedTripId) {
     ]);
     map.setFilter(REVIEW_PLACEHOLDER_LAYER, ["==", ["get", "kind"], "placeholder"]);
     map.setFilter(REVIEW_POINT_LAYER, ["==", ["geometry-type"], "Point"]);
-    map.setPaintProperty(REVIEW_LAYER, "line-opacity", 0.85);
-    map.setPaintProperty(REVIEW_PLACEHOLDER_LAYER, "line-opacity", 0.7);
+    map.setPaintProperty(REVIEW_LAYER, "line-opacity", ROUTE_LINE_OPACITY);
+    map.setPaintProperty(REVIEW_PLACEHOLDER_LAYER, "line-opacity", 0.42);
     return;
   }
   map.setFilter(REVIEW_LAYER, [
@@ -583,8 +737,8 @@ export function setReviewRouteFilter(map, selectedTripId) {
     ["==", ["get", "tripId"], id],
     ["==", ["geometry-type"], "Point"],
   ]);
-  map.setPaintProperty(REVIEW_LAYER, "line-opacity", 1);
-  map.setPaintProperty(REVIEW_PLACEHOLDER_LAYER, "line-opacity", 1);
+  map.setPaintProperty(REVIEW_LAYER, "line-opacity", 0.78);
+  map.setPaintProperty(REVIEW_PLACEHOLDER_LAYER, "line-opacity", 0.58);
 }
 
 export function onReviewRouteClick(map, handler) {
@@ -637,8 +791,9 @@ function ensureReviewLayer(map) {
     },
     paint: {
       "line-color": ROUTE_COLOR_EXPR,
-      "line-width": 2.5,
-      "line-opacity": 0.7,
+      "line-width": 2.25,
+      "line-opacity": 0.42,
+      "line-blur": ROUTE_LINE_BLUR,
       "line-dasharray": [1.2, 1.4],
     },
   });
@@ -657,8 +812,9 @@ function ensureReviewLayer(map) {
     },
     paint: {
       "line-color": ROUTE_COLOR_EXPR,
-      "line-width": 4,
-      "line-opacity": 0.85,
+      "line-width": ROUTE_LINE_WIDTH,
+      "line-opacity": ROUTE_LINE_OPACITY,
+      "line-blur": ROUTE_LINE_BLUR,
     },
   });
   map.addLayer({
@@ -731,8 +887,9 @@ function ensureRouteLayer(map) {
     },
     paint: {
       "line-color": ROUTE_COLOR_EXPR,
-      "line-width": 4,
-      "line-opacity": 0.9,
+      "line-width": ROUTE_LINE_WIDTH,
+      "line-opacity": ROUTE_LINE_OPACITY,
+      "line-blur": ROUTE_LINE_BLUR,
     },
   });
   // Wider invisible hit target so Plan can drag the polyline to insert vias.

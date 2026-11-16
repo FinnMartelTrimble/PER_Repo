@@ -63,17 +63,19 @@ function formatChipTime(iso) {
 }
 
 function formatPollChip(health, _summary) {
-  if (!health) return "Refresh: …";
-  if (health.inFlight) return "Refreshing…";
-  if (health.lastError) return `Poll error · ${health.lastError.slice(0, 48)}`;
+  if (!health) return "last refresh …";
+  if (health.inFlight) return "refreshing…";
+  if (health.lastError) return `poll error · ${health.lastError.slice(0, 48)}`;
   const last = health.lastFinishedAt ? formatChipTime(health.lastFinishedAt) : "—";
-  return `Last refresh ${last}`;
+  return `last refresh ${last}`;
 }
 
 function applyPollHealth(health, summary) {
-  const chip = document.getElementById("refresh-chip");
-  chip.label = formatPollChip(health, summary);
-  chip.hasError = Boolean(health?.lastError);
+  const caption = document.getElementById("header-last-refresh");
+  if (caption) {
+    caption.textContent = formatPollChip(health, summary);
+    caption.classList.toggle("is-error", Boolean(health?.lastError));
+  }
   if (health?.refreshIntervalSec != null) {
     state.config = { ...state.config, refreshIntervalSec: health.refreshIntervalSec };
   }
@@ -351,9 +353,11 @@ async function boot() {
     } else if (type === "trip") {
       state.viewApi?.onTripEvent?.(data);
     } else if (type === "error") {
-      const chip = document.getElementById("refresh-chip");
-      chip.label = "SSE disconnected";
-      chip.hasError = true;
+      const caption = document.getElementById("header-last-refresh");
+      if (caption) {
+        caption.textContent = "sse disconnected";
+        caption.classList.add("is-error");
+      }
     }
   });
 

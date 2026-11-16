@@ -6,27 +6,22 @@ import {
 } from "../split-resize.js";
 import {
   addSingleSearch,
+  attachSingleSearchToContainer,
   clearBreadcrumb,
   clearMarkers,
+  clearReviewRoutes,
   clearRoutePath,
   coordsFromSearchLocation,
   createMap,
   drawBreadcrumb,
+  drawReviewRoutes,
   drawRoutePath,
   formatSearchLabel,
-  makeStopMarker,
+  syncStopMarkers,
   makeVehicleMarker,
+  onReviewRouteClick,
   routeColorForId,
 } from "../map.js";
-
-const RR_STATUSES = [
-  "Awaiting CoPilot",
-  "Planned",
-  "InProgress",
-  "Completed",
-  "Canceled",
-  "Modified",
-];
 
 function escapeHtml(s) {
   return String(s ?? "")
@@ -62,6 +57,47 @@ function statusClass(status) {
   return "";
 }
 
+function stopCoords(stop) {
+  if (!stop) return null;
+  const lat = Number(stop.lat);
+  const lon = Number(stop.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  return { lat, lon };
+}
+
+function placeholderPathForTrip(trip) {
+  const id = trip?.id;
+  if (id == null) return null;
+  const o = stopCoords(trip.origin);
+  const d = stopCoords(trip.destination);
+  if (!o && !d) return null;
+  if (!o || !d) {
+    const c = o || d;
+    return {
+      type: "Feature",
+      properties: { tripId: String(id), kind: "placeholder" },
+      geometry: { type: "Point", coordinates: [c.lon, c.lat] },
+    };
+  }
+  return {
+    type: "Feature",
+    properties: { tripId: String(id), kind: "placeholder" },
+    geometry: {
+      type: "LineString",
+      coordinates: [
+        [o.lon, o.lat],
+        [d.lon, d.lat],
+      ],
+    },
+  };
+}
+
+function isExecuteListTrip(trip) {
+  if (String(trip?.status || "") !== "InProgress") return false;
+  const asset = String(trip?.assetId || "").trim();
+  return asset.length > 0;
+}
+
 function isPerClearable(trip, localMap) {
   const local = trip?.id ? localMap?.get(String(trip.id)) : null;
   const tms = local?.tmsTripId || trip?.name || "";
@@ -78,8 +114,8 @@ export function mountExecute(root, ctx) {
   const state = {
     trips: [],
     localById: new Map(),
-    filterStatus: "",
     filterAsset: "",
+    routeClickTeardown: null,
     focusId: ctx.tripId || null,
     focus: null,
     map: null,
@@ -95,30 +131,23 @@ export function mountExecute(root, ctx) {
 
   root.innerHTML = `
     <section class="execute-view" id="execute-root">
-      <div class="execute-focus-pane" id="execute-focus-pane">
-        <aside class="execute-side" id="execute-side">
-          <p class="empty-state">Select a trip.</p>
-        </aside>
+      <div class="execute-stage" id="execute-stage">
         <div class="execute-map-wrap">
           <div id="execute-map"></div>
+          <div class="execute-map-overview per-float-card" id="ex-overview" hidden></div>
+          <modus-wc-button id="ex-map-back" class="execute-map-back" color="secondary" size="sm" hidden>← Overview</modus-wc-button>
           <div class="map-click-hint" id="ex-map-hint" hidden>Search or click map to pick an insert stop</div>
         </div>
+        <aside class="execute-side per-float-card" id="execute-side" hidden></aside>
       </div>
-      <div class="execute-table-pane" id="execute-table-pane">
+      <div class="execute-table-pane per-float-card" id="execute-table-pane">
         ${MAP_SPLIT_HANDLE_HTML}
         <div class="execute-toolbar">
           <div>
             <h1 class="section-title">Execute</h1>
-            <p class="section-sub">Status from Route Reporter only. Map / ETA from Trip Management after the bridge.</p>
+            <p class="section-sub">In-progress trips with a dispatched asset. Map / ETA from Trip Management after the bridge.</p>
           </div>
           <div class="execute-filters">
-            <label class="filter-field">
-              <span>Status</span>
-              <select id="ex-filter-status">
-                <option value="">All</option>
-                ${RR_STATUSES.map((s) => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join("")}
-              </select>
-            </label>
             <label class="filter-field">
               <span>Asset</span>
               <input id="ex-filter-asset" type="text" placeholder="Asset ID" />
@@ -141,11 +170,11 @@ export function mountExecute(root, ctx) {
 
   const els = {
     tablePane: root.querySelector("#execute-table-pane"),
-    focusPane: root.querySelector("#execute-focus-pane"),
     tableWrap: root.querySelector("#ex-table-wrap"),
     importPanel: root.querySelector("#ex-import-panel"),
     side: root.querySelector("#execute-side"),
-    filterStatus: root.querySelector("#ex-filter-status"),
+    overview: root.querySelector("#ex-overview"),
+    mapBack: root.querySelector("#ex-map-back"),
     filterAsset: root.querySelector("#ex-filter-asset"),
     btnRefresh: root.querySelector("#ex-btn-refresh"),
     btnImport: root.querySelector("#ex-btn-import"),
@@ -155,7 +184,7 @@ export function mountExecute(root, ctx) {
 
   function filteredTrips() {
     return state.trips.filter((t) => {
-      if (state.filterStatus && String(t.status) !== state.filterStatus) return false;
+      if (!isExecuteListTrip(t)) return false;
       if (state.filterAsset) {
         const asset = String(t.assetId || "").toLowerCase();
         if (!asset.includes(state.filterAsset.toLowerCase())) return false;
@@ -164,10 +193,72 @@ export function mountExecute(root, ctx) {
     });
   }
 
+  function recentOverviewTrips(limit = 10) {
+    return filteredTrips()
+      .slice()
+      .sort((a, b) => {
+        const ta = Date.parse(a.lastPingAt || a.rr?.startTime || "") || 0;
+        const tb = Date.parse(b.lastPingAt || b.rr?.startTime || "") || 0;
+        return tb - ta;
+      })
+      .slice(0, limit);
+  }
+
+  function overviewFeatureCollection() {
+    const features = recentOverviewTrips(10)
+      .map((t) => {
+        const feat = placeholderPathForTrip(t);
+        if (!feat) return null;
+        return {
+          ...feat,
+          properties: {
+            ...feat.properties,
+            routeColor: routeColorForId(t.id),
+          },
+        };
+      })
+      .filter(Boolean);
+    return { type: "FeatureCollection", features };
+  }
+
+  function renderOverviewCard() {
+    const rows = recentOverviewTrips(10);
+    if (!els.overview) return;
+    if (!rows.length) {
+      els.overview.hidden = true;
+      els.overview.innerHTML = "";
+      return;
+    }
+    els.overview.hidden = false;
+    els.overview.innerHTML = `
+      <h3>In progress</h3>
+      <ul>
+        ${rows
+          .map(
+            (t) => `
+          <li>
+            <button type="button" data-open="${escapeAttr(t.id || "")}">${escapeHtml(t.name || t.id)}</button>
+            <span class="hint"> · ${escapeHtml(t.assetId || "")}</span>
+          </li>`
+          )
+          .join("")}
+      </ul>`;
+    els.overview.querySelectorAll("[data-open]").forEach((btn) => {
+      btn.addEventListener("click", () => openFocus(btn.getAttribute("data-open")));
+    });
+  }
+
+  function setFocusChrome(active) {
+    if (els.side) els.side.hidden = !active;
+    if (els.overview) els.overview.hidden = active;
+    if (els.mapBack) els.mapBack.hidden = !active;
+    if (els.mapHint) els.mapHint.hidden = !active;
+  }
+
   function renderTable() {
     const rows = filteredTrips();
     if (!rows.length) {
-      els.tableWrap.innerHTML = `<p class="empty-state">No trips match. Plan/dispatch a PER trip, import Company Trips, or wait for the poller. Status stays “Awaiting CoPilot” until RR sees a matching externalTripId.</p>`;
+      els.tableWrap.innerHTML = `<p class="empty-state">No in-progress trips with a dispatched asset. Plan and dispatch a trip, then wait for Route Reporter <code>InProgress</code> (and RR pings for live tracking).</p>`;
       return;
     }
     els.tableWrap.innerHTML = `
@@ -233,9 +324,12 @@ export function mountExecute(root, ctx) {
     state.focusId = null;
     state.focus = null;
     state.pendingInsert = null;
-    teardownMap();
-    renderSide();
-    if (els.mapHint) els.mapHint.hidden = true;
+    setFocusChrome(false);
+    if (state.routeClickTeardown) {
+      state.routeClickTeardown();
+      state.routeClickTeardown = null;
+    }
+    void paintOverviewMap();
     if (location.hash.startsWith("#/execute/")) {
       location.hash = "#/execute";
     }
@@ -244,7 +338,7 @@ export function mountExecute(root, ctx) {
   function renderSide() {
     const f = state.focus;
     if (!f) {
-      els.side.innerHTML = `<p class="empty-state">Select a trip.</p>`;
+      els.side.innerHTML = "";
       return;
     }
     const trip = f.trip || {};
@@ -276,11 +370,11 @@ export function mountExecute(root, ctx) {
           ${escapeHtml(state.pendingInsert.label)}
           <div class="hint">${escapeHtml(String(state.pendingInsert.lat))}, ${escapeHtml(String(state.pendingInsert.lon))}</div>
         </div>`
-      : `<p class="hint">Search top-left or click the map to choose a stop to insert.</p>`;
+      : `<p class="hint">Search above or click the map to choose a stop to insert.</p>`;
 
     els.side.innerHTML = `
+      <div id="ex-search-host" class="per-search-host"></div>
       <div class="execute-side-header">
-        <modus-wc-button id="ex-btn-back" color="tertiary" size="sm">← Trips</modus-wc-button>
         <h2 class="section-title">${escapeHtml(trip.name || trip.id)}</h2>
         <p class="section-sub">ID ${escapeHtml(String(trip.id || ""))} · Asset ${escapeHtml(trip.assetId || "—")}</p>
       </div>
@@ -338,7 +432,9 @@ export function mountExecute(root, ctx) {
       </div>
     `;
 
-    els.side.querySelector("#ex-btn-back")?.addEventListener("click", () => showTable());
+    const searchHost = els.side.querySelector("#ex-search-host");
+    if (searchHost && state.search) attachSingleSearchToContainer(state.map, searchHost);
+
     els.side.querySelector("#ex-btn-clear-pending")?.addEventListener("click", () => {
       state.pendingInsert = null;
       renderSide();
@@ -346,7 +442,34 @@ export function mountExecute(root, ctx) {
     els.side.querySelector("#ex-btn-apply-insert")?.addEventListener("click", () => applyInsert());
   }
 
+  async function paintOverviewMap() {
+    const map = await ensureMap({ enableSearch: false });
+    if (!map) return;
+    clearMarkers(state.markers);
+    if (state.vehicle) {
+      try {
+        state.vehicle.remove();
+      } catch {
+        /* ignore */
+      }
+      state.vehicle = null;
+    }
+    clearRoutePath(map);
+    clearBreadcrumb(map);
+    drawReviewRoutes(map, overviewFeatureCollection(), { fit: true });
+    renderOverviewCard();
+    if (!state.routeClickTeardown) {
+      state.routeClickTeardown = onReviewRouteClick(map, (tripId) => {
+        if (tripId) openFocus(tripId);
+      });
+    }
+  }
+
   function teardownMap() {
+    if (state.routeClickTeardown) {
+      state.routeClickTeardown();
+      state.routeClickTeardown = null;
+    }
     if (state.map && state.clickHandler) {
       try {
         state.map.off("click", state.clickHandler);
@@ -377,8 +500,30 @@ export function mountExecute(root, ctx) {
     state.clickHandler = null;
   }
 
-  async function ensureMap() {
-    if (state.map) return state.map;
+  async function ensureMap({ enableSearch = true } = {}) {
+    if (state.map) {
+      if (enableSearch && !state.search) {
+        state.search = addSingleSearch(state.map, {
+          onLocation: (location) => {
+            const coords = coordsFromSearchLocation(location);
+            if (!coords) {
+              ctx.showToast("warning", "Search", "Selected location had no coordinates.");
+              return;
+            }
+            state.pendingInsert = {
+              ...coords,
+              label: formatSearchLabel(location),
+              address: location.Address || null,
+            };
+            renderSide();
+            ctx.showToast("info", "Stop picked", state.pendingInsert.label);
+          },
+        });
+        const host = els.side.querySelector("#ex-search-host");
+        if (host) attachSingleSearchToContainer(state.map, host);
+      }
+      return state.map;
+    }
     const cfg = ctx.getConfig();
     if (!cfg?.mapsApiKey) {
       ctx.showToast("error", "Maps key missing", "TRIMBLE_API_KEY is not available via /api/config.");
@@ -387,24 +532,26 @@ export function mountExecute(root, ctx) {
     TrimbleMaps.setAPIKey(cfg.mapsApiKey);
     state.map = createMap("execute-map");
     await new Promise((resolve) => state.map.on("load", resolve));
-    state.search = addSingleSearch(state.map, {
-      onLocation: (location) => {
-        const coords = coordsFromSearchLocation(location);
-        if (!coords) {
-          ctx.showToast("warning", "Search", "Selected location had no coordinates.");
-          return;
-        }
-        state.pendingInsert = {
-          ...coords,
-          label: formatSearchLabel(location),
-          address: location.Address || null,
-        };
-        renderSide();
-        ctx.showToast("info", "Stop picked", state.pendingInsert.label);
-      },
-    });
+    if (enableSearch) {
+      state.search = addSingleSearch(state.map, {
+        onLocation: (location) => {
+          const coords = coordsFromSearchLocation(location);
+          if (!coords) {
+            ctx.showToast("warning", "Search", "Selected location had no coordinates.");
+            return;
+          }
+          state.pendingInsert = {
+            ...coords,
+            label: formatSearchLabel(location),
+            address: location.Address || null,
+          };
+          renderSide();
+          ctx.showToast("info", "Stop picked", state.pendingInsert.label);
+        },
+      });
+    }
     state.clickHandler = async (e) => {
-      if (state.busy) return;
+      if (!state.focusId || state.busy) return;
       const { lng, lat } = e.lngLat;
       try {
         const rev = await configApi.reverse(lat, lng);
@@ -420,13 +567,13 @@ export function mountExecute(root, ctx) {
       }
     };
     state.map.on("click", state.clickHandler);
-    els.mapHint.hidden = false;
     return state.map;
   }
 
   async function paintFocusMap() {
-    const map = await ensureMap();
+    const map = await ensureMap({ enableSearch: true });
     if (!map || !state.focus) return;
+    clearReviewRoutes(map);
     clearMarkers(state.markers);
     if (state.vehicle) {
       try {
@@ -459,17 +606,7 @@ export function mountExecute(root, ctx) {
     } else {
       clearBreadcrumb(map);
     }
-    (trip.stops || []).forEach((s, i) => {
-      if (s.lat == null || s.lon == null) return;
-      state.markers.push(
-        makeStopMarker(map, {
-          lat: s.lat,
-          lon: s.lon,
-          index: i + 1,
-          color: i === 0 ? "#0b7a45" : i === trip.stops.length - 1 ? "#b42318" : "#0063a3",
-        })
-      );
-    });
+    syncStopMarkers(map, state.markers, trip.stops || []);
     // Last ping as vehicle marker
     const feats = trip.actualPath?.features || [];
     let lastCoord = null;
@@ -489,7 +626,12 @@ export function mountExecute(root, ctx) {
   async function openFocus(tripId) {
     if (!tripId) return;
     state.focusId = String(tripId);
+    setFocusChrome(true);
     els.side.innerHTML = `<p class="empty-state">Loading focus…</p>`;
+    if (state.routeClickTeardown) {
+      state.routeClickTeardown();
+      state.routeClickTeardown = null;
+    }
     if (`#/execute/${tripId}` !== location.hash) {
       location.hash = `#/execute/${encodeURIComponent(tripId)}`;
     }
@@ -562,6 +704,7 @@ export function mountExecute(root, ctx) {
       const data = await executeApi.trips({ refresh });
       state.trips = Array.isArray(data.trips) ? data.trips : [];
       renderTable();
+      if (!state.focusId) await paintOverviewMap();
     } catch (err) {
       els.tableWrap.innerHTML = `<p class="empty-state">Could not load Execute trips: ${escapeHtml(err.message)}</p>`;
       ctx.showToast("error", "Execute trips", err.message);
@@ -630,13 +773,11 @@ export function mountExecute(root, ctx) {
     }
   }
 
-  els.filterStatus.addEventListener("change", () => {
-    state.filterStatus = els.filterStatus.value;
-    renderTable();
-  });
+  els.mapBack?.addEventListener("click", () => showTable());
   els.filterAsset.addEventListener("input", () => {
     state.filterAsset = els.filterAsset.value.trim();
     renderTable();
+    if (!state.focusId) void paintOverviewMap();
   });
   els.btnRefresh.addEventListener("click", async () => {
     els.btnRefresh.disabled = true;
@@ -706,6 +847,8 @@ export function mountExecute(root, ctx) {
     }
     if (state.focusId) {
       await openFocus(state.focusId);
+    } else {
+      await paintOverviewMap();
     }
   })();
 
@@ -719,6 +862,7 @@ export function mountExecute(root, ctx) {
       if (Array.isArray(data?.trips)) {
         state.trips = data.trips;
         renderTable();
+        if (!state.focusId) void paintOverviewMap();
       }
       if (state.focusId) {
         openFocus(state.focusId);
