@@ -514,9 +514,9 @@ body {
   min-height: 0;
   border-radius: 14px;
   border: 1px solid color-mix(in srgb, var(--per-line) 65%, transparent);
-  background: var(--per-glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--per-glass-surface, var(--per-glass));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   box-shadow:
     0 4px 24px light-dark(rgba(15, 23, 42, 0.12), rgba(0, 0, 0, 0.35)),
     0 0 0 1px light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.06));
@@ -594,9 +594,9 @@ body {
   min-height: 0;
   border-radius: 14px;
   border: 1px solid color-mix(in srgb, var(--per-line) 65%, transparent);
-  background: var(--per-glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--per-glass-surface, var(--per-glass));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   box-shadow:
     0 4px 24px light-dark(rgba(15, 23, 42, 0.12), rgba(0, 0, 0, 0.35)),
     0 0 0 1px light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.06));
@@ -888,9 +888,9 @@ body {
 .per-float-card {
   border-radius: 14px;
   border: 1px solid color-mix(in srgb, var(--per-line) 75%, transparent);
-  background: var(--per-glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--per-glass-surface, var(--per-glass));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   box-shadow:
     0 8px 28px light-dark(rgba(15, 23, 42, 0.1), rgba(0, 0, 0, 0.38)),
     0 0 0 1px light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.05)) inset;
@@ -903,21 +903,42 @@ body {
 .plan-drawer,
 .per-float-card,
 .review-table-pane.review-table-float {
+  --per-glass-surface: light-dark(
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--modus-wc-color-white) 92%, transparent) 0%,
+      color-mix(in srgb, var(--modus-wc-color-white) 86%, transparent) 100%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--modus-wc-color-gray-9) 88%, transparent) 0%,
+      color-mix(in srgb, var(--modus-wc-color-gray-10) 84%, transparent) 100%
+    )
+  );
   --per-on-glass-ink: light-dark(
     var(--modus-wc-color-gray-10),
     var(--modus-wc-color-gray-0)
   );
   --per-on-glass-muted: light-dark(
-    var(--modus-wc-color-gray-8),
-    var(--modus-wc-color-gray-1)
+    var(--modus-wc-color-gray-7),
+    var(--modus-wc-color-gray-2)
+  );
+  --per-on-glass-link: light-dark(
+    var(--modus-wc-color-blue-dark),
+    var(--modus-wc-color-blue-light)
   );
   --per-on-glass-scrim: light-dark(
-    color-mix(in srgb, var(--modus-wc-color-white) 58%, transparent),
-    color-mix(in srgb, var(--modus-wc-color-trimble-gray) 62%, transparent)
+    color-mix(in srgb, var(--modus-wc-color-white) 78%, transparent),
+    color-mix(in srgb, var(--modus-wc-color-gray-9) 76%, transparent)
+  );
+  --per-on-glass-row: light-dark(
+    color-mix(in srgb, var(--modus-wc-color-white) 70%, transparent),
+    color-mix(in srgb, var(--modus-wc-color-gray-8) 72%, transparent)
   );
   --per-glass-text-shadow: light-dark(
-    0 0 1px rgba(255, 255, 255, 0.9),
-    0 1px 2px rgba(0, 0, 0, 0.55)
+    0 0 1px rgba(255, 255, 255, 0.95),
+    0 1px 3px rgba(0, 0, 0, 0.65),
+    0 0 8px rgba(0, 0, 0, 0.35)
   );
   color: var(--per-on-glass-ink);
 }
@@ -942,10 +963,11 @@ body {
 
 .plan-drawer-header,
 .plan-drawer-body,
-.execute-table-pane .execute-toolbar,
-.execute-table-wrap,
+.execute-table-pane.per-float-card .execute-toolbar,
+.execute-table-pane.per-float-card .execute-table-wrap,
+.execute-table-pane.per-float-card .execute-footer,
 .review-table-float .review-toolbar,
-.review-table-wrap {
+.review-table-float .review-table-wrap {
   background: var(--per-on-glass-scrim);
 }
 
@@ -961,16 +983,38 @@ body {
 }
 
 .plan-drawer .trips-table td,
-.per-float-card .trips-table td,
+.per-float-card .trips-table td {
+  text-shadow: var(--per-glass-text-shadow);
+}
+
+.plan-drawer .trips-table tbody tr,
+.per-float-card .trips-table tbody tr {
+  background: var(--per-on-glass-row);
+}
+
 .plan-drawer .trips-table .hint,
 .per-float-card .trips-table .hint {
+  color: var(--per-on-glass-muted);
+  font-weight: 500;
   text-shadow: var(--per-glass-text-shadow);
 }
 
 .plan-drawer .trips-table button.plan-route-link,
 .per-float-card .trips-table button.plan-route-link {
-  font-weight: 600;
+  color: var(--per-on-glass-link);
+  font-weight: 650;
   text-shadow: var(--per-glass-text-shadow);
+}
+
+.plan-drawer .trips-table input[type="text"],
+.per-float-card .trips-table input[type="text"],
+.execute-table-pane.per-float-card .trips-table input[type="text"] {
+  background: var(--per-panel);
+  color: var(--per-on-glass-ink);
+  border-color: light-dark(
+    var(--modus-wc-color-gray-3),
+    var(--modus-wc-color-gray-6)
+  );
 }
 
 .plan-drawer .empty-state,
@@ -1299,9 +1343,9 @@ body {
   max-height: calc(100% - 1.5rem);
   border: 1px solid var(--per-line);
   border-radius: 14px;
-  background: var(--per-glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--per-glass-surface, var(--per-glass));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   box-shadow:
     0 12px 40px light-dark(rgba(15, 23, 42, 0.14), rgba(0, 0, 0, 0.45)),
     0 0 0 1px light-dark(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.06)) inset;
