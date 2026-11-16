@@ -600,48 +600,6 @@ body {
   background: var(--per-glass-solid);
 }
 
-.plan-map-overview {
-  position: absolute;
-  top: 1rem;
-  left: calc(min(var(--per-plan-panel-w), calc(100vw - 2rem)) + 1.75rem);
-  z-index: 7;
-  max-width: min(18rem, calc(100vw - var(--per-plan-panel-w) - 3.5rem));
-  padding: 0.65rem 0.75rem;
-  border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--per-line) 65%, transparent);
-  background: var(--per-glass);
-  backdrop-filter: blur(12px);
-  font-size: 0.78rem;
-  pointer-events: auto;
-}
-
-.plan-map-overview h3 {
-  margin: 0 0 0.45rem;
-  font-size: 0.82rem;
-  font-weight: 650;
-}
-
-.plan-map-overview ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.plan-map-overview a.plan-route-link {
-  color: var(--per-accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-  background: none;
-  border: none;
-  font: inherit;
-  padding: 0;
-  text-align: left;
-}
-
 .plan-drawer .per-map-split-handle {
   border-radius: 14px 14px 0 0;
 }
@@ -813,6 +771,18 @@ body {
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.03em;
+}
+
+.trips-table button.plan-route-link {
+  color: var(--per-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font: inherit;
+  padding: 0;
+  text-align: left;
 }
 
 .trips-table .row-actions {
@@ -1441,13 +1411,6 @@ body {
     left: 0.5rem;
     right: 0.5rem;
     bottom: 0.5rem;
-  }
-
-  .plan-map-overview {
-    left: 0.5rem;
-    top: auto;
-    bottom: calc(var(--per-plan-drawer-h) + 0.5rem);
-    max-width: calc(100vw - 1rem);
   }
 
   .execute-view {
