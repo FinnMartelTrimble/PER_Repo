@@ -208,7 +208,6 @@ export function mountPlan(root, ctx) {
       <div class="plan-map-wrap">
         <div id="plan-map"></div>
         <button type="button" id="plan-map-back" class="plan-map-back" hidden aria-label="Back to route overview">←</button>
-        <div id="plan-map-overview" class="plan-map-overview" hidden></div>
         <div class="map-click-hint" id="plan-map-hint">
           Click map to reverse-geocode a stop · Search in the plan panel
         </div>
@@ -256,7 +255,6 @@ export function mountPlan(root, ctx) {
     profile: root.querySelector("#plan-profile"),
     searchHost: root.querySelector("#plan-search-host"),
     mapBack: root.querySelector("#plan-map-back"),
-    mapOverview: root.querySelector("#plan-map-overview"),
     stopsList: root.querySelector("#stops-list"),
     summary: root.querySelector("#plan-summary"),
     drawer: root.querySelector("#trips-drawer"),
@@ -369,7 +367,6 @@ export function mountPlan(root, ctx) {
   }
 
   function setOverviewChrome(visible) {
-    if (els.mapOverview) els.mapOverview.hidden = !visible;
     if (els.mapBack) els.mapBack.hidden = visible;
   }
 
@@ -381,28 +378,6 @@ export function mountPlan(root, ctx) {
     return sorted.slice(0, limit);
   }
 
-  function renderOverviewPanel(trips) {
-    if (!els.mapOverview) return;
-    if (!trips?.length) {
-      els.mapOverview.innerHTML = `<p class="hint">No planned routes yet.</p>`;
-      return;
-    }
-    els.mapOverview.innerHTML = `
-      <h3>Recent routes</h3>
-      <ul>
-        ${trips
-          .map(
-            (t) => `
-          <li>
-            <button type="button" class="plan-route-link" data-focus-trip="${escapeAttr(t.alkTripId)}">
-              ${escapeHtml(t.name || t.tmsTripId || t.alkTripId)}
-            </button>
-          </li>`
-          )
-          .join("")}
-      </ul>`;
-  }
-
   async function enterOverviewMode({ fit = true } = {}) {
     state.focusedTripId = null;
     state.modifyEnabled = false;
@@ -412,7 +387,6 @@ export function mountPlan(root, ctx) {
     try {
       const trips = await recentPlannedTrips(10);
       state.overviewTripIds = trips.map((t) => String(t.alkTripId));
-      renderOverviewPanel(trips);
       if (state.map && trips.length) {
         const paths = await Promise.all(
           trips.map(async (t) => {
@@ -438,7 +412,6 @@ export function mountPlan(root, ctx) {
 
   async function exitFocusedToOverview() {
     await enterOverviewMode({ fit: true });
-    ctx.showToast("info", "Overview", "Showing up to 10 recent planned routes");
   }
 
   function tmStopsFromTrip(trip) {
