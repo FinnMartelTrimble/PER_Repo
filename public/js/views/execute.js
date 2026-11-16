@@ -14,7 +14,7 @@ import {
   drawBreadcrumb,
   drawRoutePath,
   formatSearchLabel,
-  makeStopMarker,
+  syncStopMarkers,
   makeVehicleMarker,
   routeColorForId,
 } from "../map.js";
@@ -459,17 +459,7 @@ export function mountExecute(root, ctx) {
     } else {
       clearBreadcrumb(map);
     }
-    (trip.stops || []).forEach((s, i) => {
-      if (s.lat == null || s.lon == null) return;
-      state.markers.push(
-        makeStopMarker(map, {
-          lat: s.lat,
-          lon: s.lon,
-          index: i + 1,
-          color: i === 0 ? "#0b7a45" : i === trip.stops.length - 1 ? "#b42318" : "#0063a3",
-        })
-      );
-    });
+    syncStopMarkers(map, state.markers, trip.stops || []);
     // Last ping as vehicle marker
     const feats = trip.actualPath?.features || [];
     let lastCoord = null;

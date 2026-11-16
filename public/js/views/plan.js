@@ -13,7 +13,7 @@ import {
   drawRoutePath,
   enableRouteShaping,
   formatSearchLabel,
-  makeStopMarker,
+  syncStopMarkers,
   routeColorForId,
 } from "../map.js";
 
@@ -298,17 +298,7 @@ export function mountPlan(root, ctx) {
   }
 
   function syncMarkers() {
-    clearMarkers(state.markers);
-    if (!state.map) return;
-    state.stops.forEach((s, i) => {
-      const marker = makeStopMarker(state.map, {
-        lat: s.lat,
-        lon: s.lon,
-        index: i + 1,
-        color: i === 0 ? "#0b7a45" : i === state.stops.length - 1 ? "#b42318" : "#0063a3",
-      });
-      state.markers.push(marker);
-    });
+    syncStopMarkers(state.map, state.markers, state.stops);
   }
 
   function addStop({ lat, lon, label, address }) {

@@ -12,6 +12,65 @@ const REVIEW_HIT_LAYER = "per-review-routes-hit";
 /** Primary / fallback planned-route stroke (Trimble blue). */
 export const PRIMARY_ROUTE_COLOR = "#0063a3";
 
+/** Stop marker colors: origin, intermediate stop/via, destination. */
+export const STOP_COLOR_ORIGIN = "#0b7a45";
+export const STOP_COLOR_VIA = "#0063a3";
+export const STOP_COLOR_DESTINATION = "#b42318";
+
+const ROUTE_LINE_OPACITY = 0.58;
+const ROUTE_LINE_WIDTH = 3.5;
+const ROUTE_LINE_BLUR = 0.35;
+
+function stopRoleFromIndex(index, total) {
+  if (index <= 0) return "origin";
+  if (total != null && index >= total - 1) return "destination";
+  return "via";
+}
+
+/** Resolve marker fill from TM stop role or list position. */
+export function stopMarkerColor({ index, total, role, stopType } = {}) {
+  const raw = role ?? stopType;
+  if (raw != null && raw !== "") {
+    const r = String(raw).toLowerCase();
+    if (r === "origin") return STOP_COLOR_ORIGIN;
+    if (r === "destination") return STOP_COLOR_DESTINATION;
+    return STOP_COLOR_VIA;
+  }
+  if (index != null && total != null) {
+    return stopMarkerColor({ role: stopRoleFromIndex(index, total) });
+  }
+  return STOP_COLOR_VIA;
+}
+
+/** Numbered stop pins for Plan/Execute (clears and repopulates `markers`). */
+export function syncStopMarkers(map, markers, stops) {
+  clearMarkers(markers);
+  if (!map || !stops?.length) return;
+  stops.forEach((s, i) => {
+    const lat = Number(
+      s.lat ?? s.location?.coords?.lat ?? s.Location?.Coords?.Lat ?? s.location?.Coords?.Lat
+    );
+    const lon = Number(
+      s.lon ?? s.location?.coords?.lon ?? s.Location?.Coords?.Lon ?? s.location?.Coords?.Lon
+    );
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+    const color = stopMarkerColor({
+      index: i,
+      total: stops.length,
+      role: s.role,
+      stopType: s.stopType ?? s.StopType,
+    });
+    markers.push(
+      makeStopMarker(map, {
+        lat,
+        lon,
+        index: i + 1,
+        color,
+      })
+    );
+  });
+}
+
 /**
  * Small high-contrast palette for multi-trip overlays.
  * Same trip id always maps to the same index via {@link routeColorForId}.
@@ -137,7 +196,7 @@ export function addSingleSearch(map, { onLocation } = {}) {
   return ctrl;
 }
 
-export function makeStopMarker(map, { lat, lon, index, color = "#0063a3" }) {
+export function makeStopMarker(map, { lat, lon, index, color = STOP_COLOR_VIA }) {
   const el = document.createElement("div");
   el.className = "per-stop-marker";
   el.textContent = String(index);
@@ -563,8 +622,8 @@ export function setReviewRouteFilter(map, selectedTripId) {
     ]);
     map.setFilter(REVIEW_PLACEHOLDER_LAYER, ["==", ["get", "kind"], "placeholder"]);
     map.setFilter(REVIEW_POINT_LAYER, ["==", ["geometry-type"], "Point"]);
-    map.setPaintProperty(REVIEW_LAYER, "line-opacity", 0.85);
-    map.setPaintProperty(REVIEW_PLACEHOLDER_LAYER, "line-opacity", 0.7);
+    map.setPaintProperty(REVIEW_LAYER, "line-opacity", ROUTE_LINE_OPACITY);
+    map.setPaintProperty(REVIEW_PLACEHOLDER_LAYER, "line-opacity", 0.42);
     return;
   }
   map.setFilter(REVIEW_LAYER, [
@@ -583,8 +642,8 @@ export function setReviewRouteFilter(map, selectedTripId) {
     ["==", ["get", "tripId"], id],
     ["==", ["geometry-type"], "Point"],
   ]);
-  map.setPaintProperty(REVIEW_LAYER, "line-opacity", 1);
-  map.setPaintProperty(REVIEW_PLACEHOLDER_LAYER, "line-opacity", 1);
+  map.setPaintProperty(REVIEW_LAYER, "line-opacity", 0.78);
+  map.setPaintProperty(REVIEW_PLACEHOLDER_LAYER, "line-opacity", 0.58);
 }
 
 export function onReviewRouteClick(map, handler) {
@@ -637,8 +696,9 @@ function ensureReviewLayer(map) {
     },
     paint: {
       "line-color": ROUTE_COLOR_EXPR,
-      "line-width": 2.5,
-      "line-opacity": 0.7,
+      "line-width": 2.25,
+      "line-opacity": 0.42,
+      "line-blur": ROUTE_LINE_BLUR,
       "line-dasharray": [1.2, 1.4],
     },
   });
@@ -657,8 +717,9 @@ function ensureReviewLayer(map) {
     },
     paint: {
       "line-color": ROUTE_COLOR_EXPR,
-      "line-width": 4,
-      "line-opacity": 0.85,
+      "line-width": ROUTE_LINE_WIDTH,
+      "line-opacity": ROUTE_LINE_OPACITY,
+      "line-blur": ROUTE_LINE_BLUR,
     },
   });
   map.addLayer({
@@ -731,8 +792,9 @@ function ensureRouteLayer(map) {
     },
     paint: {
       "line-color": ROUTE_COLOR_EXPR,
-      "line-width": 4,
-      "line-opacity": 0.9,
+      "line-width": ROUTE_LINE_WIDTH,
+      "line-opacity": ROUTE_LINE_OPACITY,
+      "line-blur": ROUTE_LINE_BLUR,
     },
   });
   // Wider invisible hit target so Plan can drag the polyline to insert vias.
