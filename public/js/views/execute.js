@@ -854,6 +854,7 @@ export function mountExecute(root, ctx) {
   splitTeardown = mountMapDrawerSplit(root.querySelector(".execute-view"), {
     storageKey: "execute",
     defaultDrawerPx: 288,
+    drawerEl: els.tablePane,
     onLayout: () => resizeMapIfReady(state.map),
   });
 
