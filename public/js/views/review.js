@@ -56,6 +56,44 @@ function fmtWhen(iso) {
   return new Date(ms).toLocaleString();
 }
 
+function fmtStarted(iso) {
+  if (!iso) return "—";
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return String(iso);
+  return new Date(ms).toLocaleString(undefined, {
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+function deltaClass(delta) {
+  if (!Number.isFinite(delta) || Math.abs(delta) < 0.05) return "delta-zero";
+  return delta > 0 ? "delta-over" : "delta-under";
+}
+
+function fmtDeltaMiles(planned, actual) {
+  const p = Number(planned);
+  const a = Number(actual);
+  if (!Number.isFinite(p) || !Number.isFinite(a)) return "—";
+  const delta = a - p;
+  const sign = delta > 0 ? "+" : "";
+  const text = `${sign}${delta.toFixed(1)}`;
+  return `<span class="review-delta ${deltaClass(delta)}">${escapeHtml(text)}</span>`;
+}
+
+function fmtDeltaTime(plannedMin, actualMin) {
+  const p = Number(plannedMin);
+  const a = Number(actualMin);
+  if (!Number.isFinite(p) || !Number.isFinite(a)) return "—";
+  const delta = Math.round(a - p);
+  const sign = delta > 0 ? "+" : "";
+  const text = `${sign}${delta} min`;
+  return `<span class="review-delta ${deltaClass(delta)}">${escapeHtml(text)}</span>`;
+}
+
 function defaultDates() {
   const end = new Date();
   const start = new Date(end.getTime() - 7 * 24 * 60 * 60_000);
@@ -97,9 +135,10 @@ export function mountReview(root, ctx) {
     <section class="review-view" id="review-root">
       <div class="review-map-wrap">
         <div id="review-map"></div>
+        <aside id="rv-detail" class="review-detail review-detail-map" hidden></aside>
         <div class="map-click-hint" id="rv-map-hint">Click a route or table row for detail</div>
       </div>
-      <div class="review-table-pane">
+      <div class="review-table-pane review-table-float">
         ${MAP_SPLIT_HANDLE_HTML}
         <div class="review-toolbar">
           <div>
@@ -141,7 +180,6 @@ export function mountReview(root, ctx) {
         <div id="rv-table-wrap" class="review-table-wrap">
           <p class="empty-state">Searching Route Reporter…</p>
         </div>
-        <aside id="rv-detail" class="review-detail" hidden></aside>
       </div>
     </section>
   `;
@@ -211,7 +249,8 @@ export function mountReview(root, ctx) {
             <th>Origin</th>
             <th>Destination</th>
             <th>Status</th>
-            <th>Plan / Act mi</th>
+            <th>Mileage Δ</th>
+            <th>Time Δ</th>
             <th>OOR</th>
             <th>Events</th>
             <th>Started</th>
@@ -245,10 +284,11 @@ export function mountReview(root, ctx) {
                 <td>${escapeHtml(placeLabel(t.origin))}</td>
                 <td>${escapeHtml(placeLabel(t.destination))}</td>
                 <td><span class="status-pill ${statusClass(t.status)}">${escapeHtml(t.status || "—")}</span></td>
-                <td>${escapeHtml(fmtMiles(t.plannedDistance))} / ${escapeHtml(fmtMiles(t.actualDistance))}</td>
+                <td>${fmtDeltaMiles(t.plannedDistance, t.actualDistance)}</td>
+                <td>${fmtDeltaTime(t.plannedDuration, t.actualDuration)}</td>
                 <td>${escapeHtml(fmtMiles(t.oorMiles))}</td>
                 <td>${escapeHtml(String((t.numberOfRoutingEvents || 0) + (t.numberOfSafetyEvents || 0)))}</td>
-                <td>${escapeHtml(fmtWhen(t.startTime))}</td>
+                <td>${escapeHtml(fmtStarted(t.startTime))}</td>
               </tr>`;
             })
             .join("")}
@@ -497,10 +537,13 @@ export function mountReview(root, ctx) {
     if (e.key === "Enter") runSearch();
   });
 
+  const reviewView = root.querySelector(".review-view");
+  const floatDrawer = root.querySelector(".review-table-float");
   let splitTeardown = () => {};
-  splitTeardown = mountMapDrawerSplit(root.querySelector(".review-view"), {
+  splitTeardown = mountMapDrawerSplit(reviewView, {
     storageKey: "review",
     defaultDrawerPx: 288,
+    drawerEl: floatDrawer,
     onLayout: () => resizeMapIfReady(state.map),
   });
 
