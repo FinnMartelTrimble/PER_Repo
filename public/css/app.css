@@ -48,6 +48,44 @@
   --per-settings-h: 4.25rem;
   --per-plan-panel-w: 22.5rem;
   --per-drawer-h: 13.5rem;
+
+  /*
+   * Remap Modus Modern yellow secondary → app preference for filled secondary
+   * buttons (Refresh now, Settings, Dispatch, Recalc, etc.).
+   * Light: same Trimble blue + white as primary (Search / Plan).
+   * Dark: Classic Modus secondary (gray-6 + white).
+   * Also set DaisyUI --s/--sc (oklch triples) — filled buttons use those when
+   * oklch is supported, not only --modus-wc-color-secondary.
+   */
+  --modus-wc-color-secondary: light-dark(
+    var(--modus-wc-color-trimble-blue),
+    var(--modus-wc-color-gray-6)
+  );
+  --modus-wc-color-secondary-content: var(--modus-wc-color-white);
+  --modus-wc-color-secondary-pale: light-dark(
+    var(--modus-wc-color-blue-pale),
+    var(--modus-wc-color-gray-5)
+  );
+  --fallback-s: var(--modus-wc-color-secondary);
+  --fallback-sc: var(--modus-wc-color-secondary-content);
+  /* DaisyUI oklch tracks must follow semantic secondary (Modus --s is yellow). */
+  --s: light-dark(
+    48.6221% 0.128075 247.073947,
+    53.8572% 0.017812 269.820069
+  );
+  --sc: 100% 0 0;
+}
+
+/* modus-wc-styles.css sets yellow --s in this query; app.css loads after. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --modus-wc-color-secondary: var(--modus-wc-color-gray-6);
+    --modus-wc-color-secondary-content: var(--modus-wc-color-white);
+    --fallback-s: var(--modus-wc-color-gray-6);
+    --fallback-sc: var(--modus-wc-color-white);
+    --s: 53.8572% 0.017812 269.820069;
+    --sc: 100% 0 0;
+  }
 }
 
 * {
