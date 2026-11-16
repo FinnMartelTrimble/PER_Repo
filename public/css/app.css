@@ -352,6 +352,46 @@ body {
   inset: 0;
 }
 
+/* Trimble Maps Single Search: keep clear X inside; softer corners (Plan + Execute). */
+.trimblemaps-ctrl-ssinput {
+  --maps-border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  box-sizing: border-box;
+  padding: 6px 8px;
+}
+
+.trimblemaps-ctrl-ssinput .trimblemaps-ctrl-ssctrl {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  padding-right: 0.35rem;
+}
+
+.trimblemaps-ctrl-ssinput .trimblemaps-ctrl-close-icon {
+  flex: 0 0 28px;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  margin-left: 0;
+  padding: 0;
+  box-sizing: border-box;
+  background-size: 18px 18px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.trimblemaps-ctrl-sslistctrl {
+  border-radius: 10px;
+}
+
 .plan-drawer {
   grid-row: 2;
   grid-column: 1 / -1;
