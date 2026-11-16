@@ -18,6 +18,8 @@ import {
   drawRoutePath,
   formatSearchLabel,
   syncStopMarkers,
+  syncRouteEndpointMarkers,
+  syncRouteEndpointMarkersBatch,
   makeVehicleMarker,
   onReviewRouteClick,
   routeColorForId,
@@ -457,6 +459,16 @@ export function mountExecute(root, ctx) {
     clearRoutePath(map);
     clearBreadcrumb(map);
     drawReviewRoutes(map, overviewFeatureCollection(), { fit: true });
+    syncRouteEndpointMarkersBatch(
+      map,
+      state.markers,
+      recentOverviewTrips(10).map((t) => ({
+        tripId: t.id,
+        origin: t.origin,
+        destination: t.destination,
+        routePath: placeholderPathForTrip(t),
+      }))
+    );
     renderOverviewCard();
     if (!state.routeClickTeardown) {
       state.routeClickTeardown = onReviewRouteClick(map, (tripId) => {
@@ -606,7 +618,18 @@ export function mountExecute(root, ctx) {
     } else {
       clearBreadcrumb(map);
     }
-    syncStopMarkers(map, state.markers, trip.stops || []);
+    const stops = trip.stops || [];
+    if (stops.length >= 2) {
+      syncStopMarkers(map, state.markers, stops);
+    } else {
+      syncRouteEndpointMarkers(map, state.markers, {
+        routePath: trip.plannedPath,
+        origin: trip.origin,
+        destination: trip.destination,
+        stops,
+        tripId: trip.id || trip.alkTripId || state.focusId,
+      });
+    }
     // Last ping as vehicle marker
     const feats = trip.actualPath?.features || [];
     let lastCoord = null;
