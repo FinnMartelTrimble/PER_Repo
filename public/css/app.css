@@ -257,6 +257,33 @@ body {
   justify-content: flex-end;
 }
 
+/*
+ * Filled secondary on the glass header/panels: re-assert Trimble blue + white in light
+ * mode (Daisy oklch --s can render as low-contrast pale fill otherwise).
+ */
+.app-header modus-wc-button,
+.per-float-card modus-wc-button,
+.plan-side modus-wc-button,
+.plan-drawer modus-wc-button,
+.execute-toolbar modus-wc-button,
+.review-toolbar modus-wc-button {
+  --modus-wc-color-secondary: light-dark(
+    var(--modus-wc-color-trimble-blue),
+    var(--modus-wc-color-gray-6)
+  );
+  --modus-wc-color-secondary-content: var(--modus-wc-color-white);
+  --s: light-dark(48.6221% 0.128075 247.073947, 53.8572% 0.017812 269.820069);
+  --sc: 100% 0 0;
+}
+
+.app-header modus-wc-button:not([variant="filled"]),
+.per-float-card modus-wc-button:not([variant="filled"]) {
+  --modus-wc-color-secondary-content: light-dark(
+    var(--modus-wc-color-trimble-blue),
+    var(--modus-wc-color-gray-0)
+  );
+}
+
 .header-refresh-caption {
   margin: 0;
   font-size: 0.68rem;
@@ -874,37 +901,37 @@ body {
 /* ---- Execute layout (full-bleed map, floating side + drawer) ---- */
 
 .execute-view {
+  position: relative;
   height: 100%;
   min-height: 0;
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-template-rows: 1fr minmax(18rem, 38%);
+  overflow: hidden;
 }
 
 .execute-stage {
-  grid-row: 1;
-  position: relative;
+  position: absolute;
+  inset: 0;
   min-height: 0;
   overflow: hidden;
 }
 
 .execute-table-pane {
-  grid-row: 2;
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 15;
   display: flex;
   flex-direction: column;
   min-height: 0;
-  margin: 0 0.75rem 0.75rem;
+  max-height: calc(100% - 1.5rem);
   border-radius: 14px;
   overflow: hidden;
-  z-index: 15;
-}
-
-.execute-table-pane.per-float-card {
-  margin-top: -0.35rem;
 }
 
 .execute-table-pane > .per-map-split-handle {
   flex: 0 0 auto;
+  border-radius: 14px 14px 0 0;
+  border-top: none;
 }
 
 .execute-toolbar {
@@ -1422,10 +1449,6 @@ body {
     bottom: 0.5rem;
   }
 
-  .execute-view {
-    grid-template-rows: minmax(14rem, 55%) minmax(12rem, 45%);
-  }
-
   .execute-side {
     left: 0.5rem;
     right: 0.5rem;
@@ -1435,8 +1458,9 @@ body {
   }
 
   .execute-table-pane {
-    margin-inline: 0.5rem;
-    margin-bottom: 0.5rem;
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: 0.5rem;
   }
 
   .review-table-pane.review-table-float {
