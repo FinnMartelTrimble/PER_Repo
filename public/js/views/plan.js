@@ -9,6 +9,7 @@ import {
   enableRouteShaping,
   formatSearchLabel,
   makeStopMarker,
+  routeColorForId,
 } from "../map.js";
 
 function defaultTripName() {
@@ -388,7 +389,11 @@ export function mountPlan(root, ctx) {
     try {
       const { routePath } = await tripsApi.routePath(alkTripId);
       if (state.map) {
-        state.routeGeoJson = drawRoutePath(state.map, routePath, { fit });
+        state.routeGeoJson = drawRoutePath(state.map, routePath, {
+          fit,
+          tripId: alkTripId,
+          color: routeColorForId(alkTripId),
+        });
       }
       if (enableShape) {
         await enableShapingForTrip(alkTripId);

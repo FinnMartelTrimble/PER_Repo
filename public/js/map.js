@@ -9,6 +9,60 @@ const REVIEW_PLACEHOLDER_LAYER = "per-review-routes-placeholder";
 const REVIEW_POINT_LAYER = "per-review-routes-point";
 const REVIEW_HIT_LAYER = "per-review-routes-hit";
 
+/** Primary / fallback planned-route stroke (Trimble blue). */
+export const PRIMARY_ROUTE_COLOR = "#0063a3";
+
+/**
+ * Small high-contrast palette for multi-trip overlays.
+ * Same trip id always maps to the same index via {@link routeColorForId}.
+ */
+export const ROUTE_PALETTE = [
+  "#0063a3", // blue
+  "#c2410c", // rust
+  "#0b7a45", // green
+  "#7c3aed", // violet
+  "#b42318", // red
+  "#0e7490", // teal
+  "#a16207", // amber
+  "#be185d", // magenta
+];
+
+/** Stable color for a trip/route id (same id → same color across refreshes). */
+export function routeColorForId(id) {
+  if (id == null || id === "") return PRIMARY_ROUTE_COLOR;
+  const s = String(id);
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return ROUTE_PALETTE[Math.abs(h) % ROUTE_PALETTE.length];
+}
+
+function resolveRouteColor({ color, tripId } = {}) {
+  if (color) return color;
+  if (tripId != null && tripId !== "") return routeColorForId(tripId);
+  return PRIMARY_ROUTE_COLOR;
+}
+
+/** Stamp `routeColor` on each feature from `tripId` (keeps existing routeColor). */
+export function stampRouteColors(featureCollection) {
+  const fc = normalizeRouteGeoJson(featureCollection);
+  return {
+    type: "FeatureCollection",
+    features: (fc.features || []).map((f) => {
+      const props = f.properties || {};
+      const routeColor = props.routeColor || routeColorForId(props.tripId);
+      return {
+        ...f,
+        properties: { ...props, routeColor },
+      };
+    }),
+  };
+}
+
+const ROUTE_COLOR_EXPR = ["coalesce", ["get", "routeColor"], PRIMARY_ROUTE_COLOR];
+
 /** Build a full Single Search-style label (DESIGN §8.1). */
 export function formatSearchLabel(location) {
   if (!location) return null;
@@ -115,9 +169,24 @@ export function clearMarkers(markers) {
 }
 
 /** Draw TM routePath GeoJSON (MultiLineString / Feature / FeatureCollection). */
-export function drawRoutePath(map, routePath, { fit = true } = {}) {
+export function drawRoutePath(map, routePath, { fit = true, color, tripId } = {}) {
   ensureRouteLayer(map);
-  const geojson = normalizeRouteGeoJson(routePath);
+  const lineColor = resolveRouteColor({ color, tripId });
+  const base = normalizeRouteGeoJson(routePath);
+  const geojson = {
+    type: "FeatureCollection",
+    features: (base.features || []).map((f) => ({
+      ...f,
+      properties: {
+        ...(f.properties || {}),
+        ...(tripId != null && tripId !== "" ? { tripId: String(tripId) } : {}),
+        routeColor: lineColor,
+      },
+    })),
+  };
+  if (map.getLayer(ROUTE_LAYER)) {
+    map.setPaintProperty(ROUTE_LAYER, "line-color", ROUTE_COLOR_EXPR);
+  }
   map.getSource(ROUTE_SOURCE).setData(geojson);
   if (fit) fitToGeoJson(map, geojson);
   return geojson;
@@ -470,7 +539,7 @@ export function makeVehicleMarker(map, { lat, lon }) {
 /** Multi-route FeatureCollection for Review (clickable). */
 export function drawReviewRoutes(map, featureCollection, { fit = true } = {}) {
   ensureReviewLayer(map);
-  const data = normalizeRouteGeoJson(featureCollection);
+  const data = stampRouteColors(featureCollection);
   map.getSource(REVIEW_SOURCE).setData(data);
   if (fit) fitToGeoJson(map, data);
 }
@@ -567,7 +636,7 @@ function ensureReviewLayer(map) {
       "line-cap": "round",
     },
     paint: {
-      "line-color": "#7a8a99",
+      "line-color": ROUTE_COLOR_EXPR,
       "line-width": 2.5,
       "line-opacity": 0.7,
       "line-dasharray": [1.2, 1.4],
@@ -587,7 +656,7 @@ function ensureReviewLayer(map) {
       "line-cap": "round",
     },
     paint: {
-      "line-color": "#0063a3",
+      "line-color": ROUTE_COLOR_EXPR,
       "line-width": 4,
       "line-opacity": 0.85,
     },
@@ -599,7 +668,7 @@ function ensureReviewLayer(map) {
     filter: ["==", ["geometry-type"], "Point"],
     paint: {
       "circle-radius": 6,
-      "circle-color": "#0063a3",
+      "circle-color": ROUTE_COLOR_EXPR,
       "circle-stroke-width": 2,
       "circle-stroke-color": "#ffffff",
       "circle-opacity": 0.95,
@@ -661,7 +730,7 @@ function ensureRouteLayer(map) {
       "line-cap": "round",
     },
     paint: {
-      "line-color": "#0063a3",
+      "line-color": ROUTE_COLOR_EXPR,
       "line-width": 4,
       "line-opacity": 0.9,
     },

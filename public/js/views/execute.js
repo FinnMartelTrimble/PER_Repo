@@ -11,6 +11,7 @@ import {
   formatSearchLabel,
   makeStopMarker,
   makeVehicleMarker,
+  routeColorForId,
 } from "../map.js";
 
 const RR_STATUSES = [
@@ -186,10 +187,14 @@ export function mountExecute(root, ctx) {
               ]
                 .filter(Boolean)
                 .join(" · ");
+              const swatch = routeColorForId(t.id || t.alkTripId);
               return `
               <tr data-focus="${escapeAttr(t.id || "")}">
                 <td>
-                  <div>${escapeHtml(t.name || t.id)}</div>
+                  <div class="route-trip-label">
+                    <span class="route-color-swatch" style="background:${escapeAttr(swatch)}" title="Route color"></span>
+                    <span>${escapeHtml(t.name || t.id)}</span>
+                  </div>
                   <div class="hint">${escapeHtml(String(t.id || ""))}</div>
                 </td>
                 <td>${escapeHtml(t.assetId || "—")}</td>
@@ -426,9 +431,13 @@ export function mountExecute(root, ctx) {
       state.vehicle = null;
     }
     const trip = state.focus.trip || {};
+    const tripColor = routeColorForId(trip.id || trip.alkTripId || state.focusId);
     if (trip.plannedPath) {
       try {
-        drawRoutePath(map, trip.plannedPath);
+        drawRoutePath(map, trip.plannedPath, {
+          tripId: trip.id || trip.alkTripId || state.focusId,
+          color: tripColor,
+        });
       } catch {
         /* ignore */
       }

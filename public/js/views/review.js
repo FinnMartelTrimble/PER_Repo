@@ -4,6 +4,7 @@ import {
   createMap,
   drawReviewRoutes,
   onReviewRouteClick,
+  routeColorForId,
   setReviewRouteFilter,
 } from "../map.js";
 
@@ -97,7 +98,7 @@ export function mountReview(root, ctx) {
         <div class="review-toolbar">
           <div>
             <h1 class="section-title">Review</h1>
-            <p class="section-sub">Historical RR trips. Routes load lazily (gpspings 1/s). Gray dashed lines are origin→destination placeholders.</p>
+            <p class="section-sub">Historical RR trips. Routes load lazily (gpspings 1/s). Dashed lines are origin→destination placeholders; each trip keeps its own map color.</p>
           </div>
           <div class="review-filters">
             <label class="filter-field">
@@ -152,17 +153,31 @@ export function mountReview(root, ctx) {
     mapHint: root.querySelector("#rv-map-hint"),
   };
 
+  function withRouteColor(feat, tripId) {
+    if (!feat) return null;
+    const id = tripId || feat.properties?.tripId;
+    const routeColor = routeColorForId(id);
+    return {
+      ...feat,
+      properties: {
+        ...(feat.properties || {}),
+        tripId: id != null ? String(id) : feat.properties?.tripId,
+        routeColor,
+      },
+    };
+  }
+
   function buildFeatureCollection(selectedOnly = false) {
     const features = [];
     for (const trip of state.trips) {
       if (selectedOnly && state.selectedId && trip.id !== state.selectedId) continue;
       const feat = state.routeFeatures.get(trip.id);
       if (feat) {
-        features.push(feat);
+        features.push(withRouteColor(feat, trip.id));
         continue;
       }
       if (trip.placeholderPath) {
-        features.push(trip.placeholderPath);
+        features.push(withRouteColor(trip.placeholderPath, trip.id));
       }
     }
     return { type: "FeatureCollection", features };
@@ -209,10 +224,14 @@ export function mountReview(root, ctx) {
                   : state.loadingRoutes.has(t.id)
                     ? "loading"
                     : "none";
+              const swatch = routeColorForId(t.id);
               return `
               <tr class="${selected}" data-trip="${escapeAttr(t.id || "")}">
                 <td>
-                  <div>${escapeHtml(t.externalTripId || t.id || "—")}</div>
+                  <div class="route-trip-label">
+                    <span class="route-color-swatch" style="background:${escapeAttr(swatch)}" title="Route color"></span>
+                    <span>${escapeHtml(t.externalTripId || t.id || "—")}</span>
+                  </div>
                   <div class="hint">${escapeHtml(t.id || "")}</div>
                   <div class="route-state ${routeState}">${escapeHtml(routeState)}</div>
                 </td>

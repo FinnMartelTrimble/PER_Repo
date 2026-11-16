@@ -925,6 +925,21 @@ body {
   background: var(--per-accent-soft);
 }
 
+.route-trip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.route-color-swatch {
+  flex: 0 0 auto;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 2px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
 .route-state {
   margin-top: 0.15rem;
   font-size: 0.65rem;
