@@ -62,16 +62,12 @@ function formatChipTime(iso) {
   });
 }
 
-function formatPollChip(health, summary) {
+function formatPollChip(health, _summary) {
   if (!health) return "Refresh: …";
   if (health.inFlight) return "Refreshing…";
   if (health.lastError) return `Poll error · ${health.lastError.slice(0, 48)}`;
   const last = health.lastFinishedAt ? formatChipTime(health.lastFinishedAt) : "—";
-  const next = health.nextRefreshAt ? formatChipTime(health.nextRefreshAt) : "—";
-  const fwd = summary?.pingsForwarded;
-  const wait = health.limiterWaiting > 0 ? ` · queue ${health.limiterWaiting}` : "";
-  const fwdBit = fwd != null ? ` · forwarded ${fwd}` : "";
-  return `Last refresh ${last} · Next refresh ${next}${fwdBit}${wait}`;
+  return `Last refresh ${last}`;
 }
 
 function applyPollHealth(health, summary) {
