@@ -806,7 +806,6 @@ export function mountExecute(root, ctx) {
     els.btnRefresh.disabled = true;
     try {
       await loadTrips({ refresh: true });
-      ctx.showToast("success", "Execute refreshed", `${state.trips.length} trip(s)`);
       if (state.focusId) await openFocus(state.focusId);
     } finally {
       els.btnRefresh.disabled = false;

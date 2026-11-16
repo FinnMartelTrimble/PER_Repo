@@ -21,6 +21,8 @@ const state = {
 };
 
 function showToast(variant, title, description) {
+  // Info toasts are too distracting during normal map work; use warnings/errors for real issues.
+  if (variant === "info") return;
   const host = document.getElementById("toast-host");
   const alert = document.createElement("modus-wc-alert");
   alert.variant = variant === "error" ? "error" : variant;
@@ -239,13 +241,6 @@ function wireShell() {
       applyPollHealth(state.pollHealth, result.summary);
       if (result.ok === false) {
         showToast("error", "Refresh failed", result.error || "Poll error");
-      } else {
-        const s = result.summary || {};
-        showToast(
-          "success",
-          "Refresh complete",
-          `TM ${s.tmTrips ?? 0} · RR ${s.rrTrips ?? 0} · forwarded ${s.pingsForwarded ?? 0}`
-        );
       }
       state.viewApi?.onPoll?.(result);
     } catch (err) {
