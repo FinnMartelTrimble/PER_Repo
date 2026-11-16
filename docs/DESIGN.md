@@ -159,7 +159,7 @@ Folders:
 ```
 public/
   index.html
-  css/app.css          layout + `--per-*` aliases to Modus WC semantic tokens (`light-dark` / OS `prefers-color-scheme`; do not force light-only)
+  css/app.css          layout + `--per-*` aliases to Modus WC semantic tokens (`light-dark` / OS `prefers-color-scheme`; do not force light-only). Remaps filled secondary (Modern yellow) → light primary blue + white / dark Classic gray-6 + white via `--modus-wc-color-secondary*` and DaisyUI `--s`/`--sc`.
   js/app.js            shell and router
   js/api.js            fetch wrapper and SSE client
   js/map.js            shared map helpers (routes, markers, breadcrumb)
