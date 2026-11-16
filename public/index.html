@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>PER — Plan, Execute, Review</title>
+    <title>Route Console</title>
     <link rel="stylesheet" href="/vendor/modus/modus-wc-variables.css" />
     <link rel="stylesheet" href="/vendor/modus/modus-wc-styles.css" />
     <link rel="stylesheet" href="/vendor/modus/modus-icons.css" />
@@ -24,19 +24,9 @@
       <header class="app-header">
         <div class="brand-block">
           <modus-wc-logo name="trimble"></modus-wc-logo>
-          <div class="brand-text" aria-label="PER — Plan, Execute, Review">
-            <div class="brand-col">
-              <span class="brand-name" aria-hidden="true">P</span>
-              <span class="brand-sub">Plan</span>
-            </div>
-            <div class="brand-col">
-              <span class="brand-name" aria-hidden="true">E</span>
-              <span class="brand-sub">Execute</span>
-            </div>
-            <div class="brand-col">
-              <span class="brand-name" aria-hidden="true">R</span>
-              <span class="brand-sub">Review</span>
-            </div>
+          <div class="brand-text brand-wordmark" aria-label="Route Console — Plan, Execute, Review">
+            <span class="brand-title">Route Console</span>
+            <span class="brand-tagline">Plan · Execute · Review</span>
           </div>
         </div>
 
@@ -48,35 +38,34 @@
         ></modus-wc-tabs>
 
         <div class="header-actions">
-          <modus-wc-chip
-            id="refresh-chip"
-            size="sm"
-            variant="outline"
-            label="Refresh: starting…"
-          ></modus-wc-chip>
-          <modus-wc-button
-            id="btn-refresh-now"
-            color="secondary"
-            size="sm"
-            variant="filled"
-            button-aria-label="Refresh"
-            >Refresh</modus-wc-button
-          >
-          <modus-wc-button
-            id="btn-assets"
-            color="secondary"
-            size="sm"
-            button-aria-label="Open assets"
-            >Assets</modus-wc-button
-          >
-          <modus-wc-button
-            id="btn-settings"
-            color="secondary"
-            size="sm"
-            variant="filled"
-            button-aria-label="Open settings"
-            ><span id="btn-settings-label">Settings</span></modus-wc-button
-          >
+          <div class="header-actions-buttons">
+            <modus-wc-button
+              id="btn-refresh-now"
+              color="secondary"
+              size="sm"
+              variant="filled"
+              button-aria-label="Refresh"
+              >Refresh</modus-wc-button
+            >
+            <modus-wc-button
+              id="btn-assets"
+              color="secondary"
+              size="sm"
+              button-aria-label="Open assets"
+              >Assets</modus-wc-button
+            >
+            <modus-wc-button
+              id="btn-settings"
+              color="secondary"
+              size="sm"
+              variant="filled"
+              button-aria-label="Open settings"
+              ><span id="btn-settings-label">Settings</span></modus-wc-button
+            >
+          </div>
+          <p id="header-last-refresh" class="header-refresh-caption" aria-live="polite">
+            last refresh …
+          </p>
         </div>
       </header>
 

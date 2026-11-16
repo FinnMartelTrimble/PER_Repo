@@ -60,7 +60,12 @@ export function mountMapDrawerSplit(viewEl, opts) {
 
   function apply() {
     drawerPx = clampDrawerPx(viewEl, drawerPx, { minDrawerPx, minMapPx });
-    viewEl.style.gridTemplateRows = `1fr ${Math.round(drawerPx)}px`;
+    const h = `${Math.round(drawerPx)}px`;
+    if (viewEl.classList.contains("plan-view")) {
+      viewEl.style.setProperty("--per-plan-drawer-h", h);
+    } else {
+      viewEl.style.gridTemplateRows = `1fr ${h}`;
+    }
     storePx(opts.storageKey, drawerPx);
     opts.onLayout?.();
   }
@@ -69,7 +74,12 @@ export function mountMapDrawerSplit(viewEl, opts) {
 
   const ro = new ResizeObserver(() => {
     drawerPx = clampDrawerPx(viewEl, drawerPx, { minDrawerPx, minMapPx });
-    viewEl.style.gridTemplateRows = `1fr ${Math.round(drawerPx)}px`;
+    const h = `${Math.round(drawerPx)}px`;
+    if (viewEl.classList.contains("plan-view")) {
+      viewEl.style.setProperty("--per-plan-drawer-h", h);
+    } else {
+      viewEl.style.gridTemplateRows = `1fr ${h}`;
+    }
     opts.onLayout?.();
   });
   ro.observe(viewEl);
