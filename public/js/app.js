@@ -3,12 +3,14 @@ import { configApi, connectSse } from "./api.js";
 import { mountPlan } from "./views/plan.js";
 import { mountExecute } from "./views/execute.js";
 import { mountReview } from "./views/review.js";
+import { mountAssets } from "./views/assets.js";
 
 await defineCustomElements(window, {
   resourcesUrl: "/vendor/modus/modus-wc/",
 });
 
 const TAB_ROUTES = ["plan", "execute", "review"];
+const ALL_ROUTES = [...TAB_ROUTES, "assets"];
 
 const state = {
   config: null,
@@ -34,15 +36,23 @@ function showToast(variant, title, description) {
 function parseRoute() {
   const hash = (location.hash || "#/plan").replace(/^#\/?/, "");
   const parts = hash.split("/").filter(Boolean);
-  const tab = TAB_ROUTES.includes(parts[0]) ? parts[0] : "plan";
+  const tab = ALL_ROUTES.includes(parts[0]) ? parts[0] : "plan";
   const tripId = tab === "execute" && parts[1] ? decodeURIComponent(parts[1]) : null;
   return { tab, tripId };
 }
 
 function setTabIndex(route) {
   const tabs = document.getElementById("main-tabs");
+  if (!TAB_ROUTES.includes(route)) return;
   const idx = Math.max(0, TAB_ROUTES.indexOf(route));
   tabs.activeTabIndex = idx;
+}
+
+function setAssetsNavActive(active) {
+  const btn = document.getElementById("btn-assets");
+  if (!btn) return;
+  btn.classList.toggle("is-active", active);
+  btn.setAttribute("aria-current", active ? "page" : "false");
 }
 
 function formatChipTime(iso) {
@@ -73,10 +83,13 @@ function applyPollHealth(health, summary) {
   }
 }
 
-function applyKeyChip(hasApiKey) {
-  const keyChip = document.getElementById("key-chip");
-  keyChip.label = hasApiKey ? "API key set" : "API key missing";
-  keyChip.hasError = !hasApiKey;
+/** Missing-key signal on Settings (no duplicate key chip). Never prints the key. */
+function applyApiKeyState(hasApiKey) {
+  const settingsBtn = document.getElementById("btn-settings");
+  settingsBtn.color = hasApiKey ? "secondary" : "danger";
+  settingsBtn.title = hasApiKey
+    ? "Open settings"
+    : "API key missing — open Settings to enter a key";
 }
 
 async function renderRoute({ tab, tripId }) {
@@ -89,6 +102,7 @@ async function renderRoute({ tab, tripId }) {
 
   state.route = tab;
   setTabIndex(tab);
+  setAssetsNavActive(tab === "assets");
   const root = document.getElementById("view-root");
   if (typeof state.viewCleanup === "function") state.viewCleanup();
   else if (state.viewApi?.destroy) state.viewApi.destroy();
@@ -119,6 +133,19 @@ async function renderRoute({ tab, tripId }) {
       await state.viewApi.ready;
     } catch (err) {
       showToast("error", "Execute view", err.message);
+    }
+    return;
+  }
+  if (tab === "assets") {
+    state.viewApi = mountAssets(root, {
+      showToast,
+      getConfig: () => state.config,
+    });
+    state.viewCleanup = () => state.viewApi?.destroy();
+    try {
+      await state.viewApi.ready;
+    } catch (err) {
+      showToast("error", "Assets view", err.message);
     }
     return;
   }
@@ -168,7 +195,7 @@ function wireShell() {
   const banner = document.getElementById("settings-banner");
   const shell = document.getElementById("app");
   const settingsBtn = document.getElementById("btn-settings");
-  const keyChip = document.getElementById("key-chip");
+  const assetsBtn = document.getElementById("btn-assets");
   const apiKeyInput = document.getElementById("setting-api-key");
   const persistEnv = document.getElementById("setting-persist-env");
 
@@ -189,14 +216,14 @@ function wireShell() {
   }
 
   settingsBtn.addEventListener("click", () => {
-    setSettingsOpen(banner.hidden);
+    const opening = banner.hidden;
+    setSettingsOpen(opening, { focusKey: opening && !state.config?.hasApiKey });
   });
 
-  keyChip.addEventListener("click", () => {
-    setSettingsOpen(true, { focusKey: true });
+  assetsBtn.addEventListener("click", () => {
+    if (location.hash !== "#/assets") location.hash = "#/assets";
+    else renderRoute({ tab: "assets", tripId: null });
   });
-  keyChip.style.cursor = "pointer";
-  keyChip.title = "Open API key settings";
 
   document.getElementById("btn-refresh-now").addEventListener("click", async () => {
     const btn = document.getElementById("btn-refresh-now");
@@ -243,7 +270,7 @@ function wireShell() {
           hasApiKey: true,
           mapsApiKey: keyResult.mapsApiKey || state.config?.mapsApiKey,
         };
-        applyKeyChip(true);
+        applyApiKeyState(true);
         apiKeyInput.value = "";
         persistEnv.value = false;
         keyNote = keyResult.persisted ? " · API key saved to .env" : " · API key set (runtime)";
@@ -283,7 +310,10 @@ async function boot() {
 
   try {
     state.config = await configApi.get();
-    applyKeyChip(Boolean(state.config.hasApiKey));
+    applyApiKeyState(Boolean(state.config.hasApiKey));
+    if (!state.config.hasApiKey) {
+      showToast("warning", "API key missing", "Open Settings to enter a Trimble API key.");
+    }
 
     const settings = await configApi.settings();
     document.getElementById("setting-refresh").value = String(settings.refreshIntervalSec ?? 300);
@@ -303,7 +333,7 @@ async function boot() {
   } catch (err) {
     showToast("error", "Config", err.message);
     state.config = { hasApiKey: false, mapsApiKey: null, defaultAssetId: "Test_PRE" };
-    applyKeyChip(false);
+    applyApiKeyState(false);
   }
 
   connectSse((type, data) => {

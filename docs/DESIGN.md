@@ -150,9 +150,10 @@ Trimble CDN as in the demo app. Component details are checked against the update
 modifiers are not used.
 
 Shell: top navigation with Plan, Execute and Review tabs, a refresh status chip (last refresh, next refresh, forwarded
-count, limiter queue), a **Refresh now** button, and a settings bottom banner (interval / default asset / units; Save
-reschedules the poller). The Settings header control toggles the banner; it is not a tall utility-panel drawer. Hash
-routes: `#/plan`, `#/execute`, `#/review`, `#/execute/<tripId>`.
+count, limiter queue), a **Refresh now** button, an **Assets** header control (`#/assets`), and a settings bottom banner
+(interval / default asset / units / API key; Save reschedules the poller). Settings toggles the banner — there is no
+separate API key chip; a missing key shows on the Settings button (danger) and a toast. Hash routes: `#/plan`,
+`#/execute`, `#/review`, `#/execute/<tripId>`, `#/assets`.
 
 Folders:
 
@@ -163,9 +164,11 @@ public/
   js/app.js            shell and router
   js/api.js            fetch wrapper and SSE client
   js/map.js            shared map helpers (routes, markers, breadcrumb)
+  js/assets-metrics.js pure join helpers for the Assets table
   js/views/plan.js
   js/views/execute.js
   js/views/review.js
+  js/views/assets.js
 ```
 
 ### 8.1 Plan (built first)
@@ -220,6 +223,17 @@ public/
   to 1 request per second. The selected trip loads first, then the rest; results are cached ~10 minutes. Until a trip's
   pings arrive, draw a straight origin→destination line when both ends have coordinates; otherwise pin the origin when
   its address embeds `latN,lonW` (common in RR origin addresses).
+
+### 8.4 Assets (header control)
+
+- Header **Assets** button opens `#/assets` (not a fourth main tab). Table rows are Account Manager assets
+  (`GET /api/assets`, `externalId` / assignment external IDs — same normalization as Plan).
+- Columns (client join of existing APIs; no new server route):
+  1. **Planned routes** — distinct open Execute + local trips for the asset (RR status not Completed/Canceled).
+  2. **Active dispatched** — Yes when any Execute trip for the asset has RR status `InProgress`.
+  3. **Executed today** — count of RR Review trips for the local calendar day with status `Completed` whose
+     `startTime` or `endTime` falls on that day and whose `vehicleName` / `vehicleId` matches the asset id.
+- Data sources: `/api/assets`, `/api/trips/local`, `/api/execute/trips`, `/api/review/trips?startDate=&endDate=` (today).
 
 ## 9. Error handling and observability
 
@@ -320,8 +334,8 @@ Behavior confirmed against the live APIs, to save rediscovery:
 1. Node 20+ (`npm` available).
 2. `npm install` at repo root (`dotenv` + `@trimble-oss/moduswebcomponents`; no bundler). Maps SDK / Single Search load from the Trimble CDN.
 3. Export `TRIMBLE_API_KEY` in the environment, or copy `.env.example` → `.env`, or start without a key and enter it in
-   Settings (header chip or Settings → password field → Save; runtime-only unless “Save to .env” is checked).
-4. Confirm key presence without printing it: `[ -n "$TRIMBLE_API_KEY" ] && echo set` (or check the header chip after UI save).
+   Settings (password field → Save; runtime-only unless “Save to .env” is checked).
+4. Confirm key presence without printing it: `[ -n "$TRIMBLE_API_KEY" ] && echo set` (Settings is no longer danger-colored after a successful save).
 5. `npm start` → http://127.0.0.1:3000/
 6. Live smoke without the UI: `npm run smoke`
 
