@@ -153,6 +153,30 @@ body {
   line-height: 1.05;
 }
 
+.brand-wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.12rem;
+  line-height: 1.1;
+}
+
+.brand-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--per-ink);
+  white-space: nowrap;
+}
+
+.brand-tagline {
+  font-size: 0.62rem;
+  font-weight: 500;
+  color: var(--per-muted);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
 .brand-col {
   display: flex;
   flex-direction: column;
@@ -183,7 +207,7 @@ body {
 .main-tabs .modus-wc-tabs {
   font-size: var(--modus-wc-font-size-3xl, 1.5rem);
   font-weight: var(--modus-wc-font-weight-bold, 700);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.07em;
   gap: 0.25rem;
   height: auto;
   min-height: 3.25rem;
@@ -201,6 +225,7 @@ body {
 .main-tabs .modus-wc-tab span {
   font-weight: inherit;
   font-size: inherit;
+  letter-spacing: inherit;
 }
 
 .main-tabs .modus-wc-tabs.modus-wc-tabs-bordered
@@ -217,11 +242,36 @@ body {
 
 .header-actions {
   display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+  justify-self: end;
+  min-width: 0;
+}
+
+.header-actions-buttons {
+  display: flex;
   align-items: center;
   gap: 0.5rem;
-  justify-self: end;
+  flex-wrap: wrap;
   justify-content: flex-end;
-  min-width: 0;
+}
+
+.header-refresh-caption {
+  margin: 0;
+  font-size: 0.68rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--per-muted);
+  text-transform: lowercase;
+  letter-spacing: 0.02em;
+  max-width: min(18rem, 42vw);
+  text-align: right;
+}
+
+.header-refresh-caption.is-error {
+  color: var(--per-danger);
 }
 
 #btn-assets.is-active {
