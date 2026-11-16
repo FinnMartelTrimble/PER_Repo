@@ -1156,19 +1156,17 @@ body {
   inset: 0;
 }
 
-/* Review: map on top; filters + table drawer below (matches Plan / Execute). */
+/* Review: full-bleed map with floating bottom table card. */
 .review-view {
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-template-rows: 1fr minmax(18rem, 38%);
+  position: relative;
   height: 100%;
   min-height: 0;
+  overflow: hidden;
 }
 
 .review-map-wrap {
-  grid-row: 1;
-  position: relative;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
   background: var(--per-chrome);
 }
 
@@ -1191,15 +1189,36 @@ body {
 }
 
 .review-table-pane {
-  grid-row: 2;
   display: flex;
   flex-direction: column;
   min-height: 0;
   background: var(--per-panel);
 }
 
-.review-table-pane .review-toolbar,
-.review-table-pane .review-detail {
+.review-table-pane.review-table-float {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 8;
+  max-height: calc(100% - 1.5rem);
+  border: 1px solid var(--per-line);
+  border-radius: 14px;
+  background: var(--per-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    0 12px 40px light-dark(rgba(15, 23, 42, 0.14), rgba(0, 0, 0, 0.45)),
+    0 0 0 1px light-dark(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.06)) inset;
+  overflow: hidden;
+}
+
+.review-table-float .per-map-split-handle {
+  border-radius: 14px 14px 0 0;
+  border-top: none;
+}
+
+.review-table-pane .review-toolbar {
   flex: 0 0 auto;
 }
 
@@ -1262,12 +1281,46 @@ body {
 }
 
 .review-detail {
-  border-top: 1px solid var(--per-line);
   padding: 0.75rem 1rem 0.9rem;
-  background: var(--per-panel-soft);
-  max-height: 40%;
-  overflow: auto;
   color: var(--per-ink);
+}
+
+.review-detail-map {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 7;
+  width: min(22rem, calc(100% - 1.5rem));
+  max-height: min(52%, calc(100% - 10rem));
+  overflow: auto;
+  border: 1px solid var(--per-line);
+  border-radius: 12px;
+  background: var(--per-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    0 10px 32px light-dark(rgba(15, 23, 42, 0.12), rgba(0, 0, 0, 0.4)),
+    0 0 0 1px light-dark(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.05)) inset;
+  pointer-events: auto;
+}
+
+.review-delta {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.review-delta.delta-over {
+  color: var(--per-danger);
+}
+
+.review-delta.delta-under {
+  color: var(--per-success);
+}
+
+.review-delta.delta-zero {
+  color: var(--per-muted);
+  font-weight: 500;
 }
 
 .review-detail-header {
@@ -1414,8 +1467,16 @@ body {
     margin-bottom: 0.5rem;
   }
 
-  .review-view {
-    grid-template-rows: minmax(14rem, 55%) minmax(12rem, 45%);
+  .review-table-pane.review-table-float {
+    left: 0.35rem;
+    right: 0.35rem;
+    bottom: 0.35rem;
+  }
+
+  .review-detail-map {
+    left: 0.35rem;
+    top: 0.35rem;
+    width: min(20rem, calc(100% - 0.7rem));
   }
 }
 

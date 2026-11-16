@@ -30,6 +30,20 @@ function clampDrawerPx(container, drawerPx, { minDrawerPx, minMapPx }) {
   return Math.min(Math.max(drawerPx, minDrawerPx), cap);
 }
 
+function applyDrawerHeight(viewEl, drawerPx, { drawerEl }) {
+  const px = `${Math.round(drawerPx)}px`;
+  if (viewEl.classList.contains("plan-view")) {
+    viewEl.style.setProperty("--per-plan-drawer-h", px);
+    return;
+  }
+  if (drawerEl) {
+    drawerEl.style.height = px;
+    drawerEl.style.maxHeight = px;
+  } else {
+    viewEl.style.gridTemplateRows = `1fr ${px}`;
+  }
+}
+
 export const MAP_SPLIT_HANDLE_HTML = `<div
   class="per-map-split-handle"
   data-per-split-handle
@@ -46,11 +60,13 @@ export const MAP_SPLIT_HANDLE_HTML = `<div
  *   defaultDrawerPx?: number,
  *   minDrawerPx?: number,
  *   minMapPx?: number,
+ *   drawerEl?: HTMLElement,
  *   onLayout?: () => void,
  * }} opts
  */
 export function mountMapDrawerSplit(viewEl, opts) {
   const handle = viewEl.querySelector("[data-per-split-handle]");
+  const drawerEl = opts.drawerEl ?? null;
   if (!viewEl || !handle) return () => {};
 
   const minDrawerPx = opts.minDrawerPx ?? 140;
@@ -60,12 +76,7 @@ export function mountMapDrawerSplit(viewEl, opts) {
 
   function apply() {
     drawerPx = clampDrawerPx(viewEl, drawerPx, { minDrawerPx, minMapPx });
-    const h = `${Math.round(drawerPx)}px`;
-    if (viewEl.classList.contains("plan-view")) {
-      viewEl.style.setProperty("--per-plan-drawer-h", h);
-    } else {
-      viewEl.style.gridTemplateRows = `1fr ${h}`;
-    }
+    applyDrawerHeight(viewEl, drawerPx, { drawerEl });
     storePx(opts.storageKey, drawerPx);
     opts.onLayout?.();
   }
@@ -74,12 +85,7 @@ export function mountMapDrawerSplit(viewEl, opts) {
 
   const ro = new ResizeObserver(() => {
     drawerPx = clampDrawerPx(viewEl, drawerPx, { minDrawerPx, minMapPx });
-    const h = `${Math.round(drawerPx)}px`;
-    if (viewEl.classList.contains("plan-view")) {
-      viewEl.style.setProperty("--per-plan-drawer-h", h);
-    } else {
-      viewEl.style.gridTemplateRows = `1fr ${h}`;
-    }
+    applyDrawerHeight(viewEl, drawerPx, { drawerEl });
     opts.onLayout?.();
   });
   ro.observe(viewEl);
