@@ -1,5 +1,10 @@
 import { configApi, tripsApi } from "../api.js";
 import {
+  MAP_SPLIT_HANDLE_HTML,
+  mountMapDrawerSplit,
+  resizeMapIfReady,
+} from "../split-resize.js";
+import {
   addSingleSearch,
   clearMarkers,
   clearRoutePath,
@@ -227,6 +232,7 @@ export function mountPlan(root, ctx) {
         </div>
       </div>
       <section class="plan-drawer">
+        ${MAP_SPLIT_HANDLE_HTML}
         <div class="plan-drawer-header">
           <h2>Planned trips</h2>
           <modus-wc-button id="btn-refresh-trips" color="tertiary" size="sm">Refresh</modus-wc-button>
@@ -886,10 +892,19 @@ export function mountPlan(root, ctx) {
   });
 
   renderStops();
-  const boot = Promise.all([initMap(), loadOptions(), refreshDrawer()]);
+  let splitTeardown = () => {};
+  splitTeardown = mountMapDrawerSplit(root.querySelector(".plan-view"), {
+    storageKey: "plan",
+    defaultDrawerPx: 216,
+    onLayout: () => resizeMapIfReady(state.map),
+  });
+  const boot = Promise.all([initMap(), loadOptions(), refreshDrawer()]).then(() => {
+    resizeMapIfReady(state.map);
+  });
 
   return {
     destroy() {
+      splitTeardown();
       clearShapeInteraction();
       if (state.map && state.clickHandler) state.map.off("click", state.clickHandler);
       clearMarkers(state.markers);

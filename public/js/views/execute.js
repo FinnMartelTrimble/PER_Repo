@@ -1,5 +1,10 @@
 import { configApi, executeApi, tripsApi } from "../api.js";
 import {
+  MAP_SPLIT_HANDLE_HTML,
+  mountMapDrawerSplit,
+  resizeMapIfReady,
+} from "../split-resize.js";
+import {
   addSingleSearch,
   clearBreadcrumb,
   clearMarkers,
@@ -100,6 +105,7 @@ export function mountExecute(root, ctx) {
         </div>
       </div>
       <div class="execute-table-pane" id="execute-table-pane">
+        ${MAP_SPLIT_HANDLE_HTML}
         <div class="execute-toolbar">
           <div>
             <h1 class="section-title">Execute</h1>
@@ -681,6 +687,13 @@ export function mountExecute(root, ctx) {
     if (id) openFocus(id);
   });
 
+  let splitTeardown = () => {};
+  splitTeardown = mountMapDrawerSplit(root.querySelector(".execute-view"), {
+    storageKey: "execute",
+    defaultDrawerPx: 288,
+    onLayout: () => resizeMapIfReady(state.map),
+  });
+
   const boot = (async () => {
     await loadTrips({ refresh: false });
     // If cache empty (server just started before first poll finished), soft-refresh once.
@@ -698,6 +711,7 @@ export function mountExecute(root, ctx) {
 
   return {
     destroy() {
+      splitTeardown();
       teardownMap();
       root.innerHTML = "";
     },
