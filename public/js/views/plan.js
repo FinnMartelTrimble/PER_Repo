@@ -15,6 +15,8 @@ import {
   enableRouteShaping,
   formatSearchLabel,
   syncStopMarkers,
+  syncRouteEndpointMarkers,
+  syncRouteEndpointMarkersBatch,
   routeColorForId,
 } from "../map.js";
 
@@ -307,6 +309,15 @@ export function mountPlan(root, ctx) {
     syncStopMarkers(state.map, state.markers, state.stops);
   }
 
+  function syncMapMarkersAfterRoute(routePath) {
+    if (!state.map) return;
+    if (state.stops?.length >= 2) {
+      syncMarkers();
+      return;
+    }
+    syncRouteEndpointMarkers(state.map, state.markers, { routePath });
+  }
+
   function addStop({ lat, lon, label, address }) {
     state.stops.push({
       lat,
@@ -382,7 +393,10 @@ export function mountPlan(root, ctx) {
     state.focusedTripId = null;
     state.modifyEnabled = false;
     clearShapeInteraction({ resetHint: true, clearGeo: true });
-    if (state.map) clearRoutePath(state.map);
+    if (state.map) {
+      clearRoutePath(state.map);
+      clearMarkers(state.markers);
+    }
     setOverviewChrome(true);
     try {
       const trips = await recentPlannedTrips(10);
@@ -398,10 +412,12 @@ export function mountPlan(root, ctx) {
             }
           })
         );
-        drawRoutePathBatch(
+        const withPaths = paths.filter(Boolean);
+        drawRoutePathBatch(state.map, withPaths, { fit });
+        syncRouteEndpointMarkersBatch(
           state.map,
-          paths.filter(Boolean),
-          { fit }
+          state.markers,
+          withPaths.map(({ routePath, tripId }) => ({ routePath, tripId }))
         );
       }
       await refreshDrawer();
@@ -445,6 +461,7 @@ export function mountPlan(root, ctx) {
           tripId: alkTripId,
           color: routeColorForId(alkTripId),
         });
+        syncMapMarkersAfterRoute(routePath);
       }
       if (enableShape && state.modifyEnabled) {
         await enableShapingForTrip(alkTripId);

@@ -42,29 +42,122 @@ export function stopMarkerColor({ index, total, role, stopType } = {}) {
   return STOP_COLOR_VIA;
 }
 
+/** Coords from a stop, origin/destination object, or TM location wrapper. */
+export function coordsFromStopLike(place) {
+  if (!place) return null;
+  const lat = Number(
+    place.lat ??
+      place.location?.coords?.lat ??
+      place.Location?.Coords?.Lat ??
+      place.location?.Coords?.Lat
+  );
+  const lon = Number(
+    place.lon ??
+      place.location?.coords?.lon ??
+      place.Location?.Coords?.Lon ??
+      place.location?.Coords?.Lon
+  );
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  return { lat, lon };
+}
+
+/** First and last coordinates along a flattened route path. */
+export function endpointsFromPath(routePath) {
+  const coords = flattenRouteCoords(routePath);
+  if (!coords.length) return { origin: null, destination: null };
+  const [oLon, oLat] = coords[0];
+  const [dLon, dLat] = coords[coords.length - 1];
+  return {
+    origin: { lat: oLat, lon: oLon },
+    destination:
+      coords.length > 1 ? { lat: dLat, lon: dLon } : { lat: oLat, lon: oLon },
+  };
+}
+
+/**
+ * Resolve origin/destination coords from explicit fields, stop list, then route geometry.
+ */
+export function resolveRouteEndpoints({ routePath, stops, origin, destination } = {}) {
+  let o = coordsFromStopLike(origin);
+  let d = coordsFromStopLike(destination);
+  if (!o && stops?.length) o = coordsFromStopLike(stops[0]);
+  if (!d && stops?.length > 1) d = coordsFromStopLike(stops[stops.length - 1]);
+  const fromPath = routePath ? endpointsFromPath(routePath) : { origin: null, destination: null };
+  if (!o) o = fromPath.origin;
+  if (!d) d = fromPath.destination;
+  return { origin: o, destination: d };
+}
+
+function stopMarkerLabel(index, total) {
+  if (index <= 0) return "O";
+  if (total != null && index >= total - 1) return "D";
+  return String(index + 1);
+}
+
+/** Origin/destination pins when only a route polyline is visible (clears when `clear` is true). */
+export function syncRouteEndpointMarkers(map, markers, opts = {}) {
+  const { clear = true, tripId, ...rest } = opts;
+  if (clear) clearMarkers(markers);
+  if (!map) return;
+  const { origin, destination } = resolveRouteEndpoints(rest);
+  if (!origin && !destination) return;
+  if (origin) {
+    markers.push(
+      makeStopMarker(map, {
+        lat: origin.lat,
+        lon: origin.lon,
+        label: "O",
+        color: STOP_COLOR_ORIGIN,
+        tripId,
+      })
+    );
+  }
+  if (
+    destination &&
+    (!origin ||
+      Math.abs(destination.lat - origin.lat) > 1e-7 ||
+      Math.abs(destination.lon - origin.lon) > 1e-7)
+  ) {
+    markers.push(
+      makeStopMarker(map, {
+        lat: destination.lat,
+        lon: destination.lon,
+        label: "D",
+        color: STOP_COLOR_DESTINATION,
+        tripId,
+      })
+    );
+  }
+}
+
+/** O/D markers for multiple trips on one map (overview / Review). */
+export function syncRouteEndpointMarkersBatch(map, markers, items, { clear = true } = {}) {
+  if (clear) clearMarkers(markers);
+  if (!map) return;
+  for (const item of items || []) {
+    syncRouteEndpointMarkers(map, markers, { ...item, clear: false });
+  }
+}
+
 /** Numbered stop pins for Plan/Execute (clears and repopulates `markers`). */
 export function syncStopMarkers(map, markers, stops) {
   clearMarkers(markers);
   if (!map || !stops?.length) return;
+  const total = stops.length;
   stops.forEach((s, i) => {
-    const lat = Number(
-      s.lat ?? s.location?.coords?.lat ?? s.Location?.Coords?.Lat ?? s.location?.Coords?.Lat
-    );
-    const lon = Number(
-      s.lon ?? s.location?.coords?.lon ?? s.Location?.Coords?.Lon ?? s.location?.Coords?.Lon
-    );
-    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+    const pt = coordsFromStopLike(s);
+    if (!pt) return;
     const color = stopMarkerColor({
       index: i,
-      total: stops.length,
+      total,
       role: s.role,
       stopType: s.stopType ?? s.StopType,
     });
     markers.push(
       makeStopMarker(map, {
-        lat,
-        lon,
-        index: i + 1,
+        lat: pt.lat,
+        lon: pt.lon,
+        label: stopMarkerLabel(i, total),
         color,
       })
     );
@@ -262,19 +355,21 @@ export function attachSingleSearchToContainer(map, container) {
   container.appendChild(wrapper);
 }
 
-export function makeStopMarker(map, { lat, lon, index, color = STOP_COLOR_VIA }) {
+export function makeStopMarker(map, { lat, lon, index, label, color = STOP_COLOR_VIA }) {
   const el = document.createElement("div");
   el.className = "per-stop-marker";
-  el.textContent = String(index);
+  const text = label != null && label !== "" ? String(label) : index != null ? String(index) : "";
+  el.textContent = text;
+  const isOd = text === "O" || text === "D";
   Object.assign(el.style, {
-    width: "26px",
-    height: "26px",
+    width: isOd ? "26px" : "26px",
+    height: isOd ? "26px" : "26px",
     borderRadius: "50%",
     background: color,
     color: "#fff",
     display: "grid",
     placeItems: "center",
-    fontSize: "12px",
+    fontSize: isOd ? "11px" : "12px",
     fontWeight: "700",
     border: "2px solid #fff",
     boxShadow: "0 1px 4px rgba(0,0,0,0.35)",

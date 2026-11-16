@@ -5,12 +5,14 @@ import {
   resizeMapIfReady,
 } from "../split-resize.js";
 import {
+  clearMarkers,
   clearReviewRoutes,
   createMap,
   drawReviewRoutes,
   onReviewRouteClick,
   routeColorForId,
   setReviewRouteFilter,
+  syncRouteEndpointMarkersBatch,
 } from "../map.js";
 
 const RR_STATUSES = ["Planned", "InProgress", "Completed", "Canceled", "Modified"];
@@ -124,6 +126,7 @@ export function mountReview(root, ctx) {
     detail: null,
     map: null,
     mapReady: null,
+    markers: [],
     routeUnsub: null,
     routeFeatures: new Map(), // tripId -> Feature
     loadingRoutes: new Set(),
@@ -227,11 +230,32 @@ export function mountReview(root, ctx) {
     return { type: "FeatureCollection", features };
   }
 
+  function endpointItemsForMap(selectedOnly = false) {
+    const trips = selectedOnly
+      ? state.trips.filter((t) => t.id === state.selectedId)
+      : state.trips;
+    return trips
+      .map((trip) => {
+        const routePath =
+          state.routeFeatures.get(trip.id) || trip.placeholderPath || null;
+        const detail = state.selectedId === trip.id ? state.detail : null;
+        return {
+          tripId: trip.id,
+          origin: detail?.origin ?? trip.origin,
+          destination: detail?.destination ?? trip.destination,
+          stops: detail?.stops ?? trip.stops,
+          routePath,
+        };
+      })
+      .filter((item) => item.routePath || item.origin || item.destination);
+  }
+
   function refreshMap({ fit = false } = {}) {
     if (!state.map) return;
     const selectedOnly = Boolean(state.selectedId);
     drawReviewRoutes(state.map, buildFeatureCollection(selectedOnly), { fit });
     setReviewRouteFilter(state.map, null);
+    syncRouteEndpointMarkersBatch(state.map, state.markers, endpointItemsForMap(selectedOnly));
   }
 
   function renderTable() {

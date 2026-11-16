@@ -24,12 +24,12 @@
     var(--modus-wc-color-gray-8)
   );
   --per-glass: light-dark(
-    color-mix(in srgb, var(--modus-wc-color-white) 92%, transparent),
-    color-mix(in srgb, var(--modus-wc-color-trimble-gray) 92%, transparent)
+    color-mix(in srgb, var(--modus-wc-color-white) 50%, transparent),
+    color-mix(in srgb, var(--modus-wc-color-trimble-gray) 52%, transparent)
   );
   --per-glass-solid: light-dark(
-    color-mix(in srgb, var(--modus-wc-color-white) 96%, transparent),
-    color-mix(in srgb, var(--modus-wc-color-trimble-gray) 96%, transparent)
+    color-mix(in srgb, var(--modus-wc-color-white) 62%, transparent),
+    color-mix(in srgb, var(--modus-wc-color-trimble-gray) 64%, transparent)
   );
   --per-wash-a: light-dark(
     color-mix(in srgb, var(--modus-wc-color-blue-pale) 70%, transparent),
@@ -855,8 +855,9 @@ body {
 .per-float-card {
   border-radius: 14px;
   border: 1px solid color-mix(in srgb, var(--per-line) 75%, transparent);
-  background: color-mix(in srgb, var(--per-glass-solid) 90%, transparent);
+  background: var(--per-glass);
   backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   box-shadow:
     0 8px 28px light-dark(rgba(15, 23, 42, 0.1), rgba(0, 0, 0, 0.38)),
     0 0 0 1px light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.05)) inset;
@@ -914,6 +915,10 @@ body {
   gap: 0.75rem;
   padding: 0.85rem 1rem 0.65rem;
   border-bottom: 1px solid var(--per-line);
+}
+
+.execute-table-pane.per-float-card .execute-toolbar {
+  background: color-mix(in srgb, var(--per-glass) 55%, transparent);
 }
 
 .execute-filters {
@@ -1149,6 +1154,10 @@ body {
   padding: 0.85rem 1rem 0.65rem;
   border-bottom: 1px solid var(--per-line);
   background: var(--per-panel);
+}
+
+.review-table-pane.review-table-float .review-toolbar {
+  background: color-mix(in srgb, var(--per-glass) 55%, transparent);
 }
 
 .review-filters {
