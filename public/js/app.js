@@ -199,11 +199,17 @@ function wireShell() {
   const apiKeyInput = document.getElementById("setting-api-key");
   const persistEnv = document.getElementById("setting-persist-env");
 
+  const settingsLabel = document.getElementById("btn-settings-label");
+
   function setSettingsOpen(open, { focusKey = false } = {}) {
     banner.hidden = !open;
     shell.classList.toggle("settings-open", open);
     settingsBtn.setAttribute("button-aria-label", open ? "Close settings" : "Open settings");
-    settingsBtn.textContent = open ? "Close settings" : "Settings";
+    // Update the slotted label node — avoid host textContent, which can drop
+    // the filled button chrome / leave Settings looking like plain text.
+    if (settingsLabel) {
+      settingsLabel.textContent = open ? "Close settings" : "Settings";
+    }
     if (open && focusKey) {
       requestAnimationFrame(() => {
         try {
