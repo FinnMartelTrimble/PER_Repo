@@ -107,7 +107,7 @@ export function createMap(container, { center = [-104.9903, 39.7392], zoom = 10 
   });
 }
 
-export function addSingleSearch(map, { onLocation } = {}) {
+export function addSingleSearch(map, { onLocation, container } = {}) {
   const ctrl = new TrimbleMapsControl.SingleSearch({
     placeholderText: "Search for a stop",
     doneTypingInterval: 700,
@@ -134,7 +134,43 @@ export function addSingleSearch(map, { onLocation } = {}) {
     if (typeof ctrl.removeMarker === "function") ctrl.removeMarker();
     if (onLocation) onLocation(location);
   });
+  if (container) attachSingleSearchToContainer(map, container);
   return ctrl;
+}
+
+/** Move Trimble Single Search DOM from the map control stack into a panel host. */
+export function attachSingleSearchToContainer(map, container) {
+  if (!map || !container) return;
+  const root = map.getContainer?.();
+  if (!root) return;
+  const controls = root.querySelectorAll(
+    ".trimblemaps-ctrl-top-left, .trimblemaps-ctrl-ssinput, .trimblemaps-ctrl"
+  );
+  let wrapper = null;
+  for (const el of controls) {
+    if (el.querySelector?.(".trimblemaps-ctrl-ssinput") || el.classList.contains("trimblemaps-ctrl-ssinput")) {
+      wrapper = el.classList.contains("trimblemaps-ctrl") ? el : el.closest(".trimblemaps-ctrl");
+      break;
+    }
+  }
+  if (!wrapper) {
+    const inner = root.querySelector(".trimblemaps-ctrl-ssinput");
+    wrapper = inner?.closest(".trimblemaps-ctrl") || inner?.parentElement;
+  }
+  if (!wrapper) return;
+  wrapper.classList.add("per-search-in-panel");
+  Object.assign(wrapper.style, {
+    position: "relative",
+    top: "auto",
+    left: "auto",
+    right: "auto",
+    bottom: "auto",
+    margin: "0",
+    width: "100%",
+    maxWidth: "100%",
+    boxSizing: "border-box",
+  });
+  container.appendChild(wrapper);
 }
 
 export function makeStopMarker(map, { lat, lon, index, color = "#0063a3" }) {
