@@ -149,8 +149,9 @@ and served by the local server. The Maps SDK and its add-ons (Single Search, plu
 Trimble CDN as in the demo app. Component details are checked against the updated Modus package before use. Route
 modifiers are not used.
 
-Shell: top navigation with Plan, Execute and Review tabs, a refresh status chip (last refresh, next refresh, forwarded
-count, limiter queue), a **Refresh now** button, an **Assets** header control (`#/assets`), and a settings bottom banner
+Shell: top navigation with Plan, Execute and Review tabs, a refresh status chip (**last refresh** time only; poller still
+tracks next run / forwarded / limiter queue server-side), a **Refresh now** button, an **Assets** header control
+(`#/assets`), and a settings bottom banner
 (interval / default asset / units / API key; Save reschedules the poller). Settings toggles the banner — there is no
 separate API key chip; a missing key shows on the Settings button (danger) and a toast. Hash routes: `#/plan`,
 `#/execute`, `#/review`, `#/execute/<tripId>`, `#/assets`.
@@ -380,7 +381,7 @@ Behavior confirmed against the live APIs, to save rediscovery:
 | `server/join.js` | Join key, status, off-route, stale, ping conversion (unit tested) |
 | `server/bridge.js` | Cursored RR `gpspings` → TM `gpsposition`; changelog on forward / reject |
 | `server/poller.js` | Interval + Refresh now (queued, coalesced); SSE `poll`; change log `poll` / `poll_error` |
-| Shell UI | Refresh chip (last / next / fwd / queue), **Refresh now** button, settings interval reschedules |
+| Shell UI | Refresh chip (last refresh time), **Refresh now** button, settings interval reschedules |
 
 ### HTTP surface (added)
 
