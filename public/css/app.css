@@ -544,6 +544,7 @@ body {
 /* ---- Plan layout (full-bleed map + floating cards) ---- */
 
 .plan-view {
+  --per-plan-edge-inset: 1rem;
   --per-plan-drawer-h: var(--per-drawer-h);
   position: relative;
   height: 100%;
@@ -566,9 +567,11 @@ body {
   position: absolute;
   left: 1rem;
   top: 1rem;
-  bottom: calc(var(--per-plan-drawer-h) + var(--per-plan-side-gap));
+  bottom: calc(
+    var(--per-plan-drawer-h) + var(--per-plan-side-gap) + var(--per-plan-edge-inset)
+  );
   width: min(var(--per-plan-panel-w), calc(100vw - 2rem));
-  z-index: 9;
+  z-index: 8;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -577,12 +580,12 @@ body {
   min-height: 0;
   border-radius: 14px 14px 0 0;
   border: 1px solid color-mix(in srgb, var(--per-line) 65%, transparent);
-  border-bottom-color: color-mix(in srgb, var(--per-line) 45%, transparent);
+  border-bottom: none;
   background: var(--per-glass-surface, var(--per-glass));
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow:
-    0 8px 20px light-dark(rgba(15, 23, 42, 0.1), rgba(0, 0, 0, 0.32)),
+    0 4px 14px light-dark(rgba(15, 23, 42, 0.08), rgba(0, 0, 0, 0.28)),
     0 0 0 1px light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.06));
 }
 
@@ -650,9 +653,9 @@ body {
   position: absolute;
   left: 1rem;
   right: 1rem;
-  bottom: 1rem;
+  bottom: var(--per-plan-edge-inset);
   height: var(--per-plan-drawer-h);
-  z-index: 8;
+  z-index: 9;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -667,16 +670,26 @@ body {
   overflow: hidden;
 }
 
-/* Shared dock spine where side panel meets the trips drawer. */
+/* L-dock seam: shared left edge where side panel meets the trips drawer. */
 .plan-drawer::before {
   content: "";
   position: absolute;
   top: 0;
   left: 0;
   width: min(var(--per-plan-panel-w), calc(100vw - 2rem));
-  height: 1px;
-  background: color-mix(in srgb, var(--per-line) 35%, transparent);
+  box-sizing: border-box;
+  border-top: 1px solid color-mix(in srgb, var(--per-line) 50%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--per-line) 45%, transparent);
+  height: 100%;
   pointer-events: none;
+  z-index: 0;
+}
+
+.plan-drawer-header,
+.plan-drawer-body,
+.plan-drawer .per-map-split-handle {
+  position: relative;
+  z-index: 1;
 }
 
 /* Plan: navigation-style distance/duration bubble on the focused route. */
@@ -1708,18 +1721,24 @@ body {
     margin-top: 0.85rem;
   }
 
+  .plan-view {
+    --per-plan-edge-inset: 0.5rem;
+  }
+
   .plan-side {
     left: 0.5rem;
     right: 0.5rem;
     width: auto;
     max-height: 40vh;
-    bottom: calc(var(--per-plan-drawer-h) + var(--per-plan-side-gap));
+    bottom: calc(
+      var(--per-plan-drawer-h) + var(--per-plan-side-gap) + var(--per-plan-edge-inset)
+    );
   }
 
   .plan-drawer {
     left: 0.5rem;
     right: 0.5rem;
-    bottom: 0.5rem;
+    bottom: var(--per-plan-edge-inset);
   }
 
   .execute-side {
