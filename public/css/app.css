@@ -52,8 +52,8 @@
   --per-settings-h: 4.25rem;
   --per-plan-panel-w: 22.5rem;
   --per-drawer-h: 13.5rem;
-  /* Negative overlap: side panel and trips drawer share one seam (no map sliver). */
-  --per-plan-dock-overlap: 2px;
+  /* Seam overlap removed: drawer z-index was clipping Plan/Dispatch under the trips panel. */
+  --per-plan-dock-overlap: 0px;
   --per-plan-side-gap: 0;
 
   /*
@@ -573,13 +573,14 @@ body {
       var(--per-plan-dock-overlap)
   );
   width: min(var(--per-plan-panel-w), calc(100vw - 2rem));
-  z-index: 8;
+  z-index: 10;
   display: flex;
   flex-direction: column;
   padding: 0;
   overflow: hidden;
   min-height: 0;
   border-radius: 14px 14px 0 0;
+  isolation: isolate;
   border: 1px solid color-mix(in srgb, var(--per-line) 65%, transparent);
   border-bottom: none;
   background: var(--per-glass-surface, var(--per-glass));
@@ -598,7 +599,8 @@ body {
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 0.85rem 0.85rem 0.5rem;
+  padding: 0.85rem 0.85rem 0.75rem;
+  scroll-padding-bottom: 0.75rem;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -679,7 +681,7 @@ body {
   right: 1rem;
   bottom: var(--per-plan-edge-inset);
   height: var(--per-plan-drawer-h);
-  z-index: 9;
+  z-index: 8;
   display: flex;
   flex-direction: column;
   min-height: 0;
