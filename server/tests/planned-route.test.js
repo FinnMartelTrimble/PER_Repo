@@ -5,7 +5,7 @@ import {
   resolvePlannedPathForFocus,
   routePathHasGeometry,
 } from "../planned-route.js";
-import { resolveRouteEndpoints } from "../../public/js/map.js";
+import { resolveRouteEndpoints, routeArcMidpoint } from "../../public/js/map.js";
 
 function linePath(coords) {
   return {
@@ -67,6 +67,18 @@ test("persistPlannedRoutePath returns upsert payload", () => {
   ]);
   const snap = persistPlannedRoutePath("42", geo);
   assert.deepEqual(snap, { alkTripId: "42", plannedRoutePath: geo });
+});
+
+test("routeArcMidpoint returns midpoint along path arc length", () => {
+  const mid = routeArcMidpoint(
+    linePath([
+      [-76.6, 39.3],
+      [-76.5, 39.4],
+    ])
+  );
+  assert.ok(mid);
+  assert.ok(Number.isFinite(mid.lon) && Number.isFinite(mid.lat));
+  assert.ok(mid.lon > -76.6 && mid.lon < -76.5);
 });
 
 test("resolveRouteEndpoints uses path ends after D15 single destination stop", () => {
