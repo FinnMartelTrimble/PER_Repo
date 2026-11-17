@@ -240,8 +240,8 @@ export function mountPlan(root, ctx) {
           <modus-wc-select id="plan-profile" label="Custom routing profile"></modus-wc-select>
         </div>
         <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
-            <strong style="font-size:0.85rem;">Stops</strong>
+          <div class="stops-heading">
+            <strong>Stops</strong>
             <modus-wc-button id="btn-clear-stops" color="tertiary" size="sm">Clear</modus-wc-button>
           </div>
           <ul id="stops-list" class="stops-list"></ul>
