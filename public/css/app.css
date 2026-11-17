@@ -44,11 +44,16 @@
   --per-success: var(--modus-wc-color-success);
   --per-danger: var(--modus-wc-color-error);
   --per-warning: var(--modus-wc-color-warning);
+  --per-soft-white-stroke: light-dark(
+    color-mix(in srgb, var(--modus-wc-color-white) 88%, var(--modus-wc-color-gray-2)),
+    color-mix(in srgb, var(--modus-wc-color-gray-0) 52%, var(--modus-wc-color-gray-5))
+  );
   --per-header-h: 4.25rem;
   --per-settings-h: 4.25rem;
   --per-plan-panel-w: 22.5rem;
   --per-drawer-h: 13.5rem;
-  --per-plan-side-gap: 0.35rem;
+  /* Flush dock: side panel stacks onto drawer with a shared left edge (no floating gap). */
+  --per-plan-side-gap: 0;
 
   /*
    * Remap Modus Modern yellow secondary → app preference for filled secondary
@@ -177,7 +182,7 @@ body {
 
 .route-command-mark__tri {
   fill: var(--modus-wc-color-primary);
-  stroke: var(--modus-wc-color-white);
+  stroke: var(--per-soft-white-stroke);
   stroke-width: 1.25;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -298,11 +303,44 @@ body {
   --sc: 100% 0 0;
 }
 
-.app-header modus-wc-button:not([variant="filled"]),
+.app-header modus-wc-button:not([variant="filled"]) {
+  --modus-wc-color-secondary-content: light-dark(
+    var(--modus-wc-color-trimble-blue),
+    var(--per-soft-white-stroke)
+  );
+}
+
 .per-float-card modus-wc-button:not([variant="filled"]) {
   --modus-wc-color-secondary-content: light-dark(
     var(--modus-wc-color-trimble-blue),
     var(--modus-wc-color-gray-0)
+  );
+}
+
+/* Plan: Modify uses stock Modus yellow secondary (not the app blue secondary remap). */
+.plan-drawer modus-wc-button[data-modify] {
+  --modus-wc-color-secondary: light-dark(
+    var(--modus-wc-color-yellow),
+    var(--modus-wc-color-yellow-light)
+  );
+  --modus-wc-color-secondary-content: light-dark(
+    var(--modus-wc-color-black),
+    var(--modus-wc-color-black)
+  );
+  --modus-wc-color-secondary-pale: var(--modus-wc-color-yellow-pale);
+  --s: light-dark(80.3357% 0.161017 74.410202, 84.7174% 0.139742 78.603787);
+  --sc: 0% 0 0;
+}
+
+/* Dark header: softer edge on filled secondary (Refresh / Settings). */
+.app-header modus-wc-button[variant="filled"] {
+  --modus-wc-color-secondary: light-dark(
+    var(--modus-wc-color-trimble-blue),
+    color-mix(in srgb, var(--modus-wc-color-gray-6) 78%, var(--modus-wc-color-gray-5))
+  );
+  --modus-wc-color-secondary-content: light-dark(
+    var(--modus-wc-color-white),
+    color-mix(in srgb, var(--modus-wc-color-gray-0) 88%, var(--modus-wc-color-gray-3))
   );
 }
 
@@ -530,20 +568,21 @@ body {
   top: 1rem;
   bottom: calc(var(--per-plan-drawer-h) + var(--per-plan-side-gap));
   width: min(var(--per-plan-panel-w), calc(100vw - 2rem));
-  z-index: 8;
+  z-index: 9;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
   padding: 0.85rem;
   overflow: auto;
   min-height: 0;
-  border-radius: 14px;
+  border-radius: 14px 14px 0 0;
   border: 1px solid color-mix(in srgb, var(--per-line) 65%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--per-line) 45%, transparent);
   background: var(--per-glass-surface, var(--per-glass));
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow:
-    0 4px 24px light-dark(rgba(15, 23, 42, 0.12), rgba(0, 0, 0, 0.35)),
+    0 8px 20px light-dark(rgba(15, 23, 42, 0.1), rgba(0, 0, 0, 0.32)),
     0 0 0 1px light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.06));
 }
 
@@ -617,25 +656,40 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  border-radius: 14px;
+  border-radius: 0 14px 14px 14px;
   border: 1px solid color-mix(in srgb, var(--per-line) 65%, transparent);
   background: var(--per-glass-surface, var(--per-glass));
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow:
-    0 4px 24px light-dark(rgba(15, 23, 42, 0.12), rgba(0, 0, 0, 0.35)),
+    0 8px 24px light-dark(rgba(15, 23, 42, 0.12), rgba(0, 0, 0, 0.38)),
     0 0 0 1px light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.06));
   overflow: hidden;
+}
+
+/* Shared dock spine where side panel meets the trips drawer. */
+.plan-drawer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(var(--per-plan-panel-w), calc(100vw - 2rem));
+  height: 1px;
+  background: color-mix(in srgb, var(--per-line) 35%, transparent);
+  pointer-events: none;
 }
 
 /* Plan: navigation-style distance/duration bubble on the focused route. */
 .per-route-stats-bubble {
   --per-route-bubble-fill: var(--modus-wc-color-primary);
   position: relative;
-  display: flex;
+  display: inline-flex;
   flex-direction: column;
   align-items: center;
   gap: 0.1rem;
+  width: max-content;
+  max-width: min(16rem, 90vw);
+  box-sizing: border-box;
   padding: 0.45rem 0.85rem 0.5rem;
   border-radius: 14px;
   background: var(--per-route-bubble-fill);
@@ -650,6 +704,13 @@ body {
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
+}
+
+/* SDK marker root must not stretch the custom label to map width. */
+.trimblemaps-marker:has(.per-route-stats-bubble),
+.mapboxgl-marker:has(.per-route-stats-bubble) {
+  width: max-content !important;
+  max-width: max-content !important;
 }
 
 .per-route-stats-bubble::after {

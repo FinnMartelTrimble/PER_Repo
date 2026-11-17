@@ -908,14 +908,22 @@ export function syncRouteStatsBubble(map, marker, { routePath, html } = {}) {
 
   if (marker) {
     marker.setLngLat([pt.lon, pt.lat]);
-    const el = marker.getElement?.();
-    if (el) el.innerHTML = html;
-    return marker;
+    const root = marker.getElement?.();
+    const bubble =
+      root?.querySelector?.(".per-route-stats-bubble") ||
+      (root?.classList?.contains("per-route-stats-bubble") ? root : null);
+    if (bubble) bubble.innerHTML = html;
+  return marker;
   }
 
   const el = document.createElement("div");
   el.className = "per-route-stats-bubble";
   el.setAttribute("role", "status");
+  Object.assign(el.style, {
+    width: "max-content",
+    maxWidth: "min(16rem, 90vw)",
+    display: "inline-flex",
+  });
   el.innerHTML = html;
   return new TrimbleMaps.Marker({ element: el, anchor: "bottom", offset: [18, 10] })
     .setLngLat([pt.lon, pt.lat])
