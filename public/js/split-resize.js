@@ -34,6 +34,10 @@ function applyDrawerHeight(viewEl, drawerPx, { drawerEl }) {
   const px = `${Math.round(drawerPx)}px`;
   if (viewEl.classList.contains("plan-view")) {
     viewEl.style.setProperty("--per-plan-drawer-h", px);
+    if (drawerEl) {
+      drawerEl.style.height = px;
+      drawerEl.style.maxHeight = px;
+    }
     return;
   }
   if (drawerEl) {
