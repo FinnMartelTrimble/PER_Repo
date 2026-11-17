@@ -863,7 +863,7 @@ export function syncRouteStatsBubble(map, marker, { routePath, html } = {}) {
   el.className = "per-route-stats-bubble";
   el.setAttribute("role", "status");
   el.innerHTML = html;
-  return new TrimbleMaps.Marker({ element: el, anchor: "center" })
+  return new TrimbleMaps.Marker({ element: el, anchor: "bottom", offset: [18, 10] })
     .setLngLat([pt.lon, pt.lat])
     .addTo(map);
 }
