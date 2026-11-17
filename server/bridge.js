@@ -19,8 +19,15 @@ import {
 export function pickPingList(gpsResponse) {
   if (!gpsResponse) return [];
 
-  const topLevel = gpsResponse.gpsPings || gpsResponse.GpsPings;
+  const topLevel =
+    gpsResponse.gpsPings ||
+    gpsResponse.GpsPings ||
+    gpsResponse.pings ||
+    gpsResponse.Pings;
   if (Array.isArray(topLevel) && topLevel.length) return topLevel;
+
+  const dataPings = gpsResponse?.data?.gpsPings || gpsResponse?.data?.GpsPings;
+  if (Array.isArray(dataPings) && dataPings.length) return dataPings;
 
   const results = Array.isArray(gpsResponse?.results)
     ? gpsResponse.results
@@ -77,20 +84,15 @@ function sortPings(pings) {
 }
 
 /**
- * KnownIssues #8/#14: page 0 can be HTTP 200 with zero rows when totalPages is unset.
+ * KnownIssues #8/#14: page 0 can be HTTP 200 with zero rows while page 1 has data.
+ * totalPages may be 0, 1, or unset — retry page 1 whenever page 0 has no pings.
  */
 export function shouldFallbackGpspingsToPageOne({
   pagePings,
-  totalPages,
   pageNumber,
   usedStart,
 } = {}) {
-  return (
-    !(pagePings?.length > 0) &&
-    !Number.isFinite(Number(totalPages)) &&
-    pageNumber === 0 &&
-    usedStart === 0
-  );
+  return !(pagePings?.length > 0) && pageNumber === 0 && usedStart === 0;
 }
 
 /**
@@ -140,14 +142,7 @@ export async function fetchAllRrPings({
 
     const pagePings = pickPingList(resp);
 
-    if (
-      shouldFallbackGpspingsToPageOne({
-        pagePings,
-        totalPages: resp?.totalPages,
-        pageNumber,
-        usedStart,
-      })
-    ) {
+    if (shouldFallbackGpspingsToPageOne({ pagePings, pageNumber, usedStart })) {
       pageNumber = 1;
       usedStart = 1;
       continue;
@@ -173,6 +168,102 @@ export async function fetchAllRrPings({
   }
 
   return { pings: sortPings(all), startPage: usedStart };
+}
+
+/**
+ * Fetch RR pings: copilotTripId first, then externalTripId (PER-* join key) when empty.
+ */
+export async function fetchRrPingsWithFallback({
+  copilotTripId,
+  externalTripId,
+  cursor,
+  rrGpsPingsFn,
+} = {}) {
+  const opts = rrGpsPingsFn ? { rrGpsPingsFn } : {};
+  const copilot = copilotTripId || cursor?.lastRrCopilotTripId || null;
+  const external = externalTripId || cursor?.lastRrExternalTripId || null;
+
+  if (!copilot && !external) {
+    throw new Error("fetchRrPingsWithFallback requires copilotTripId or externalTripId");
+  }
+
+  let result;
+  let fetchKey = null;
+  if (copilot) {
+    result = await fetchAllRrPings({ copilotTripId: copilot, ...opts });
+    fetchKey = "copilot";
+    if (!result.pings.length && external) {
+      result = await fetchAllRrPings({ externalTripId: external, ...opts });
+      fetchKey = result.pings.length ? "external" : "copilot";
+    }
+  } else {
+    result = await fetchAllRrPings({ externalTripId: external, ...opts });
+    fetchKey = "external";
+  }
+
+  return {
+    ...result,
+    fetchKey,
+    resolvedCopilotTripId: copilot,
+    resolvedExternalTripId: external,
+  };
+}
+
+/**
+ * When copilot + external still return zero pings, re-resolve ids via RR getTrip / join siblings.
+ */
+export async function fetchRrPingsDeepResolve({
+  copilotTripId,
+  externalTripId,
+  siblingCopilotIds = [],
+  rrGpsPingsFn,
+  rrGetTripFn,
+} = {}) {
+  const getTrip = rrGetTripFn || trimble.rrGetTrip;
+  const opts = rrGpsPingsFn ? { rrGpsPingsFn } : {};
+
+  for (const siblingId of siblingCopilotIds) {
+    if (!siblingId || String(siblingId) === String(copilotTripId)) continue;
+    const attempt = await fetchAllRrPings({ copilotTripId: siblingId, ...opts });
+    if (attempt.pings.length) {
+      return {
+        ...attempt,
+        fetchKey: "sibling",
+        resolvedCopilotTripId: String(siblingId),
+        resolvedExternalTripId: externalTripId || null,
+      };
+    }
+  }
+
+  if (copilotTripId) {
+    try {
+      const detail = await getTrip(copilotTripId);
+      const ext = rrExternalId(detail) || externalTripId;
+      if (ext) {
+        const attempt = await fetchAllRrPings({ externalTripId: String(ext), ...opts });
+        if (attempt.pings.length) {
+          return {
+            ...attempt,
+            fetchKey: "external",
+            resolvedCopilotTripId: copilotTripId,
+            resolvedExternalTripId: String(ext),
+          };
+        }
+      }
+    } catch {
+      // getTrip is best-effort when gpspings are empty
+    }
+  }
+
+  return null;
+}
+
+function rememberRrIdsOnCursor(alkTripId, { copilotTripId, externalTripId, pings } = {}) {
+  if (!alkTripId || !pings?.length) return;
+  const patch = {};
+  if (copilotTripId) patch.lastRrCopilotTripId = String(copilotTripId);
+  if (externalTripId) patch.lastRrExternalTripId = String(externalTripId);
+  if (Object.keys(patch).length) store.setCursor(alkTripId, patch);
 }
 
 /**
@@ -216,12 +307,22 @@ export async function bridgeTrip({
   const externalTripId = name || null;
 
   let pings;
+  let resolvedCopilot = copilotTripId || cursor.lastRrCopilotTripId || null;
+  let resolvedExternal = externalTripId || cursor.lastRrExternalTripId || null;
   try {
-    const fetched = await fetchAllRrPings({
-      copilotTripId: copilotTripId || cursor.lastRrCopilotTripId,
-      externalTripId: copilotTripId ? null : externalTripId,
+    const fetched = await fetchRrPingsWithFallback({
+      copilotTripId: resolvedCopilot,
+      externalTripId: resolvedExternal,
+      cursor,
     });
     pings = fetched.pings;
+    resolvedCopilot = fetched.resolvedCopilotTripId;
+    resolvedExternal = fetched.resolvedExternalTripId;
+    rememberRrIdsOnCursor(id, {
+      copilotTripId: resolvedCopilot,
+      externalTripId: resolvedExternal,
+      pings,
+    });
   } catch (err) {
     result.error = err?.message || String(err);
     store.appendChange({
@@ -341,7 +442,8 @@ export async function bridgeTrip({
     const nextCursor = store.setCursor(id, {
       lastForwardedPingNumber: lastAcceptedNumber,
       lastForwardedAt: lastAcceptedAt,
-      lastRrCopilotTripId: copilotTripId || cursor.lastRrCopilotTripId || null,
+      lastRrCopilotTripId: resolvedCopilot || cursor.lastRrCopilotTripId || null,
+      lastRrExternalTripId: resolvedExternal || cursor.lastRrExternalTripId || null,
     });
     result.cursor = nextCursor;
     store.appendChange({

@@ -6,7 +6,7 @@
 
 import * as trimble from "./trimble.js";
 import { acquire } from "./limiter.js";
-import { fetchAllRrPings } from "./bridge.js";
+import { fetchRrPingsWithFallback } from "./bridge.js";
 import {
   rrExternalId,
   rrTripId,
@@ -440,9 +440,9 @@ export async function loadReviewRoute({ copilotTripId, externalTripId, force = f
   }
 
   try {
-    const fetched = await fetchAllRrPings({
+    const fetched = await fetchRrPingsWithFallback({
       copilotTripId: copilotTripId || null,
-      externalTripId: copilotTripId ? null : externalTripId || null,
+      externalTripId: externalTripId || null,
     });
     const pings = fetched.pings || [];
     const geojson = pingsToLineGeoJson(pings, {

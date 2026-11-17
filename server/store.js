@@ -101,6 +101,7 @@ export function getCursor(alkTripId) {
       lastForwardedPingNumber: 0,
       lastForwardedAt: null,
       lastRrCopilotTripId: null,
+      lastRrExternalTripId: null,
     }
   );
 }
