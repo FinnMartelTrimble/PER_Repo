@@ -359,7 +359,7 @@ Behavior confirmed against the live APIs, to save rediscovery:
 |-------|--------|
 | Modus WC 2.0 | `@trimble-oss/moduswebcomponents` served at `/vendor/modus/`; `defineCustomElements` with `resourcesUrl` `/vendor/modus/modus-wc/` |
 | Maps | Trimble Maps JS SDK **4.2.10** + Single Search add-on **2.1.0** from CDN; key from `GET /api/config` (`mapsApiKey`, never logged) |
-| Shell | Top bar: **Route Command** wordmark (Plan · Execute · Review tagline), tabs (hash routes; wider tab letter-spacing), Refresh / Assets / Settings with lowercase italic **last refresh** caption under the button stack (§17 poller), settings bottom banner (toggled from header) |
+| Shell | Top bar: Trimble logo, **Route Command** wordmark with overlapping blue play-triangle mark beside the title (Plan · Execute · Review tagline), tabs (hash routes; wider tab letter-spacing), Refresh / Assets / Settings with lowercase italic **last refresh** caption under the button stack (§17 poller), settings bottom banner (toggled from header) |
 | Plan tab | Left options + stops, full-height map with Single Search top-left, map-click reverse via `/api/reverse`, custom profiles only, Plan + Dispatch (`Test_PRE` default; Plan never sets `tspDriverId` — dispatch Modify drops Origin per D15 then assigns the asset), drag route path to insert/move TM Waypoint vias (modify + recalc + redraw), planned-trips drawer (select / dispatch / recalc / clear) |
 | Execute tab | Joined trip table (RR status), focus map/ETA, insert stop, Company Trips import, clear PER-* only (§18) |
 | Review | Filters, table + map, lazy gpspings, detail strip (§19) |
