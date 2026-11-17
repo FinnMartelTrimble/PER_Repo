@@ -24,9 +24,9 @@ function storePx(storageKey, px) {
   }
 }
 
-function clampDrawerPx(container, drawerPx, { minDrawerPx, minMapPx }) {
+function clampDrawerPx(container, drawerPx, { minDrawerPx, minMapPx, minSidePx = 0 }) {
   const maxH = container.getBoundingClientRect().height;
-  const cap = Math.max(minDrawerPx, maxH - minMapPx);
+  const cap = Math.max(minDrawerPx, maxH - minMapPx - minSidePx);
   return Math.min(Math.max(drawerPx, minDrawerPx), cap);
 }
 
@@ -64,6 +64,7 @@ export const MAP_SPLIT_HANDLE_HTML = `<div
  *   defaultDrawerPx?: number,
  *   minDrawerPx?: number,
  *   minMapPx?: number,
+ *   minSidePx?: number,
  *   drawerEl?: HTMLElement,
  *   onLayout?: () => void,
  * }} opts
@@ -75,11 +76,12 @@ export function mountMapDrawerSplit(viewEl, opts) {
 
   const minDrawerPx = opts.minDrawerPx ?? 140;
   const minMapPx = opts.minMapPx ?? 200;
+  const minSidePx = opts.minSidePx ?? 0;
   const defaultDrawerPx = opts.defaultDrawerPx ?? 288;
   let drawerPx = readStoredPx(opts.storageKey, defaultDrawerPx);
 
   function apply() {
-    drawerPx = clampDrawerPx(viewEl, drawerPx, { minDrawerPx, minMapPx });
+    drawerPx = clampDrawerPx(viewEl, drawerPx, { minDrawerPx, minMapPx, minSidePx });
     applyDrawerHeight(viewEl, drawerPx, { drawerEl });
     storePx(opts.storageKey, drawerPx);
     opts.onLayout?.();
@@ -88,7 +90,7 @@ export function mountMapDrawerSplit(viewEl, opts) {
   apply();
 
   const ro = new ResizeObserver(() => {
-    drawerPx = clampDrawerPx(viewEl, drawerPx, { minDrawerPx, minMapPx });
+    drawerPx = clampDrawerPx(viewEl, drawerPx, { minDrawerPx, minMapPx, minSidePx });
     applyDrawerHeight(viewEl, drawerPx, { drawerEl });
     opts.onLayout?.();
   });

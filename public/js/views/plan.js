@@ -229,29 +229,27 @@ export function mountPlan(root, ctx) {
         </div>
       </div>
       <aside class="plan-side">
-        <div class="plan-side-scroll">
-          <div id="plan-search-host" class="plan-search-host" aria-label="Search for a stop"></div>
-          <div>
-            <h1 class="section-title">Plan a trip</h1>
-            <p class="section-sub">Search above or click the map to add stops. First is origin, last is destination.</p>
+        <div id="plan-search-host" class="plan-search-host" aria-label="Search for a stop"></div>
+        <div>
+          <h1 class="section-title">Plan a trip</h1>
+          <p class="section-sub">Search above or click the map to add stops. First is origin, last is destination.</p>
+        </div>
+        <div class="field-stack">
+          <modus-wc-text-input id="plan-name" label="Trip name"></modus-wc-text-input>
+          <modus-wc-text-input id="plan-start" label="Planned start" type="text" placeholder="${PLAN_START_PLACEHOLDER}"></modus-wc-text-input>
+          <modus-wc-select id="plan-profile" label="Custom routing profile"></modus-wc-select>
+        </div>
+        <div>
+          <div class="stops-heading">
+            <strong>Stops</strong>
+            <modus-wc-button id="btn-clear-stops" color="tertiary" size="sm">Clear</modus-wc-button>
           </div>
-          <div class="field-stack">
-            <modus-wc-text-input id="plan-name" label="Trip name"></modus-wc-text-input>
-            <modus-wc-text-input id="plan-start" label="Planned start" type="text" placeholder="${PLAN_START_PLACEHOLDER}"></modus-wc-text-input>
-            <modus-wc-select id="plan-profile" label="Custom routing profile"></modus-wc-select>
-          </div>
-          <div>
-            <div class="stops-heading">
-              <strong>Stops</strong>
-              <modus-wc-button id="btn-clear-stops" color="tertiary" size="sm">Clear</modus-wc-button>
-            </div>
-            <ul id="stops-list" class="stops-list"></ul>
-          </div>
-          <div id="plan-summary" class="summary-box" hidden></div>
-          <div class="plan-actions">
-            <modus-wc-button id="btn-plan" color="primary" full-width>Plan</modus-wc-button>
-            <modus-wc-button id="btn-dispatch" color="secondary" full-width>Dispatch</modus-wc-button>
-          </div>
+          <ul id="stops-list" class="stops-list"></ul>
+        </div>
+        <div id="plan-summary" class="summary-box" hidden></div>
+        <div class="plan-actions">
+          <modus-wc-button id="btn-plan" color="primary" full-width>Plan</modus-wc-button>
+          <modus-wc-button id="btn-dispatch" color="secondary" full-width>Dispatch</modus-wc-button>
         </div>
       </aside>
       <section class="plan-drawer" id="plan-drawer-pane">
@@ -1097,6 +1095,7 @@ export function mountPlan(root, ctx) {
   splitTeardown = mountMapDrawerSplit(root.querySelector(".plan-view"), {
     storageKey: "plan",
     defaultDrawerPx: 216,
+    minSidePx: 280,
     drawerEl: els.drawerPane,
     onLayout: () => resizeMapIfReady(state.map),
   });
