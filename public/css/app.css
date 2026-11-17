@@ -599,12 +599,11 @@ body {
   );
   width: min(var(--per-plan-panel-w), calc(100vw - 2 * var(--per-plan-edge-inset)));
   z-index: 8;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
   padding: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   min-height: 0;
+  -webkit-overflow-scrolling: touch;
   border-radius: var(--per-float-radius) var(--per-float-radius) 0 0;
   border: 1px solid color-mix(in srgb, var(--per-line) 65%, transparent);
   border-bottom: none;
@@ -617,14 +616,8 @@ body {
 }
 
 .plan-side-scroll {
-  flex: 1 1 0;
-  align-self: stretch;
-  width: 100%;
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
+  display: block;
   padding: 1rem 1rem 0.5rem;
-  -webkit-overflow-scrolling: touch;
 }
 
 /* Plan side panel: rhythm between search, form, stops, and actions. */
