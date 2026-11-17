@@ -115,6 +115,16 @@ function formatMinutes(n) {
   return h ? `${h}h ${rem}m` : `${rem} min`;
 }
 
+/** Navigation-style duration line for the route stats map bubble. */
+function formatDurationBubble(n) {
+  if (n == null || Number.isNaN(Number(n))) return "—";
+  const m = Math.round(Number(n));
+  const h = Math.floor(m / 60);
+  const rem = m % 60;
+  if (h) return rem ? `${h} hr ${rem} min` : `${h} hr`;
+  return `${rem} min`;
+}
+
 function planLabel(local) {
   if (local?.assetId) return "Dispatched";
   return "Planned";
@@ -398,10 +408,10 @@ export function mountPlan(root, ctx) {
 
   function routeStatsBubbleHtml(trip) {
     const miles = formatMiles(trip?.tripDistance ?? trip?.distance);
-    const duration = formatMinutes(
+    const duration = formatDurationBubble(
       trip?.tripDuration ?? trip?.durationMinutes ?? trip?.hoursOfServiceDuration
     );
-    return `<span class="per-route-stats-miles">${escapeHtml(miles)}</span><span class="per-route-stats-sep" aria-hidden="true">·</span><span class="per-route-stats-duration">${escapeHtml(duration)}</span>`;
+    return `<span class="per-route-stats-line per-route-stats-line--duration">${escapeHtml(duration)}</span><span class="per-route-stats-line per-route-stats-line--miles">${escapeHtml(miles)}</span>`;
   }
 
   async function syncRouteStatsForFocusedTrip(alkTripId, routePath) {

@@ -624,38 +624,58 @@ body {
   overflow: hidden;
 }
 
-/* Plan: distance/duration chip on the focused route polyline. */
+/* Plan: navigation-style distance/duration bubble on the focused route. */
 .per-route-stats-bubble {
-  display: inline-flex;
+  --per-route-bubble-fill: #1a96d5;
+  position: relative;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.4rem 0.65rem;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--per-line) 70%, transparent);
-  background: var(--per-glass-surface, var(--per-glass));
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  gap: 0.1rem;
+  padding: 0.45rem 0.85rem 0.5rem;
+  border-radius: 14px;
+  background: var(--per-route-bubble-fill);
   box-shadow:
-    0 4px 16px light-dark(rgba(15, 23, 42, 0.18), rgba(0, 0, 0, 0.45)),
-    0 0 0 1px light-dark(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08)) inset;
-  color: var(--per-on-glass-ink, var(--per-ink));
-  font-size: 0.78rem;
+    0 2px 6px rgba(0, 0, 0, 0.22),
+    0 0 0 1px rgba(0, 0, 0, 0.12);
+  color: #fff;
+  font-size: 0.82rem;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.25;
+  text-align: center;
   white-space: nowrap;
-  text-shadow: var(--per-glass-text-shadow, none);
   pointer-events: none;
   user-select: none;
 }
 
-.per-route-stats-sep {
-  color: var(--per-on-glass-muted, var(--per-muted));
-  font-weight: 500;
+.per-route-stats-bubble::after {
+  content: "";
+  position: absolute;
+  left: calc(50% + 14px);
+  bottom: -10px;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border: 10px solid transparent;
+  border-top-color: var(--per-route-bubble-fill);
+  border-bottom-width: 0;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.15));
 }
 
-.per-route-stats-duration {
-  color: var(--per-on-glass-muted, var(--per-muted));
+.per-route-stats-line {
+  display: block;
+}
+
+.per-route-stats-line--duration {
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.per-route-stats-line--miles {
+  font-size: 0.76rem;
   font-weight: 600;
+  opacity: 0.95;
 }
 
 .plan-map-back {
