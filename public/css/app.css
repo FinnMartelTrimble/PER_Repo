@@ -52,7 +52,8 @@
   --per-settings-h: 4.25rem;
   --per-plan-panel-w: 22.5rem;
   --per-drawer-h: 13.5rem;
-  /* Flush dock: side panel stacks onto drawer with a shared left edge (no floating gap). */
+  /* Negative overlap: side panel and trips drawer share one seam (no map sliver). */
+  --per-plan-dock-overlap: 2px;
   --per-plan-side-gap: 0;
 
   /*
@@ -568,14 +569,15 @@ body {
   left: 1rem;
   top: 1rem;
   bottom: calc(
-    var(--per-plan-drawer-h) + var(--per-plan-side-gap) + var(--per-plan-edge-inset)
+    var(--per-plan-drawer-h) + var(--per-plan-side-gap) + var(--per-plan-edge-inset) -
+      var(--per-plan-dock-overlap)
   );
   width: min(var(--per-plan-panel-w), calc(100vw - 2rem));
   z-index: 8;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  padding: 0.85rem;
+  padding: 0.85rem 0.85rem 0;
   overflow: auto;
   min-height: 0;
   border-radius: 14px 14px 0 0;
@@ -587,6 +589,18 @@ body {
   box-shadow:
     0 4px 14px light-dark(rgba(15, 23, 42, 0.08), rgba(0, 0, 0, 0.28)),
     0 0 0 1px light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.06));
+}
+
+.plan-side .per-map-split-handle {
+  flex: 0 0 auto;
+  order: 99;
+  width: calc(100% + 1.7rem);
+  margin: 0.5rem -0.85rem 0;
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  z-index: 2;
 }
 
 .plan-search-host {
@@ -686,8 +700,7 @@ body {
 }
 
 .plan-drawer-header,
-.plan-drawer-body,
-.plan-drawer .per-map-split-handle {
+.plan-drawer-body {
   position: relative;
   z-index: 1;
 }
@@ -784,10 +797,6 @@ body {
 .plan-map-back[hidden],
 .execute-map-back[hidden] {
   display: none !important;
-}
-
-.plan-drawer .per-map-split-handle {
-  border-radius: 14px 14px 0 0;
 }
 
 .plan-drawer-header {
@@ -1731,7 +1740,8 @@ body {
     width: auto;
     max-height: 40vh;
     bottom: calc(
-      var(--per-plan-drawer-h) + var(--per-plan-side-gap) + var(--per-plan-edge-inset)
+      var(--per-plan-drawer-h) + var(--per-plan-side-gap) + var(--per-plan-edge-inset) -
+        var(--per-plan-dock-overlap)
     );
   }
 

@@ -251,9 +251,9 @@ export function mountPlan(root, ctx) {
           <modus-wc-button id="btn-plan" color="primary" full-width>Plan</modus-wc-button>
           <modus-wc-button id="btn-dispatch" color="secondary" full-width>Dispatch</modus-wc-button>
         </div>
+        ${MAP_SPLIT_HANDLE_HTML}
       </aside>
       <section class="plan-drawer">
-        ${MAP_SPLIT_HANDLE_HTML}
         <div class="plan-drawer-header">
           <h2>Planned trips</h2>
           <modus-wc-button id="btn-refresh-trips" color="tertiary" size="sm">Refresh</modus-wc-button>
