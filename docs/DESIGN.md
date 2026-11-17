@@ -190,7 +190,7 @@ public/
   `"lat,lon"`), so the server keeps one small `reverse` route. Drag to reorder, remove, set dwell time. The first
   stop is the origin and the last is the destination.
 - Plan route: calls TM Plan Trip and draws the TM route path. A summary shows distance, duration, cost, tolls, and an ETA
-  per stop.
+  per stop. When a planned trip is focused (including immediately after Plan), a glass distance/duration bubble is pinned to the route polyline midpoint.
 - Route shaping (after Plan, or when selecting a planned trip that has a path): drag the drawn polyline or its midpoint
   handles to insert a TM `Waypoint` via; drag an existing via marker to move it. Each gesture calls
   `PUT /api/trips/:id/modify` (insert or full `stops[]`) with `recalculate: true`, then redraws `routePath`. Loading and

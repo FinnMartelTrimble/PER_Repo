@@ -8,6 +8,7 @@ import {
   addSingleSearch,
   clearMarkers,
   clearRoutePath,
+  clearRouteStatsBubble,
   coordsFromSearchLocation,
   createMap,
   drawRoutePath,
@@ -17,6 +18,7 @@ import {
   syncStopMarkers,
   syncRouteEndpointMarkers,
   syncRouteEndpointMarkersBatch,
+  syncRouteStatsBubble,
   routeColorForId,
 } from "../map.js";
 
@@ -203,6 +205,7 @@ export function mountPlan(root, ctx) {
     focusedTripId: null,
     modifyEnabled: false,
     overviewTripIds: [],
+    routeStatsMarker: null,
   };
 
   root.innerHTML = `
@@ -389,6 +392,45 @@ export function mountPlan(root, ctx) {
     els.mapBack.hidden = !state.focusedTripId;
   }
 
+  function clearRouteStatsOnMap() {
+    state.routeStatsMarker = clearRouteStatsBubble(state.routeStatsMarker);
+  }
+
+  function routeStatsBubbleHtml(trip) {
+    const miles = formatMiles(trip?.tripDistance ?? trip?.distance);
+    const duration = formatMinutes(
+      trip?.tripDuration ?? trip?.durationMinutes ?? trip?.hoursOfServiceDuration
+    );
+    return `<span class="per-route-stats-miles">${escapeHtml(miles)}</span><span class="per-route-stats-sep" aria-hidden="true">·</span><span class="per-route-stats-duration">${escapeHtml(duration)}</span>`;
+  }
+
+  async function syncRouteStatsForFocusedTrip(alkTripId, routePath) {
+    if (
+      !state.map ||
+      !state.focusedTripId ||
+      String(state.focusedTripId) !== String(alkTripId) ||
+      !routePath
+    ) {
+      clearRouteStatsOnMap();
+      return;
+    }
+    let trip = state.lastTrip;
+    if (!trip || String(trip.alkTripId) !== String(alkTripId)) {
+      try {
+        const res = await tripsApi.get(alkTripId);
+        trip = res.trip;
+        state.lastTrip = trip;
+      } catch {
+        clearRouteStatsOnMap();
+        return;
+      }
+    }
+    state.routeStatsMarker = syncRouteStatsBubble(state.map, state.routeStatsMarker, {
+      routePath,
+      html: routeStatsBubbleHtml(trip),
+    });
+  }
+
   async function recentPlannedTrips(limit = 10) {
     const { trips } = await tripsApi.local();
     const sorted = [...(trips || [])].sort((a, b) =>
@@ -402,6 +444,7 @@ export function mountPlan(root, ctx) {
     state.modifyEnabled = false;
     clearShapeInteraction({ resetHint: true, clearGeo: true });
     if (state.map) {
+      clearRouteStatsOnMap();
       clearRoutePath(state.map);
       clearMarkers(state.markers);
     }
@@ -483,6 +526,7 @@ export function mountPlan(root, ctx) {
           color: routeColorForId(alkTripId),
         });
         syncMapMarkersAfterRoute(routePath, alkTripId);
+        await syncRouteStatsForFocusedTrip(alkTripId, routePath);
       }
       if (enableShape && state.modifyEnabled) {
         await enableShapingForTrip(alkTripId);
@@ -794,19 +838,21 @@ export function mountPlan(root, ctx) {
         ctx.showToast("success", "Planned", `${name} (${result.trip.alkTripId})`);
       }
 
-      state.stops = [];
-      state.lastTrip = null;
+      const plannedId = result.trip.alkTripId;
       state.summary = null;
-      state.focusedTripId = null;
       state.modifyEnabled = false;
       clearShapeInteraction();
+      state.stops = [];
       renderStops();
       syncMarkers();
+      clearRouteStatsOnMap();
       if (state.map) clearRoutePath(state.map);
       els.summary.hidden = true;
       els.name.value = defaultTripName();
       await refreshDrawer();
-      await enterOverviewMode({ fit: true });
+      state.busy = false;
+      setBusy(false);
+      await selectPlannedTrip(plannedId);
     } catch (err) {
       ctx.showToast("error", "Plan failed", err.message);
     } finally {

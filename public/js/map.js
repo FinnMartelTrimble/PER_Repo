@@ -795,6 +795,79 @@ export function clearBreadcrumb(map) {
   });
 }
 
+/** Point at half the arc length along flattened route geometry. */
+export function routeArcMidpoint(routePath) {
+  const coords = flattenRouteCoords(routePath);
+  if (!coords.length) return null;
+  if (coords.length === 1) {
+    return { lon: coords[0][0], lat: coords[0][1] };
+  }
+  let total = 0;
+  for (let i = 0; i < coords.length - 1; i++) {
+    const [ax, ay] = coords[i];
+    const [bx, by] = coords[i + 1];
+    total += haversineMeters(ax, ay, bx, by);
+  }
+  if (!total) {
+    const [lon, lat] = coords[0];
+    return { lon, lat };
+  }
+  const target = total / 2;
+  let along = 0;
+  for (let i = 0; i < coords.length - 1; i++) {
+    const [ax, ay] = coords[i];
+    const [bx, by] = coords[i + 1];
+    const segLen = haversineMeters(ax, ay, bx, by);
+    if (along + segLen >= target) {
+      const t = segLen ? (target - along) / segLen : 0;
+      return { lon: ax + t * (bx - ax), lat: ay + t * (by - ay) };
+    }
+    along += segLen;
+  }
+  const last = coords[coords.length - 1];
+  return { lon: last[0], lat: last[1] };
+}
+
+export function clearRouteStatsBubble(marker) {
+  if (marker) {
+    try {
+      marker.remove();
+    } catch {
+      /* ignore */
+    }
+  }
+  return null;
+}
+
+/**
+ * Glass stats label pinned to the midpoint of a planned route (Plan tab focus).
+ * @param {import("@trimblemaps/trimblemaps-js").Map} map
+ * @param {import("@trimblemaps/trimblemaps-js").Marker|null} marker existing marker to update
+ * @param {{ routePath: object, html: string }} options
+ */
+export function syncRouteStatsBubble(map, marker, { routePath, html } = {}) {
+  if (!map || !routePath || !html) {
+    return clearRouteStatsBubble(marker);
+  }
+  const pt = routeArcMidpoint(routePath);
+  if (!pt) return clearRouteStatsBubble(marker);
+
+  if (marker) {
+    marker.setLngLat([pt.lon, pt.lat]);
+    const el = marker.getElement?.();
+    if (el) el.innerHTML = html;
+    return marker;
+  }
+
+  const el = document.createElement("div");
+  el.className = "per-route-stats-bubble";
+  el.setAttribute("role", "status");
+  el.innerHTML = html;
+  return new TrimbleMaps.Marker({ element: el, anchor: "center" })
+    .setLngLat([pt.lon, pt.lat])
+    .addTo(map);
+}
+
 export function makeVehicleMarker(map, { lat, lon }) {
   const el = document.createElement("div");
   el.className = "per-vehicle-marker";

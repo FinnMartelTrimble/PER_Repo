@@ -624,6 +624,40 @@ body {
   overflow: hidden;
 }
 
+/* Plan: distance/duration chip on the focused route polyline. */
+.per-route-stats-bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--per-line) 70%, transparent);
+  background: var(--per-glass-surface, var(--per-glass));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    0 4px 16px light-dark(rgba(15, 23, 42, 0.18), rgba(0, 0, 0, 0.45)),
+    0 0 0 1px light-dark(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08)) inset;
+  color: var(--per-on-glass-ink, var(--per-ink));
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-shadow: var(--per-glass-text-shadow, none);
+  pointer-events: none;
+  user-select: none;
+}
+
+.per-route-stats-sep {
+  color: var(--per-on-glass-muted, var(--per-muted));
+  font-weight: 500;
+}
+
+.per-route-stats-duration {
+  color: var(--per-on-glass-muted, var(--per-muted));
+  font-weight: 600;
+}
+
 .plan-map-back {
   position: absolute;
   top: 1rem;
