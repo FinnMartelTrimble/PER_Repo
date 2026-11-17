@@ -184,19 +184,23 @@ export function syncStopMarkers(map, markers, stops, { tripId, color } = {}) {
   });
 }
 
+/** GPS breadcrumb / vehicle pin (actual track); avoids basemap yellow-orange highways. */
+export const ACTUAL_TRACK_COLOR = "#be185d";
+
 /**
- * Small high-contrast palette for multi-trip overlays.
+ * High-contrast palette for multi-trip overlays on Trimble TRANSPORTATION.
  * Same trip id always maps to the same index via {@link routeColorForId}.
+ * Favor cool/saturated hues; no yellow, orange, or amber (clash with road linework).
  */
 export const ROUTE_PALETTE = [
-  "#0063a3", // blue
-  "#c2410c", // rust
-  "#0b7a45", // green
+  "#0063a3", // blue (primary)
+  "#4338ca", // indigo
+  "#0b7a45", // forest green
   "#7c3aed", // violet
-  "#b42318", // red
-  "#0e7490", // teal
-  "#a16207", // amber
+  "#b42318", // deep red
+  "#0891b2", // cyan
   "#be185d", // magenta
+  "#6d28d9", // purple
 ];
 
 /** Stable color for a trip/route id (same id → same color across refreshes). */
@@ -798,9 +802,9 @@ export function makeVehicleMarker(map, { lat, lon }) {
     width: "16px",
     height: "16px",
     borderRadius: "50%",
-    background: "#c2410c",
+    background: ACTUAL_TRACK_COLOR,
     border: "2px solid #fff",
-    boxShadow: "0 0 0 2px #c2410c, 0 1px 4px rgba(0,0,0,0.35)",
+    boxShadow: `0 0 0 2px ${ACTUAL_TRACK_COLOR}, 0 1px 4px rgba(0,0,0,0.35)`,
   });
   return new TrimbleMaps.Marker({ element: el }).setLngLat([lon, lat]).addTo(map);
 }
@@ -978,7 +982,7 @@ function ensureBreadcrumbLayer(map) {
       "line-cap": "round",
     },
     paint: {
-      "line-color": "#c2410c",
+      "line-color": ACTUAL_TRACK_COLOR,
       "line-width": 3,
       "line-opacity": 0.85,
       "line-dasharray": [1.5, 1.2],
