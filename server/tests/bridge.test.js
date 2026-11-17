@@ -41,6 +41,13 @@ test("pickPingList reads nested gpsPings and flat pings", () => {
     }).map((p) => p.PingNumber),
     [3]
   );
+
+  assert.deepEqual(
+    pickPingList({
+      pings: [{ PingNumber: 4, Latitude: 1, Longitude: 2 }],
+    }).map((p) => p.PingNumber),
+    [4]
+  );
 });
 
 test("cursor drops already forwarded ping numbers", () => {

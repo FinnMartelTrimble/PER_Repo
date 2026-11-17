@@ -676,8 +676,9 @@ export function mountExecute(root, ctx) {
       if (detail.errors?.plannedPath && !detail.trip?.plannedPath) {
         ctx.showToast("warning", "Route path", detail.errors.plannedPath);
       }
-      if (detail.errors?.actualPath) {
-        ctx.showToast("warning", "Breadcrumb", detail.errors.actualPath);
+      const pingWarn = detail.errors?.pingFetch || detail.errors?.actualPath;
+      if (pingWarn) {
+        ctx.showToast("warning", "Breadcrumb", pingWarn);
       }
     } catch (err) {
       ctx.showToast("error", "Focus failed", err.message);

@@ -14,7 +14,7 @@ import * as store from "./store.js";
 import * as trimble from "./trimble.js";
 import { TrimbleError } from "./trimble.js";
 import * as poller from "./poller.js";
-import { fetchAllRrPings } from "./bridge.js";
+import { fetchRrPingsWithFallback, fetchRrPingsDeepResolve } from "./bridge.js";
 import {
   buildJoinedTripView,
   combineRrTimestamp,
@@ -894,27 +894,49 @@ async function handleApi(req, res, url) {
 
     let pings = [];
     let actualPath = null;
+    let pingFetchWarning = null;
     let lastPingAt = cached?.lastPingAt || null;
     const rr = cached?.rr;
     const externalTripId = rr?.externalTripId || tmJoinName(tmTrip) || null;
+    const alkTripId = tmTrip?.alkTripId || tripId;
     if (rr?.copilotTripId || externalTripId) {
       try {
-        let pingResult = await fetchAllRrPings({
+        const cursor = store.getCursor(alkTripId);
+        let pingResult = await fetchRrPingsWithFallback({
           copilotTripId: rr?.copilotTripId || null,
-          externalTripId: rr?.copilotTripId ? null : externalTripId,
+          externalTripId,
+          cursor,
         });
-        pings = Array.isArray(pingResult) ? pingResult : pingResult?.pings || [];
-        if (!pings.length && rr?.copilotTripId && externalTripId) {
-          pingResult = await fetchAllRrPings({
-            copilotTripId: null,
+        pings = pingResult.pings || [];
+        if (!pings.length) {
+          const siblings = (rr?.siblings || []).map((s) => s.copilotTripId).filter(Boolean);
+          const deep = await fetchRrPingsDeepResolve({
+            copilotTripId: rr?.copilotTripId || null,
             externalTripId,
+            siblingCopilotIds: siblings,
           });
-          pings = Array.isArray(pingResult) ? pingResult : pingResult?.pings || [];
+          if (deep?.pings?.length) {
+            pingResult = deep;
+            pings = deep.pings;
+          }
+        }
+        if (pings.length) {
+          store.setCursor(alkTripId, {
+            lastRrCopilotTripId: pingResult.resolvedCopilotTripId || rr?.copilotTripId || null,
+            lastRrExternalTripId: pingResult.resolvedExternalTripId || externalTripId || null,
+          });
+        } else if (rr?.copilotTripId || externalTripId) {
+          const parts = [];
+          if (rr?.copilotTripId) parts.push(`copilotTripId=${rr.copilotTripId}`);
+          if (externalTripId) parts.push(`externalTripId=${externalTripId}`);
+          if (pingResult.fetchKey) parts.push(`tried=${pingResult.fetchKey}`);
+          pingFetchWarning = `No RR gps pings for ${parts.join(", ")} (page 0 may be empty — server retries page 1 and external id).`;
         }
         actualPath = pingsToLine(pings);
         lastPingAt = lastPingAtFromPings(pings) || lastPingAt;
       } catch (err) {
         actualPath = { error: err.message };
+        pingFetchWarning = err.message;
       }
     }
 
@@ -973,7 +995,8 @@ async function handleApi(req, res, url) {
       },
       errors: {
         plannedPath: plannedPath ? null : plannedPathError,
-        actualPath: actualPath?.error || null,
+        actualPath: actualPath?.error || pingFetchWarning,
+        pingFetch: pingFetchWarning,
       },
     });
   }
