@@ -668,10 +668,13 @@ body {
 .per-route-stats-bubble {
   --per-route-bubble-fill: var(--modus-wc-color-primary);
   position: relative;
-  display: flex;
+  display: inline-flex;
   flex-direction: column;
   align-items: center;
   gap: 0.1rem;
+  width: max-content;
+  max-width: min(16rem, 90vw);
+  box-sizing: border-box;
   padding: 0.45rem 0.85rem 0.5rem;
   border-radius: 14px;
   background: var(--per-route-bubble-fill);
@@ -686,6 +689,13 @@ body {
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
+}
+
+/* SDK marker root must not stretch the custom label to map width. */
+.trimblemaps-marker:has(.per-route-stats-bubble),
+.mapboxgl-marker:has(.per-route-stats-bubble) {
+  width: max-content !important;
+  max-width: max-content !important;
 }
 
 .per-route-stats-bubble::after {
