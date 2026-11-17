@@ -485,6 +485,53 @@ function putRouteCache(copilotTripId, externalTripId, entry) {
 }
 
 /**
+ * Overview lines only: optional local-planned cache hit → live local `plannedRoutePath` (no TM / RR).
+ * @returns {{ mapKey: string, tripId: string, result: object } | null}
+ */
+export function resolveReviewOverviewLine({
+  copilotTripId,
+  externalTripId,
+  force = false,
+} = {}) {
+  const mapKey = copilotTripId || externalTripId;
+  if (!mapKey) return null;
+  const mapKeyStr = String(mapKey);
+
+  if (!force) {
+    const cached = getCachedRoute(copilotTripId, externalTripId);
+    if (cached?.source === "local-planned") {
+      return {
+        mapKey: mapKeyStr,
+        tripId: mapKeyStr,
+        ...routeResultFromEntry(cached, { cached: true }),
+      };
+    }
+  }
+
+  const local = findLocalTripByExternalId(externalTripId);
+  if (local && routePathHasGeometry(local.plannedRoutePath)) {
+    const geojson = plannedPathToReviewGeoJson(local.plannedRoutePath, {
+      tripId: mapKeyStr,
+      kind: "planned",
+    });
+    const entry = {
+      geojson,
+      pingCount: 0,
+      source: "local-planned",
+      error: null,
+    };
+    putRouteCache(copilotTripId, externalTripId, entry);
+    return {
+      mapKey: mapKeyStr,
+      tripId: mapKeyStr,
+      ...routeResultFromEntry(entry, { cached: false }),
+    };
+  }
+
+  return null;
+}
+
+/**
  * Resolve Review route geometry: in-memory cache → local planned snapshot → TM GPS → RR gpspings.
  */
 export async function loadReviewRoute({ copilotTripId, externalTripId, force = false } = {}) {
@@ -578,11 +625,13 @@ export async function loadReviewRoute({ copilotTripId, externalTripId, force = f
 
 /**
  * Batch route load for Review map — one client round trip; server respects RR gpspings 1/s.
+ * `mode: "lines"` resolves overview shapes only (local planned + planned cache); skips TM / RR.
  */
-export async function loadReviewRoutesBatch({ trips, force = false } = {}) {
+export async function loadReviewRoutesBatch({ trips, force = false, mode = "full" } = {}) {
   if (!Array.isArray(trips) || !trips.length) {
     throw Object.assign(new Error("trips array required"), { status: 400 });
   }
+  const linesOnly = mode === "lines";
   const routes = {};
   const pending = [];
 
@@ -592,7 +641,7 @@ export async function loadReviewRoutesBatch({ trips, force = false } = {}) {
     const mapKey = copilotTripId || externalTripId;
     if (!mapKey) continue;
 
-    if (!force) {
+    if (!force && !linesOnly) {
       const cached = getCachedRoute(copilotTripId, externalTripId);
       if (cached) {
         routes[mapKey] = { tripId: mapKey, ...routeResultFromEntry(cached, { cached: true }) };
@@ -600,24 +649,26 @@ export async function loadReviewRoutesBatch({ trips, force = false } = {}) {
       }
     }
 
-    const local = findLocalTripByExternalId(externalTripId);
-    if (local && routePathHasGeometry(local.plannedRoutePath)) {
-      const geojson = plannedPathToReviewGeoJson(local.plannedRoutePath, {
-        tripId: mapKey,
-        kind: "planned",
-      });
-      const entry = {
-        geojson,
-        pingCount: 0,
-        source: "local-planned",
-        error: null,
-      };
-      putRouteCache(copilotTripId, externalTripId, entry);
-      routes[mapKey] = { tripId: mapKey, ...routeResultFromEntry(entry, { cached: false }) };
+    const overview = resolveReviewOverviewLine({ copilotTripId, externalTripId, force });
+    if (overview) {
+      const { mapKey: key, tripId, ...result } = overview;
+      routes[key] = { tripId, ...result };
       continue;
     }
 
+    if (linesOnly) continue;
+
+    const local = findLocalTripByExternalId(externalTripId);
     pending.push({ copilotTripId, externalTripId, mapKey, local });
+  }
+
+  if (linesOnly) {
+    return {
+      routes,
+      total: Object.keys(routes).length,
+      requested: trips.length,
+      mode: "lines",
+    };
   }
 
   await Promise.all(

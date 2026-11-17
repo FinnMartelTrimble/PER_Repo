@@ -4,6 +4,9 @@
  * Status comes from RR only — TM tripStatus is never shown as Execute status.
  */
 
+import * as store from "./store.js";
+import { routePathHasGeometry } from "./planned-route.js";
+
 const COMPASS_TO_DEG = {
   N: 0,
   NNE: 22,
@@ -358,6 +361,24 @@ export function buildJoinedTripView({
       : null,
     // TM tripStatus kept only for debugging / later — not for Execute display.
     _tmTripStatus: pick(tmTrip, "tripStatus", "status") || null,
+  };
+}
+
+/**
+ * Execute list payload: overview planned lines from local store only; never TM GPS breadcrumbs.
+ */
+export function sanitizeExecuteListTrip(trip) {
+  if (!trip || typeof trip !== "object") return trip;
+  const id = trip.id != null ? String(trip.id) : null;
+  const local = id ? store.getTrip(id) : null;
+  let plannedPath = trip.plannedPath || null;
+  if (local && routePathHasGeometry(local.plannedRoutePath)) {
+    plannedPath = local.plannedRoutePath;
+  }
+  return {
+    ...trip,
+    plannedPath,
+    actualPath: null,
   };
 }
 

@@ -148,7 +148,7 @@ export function mountReview(root, ctx) {
         <div class="review-toolbar">
           <div>
             <h1 class="section-title">Review</h1>
-            <p class="section-sub">Historical RR trips. After search, routes load in one batch: cached planned paths for PER trips in the local store first, then Trip Management GPS or Route Reporter breadcrumbs (gpspings 1/s on the server). Dashed lines are placeholders until a route arrives.</p>
+            <p class="section-sub">Historical RR trips. Search paints every trip immediately (dashed origin→destination placeholders plus saved planned paths from the local store). Click a row or route to load Trip Management GPS or Route Reporter breadcrumbs for that trip only.</p>
           </div>
           <div class="review-filters">
             <label class="filter-field">
@@ -288,9 +288,13 @@ export function mountReview(root, ctx) {
               const selected = t.id === state.selectedId ? "is-selected" : "";
               const kind = state.routeFeatures.get(t.id)?.properties?.kind;
               const routeState = state.routeFeatures.has(t.id)
-                ? kind === "actual" || kind === "planned"
-                  ? "route"
-                  : "partial"
+                ? kind === "actual"
+                  ? "actual"
+                  : kind === "planned"
+                    ? "planned"
+                    : kind === "placeholder"
+                      ? "placeholder"
+                      : "partial"
                 : t.placeholderPath
                   ? "placeholder"
                   : state.loadingRoutes.has(t.id)
@@ -427,12 +431,10 @@ export function mountReview(root, ctx) {
     }, 80);
   }
 
-  async function batchLoadRoutes() {
+  async function loadOverviewPlannedLines() {
     if (!state.trips.length || state.routesLoading) return;
     const token = state.loadToken;
     state.routesLoading = true;
-    for (const t of state.trips) state.loadingRoutes.add(t.id);
-    scheduleUiRefresh();
 
     const tripsPayload = state.trips.map((t) => ({
       copilotTripId: t.id,
@@ -440,27 +442,22 @@ export function mountReview(root, ctx) {
     }));
 
     try {
-      const batch = await reviewApi.routesBatch({ trips: tripsPayload });
+      const batch = await reviewApi.routesBatch({ trips: tripsPayload, mode: "lines" });
       if (token !== state.loadToken) return;
       const routes = batch?.routes || {};
-      let applied = 0;
       for (const trip of state.trips) {
         const row = routes[trip.id];
         if (row) applyRouteResult(trip.id, row, trip);
-        state.loadingRoutes.delete(trip.id);
-        applied += 1;
-        if (applied % 8 === 0) scheduleUiRefresh();
       }
-      const loaded = batch?.total ?? Object.keys(routes).length;
+      const planned = batch?.total ?? Object.keys(routes).length;
       els.mapHint.textContent =
-        loaded > 0
-          ? `${loaded} route${loaded === 1 ? "" : "s"} on map — click a row for detail`
-          : "No route lines yet — placeholders only";
+        planned > 0
+          ? `${state.trips.length} trips — ${planned} with saved plan paths; click for GPS breadcrumb`
+          : `${state.trips.length} trips on map — click a row for GPS breadcrumb`;
       scheduleUiRefresh();
     } catch (err) {
       if (token !== state.loadToken) return;
-      ctx.showToast?.("error", "Route batch", err.message);
-      for (const t of state.trips) state.loadingRoutes.delete(t.id);
+      ctx.showToast?.("error", "Planned paths", err.message);
       scheduleUiRefresh();
     } finally {
       state.routesLoading = false;
@@ -478,6 +475,7 @@ export function mountReview(root, ctx) {
     try {
       const detail = await reviewApi.detail(tripId, {
         externalTripId: state.trips.find((t) => t.id === tripId)?.externalTripId || undefined,
+        includeActual: true,
       });
       state.detail = detail;
       if (detail?.route?.features?.length) {
@@ -550,8 +548,8 @@ export function mountReview(root, ctx) {
           `Window ${state.window.startDate} → ${state.window.endDate}`
         );
       } else {
-        els.mapHint.textContent = `${state.trips.length} trips — loading routes…`;
-        batchLoadRoutes();
+        els.mapHint.textContent = `${state.trips.length} trips on map — click for GPS breadcrumb`;
+        void loadOverviewPlannedLines();
         ctx.showToast?.(
           "success",
           "Review search",
