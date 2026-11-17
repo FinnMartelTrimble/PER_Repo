@@ -581,6 +581,7 @@ body {
 .plan-map-wrap {
   position: absolute;
   inset: 0;
+  z-index: 0;
   background: var(--per-chrome);
 }
 
@@ -598,10 +599,16 @@ body {
       var(--per-plan-dock-overlap)
   );
   width: min(var(--per-plan-panel-w), calc(100vw - 2 * var(--per-plan-edge-inset)));
-  z-index: 8;
-  padding: 0;
-  overflow: hidden;
-  min-height: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 1rem 1rem 0.5rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-height: 14rem;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   border-radius: var(--per-float-radius) var(--per-float-radius) 0 0;
   border: 1px solid color-mix(in srgb, var(--per-line) 65%, transparent);
   border-bottom: none;
@@ -613,27 +620,17 @@ body {
     0 0 0 1px light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.06));
 }
 
-.plan-side-scroll {
-  position: absolute;
-  inset: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 1rem 1rem 0.5rem;
-  -webkit-overflow-scrolling: touch;
-}
-
 /* Plan side panel: rhythm between search, form, stops, and actions. */
-.plan-side-scroll > * {
+.plan-side > * {
   padding-bottom: 0.9rem;
 }
 
-.plan-side-scroll > * + * {
+.plan-side > * + * {
   padding-top: 0.9rem;
   border-top: 1px solid color-mix(in srgb, var(--per-line) 42%, transparent);
 }
 
-.plan-side-scroll > .plan-actions {
+.plan-side > .plan-actions {
   padding-top: 0.75rem;
   margin-top: 0.15rem;
 }
