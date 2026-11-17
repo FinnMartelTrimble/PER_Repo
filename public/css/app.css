@@ -543,6 +543,7 @@ body {
 /* ---- Plan layout (full-bleed map + floating cards) ---- */
 
 .plan-view {
+  --per-plan-edge-inset: 1rem;
   --per-plan-drawer-h: var(--per-drawer-h);
   position: relative;
   height: 100%;
@@ -565,7 +566,9 @@ body {
   position: absolute;
   left: 1rem;
   top: 1rem;
-  bottom: calc(var(--per-plan-drawer-h) + var(--per-plan-side-gap));
+  bottom: calc(
+    var(--per-plan-drawer-h) + var(--per-plan-side-gap) + var(--per-plan-edge-inset)
+  );
   width: min(var(--per-plan-panel-w), calc(100vw - 2rem));
   z-index: 9;
   display: flex;
@@ -648,7 +651,7 @@ body {
   position: absolute;
   left: 1rem;
   right: 1rem;
-  bottom: 1rem;
+  bottom: var(--per-plan-edge-inset);
   height: var(--per-plan-drawer-h);
   z-index: 8;
   display: flex;
@@ -1694,18 +1697,24 @@ body {
     margin-top: 0.85rem;
   }
 
+  .plan-view {
+    --per-plan-edge-inset: 0.5rem;
+  }
+
   .plan-side {
     left: 0.5rem;
     right: 0.5rem;
     width: auto;
     max-height: 40vh;
-    bottom: calc(var(--per-plan-drawer-h) + var(--per-plan-side-gap));
+    bottom: calc(
+      var(--per-plan-drawer-h) + var(--per-plan-side-gap) + var(--per-plan-edge-inset)
+    );
   }
 
   .plan-drawer {
     left: 0.5rem;
     right: 0.5rem;
-    bottom: 0.5rem;
+    bottom: var(--per-plan-edge-inset);
   }
 
   .execute-side {
