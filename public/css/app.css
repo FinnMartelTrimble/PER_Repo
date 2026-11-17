@@ -416,6 +416,10 @@ body {
   width: 8.5rem;
 }
 
+.settings-field-map-style {
+  width: 11.5rem;
+}
+
 .settings-save {
   flex: 0 0 auto;
   align-self: center;
@@ -626,7 +630,7 @@ body {
 
 /* Plan: navigation-style distance/duration bubble on the focused route. */
 .per-route-stats-bubble {
-  --per-route-bubble-fill: #1a96d5;
+  --per-route-bubble-fill: var(--modus-wc-color-primary);
   position: relative;
   display: flex;
   flex-direction: column;

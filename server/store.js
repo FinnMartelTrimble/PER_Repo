@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { resolveMapStyleId } from "./map-style.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.resolve(__dirname, "..", "data");
@@ -12,6 +13,7 @@ const DEFAULT_STORE = {
     refreshIntervalSec: 300,
     units: "miles",
     defaultAssetId: "Test_PRE",
+    mapStyle: "TRANSPORTATION",
   },
   trips: {},
   cursors: {},
@@ -60,7 +62,11 @@ export function getSettings() {
 
 export function updateSettings(patch) {
   const store = readStore();
-  store.settings = { ...store.settings, ...patch };
+  const next = { ...patch };
+  if (next.mapStyle != null) {
+    next.mapStyle = resolveMapStyleId(next.mapStyle);
+  }
+  store.settings = { ...store.settings, ...next };
   writeStore(store);
   return store.settings;
 }

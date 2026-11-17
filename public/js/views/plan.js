@@ -11,6 +11,7 @@ import {
   clearRouteStatsBubble,
   coordsFromSearchLocation,
   createMap,
+  applyMapStyle,
   drawRoutePath,
   drawRoutePathBatch,
   enableRouteShaping,
@@ -877,7 +878,7 @@ export function mountPlan(root, ctx) {
       return;
     }
     TrimbleMaps.setAPIKey(cfg.mapsApiKey);
-    state.map = createMap("plan-map");
+    state.map = createMap("plan-map", { style: cfg.mapStyle });
     await new Promise((resolve) => state.map.on("load", resolve));
     state.search = addSingleSearch(state.map, {
       container: els.searchHost,
@@ -1095,6 +1096,19 @@ export function mountPlan(root, ctx) {
     defaultDrawerPx: 216,
     onLayout: () => resizeMapIfReady(state.map),
   });
+  async function onMapStyleChanged() {
+    if (!state.map) return;
+    const styleId = ctx.getConfig()?.mapStyle;
+    await applyMapStyle(state.map, styleId);
+    await refreshPlanMap({ fit: false });
+    resizeMapIfReady(state.map);
+  }
+
+  const onMapStyleEvent = (e) => {
+    void onMapStyleChanged(e.detail?.mapStyle);
+  };
+  window.addEventListener("per:map-style-changed", onMapStyleEvent);
+
   const boot = Promise.all([initMap(), loadOptions()]).then(async () => {
     resizeMapIfReady(state.map);
     await enterOverviewMode({ fit: true });
@@ -1102,6 +1116,7 @@ export function mountPlan(root, ctx) {
 
   return {
     destroy() {
+      window.removeEventListener("per:map-style-changed", onMapStyleEvent);
       splitTeardown();
       clearShapeInteraction();
       if (state.map && state.clickHandler) state.map.off("click", state.clickHandler);

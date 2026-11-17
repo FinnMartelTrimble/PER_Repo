@@ -315,11 +315,13 @@ async function handleApi(req, res, url) {
     // Maps SDK needs a key in the browser (DESIGN §10). Same demo key for now.
     // Never log mapsApiKey / the raw key.
     const key = trimble.getApiKey();
+    const settings = store.getSettings();
     return sendJson(res, 200, {
       hasApiKey: Boolean(key),
       mapsApiKey: key,
-      defaultAssetId: store.getSettings().defaultAssetId || "Test_PRE",
-      refreshIntervalSec: store.getSettings().refreshIntervalSec,
+      defaultAssetId: settings.defaultAssetId || "Test_PRE",
+      refreshIntervalSec: settings.refreshIntervalSec,
+      mapStyle: settings.mapStyle,
       poll: poller.getPollHealth(),
     });
   }

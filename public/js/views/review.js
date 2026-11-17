@@ -8,6 +8,7 @@ import {
   clearMarkers,
   clearReviewRoutes,
   createMap,
+  applyMapStyle,
   drawReviewRoutes,
   onReviewRouteClick,
   routeColorForId,
@@ -392,6 +393,7 @@ export function mountReview(root, ctx) {
     state.map = createMap(root.querySelector("#review-map"), {
       center: [-76.62, 39.32],
       zoom: 8,
+      style: cfg.mapStyle,
     });
     state.mapReady = new Promise((resolve) => {
       state.map.on("load", () => resolve());
@@ -582,11 +584,24 @@ export function mountReview(root, ctx) {
     onLayout: () => resizeMapIfReady(state.map),
   });
 
+  async function onMapStyleChanged() {
+    if (!state.map) return;
+    await applyMapStyle(state.map, ctx.getConfig()?.mapStyle);
+    refreshMap({ fit: false });
+    resizeMapIfReady(state.map);
+  }
+
+  const onMapStyleEvent = () => {
+    void onMapStyleChanged();
+  };
+  window.addEventListener("per:map-style-changed", onMapStyleEvent);
+
   const ready = runSearch();
 
   return {
     ready,
     destroy() {
+      window.removeEventListener("per:map-style-changed", onMapStyleEvent);
       splitTeardown();
       state.loadToken += 1;
       if (typeof state.routeUnsub === "function") state.routeUnsub();

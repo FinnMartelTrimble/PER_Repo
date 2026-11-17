@@ -13,6 +13,7 @@ import {
   clearRoutePath,
   coordsFromSearchLocation,
   createMap,
+  applyMapStyle,
   drawBreadcrumb,
   drawReviewRoutes,
   drawRoutePath,
@@ -594,7 +595,7 @@ export function mountExecute(root, ctx) {
       return null;
     }
     TrimbleMaps.setAPIKey(cfg.mapsApiKey);
-    state.map = createMap("execute-map");
+    state.map = createMap("execute-map", { style: cfg.mapStyle });
     await new Promise((resolve) => state.map.on("load", resolve));
     if (enableSearch) {
       state.search = addSingleSearch(state.map, {
@@ -920,6 +921,19 @@ export function mountExecute(root, ctx) {
     onLayout: () => resizeMapIfReady(state.map),
   });
 
+  async function onMapStyleChanged() {
+    if (!state.map) return;
+    await applyMapStyle(state.map, ctx.getConfig()?.mapStyle);
+    if (state.focusId) await paintFocusMap();
+    else await paintOverviewMap();
+    resizeMapIfReady(state.map);
+  }
+
+  const onMapStyleEvent = () => {
+    void onMapStyleChanged();
+  };
+  window.addEventListener("per:map-style-changed", onMapStyleEvent);
+
   const boot = (async () => {
     await loadTrips({ refresh: false });
     // If cache empty (server just started before first poll finished), soft-refresh once.
@@ -939,6 +953,7 @@ export function mountExecute(root, ctx) {
 
   return {
     destroy() {
+      window.removeEventListener("per:map-style-changed", onMapStyleEvent);
       splitTeardown();
       teardownMap();
       root.innerHTML = "";
