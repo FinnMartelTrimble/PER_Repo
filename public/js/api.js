@@ -82,6 +82,11 @@ export const reviewApi = {
     const qs = q.toString();
     return api(`/api/review/trips/${encodeURIComponent(id)}/route${qs ? `?${qs}` : ""}`);
   },
+  routesBatch: ({ trips, force = false } = {}) =>
+    api("/api/review/routes", {
+      method: "POST",
+      body: { trips: trips || [], force },
+    }),
   detail: (id, { externalTripId } = {}) => {
     const q = new URLSearchParams();
     if (externalTripId) q.set("externalTripId", externalTripId);

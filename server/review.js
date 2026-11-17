@@ -4,20 +4,24 @@
  * Search windows longer than 32 days are split (RR API limit).
  */
 
+import * as store from "./store.js";
 import * as trimble from "./trimble.js";
 import { acquire } from "./limiter.js";
 import { fetchRrPingsWithFallback } from "./bridge.js";
+import { routePathHasGeometry } from "./planned-route.js";
+import { flattenRouteCoords } from "../public/js/map.js";
 import {
   rrExternalId,
   rrTripId,
   rrStatus,
   combineRrTimestamp,
   deriveOffRoute,
+  fetchTmGpsPingsForBreadcrumbs,
 } from "./join.js";
 
 export const RR_MAX_RANGE_DAYS = 32;
 
-/** @type {Map<string, { at: number, geojson: object, pingCount: number, error?: string }>} */
+/** @type {Map<string, { at: number, geojson: object, pingCount: number, source?: string, error?: string }>} */
 const routeCache = new Map();
 const ROUTE_CACHE_TTL_MS = 10 * 60_000;
 
@@ -159,7 +163,50 @@ function straightLineFeature(id, origin, destination) {
   return null;
 }
 
-export function pingsToLineGeoJson(pings, { tripId, kind = "actual" } = {}) {
+/**
+ * Match RR externalTripId to a live PER local trip (`data/per.json` only).
+ * Cleared/deleted trips are not indexed — Review falls through to TM / RR for those RR rows.
+ */
+export function findLocalTripByExternalId(externalTripId) {
+  if (externalTripId == null || externalTripId === "") return null;
+  const ext = String(externalTripId);
+  for (const trip of store.listTrips()) {
+    if (trip.name === ext || trip.tmsTripId === ext) return trip;
+  }
+  return null;
+}
+
+/** Persisted Plan / Execute planned path → Review map GeoJSON. */
+export function plannedPathToReviewGeoJson(routePath, { tripId, kind = "planned" } = {}) {
+  const coords = flattenRouteCoords(routePath);
+  if (!coords.length) {
+    return { type: "FeatureCollection", features: [] };
+  }
+  if (coords.length < 2) {
+    return {
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          properties: { tripId, kind, loaded: true, pingCount: 0, source: "local-planned" },
+          geometry: { type: "Point", coordinates: coords[0] },
+        },
+      ],
+    };
+  }
+  return {
+    type: "FeatureCollection",
+    features: [
+      {
+        type: "Feature",
+        properties: { tripId, kind, loaded: true, pingCount: 0, source: "local-planned" },
+        geometry: { type: "LineString", coordinates: coords },
+      },
+    ],
+  };
+}
+
+export function pingsToLineGeoJson(pings, { tripId, kind = "actual", source = "rr" } = {}) {
   const coords = [];
   for (const p of pings || []) {
     const lat = Number(p.Latitude ?? p.latitude);
@@ -175,7 +222,7 @@ export function pingsToLineGeoJson(pings, { tripId, kind = "actual" } = {}) {
         ? [
             {
               type: "Feature",
-              properties: { tripId, kind, loaded: true, pingCount: coords.length },
+              properties: { tripId, kind, loaded: true, pingCount: coords.length, source },
               geometry: { type: "Point", coordinates: coords[0] },
             },
           ]
@@ -187,7 +234,7 @@ export function pingsToLineGeoJson(pings, { tripId, kind = "actual" } = {}) {
     features: [
       {
         type: "Feature",
-        properties: { tripId, kind, loaded: true, pingCount: coords.length },
+        properties: { tripId, kind, loaded: true, pingCount: coords.length, source },
         geometry: { type: "LineString", coordinates: coords },
       },
     ],
@@ -420,8 +467,25 @@ export function getCachedRoute(copilotTripId, externalTripId) {
   return hit;
 }
 
+function routeResultFromEntry(entry, { cached = false } = {}) {
+  return {
+    geojson: entry.geojson,
+    pingCount: entry.pingCount ?? 0,
+    source: entry.source || null,
+    cached,
+    error: entry.error || null,
+  };
+}
+
+function putRouteCache(copilotTripId, externalTripId, entry) {
+  routeCache.set(cacheKey(copilotTripId, externalTripId), {
+    at: Date.now(),
+    ...entry,
+  });
+}
+
 /**
- * Lazy-load RR gpspings for one trip → GeoJSON (cached).
+ * Resolve Review route geometry: in-memory cache → local planned snapshot → TM GPS → RR gpspings.
  */
 export async function loadReviewRoute({ copilotTripId, externalTripId, force = false } = {}) {
   if (!copilotTripId && !externalTripId) {
@@ -430,12 +494,53 @@ export async function loadReviewRoute({ copilotTripId, externalTripId, force = f
   if (!force) {
     const cached = getCachedRoute(copilotTripId, externalTripId);
     if (cached) {
-      return {
-        geojson: cached.geojson,
-        pingCount: cached.pingCount,
-        cached: true,
-        error: cached.error || null,
-      };
+      return routeResultFromEntry(cached, { cached: true });
+    }
+  }
+
+  const tripId = String(copilotTripId || externalTripId);
+  const local = findLocalTripByExternalId(externalTripId);
+
+  if (local && routePathHasGeometry(local.plannedRoutePath)) {
+    const geojson = plannedPathToReviewGeoJson(local.plannedRoutePath, { tripId, kind: "planned" });
+    const entry = {
+      geojson,
+      pingCount: 0,
+      source: "local-planned",
+      error: null,
+    };
+    putRouteCache(copilotTripId, externalTripId, entry);
+    return routeResultFromEntry(entry, { cached: false });
+  }
+
+  const alkTripId = local?.alkTripId || null;
+  const tmsTripId = local?.tmsTripId || local?.name || externalTripId || null;
+  if (alkTripId || tmsTripId) {
+    try {
+      const tm = await fetchTmGpsPingsForBreadcrumbs({
+        alkTripId,
+        tmsTripId,
+        getGpsCoords: trimble.getGpsCoords,
+        getGpsCoordsByTmsTripId: trimble.getGpsCoordsByTmsTripId,
+      });
+      const pings = tm.pings || [];
+      if (pings.length) {
+        const geojson = pingsToLineGeoJson(pings, {
+          tripId,
+          kind: "actual",
+          source: "tm",
+        });
+        const entry = {
+          geojson,
+          pingCount: pings.length,
+          source: "tm",
+          error: null,
+        };
+        putRouteCache(copilotTripId, externalTripId, entry);
+        return routeResultFromEntry(entry, { cached: false });
+      }
+    } catch (err) {
+      console.warn("[review] TM gps coords failed for", tripId, err?.message || err);
     }
   }
 
@@ -446,32 +551,128 @@ export async function loadReviewRoute({ copilotTripId, externalTripId, force = f
     });
     const pings = fetched.pings || [];
     const geojson = pingsToLineGeoJson(pings, {
-      tripId: String(copilotTripId || externalTripId),
+      tripId,
       kind: "actual",
+      source: "rr",
     });
     const entry = {
-      at: Date.now(),
       geojson,
       pingCount: pings.length,
+      source: "rr",
+      error: null,
     };
-    routeCache.set(cacheKey(copilotTripId, externalTripId), entry);
-    return { geojson, pingCount: pings.length, cached: false, error: null };
+    putRouteCache(copilotTripId, externalTripId, entry);
+    return routeResultFromEntry(entry, { cached: false });
   } catch (err) {
     const empty = { type: "FeatureCollection", features: [] };
     const entry = {
-      at: Date.now(),
       geojson: empty,
       pingCount: 0,
+      source: "rr",
       error: err?.message || String(err),
     };
-    routeCache.set(cacheKey(copilotTripId, externalTripId), entry);
-    return {
-      geojson: empty,
-      pingCount: 0,
-      cached: false,
-      error: entry.error,
-    };
+    putRouteCache(copilotTripId, externalTripId, entry);
+    return routeResultFromEntry(entry, { cached: false });
   }
+}
+
+/**
+ * Batch route load for Review map — one client round trip; server respects RR gpspings 1/s.
+ */
+export async function loadReviewRoutesBatch({ trips, force = false } = {}) {
+  if (!Array.isArray(trips) || !trips.length) {
+    throw Object.assign(new Error("trips array required"), { status: 400 });
+  }
+  const routes = {};
+  const pending = [];
+
+  for (const row of trips) {
+    const copilotTripId = row?.copilotTripId != null ? String(row.copilotTripId) : null;
+    const externalTripId = row?.externalTripId != null ? String(row.externalTripId) : null;
+    const mapKey = copilotTripId || externalTripId;
+    if (!mapKey) continue;
+
+    if (!force) {
+      const cached = getCachedRoute(copilotTripId, externalTripId);
+      if (cached) {
+        routes[mapKey] = { tripId: mapKey, ...routeResultFromEntry(cached, { cached: true }) };
+        continue;
+      }
+    }
+
+    const local = findLocalTripByExternalId(externalTripId);
+    if (local && routePathHasGeometry(local.plannedRoutePath)) {
+      const geojson = plannedPathToReviewGeoJson(local.plannedRoutePath, {
+        tripId: mapKey,
+        kind: "planned",
+      });
+      const entry = {
+        geojson,
+        pingCount: 0,
+        source: "local-planned",
+        error: null,
+      };
+      putRouteCache(copilotTripId, externalTripId, entry);
+      routes[mapKey] = { tripId: mapKey, ...routeResultFromEntry(entry, { cached: false }) };
+      continue;
+    }
+
+    pending.push({ copilotTripId, externalTripId, mapKey, local });
+  }
+
+  await Promise.all(
+    pending.map(async (item) => {
+      const { copilotTripId, externalTripId, mapKey, local } = item;
+      const alkTripId = local?.alkTripId || null;
+      const tmsTripId = local?.tmsTripId || local?.name || externalTripId || null;
+      if (!alkTripId && !tmsTripId) return;
+
+      try {
+        const tm = await fetchTmGpsPingsForBreadcrumbs({
+          alkTripId,
+          tmsTripId,
+          getGpsCoords: trimble.getGpsCoords,
+          getGpsCoordsByTmsTripId: trimble.getGpsCoordsByTmsTripId,
+        });
+        const pings = tm.pings || [];
+        if (!pings.length) return;
+        const geojson = pingsToLineGeoJson(pings, {
+          tripId: mapKey,
+          kind: "actual",
+          source: "tm",
+        });
+        const entry = {
+          geojson,
+          pingCount: pings.length,
+          source: "tm",
+          error: null,
+        };
+        putRouteCache(copilotTripId, externalTripId, entry);
+        routes[mapKey] = { tripId: mapKey, ...routeResultFromEntry(entry, { cached: false }) };
+        item.resolved = true;
+      } catch (err) {
+        console.warn("[review] batch TM gps failed for", mapKey, err?.message || err);
+      }
+    })
+  );
+
+  const needRr = pending.filter((p) => !p.resolved && !routes[p.mapKey]);
+  await Promise.all(
+    needRr.map(async (item) => {
+      const result = await loadReviewRoute({
+        copilotTripId: item.copilotTripId,
+        externalTripId: item.externalTripId,
+        force,
+      });
+      routes[item.mapKey] = { tripId: item.mapKey, ...result };
+    })
+  );
+
+  return {
+    routes,
+    total: Object.keys(routes).length,
+    requested: trips.length,
+  };
 }
 
 /**
