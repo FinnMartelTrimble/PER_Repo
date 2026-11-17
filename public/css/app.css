@@ -643,18 +643,6 @@ body {
   margin-top: 0.15rem;
 }
 
-.plan-side .per-map-split-handle {
-  flex: 0 0 auto;
-  order: 99;
-  width: calc(100% + 2rem);
-  margin: 0.5rem -1rem 0;
-  border-radius: 0;
-  border-left: none;
-  border-right: none;
-  border-bottom: none;
-  z-index: 2;
-}
-
 .stops-heading {
   display: flex;
   justify-content: space-between;
@@ -750,6 +738,14 @@ body {
     0 8px 24px light-dark(rgba(15, 23, 42, 0.12), rgba(0, 0, 0, 0.38)),
     0 0 0 1px light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.06));
   overflow: hidden;
+}
+
+.plan-drawer > .per-map-split-handle {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 2;
+  border-radius: 0 var(--per-float-radius) 0 0;
+  border-top: none;
 }
 
 /* L-dock seam: shared left edge where side panel meets the trips drawer. */

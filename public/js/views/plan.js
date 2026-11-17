@@ -253,9 +253,9 @@ export function mountPlan(root, ctx) {
             <modus-wc-button id="btn-dispatch" color="secondary" full-width>Dispatch</modus-wc-button>
           </div>
         </div>
-        ${MAP_SPLIT_HANDLE_HTML}
       </aside>
-      <section class="plan-drawer">
+      <section class="plan-drawer" id="plan-drawer-pane">
+        ${MAP_SPLIT_HANDLE_HTML}
         <div class="plan-drawer-header">
           <h2>Planned trips</h2>
           <modus-wc-button id="btn-refresh-trips" color="tertiary" size="sm">Refresh</modus-wc-button>
@@ -276,6 +276,7 @@ export function mountPlan(root, ctx) {
     stopsList: root.querySelector("#stops-list"),
     summary: root.querySelector("#plan-summary"),
     drawer: root.querySelector("#trips-drawer"),
+    drawerPane: root.querySelector("#plan-drawer-pane"),
     btnPlan: root.querySelector("#btn-plan"),
     btnDispatch: root.querySelector("#btn-dispatch"),
     btnClearStops: root.querySelector("#btn-clear-stops"),
@@ -1096,6 +1097,7 @@ export function mountPlan(root, ctx) {
   splitTeardown = mountMapDrawerSplit(root.querySelector(".plan-view"), {
     storageKey: "plan",
     defaultDrawerPx: 216,
+    drawerEl: els.drawerPane,
     onLayout: () => resizeMapIfReady(state.map),
   });
   async function onMapStyleChanged() {
