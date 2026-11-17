@@ -1,3 +1,20 @@
+/** Persisted style id → friendly label (Settings). */
+export const MAP_STYLE_OPTIONS = [
+  { id: "TRANSPORTATION", label: "Transportation" },
+  { id: "TRANSPORTATION_DARK", label: "Transportation (dark)" },
+  { id: "DATALIGHT", label: "Data (light)" },
+  { id: "DATADARK", label: "Data (dark)" },
+];
+
+export const DEFAULT_MAP_STYLE_ID = "TRANSPORTATION";
+
+const TRIMBLE_STYLE_BY_ID = {
+  TRANSPORTATION: "TRANSPORTATION",
+  TRANSPORTATION_DARK: "TRANSPORTATION_DARK",
+  DATALIGHT: "DATALIGHT",
+  DATADARK: "DATADARK",
+};
+
 const ROUTE_SOURCE = "per-route";
 const ROUTE_LAYER = "per-route-line";
 const ROUTE_HIT_LAYER = "per-route-hit";
@@ -274,10 +291,47 @@ export function coordsFromSearchLocation(location) {
   return { lat, lon };
 }
 
-export function createMap(container, { center = [-104.9903, 39.7392], zoom = 10 } = {}) {
+function trimbleStyleEnum(styleId) {
+  const { style } = resolveMapStyle(styleId);
+  return style;
+}
+
+/** Map persisted style id to Trimble `Common.Style` enum (invalid → TRANSPORTATION). */
+export function resolveMapStyle(styleId) {
+  const key = String(styleId || DEFAULT_MAP_STYLE_ID).toUpperCase();
+  const id = TRIMBLE_STYLE_BY_ID[key] ? key : DEFAULT_MAP_STYLE_ID;
+  const prop = TRIMBLE_STYLE_BY_ID[id];
+  const style =
+    typeof TrimbleMaps !== "undefined" && TrimbleMaps.Common?.Style?.[prop]
+      ? TrimbleMaps.Common.Style[prop]
+      : prop;
+  return { id, style };
+}
+
+/**
+ * Swap basemap style without remounting the map. Re-add route layers in `style.load`.
+ * @returns {Promise<void>}
+ */
+export function applyMapStyle(map, styleId) {
+  if (!map) return Promise.resolve();
+  const { style } = resolveMapStyle(styleId);
+  return new Promise((resolve) => {
+    const onStyle = () => {
+      map.off("style.load", onStyle);
+      resolve();
+    };
+    map.once("style.load", onStyle);
+    map.setStyle(style);
+  });
+}
+
+export function createMap(
+  container,
+  { center = [-104.9903, 39.7392], zoom = 10, style: styleId } = {}
+) {
   return new TrimbleMaps.Map({
     container,
-    style: TrimbleMaps.Common.Style.TRANSPORTATION,
+    style: trimbleStyleEnum(styleId),
     center,
     zoom,
   });

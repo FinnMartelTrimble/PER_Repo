@@ -71,7 +71,7 @@ proxies everything else, keeps the change log, and is the only component that po
 PER stores very little. TM and RR own the data; PER stores only what neither does.
 
 `data/per.json`
-- `settings`: `refreshIntervalSec` (default 300), `units`, defaults for Plan.
+- `settings`: `refreshIntervalSec` (default 300), `units`, `mapStyle` (default `TRANSPORTATION`; `TRANSPORTATION_DARK`, `DATALIGHT`, `DATADARK`), defaults for Plan.
 - `trips[alkTripId]`: `tmsTripId`, `name`, `assetId`, `createdAt`, `perCreated`.
 - `cursors[alkTripId]`: `lastForwardedPingNumber`, `lastForwardedAt`, `lastRrCopilotTripId`.
 - `changelog[]`: `{at, tripId, action, source, detail}`. Capped at 5000 rows.
@@ -152,7 +152,7 @@ modifiers are not used.
 Shell: top navigation with Plan, Execute and Review tabs, a refresh status chip (**last refresh** time only; poller still
 tracks next run / forwarded / limiter queue server-side), a **Refresh now** button, an **Assets** header control
 (`#/assets`), and a settings bottom banner
-(interval / default asset / units / API key; Save reschedules the poller). Settings toggles the banner — there is no
+(interval / default asset / units / map style / API key; Save reschedules the poller). Settings toggles the banner — there is no
 separate API key chip; a missing key shows on the Settings button (danger) and a toast. Hash routes: `#/plan`,
 `#/execute`, `#/review`, `#/execute/<tripId>`, `#/assets`.
 
@@ -362,6 +362,7 @@ Behavior confirmed against the live APIs, to save rediscovery:
 | Modus WC 2.0 | `@trimble-oss/moduswebcomponents` served at `/vendor/modus/`; `defineCustomElements` with `resourcesUrl` `/vendor/modus/modus-wc/` |
 | Maps | Trimble Maps JS SDK **4.2.10** + Single Search add-on **2.1.0** from CDN; key from `GET /api/config` (`mapsApiKey`, never logged) |
 | Shell | Top bar: Trimble logo, **Route Command** wordmark with overlapping blue play-triangle mark after the title (Plan · Execute · Review tagline), tabs (hash routes; wider tab letter-spacing), Refresh / Assets / Settings with lowercase italic **last refresh** caption under the button stack (§17 poller), settings bottom banner (toggled from header) |
+| Settings | Refresh interval, default dispatch asset, units, **map style** (`TRANSPORTATION` default; `TRANSPORTATION_DARK`, `DATALIGHT`, `DATADARK` — Trimble basemap via `map.setStyle` on save), API key; persisted in `data/per.json` |
 | Plan tab | Left options + stops, full-height map with Single Search top-left, map-click reverse via `/api/reverse`, custom profiles only, Plan + Dispatch (`Test_PRE` default; Plan never sets `tspDriverId` — dispatch Modify drops Origin per D15 then assigns the asset), drag route path to insert/move TM Waypoint vias (modify + recalc + redraw), planned-trips drawer (select / dispatch / recalc / clear) |
 | Execute tab | Joined trip table (RR status), focus map/ETA, insert stop, Company Trips import, clear PER-* only (§18) |
 | Review | Filters, table + map, lazy gpspings, detail strip (§19) |

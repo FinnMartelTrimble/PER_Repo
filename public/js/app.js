@@ -1,5 +1,6 @@
 import { defineCustomElements } from "/vendor/modus/loader/index.js";
 import { configApi, connectSse } from "./api.js";
+import { MAP_STYLE_OPTIONS, DEFAULT_MAP_STYLE_ID } from "./map.js";
 import { mountPlan } from "./views/plan.js";
 import { mountExecute } from "./views/execute.js";
 import { mountReview } from "./views/review.js";
@@ -192,6 +193,12 @@ function wireShell() {
     { label: "Kilometers", value: "kilometers" },
   ];
 
+  const mapStyleSelect = document.getElementById("setting-map-style");
+  mapStyleSelect.options = MAP_STYLE_OPTIONS.map(({ id, label }) => ({
+    label,
+    value: id,
+  }));
+
   const banner = document.getElementById("settings-banner");
   const shell = document.getElementById("app");
   const settingsBtn = document.getElementById("btn-settings");
@@ -255,6 +262,8 @@ function wireShell() {
       const refreshIntervalSec = Number(document.getElementById("setting-refresh").value) || 300;
       const defaultAssetId = document.getElementById("setting-asset").value || "Test_PRE";
       const unitsVal = document.getElementById("setting-units").value || "miles";
+      const mapStyleVal =
+        document.getElementById("setting-map-style").value || DEFAULT_MAP_STYLE_ID;
       const keyVal = (apiKeyInput.value || "").trim();
       const wantPersist = persistEnv.value === true;
 
@@ -280,16 +289,25 @@ function wireShell() {
         refreshIntervalSec,
         defaultAssetId,
         units: unitsVal,
+        mapStyle: mapStyleVal,
       });
       state.config = {
         ...state.config,
         defaultAssetId: saved.defaultAssetId,
         refreshIntervalSec: saved.refreshIntervalSec,
+        mapStyle: saved.mapStyle || mapStyleVal,
+        units: saved.units || unitsVal,
       };
       if (saved.poll) {
         state.pollHealth = saved.poll;
         applyPollHealth(saved.poll);
       }
+      window.dispatchEvent(
+        new CustomEvent("per:map-style-changed", {
+          detail: { mapStyle: state.config.mapStyle },
+        })
+      );
+
       showToast(
         "success",
         "Settings saved",
@@ -318,8 +336,15 @@ async function boot() {
     document.getElementById("setting-refresh").value = String(settings.refreshIntervalSec ?? 300);
     document.getElementById("setting-asset").value = settings.defaultAssetId || "Test_PRE";
     document.getElementById("setting-units").value = settings.units || "miles";
-    state.config.defaultAssetId = settings.defaultAssetId || "Test_PRE";
-    state.config.refreshIntervalSec = settings.refreshIntervalSec;
+    document.getElementById("setting-map-style").value =
+      settings.mapStyle || DEFAULT_MAP_STYLE_ID;
+    state.config = {
+      ...state.config,
+      defaultAssetId: settings.defaultAssetId || "Test_PRE",
+      refreshIntervalSec: settings.refreshIntervalSec,
+      units: settings.units || "miles",
+      mapStyle: settings.mapStyle || DEFAULT_MAP_STYLE_ID,
+    };
 
     if (state.config.poll) {
       state.pollHealth = state.config.poll;
