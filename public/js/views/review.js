@@ -130,6 +130,8 @@ export function mountReview(root, ctx) {
     routeUnsub: null,
     routeFeatures: new Map(), // tripId -> Feature
     loadingRoutes: new Set(),
+    routesLoading: false,
+    uiRefreshTimer: null,
     busy: false,
     loadToken: 0,
   };
@@ -146,7 +148,7 @@ export function mountReview(root, ctx) {
         <div class="review-toolbar">
           <div>
             <h1 class="section-title">Review</h1>
-            <p class="section-sub">Historical RR trips. Routes load lazily (gpspings 1/s). Dashed lines are origin→destination placeholders; each trip keeps its own map color.</p>
+            <p class="section-sub">Historical RR trips. After search, routes load in one batch: cached planned paths for PER trips in the local store first, then Trip Management GPS or Route Reporter breadcrumbs (gpspings 1/s on the server). Dashed lines are placeholders until a route arrives.</p>
           </div>
           <div class="review-filters">
             <label class="filter-field">
@@ -284,8 +286,9 @@ export function mountReview(root, ctx) {
           ${rows
             .map((t) => {
               const selected = t.id === state.selectedId ? "is-selected" : "";
+              const kind = state.routeFeatures.get(t.id)?.properties?.kind;
               const routeState = state.routeFeatures.has(t.id)
-                ? state.routeFeatures.get(t.id)?.properties?.kind === "actual"
+                ? kind === "actual" || kind === "planned"
                   ? "route"
                   : "partial"
                 : t.placeholderPath
@@ -394,64 +397,74 @@ export function mountReview(root, ctx) {
     return state.map;
   }
 
-  async function loadRouteForTrip(trip, { preferVisible = false } = {}) {
-    if (!trip?.id || state.routeFeatures.has(trip.id) || state.loadingRoutes.has(trip.id)) {
-      return;
-    }
-    state.loadingRoutes.add(trip.id);
-    try {
-      const result = await reviewApi.route(trip.id, {
-        externalTripId: trip.externalTripId || undefined,
+  function applyRouteResult(tripId, result, trip) {
+    const features = result?.geojson?.features || [];
+    if (features.length) {
+      const f0 = features[0];
+      const kind =
+        f0.properties?.kind ||
+        (f0.geometry?.type === "Point" && f0.properties?.pingCount === 1 ? "partial" : "actual");
+      state.routeFeatures.set(tripId, {
+        ...f0,
+        properties: {
+          ...(f0.properties || {}),
+          tripId,
+          kind,
+          loaded: true,
+        },
       });
-      const features = result?.geojson?.features || [];
-      if (features.length) {
-        const feat = {
-          ...features[0],
-          properties: {
-            ...(features[0].properties || {}),
-            tripId: trip.id,
-            kind: features[0].geometry?.type === "Point" ? "partial" : "actual",
-            loaded: true,
-          },
-        };
-        state.routeFeatures.set(trip.id, feat);
-      } else if (trip.placeholderPath) {
-        state.routeFeatures.set(trip.id, trip.placeholderPath);
-      }
-    } catch (err) {
-      ctx.showToast?.("error", "Route load", err.message);
-    } finally {
-      state.loadingRoutes.delete(trip.id);
-      renderTable();
-      if (!preferVisible || !state.selectedId || state.selectedId === trip.id) {
-        refreshMap({ fit: Boolean(state.selectedId && state.selectedId === trip.id) });
-      }
+    } else if (trip?.placeholderPath) {
+      state.routeFeatures.set(tripId, trip.placeholderPath);
     }
   }
 
-  /**
-   * Lazy gpspings: selected first, then visible table rows (rate-limited on server).
-   */
-  function queueLazyRoutes() {
-    const ordered = [];
-    if (state.selectedId) {
-      const sel = state.trips.find((t) => t.id === state.selectedId);
-      if (sel) ordered.push(sel);
+  function scheduleUiRefresh({ fit = false } = {}) {
+    if (state.uiRefreshTimer) clearTimeout(state.uiRefreshTimer);
+    state.uiRefreshTimer = setTimeout(() => {
+      state.uiRefreshTimer = null;
+      renderTable();
+      refreshMap({ fit });
+    }, 80);
+  }
+
+  async function batchLoadRoutes() {
+    if (!state.trips.length || state.routesLoading) return;
+    const token = state.loadToken;
+    state.routesLoading = true;
+    for (const t of state.trips) state.loadingRoutes.add(t.id);
+    scheduleUiRefresh();
+
+    const tripsPayload = state.trips.map((t) => ({
+      copilotTripId: t.id,
+      externalTripId: t.externalTripId || undefined,
+    }));
+
+    try {
+      const batch = await reviewApi.routesBatch({ trips: tripsPayload });
+      if (token !== state.loadToken) return;
+      const routes = batch?.routes || {};
+      let applied = 0;
+      for (const trip of state.trips) {
+        const row = routes[trip.id];
+        if (row) applyRouteResult(trip.id, row, trip);
+        state.loadingRoutes.delete(trip.id);
+        applied += 1;
+        if (applied % 8 === 0) scheduleUiRefresh();
+      }
+      const loaded = batch?.total ?? Object.keys(routes).length;
+      els.mapHint.textContent =
+        loaded > 0
+          ? `${loaded} route${loaded === 1 ? "" : "s"} on map — click a row for detail`
+          : "No route lines yet — placeholders only";
+      scheduleUiRefresh();
+    } catch (err) {
+      if (token !== state.loadToken) return;
+      ctx.showToast?.("error", "Route batch", err.message);
+      for (const t of state.trips) state.loadingRoutes.delete(t.id);
+      scheduleUiRefresh();
+    } finally {
+      state.routesLoading = false;
     }
-    for (const t of state.trips) {
-      if (!ordered.includes(t)) ordered.push(t);
-    }
-    // Cap concurrent schedule; server limiter enforces 1/s.
-    let i = 0;
-    const pump = () => {
-      if (i >= ordered.length) return;
-      const trip = ordered[i++];
-      loadRouteForTrip(trip).finally(() => {
-        // slight stagger so UI stays responsive
-        setTimeout(pump, 50);
-      });
-    };
-    pump();
   }
 
   async function selectTrip(tripId) {
@@ -538,7 +551,7 @@ export function mountReview(root, ctx) {
         );
       } else {
         els.mapHint.textContent = `${state.trips.length} trips — loading routes…`;
-        queueLazyRoutes();
+        batchLoadRoutes();
         ctx.showToast?.(
           "success",
           "Review search",

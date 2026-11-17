@@ -121,8 +121,8 @@ poller routes + SSE, static `public/` plus `/vendor/modus/` for Modus WC 2.0).
    behind any in-flight poll (never a deferred no-op with a stale cache — Known Issues #17).
 5. Execute routes: joined trip list/focus, modify (insert stop + optional recalculate), Company Trips import, bulk clear
    (PER-created only).
-6. Review routes: RR search (date windows split at 32 days per API docs), lazy `gpspings` routes with cache, road events
-   for the detail panel.
+6. Review routes: RR search (32-day windows), batch route load (`POST /api/review/routes`) with local planned → TM GPS → RR
+   `gpspings`, in-memory route cache, road events for detail.
 
 Bridge details that matter:
 - RR ping `Timestamp` is local time with a separate `utcOffset` (for example `-0400`). Combine them into ISO-8601 with
@@ -220,10 +220,12 @@ public/
 - Layout: table alongside the map (same filters). Selecting a row or route zooms to that trip and hides the others;
   **Show all** restores the full set. A detail strip under the table shows planned versus actual distance and duration,
   OOR miles, tolls, stops, ping count, and road events.
-- Loading: the list comes from RR search (summary fields only). Route lines load lazily, because `gpspings` is limited
-  to 1 request per second. The selected trip loads first, then the rest; results are cached ~10 minutes. Until a trip's
-  pings arrive, draw a straight origin→destination line when both ends have coordinates; otherwise pin the origin when
-  its address embeds `latN,lonW` (common in RR origin addresses).
+- Loading: the list comes from RR search (summary fields only). After search, the client calls `POST /api/review/routes`
+  once; the server resolves each line in order: in-memory cache (~10 minutes) → **live** local `plannedRoutePath` only when
+  `externalTripId` still matches a row in `data/per.json` (cleared PER trips do not resurrect cached plan paths) → TM
+  `GET /gpsCoords` when alk id or PER name is known → RR `gpspings` (1/s server limiter). Until a route arrives, draw a
+  straight origin→destination placeholder when both ends have coordinates; otherwise pin the origin when its address
+  embeds `latN,lonW`.
 
 ### 8.4 Assets (header control)
 
@@ -437,11 +439,12 @@ Behavior confirmed against the live APIs, to save rediscovery:
 
 | Piece | Notes |
 |-------|--------|
-| `server/review.js` | Date-window split (≤32 days), RR search pagination (page 0 first, fall back to 1), normalize summaries, placeholder O→D / origin pin, lazy gpspings cache, road events |
+| `server/review.js` | Date-window split (≤32 days), RR search pagination, normalize summaries, placeholders, route resolution (live local planned → TM GPS → RR), in-memory cache, batch loader, road events |
 | `GET /api/review/trips` | Query: `startDate`, `endDate`, `status`, `vehicle`/`asset`, `hasEvents` |
-| `GET /api/review/trips/:id/route` | Lazy RR `gpspings` → GeoJSON (limiter 1/s, cached) |
+| `POST /api/review/routes` | Batch route GeoJSON for `{ trips: [{ copilotTripId, externalTripId }] }` |
+| `GET /api/review/trips/:id/route` | Single-trip route (same resolution order as batch) |
 | `GET /api/review/trips/:id` | Detail + events + route |
-| `public/js/views/review.js` | Filters, table alongside map, selection focus, lazy route queue |
+| `public/js/views/review.js` | Filters, table alongside map, selection focus, debounced map refresh after batch |
 | Hash | `#/review` |
 | Smoke | `npm run smoke:review` |
 

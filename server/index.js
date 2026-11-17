@@ -999,6 +999,15 @@ async function handleApi(req, res, url) {
     return sendJson(res, 200, result);
   }
 
+  if (pathname === "/api/review/routes" && method === "POST") {
+    const body = await readJson(req);
+    const result = await review.loadReviewRoutesBatch({
+      trips: body?.trips,
+      force: body?.force === true,
+    });
+    return sendJson(res, 200, result);
+  }
+
   const reviewRoute = pathname.match(/^\/api\/review\/trips\/([^/]+)\/route$/);
   if (reviewRoute && method === "GET") {
     const copilotTripId = decodeURIComponent(reviewRoute[1]);
