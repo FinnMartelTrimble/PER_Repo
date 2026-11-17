@@ -20,8 +20,8 @@ a single API key, multi-user accounts, hosting. Everything runs locally at no co
 |---|----------|
 | D1 | Stock CoPilot runs the trip. There is no device-side code and no NNSDK callbacks. |
 | D2 | Route Reporter (RR) is the single source of truth for trip status. Stop-level status from Trip Management (TM) is a later addition. |
-| D3 | Live position comes from RR `POST /api/v2/gpspings`. |
-| D4 | PER forwards new RR pings into TM `POST /trip/gpsposition`. ETA and trip visuals come from TM. |
+| D3 | Execute live breadcrumbs come from TM `GET /gpsCoords` (CoPilot posts positions to TM). RR `POST /api/v2/gpspings` remains for Review history and optional bridge/backfill. |
+| D4 | When CoPilot does not post to TM, PER may still forward new RR pings into TM `POST /trip/gpsposition`. ETA and planned route visuals come from TM; Execute actual path reads TM Get GPS Coords. |
 | D5 | The two systems are joined on `TM trip name == RR externalTripId`. |
 | D6 | RR is polled every 5 minutes by default. The interval is a setting, and there is a Refresh now button. RR's polling cost is still unknown. |
 | D7 | Local Node server plus plain HTML and JavaScript front end. `TRIMBLE_API_KEY` from `process.env` (shell / cloud secrets), optional `.env` via dotenv if present, or a runtime value entered in Settings (process lifetime by default; optional “Save to .env”). Never required at startup — missing key yields 503s until set. Never log the key. |
@@ -39,12 +39,12 @@ a single API key, multi-user accounts, hosting. Everything runs locally at no co
 | System | Used for | Direction |
 |--------|----------|-----------|
 | TM Plan Trip, Modify, Recalculate | Create routes, insert stops, traffic-aware recalculation | PER writes |
-| TM Get Trip, Route Path | Planned route geometry, stops, ETA per stop | PER reads |
+| TM Get Trip, Route Path, Get GPS Coords | Planned route geometry, stops, ETA per stop, live breadcrumb (Execute) | PER reads |
 | TM Update Positions | Receive pings forwarded by PER (the bridge) | PER writes |
 | TM Company Trips | Discover trips created elsewhere (URL launch flow) | PER reads |
 | TM Delete Trip | Clear trips button (PER-created only) | PER writes |
 | RR Search, Get Trip | Status, distances, OOR miles, vehicle, times | PER reads |
-| RR GPS Pings | Live and historical breadcrumb | PER reads |
+| RR GPS Pings | Historical breadcrumb (Review); optional bridge source when TM has no coords | PER reads |
 | RR Road Events, Safety Events, Stops | Off-route flag, event list, stop detail | PER reads |
 | Single Search (map add-on) | Place search in Plan and in the Execute stop insert | Browser reads |
 | Custom Routing Profiles, Account Manager (assets) | Plan options and asset picker | PER reads |
@@ -86,7 +86,7 @@ Joined trip view model (what the UI receives):
   offRoute,                       // derived from RR road events
   oorMiles,                       // RR oorDistance
   eta, remainingMinutes,          // TM, next open stop and destination
-  plannedPath, actualPath,        // TM route path, RR pings
+  plannedPath, actualPath,        // TM route path, TM GPS coords (Execute focus)
   lastPingAt, stale }             // stale when lastPingAt is older than 3 refresh intervals
 ```
 
@@ -204,7 +204,7 @@ public/
 
 - Standard view: table with trip ID, asset ID, origin, destination, **RR status** (never TM status), OOR miles, ETA.
   Filters for status and asset. Updated by SSE `poll` and an Execute Refresh that runs the poller.
-- Trip focus (`#/execute/<alkTripId>`): map with TM planned route, RR breadcrumb and last position. Side panel with stops,
+- Trip focus (`#/execute/<alkTripId>`): map with TM planned route, TM GPS breadcrumb and last position (`GET /gpsCoords` by alkTripId, then `tmsTripId`). Side panel with stops,
   ETA per stop, OOR miles, off-route / no-signal flags, and the change log for the trip.
 - Modify: search or click the map, choose the insert index, `PUT /api/trips/:id/modify`. TM forbids changing completed
   stops on an in-progress trip, so index choices start after the last completed stop. Recalculate runs afterwards by
@@ -316,7 +316,7 @@ Behavior confirmed against the live APIs, to save rediscovery:
 
 | Piece | Notes |
 |-------|--------|
-| `server/trimble.js` | TM plan/get/list/delete/modify/recalc/routePath/gpsposition; Single Search reverse; RR token + search/gpspings/getTrip helpers; routing-profile + Account Manager token helpers |
+| `server/trimble.js` | TM plan/get/list/delete/modify/recalc/routePath/gpsCoords/gpsposition; Single Search reverse; RR token + search/gpspings/getTrip helpers; routing-profile + Account Manager token helpers |
 | `server/store.js` | `data/per.json` (gitignored): settings, trips, cursors, changelog (cap 5000) |
 | `server/index.js` | `127.0.0.1:3000`, static `public/` + `/vendor/modus/`, SSE `/api/events`, proxies listed below |
 | `scripts/smoke-tm.js` | Live plan → get → list → reverse → delete against TM |
@@ -413,7 +413,7 @@ Behavior confirmed against the live APIs, to save rediscovery:
 | Piece | Notes |
 |-------|--------|
 | `GET /api/execute/trips` | Cached joined trips from last poll; `?refresh=1` queues a real poll (waits out in-flight work) |
-| `GET /api/execute/trips/:id` | Focus: joined view + TM trip + route path + RR breadcrumb + changelog + min insert index |
+| `GET /api/execute/trips/:id` | Focus: joined view + TM trip + route path + TM Get GPS Coords breadcrumb + changelog + min insert index |
 | `PUT /api/trips/:id/modify` | Insert stop (or full `stops[]`); optional `Waypoint` via / `asWaypoint`; optional recalculate; changelog |
 | `GET /api/trips/import-candidates` · `POST /api/trips/import` | Company Trips not in local store |
 | `POST /api/trips/clear` | Bulk delete PER-created only (`confirm: true`) |
@@ -424,7 +424,7 @@ Behavior confirmed against the live APIs, to save rediscovery:
 
 - API key present (`[ -n "$TRIMBLE_API_KEY" ]`); value never printed.
 - Poller join list + Execute refresh; Company Trips import-candidates; clear rejects without `confirm` and only targets `PER-*`.
-- Focus returns TM route path when a trip exists; RR breadcrumb empty when no pings (Known Issues #12).
+- Focus returns TM route path when a trip exists; TM GPS breadcrumb empty when Get GPS Coords returns no rows (fall back by `tmsTripId` / integrator trip name).
 - Unit tests still pass (`npm test`).
 
 ### Needs user

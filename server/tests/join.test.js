@@ -13,6 +13,7 @@ import {
   pingNumberOf,
   tmJoinName,
   buildJoinedTripView,
+  normalizeTmGpsCoordsToPings,
 } from "../join.js";
 
 test("pickCurrentRrTrip uses latest startTime", () => {
@@ -142,6 +143,14 @@ test("joinTrips uses RR status not TM status", () => {
 test("tmJoinName falls back to tmsTripId", () => {
   assert.equal(tmJoinName({ tmsTripId: "PER-BAL-1" }), "PER-BAL-1");
   assert.equal(tmJoinName({ name: "Named", tmsTripId: "PER-BAL-1" }), "Named");
+});
+
+test("normalizeTmGpsCoordsToPings preserves string lat/lon from TM", () => {
+  const [ping] = normalizeTmGpsCoordsToPings([
+    { coords: { lat: "-33.8688", lon: "151.2093" }, deviceDT: "2026-03-01T08:00:00+11:00" },
+  ]);
+  assert.equal(ping.latitude, -33.8688);
+  assert.equal(ping.longitude, 151.2093);
 });
 
 test("buildJoinedTripView keeps lat/lon on already-normalized stops", () => {
