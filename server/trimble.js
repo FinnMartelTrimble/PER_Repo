@@ -170,6 +170,16 @@ export function updateGpsPositions(body) {
   return tmFetch("/trip/gpsposition", { method: "POST", body });
 }
 
+/** Trip Management: Get GPS Coords by alkTripId */
+export function getGpsCoords(tripId) {
+  return tmFetch(`/gpsCoords/${encodeURIComponent(tripId)}`);
+}
+
+/** Trip Management: Get GPS Coords by integrator tmsTripId (PER trip name) */
+export function getGpsCoordsByTmsTripId(tmsTripId) {
+  return tmFetch("/gpsCoords", { query: { tmsTripId } });
+}
+
 /**
  * Single Search reverse geocode.
  * Query form "lat,lon" per DESIGN §8.1.

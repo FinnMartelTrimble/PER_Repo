@@ -14,11 +14,11 @@ import * as store from "./store.js";
 import * as trimble from "./trimble.js";
 import { TrimbleError } from "./trimble.js";
 import * as poller from "./poller.js";
-import { fetchRrPingsWithFallback, fetchRrPingsDeepResolve } from "./bridge.js";
 import {
   buildJoinedTripView,
   combineRrTimestamp,
   tmJoinName,
+  fetchTmGpsPingsForBreadcrumbs,
 } from "./join.js";
 import * as review from "./review.js";
 import { stopsForCopilotDispatch } from "./dispatch.js";
@@ -193,8 +193,13 @@ function toModifyStop(stop, index, total) {
 function pingsToLine(pings) {
   const coords = [];
   for (const p of pings || []) {
-    const lat = Number(p.Latitude ?? p.latitude);
-    const lon = Number(p.Longitude ?? p.longitude);
+    const nested = p.coords || p.Coords;
+    const lat = Number(
+      p.Latitude ?? p.latitude ?? nested?.lat ?? nested?.Lat
+    );
+    const lon = Number(
+      p.Longitude ?? p.longitude ?? nested?.lon ?? nested?.Lon
+    );
     if (Number.isFinite(lat) && Number.isFinite(lon)) {
       coords.push([lon, lat]);
     }
@@ -228,9 +233,14 @@ function pingsToLine(pings) {
 function lastPingAtFromPings(pings) {
   if (!pings?.length) return null;
   const last = pings[pings.length - 1];
-  const ts = last?.Timestamp || last?.timestamp;
+  const ts =
+    last?.Timestamp ||
+    last?.timestamp ||
+    last?.deviceDT ||
+    last?.DeviceDT;
   const offset = last?.utcOffset || last?.UtcOffset;
   if (!ts) return null;
+  if (!offset) return String(ts);
   return combineRrTimestamp(ts, offset);
 }
 
@@ -896,48 +906,23 @@ async function handleApi(req, res, url) {
     let actualPath = null;
     let pingFetchWarning = null;
     let lastPingAt = cached?.lastPingAt || null;
-    const rr = cached?.rr;
-    const externalTripId = rr?.externalTripId || tmJoinName(tmTrip) || null;
     const alkTripId = tmTrip?.alkTripId || tripId;
-    if (rr?.copilotTripId || externalTripId) {
-      try {
-        const cursor = store.getCursor(alkTripId);
-        let pingResult = await fetchRrPingsWithFallback({
-          copilotTripId: rr?.copilotTripId || null,
-          externalTripId,
-          cursor,
-        });
-        pings = pingResult.pings || [];
-        if (!pings.length) {
-          const siblings = (rr?.siblings || []).map((s) => s.copilotTripId).filter(Boolean);
-          const deep = await fetchRrPingsDeepResolve({
-            copilotTripId: rr?.copilotTripId || null,
-            externalTripId,
-            siblingCopilotIds: siblings,
-          });
-          if (deep?.pings?.length) {
-            pingResult = deep;
-            pings = deep.pings;
-          }
-        }
-        if (pings.length) {
-          store.setCursor(alkTripId, {
-            lastRrCopilotTripId: pingResult.resolvedCopilotTripId || rr?.copilotTripId || null,
-            lastRrExternalTripId: pingResult.resolvedExternalTripId || externalTripId || null,
-          });
-        } else if (rr?.copilotTripId || externalTripId) {
-          const parts = [];
-          if (rr?.copilotTripId) parts.push(`copilotTripId=${rr.copilotTripId}`);
-          if (externalTripId) parts.push(`externalTripId=${externalTripId}`);
-          if (pingResult.fetchKey) parts.push(`tried=${pingResult.fetchKey}`);
-          pingFetchWarning = `No RR gps pings for ${parts.join(", ")} (page 0 may be empty — server retries page 1 and external id).`;
-        }
-        actualPath = pingsToLine(pings);
-        lastPingAt = lastPingAtFromPings(pings) || lastPingAt;
-      } catch (err) {
-        actualPath = { error: err.message };
-        pingFetchWarning = err.message;
-      }
+    const tmsTripId =
+      tmJoinName(tmTrip) || store.getTrip(tripId)?.tmsTripId || store.getTrip(tripId)?.name || null;
+    try {
+      const gps = await fetchTmGpsPingsForBreadcrumbs({
+        alkTripId,
+        tmsTripId,
+        getGpsCoords: trimble.getGpsCoords,
+        getGpsCoordsByTmsTripId: trimble.getGpsCoordsByTmsTripId,
+      });
+      pings = gps.pings || [];
+      pingFetchWarning = gps.warning || null;
+      actualPath = pingsToLine(pings);
+      lastPingAt = lastPingAtFromPings(pings) || lastPingAt;
+    } catch (err) {
+      actualPath = { error: err.message };
+      pingFetchWarning = err.message;
     }
 
     const joined =

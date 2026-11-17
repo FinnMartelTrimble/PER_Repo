@@ -3,6 +3,10 @@
  * For each in-progress joined trip: fetch RR pings, drop those at or before
  * the stored cursor, convert, POST TM /trip/gpsposition in time order, and
  * advance the cursor only after TM accepts them.
+ *
+ * When CoPilot posts positions directly to Trip Management, TM Get GPS Coords
+ * may already be current and this forward path is redundant; Execute live map
+ * reads TM coords, not RR gpspings.
  */
 
 import * as store from "./store.js";
@@ -488,8 +492,9 @@ export function lastPingAtFromPings(pings) {
   if (!pings?.length) return null;
   const sorted = sortPings(pings);
   const ping = sorted[sorted.length - 1];
-  return (
-    combineRrTimestamp(ping.Timestamp || ping.timestamp, ping.utcOffset || ping.UtcOffset) ||
-    null
-  );
+  const ts = ping.Timestamp || ping.timestamp || ping.deviceDT || ping.DeviceDT;
+  if (!ts) return null;
+  const offset = ping.utcOffset || ping.UtcOffset;
+  if (!offset) return String(ts);
+  return combineRrTimestamp(ts, offset) || null;
 }

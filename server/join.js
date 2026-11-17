@@ -213,6 +213,87 @@ export function pingNumberOf(ping) {
 }
 
 /**
+ * Normalize TM Get GPS Coords rows into RR-shaped pings for map helpers.
+ * TM uses coords.lat/lon strings and deviceDT; output uses latitude/longitude/timestamp.
+ */
+export function normalizeTmGpsCoordsToPings(tmCoords) {
+  const list = Array.isArray(tmCoords) ? tmCoords : [];
+  const pings = [];
+  for (const row of list) {
+    if (!row || typeof row !== "object") continue;
+    const coords = row.coords || row.Coords || {};
+    const latRaw = pick(coords, "lat", "Lat", "latitude", "Latitude") ?? pick(row, "lat", "Lat");
+    const lonRaw = pick(coords, "lon", "Lon", "longitude", "Longitude") ?? pick(row, "lon", "Lon");
+    const lat = Number(latRaw);
+    const lon = Number(lonRaw);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+    const deviceDT = pick(row, "deviceDT", "DeviceDT", "timestamp", "Timestamp");
+    pings.push({
+      latitude: lat,
+      longitude: lon,
+      timestamp: deviceDT || null,
+      deviceDT: deviceDT || null,
+      _tmGpsId: pick(row, "id", "Id") ?? null,
+    });
+  }
+  pings.sort((a, b) => {
+    const ta = Date.parse(a.timestamp || "") || 0;
+    const tb = Date.parse(b.timestamp || "") || 0;
+    if (ta !== tb) return ta - tb;
+    const ia = Number(a._tmGpsId);
+    const ib = Number(b._tmGpsId);
+    if (Number.isFinite(ia) && Number.isFinite(ib)) return ia - ib;
+    return 0;
+  });
+  return pings;
+}
+
+/**
+ * Live Execute breadcrumbs: TM Get GPS Coords (alkTripId, then tmsTripId fallback).
+ */
+export async function fetchTmGpsPingsForBreadcrumbs({
+  alkTripId,
+  tmsTripId,
+  getGpsCoords,
+  getGpsCoordsByTmsTripId,
+}) {
+  let raw = [];
+  let warning = null;
+  const id = alkTripId != null && alkTripId !== "" ? String(alkTripId) : null;
+  const integratorId = tmsTripId != null && tmsTripId !== "" ? String(tmsTripId) : null;
+
+  if (id && getGpsCoords) {
+    try {
+      raw = await getGpsCoords(id);
+    } catch (err) {
+      warning = err?.message || String(err);
+    }
+  }
+
+  if ((!raw || !raw.length) && integratorId && getGpsCoordsByTmsTripId) {
+    try {
+      const byName = await getGpsCoordsByTmsTripId(integratorId);
+      if (byName?.length) {
+        raw = byName;
+        warning = null;
+      }
+    } catch (err) {
+      if (!warning) warning = err?.message || String(err);
+    }
+  }
+
+  const pings = normalizeTmGpsCoordsToPings(raw);
+  if (!pings.length && (id || integratorId)) {
+    const parts = [];
+    if (id) parts.push(`alkTripId=${id}`);
+    if (integratorId) parts.push(`tmsTripId=${integratorId}`);
+    warning = warning || `No Trip Management GPS coords for ${parts.join(", ")}.`;
+  }
+
+  return { pings, warning, coordCount: pings.length };
+}
+
+/**
  * Build the joined trip view model the UI receives (DESIGN.md §5).
  * TM status is intentionally omitted from `status`.
  */
