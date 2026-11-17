@@ -67,6 +67,47 @@ function stopCoords(stop) {
   return { lat, lon };
 }
 
+function coordsFromRoutePath(routePath) {
+  if (!routePath) return null;
+  const g =
+    routePath.geometry ||
+    (routePath.type === "Feature" ? routePath.geometry : null) ||
+    (routePath.type === "FeatureCollection" ? routePath.features?.[0]?.geometry : null);
+  if (!g?.coordinates?.length) return null;
+  return g;
+}
+
+function plannedPathFeatureForTrip(trip, localMap) {
+  const id = trip?.id;
+  if (id == null) return null;
+  const local = localMap?.get(String(id));
+  const routePath = trip.plannedPath || local?.plannedRoutePath;
+  const geom = coordsFromRoutePath(routePath);
+  if (!geom) return null;
+  if (geom.type === "LineString" && geom.coordinates.length >= 2) {
+    return {
+      type: "Feature",
+      properties: { tripId: String(id), kind: "planned" },
+      geometry: geom,
+    };
+  }
+  if (geom.type === "Point") {
+    return {
+      type: "Feature",
+      properties: { tripId: String(id), kind: "planned" },
+      geometry: geom,
+    };
+  }
+  if (geom.type === "MultiLineString" && geom.coordinates?.[0]?.length >= 2) {
+    return {
+      type: "Feature",
+      properties: { tripId: String(id), kind: "planned" },
+      geometry: { type: "LineString", coordinates: geom.coordinates[0] },
+    };
+  }
+  return null;
+}
+
 function placeholderPathForTrip(trip) {
   const id = trip?.id;
   if (id == null) return null;
@@ -92,6 +133,10 @@ function placeholderPathForTrip(trip) {
       ],
     },
   };
+}
+
+function overviewPathForTrip(trip, localMap) {
+  return plannedPathFeatureForTrip(trip, localMap) || placeholderPathForTrip(trip);
 }
 
 function isExecuteListTrip(trip) {
@@ -147,7 +192,7 @@ export function mountExecute(root, ctx) {
         <div class="execute-toolbar">
           <div>
             <h1 class="section-title">Execute</h1>
-            <p class="section-sub">In-progress trips with a dispatched asset. Map / ETA from Trip Management after the bridge.</p>
+            <p class="section-sub">In-progress trips with a dispatched asset. Overview shows saved planned routes (or stop-to-stop placeholders). Focus a trip to load Trip Management GPS breadcrumbs.</p>
           </div>
           <div class="execute-filters">
             <label class="filter-field">
@@ -207,9 +252,9 @@ export function mountExecute(root, ctx) {
   }
 
   function overviewFeatureCollection() {
-    const features = recentOverviewTrips(10)
+    const features = filteredTrips()
       .map((t) => {
-        const feat = placeholderPathForTrip(t);
+        const feat = overviewPathForTrip(t, state.localById);
         if (!feat) return null;
         return {
           ...feat,
@@ -469,11 +514,11 @@ export function mountExecute(root, ctx) {
     syncRouteEndpointMarkersBatch(
       map,
       state.markers,
-      recentOverviewTrips(10).map((t) => ({
+      filteredTrips().map((t) => ({
         tripId: t.id,
         origin: t.origin,
         destination: t.destination,
-        routePath: placeholderPathForTrip(t),
+        routePath: overviewPathForTrip(t, state.localById),
       }))
     );
     renderOverviewCard();

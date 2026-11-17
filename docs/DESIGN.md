@@ -121,8 +121,8 @@ poller routes + SSE, static `public/` plus `/vendor/modus/` for Modus WC 2.0).
    behind any in-flight poll (never a deferred no-op with a stale cache — Known Issues #17).
 5. Execute routes: joined trip list/focus, modify (insert stop + optional recalculate), Company Trips import, bulk clear
    (PER-created only).
-6. Review routes: RR search (32-day windows), batch route load (`POST /api/review/routes`) with local planned → TM GPS → RR
-   `gpspings`, in-memory route cache, road events for detail.
+6. Review routes: RR search (32-day windows), overview batch (`POST /api/review/routes` `mode: "lines"`) for local planned
+   only; focus loads TM GPS → RR `gpspings` (1/s), in-memory route cache, road events for detail.
 
 Bridge details that matter:
 - RR ping `Timestamp` is local time with a separate `utcOffset` (for example `-0400`). Combine them into ISO-8601 with
@@ -203,7 +203,9 @@ public/
 ### 8.2 Execute (shipped)
 
 - Standard view: table with trip ID, asset ID, origin, destination, **RR status** (never TM status), OOR miles, ETA.
-  Filters for status and asset. Updated by SSE `poll` and an Execute Refresh that runs the poller.
+  Filters for status and asset. Updated by SSE `poll` and an Execute Refresh that runs the poller. The overview map draws every
+  in-progress trip immediately from the local `plannedRoutePath` snapshot when present, otherwise straight origin→destination
+  placeholders — the joined list never includes TM GPS breadcrumbs (`actualPath` is focus-only).
 - Trip focus (`#/execute/<alkTripId>`): map with TM planned route, TM GPS breadcrumb and last position (`GET /gpsCoords` by alkTripId, then `tmsTripId`). Side panel with stops,
   ETA per stop, OOR miles, off-route / no-signal flags, and the change log for the trip.
 - Modify: search or click the map, choose the insert index, `PUT /api/trips/:id/modify`. TM forbids changing completed
@@ -220,12 +222,10 @@ public/
 - Layout: table alongside the map (same filters). Selecting a row or route zooms to that trip and hides the others;
   **Show all** restores the full set. A detail strip under the table shows planned versus actual distance and duration,
   OOR miles, tolls, stops, ping count, and road events.
-- Loading: the list comes from RR search (summary fields only). After search, the client calls `POST /api/review/routes`
-  once; the server resolves each line in order: in-memory cache (~10 minutes) → **live** local `plannedRoutePath` only when
-  `externalTripId` still matches a row in `data/per.json` (cleared PER trips do not resurrect cached plan paths) → TM
-  `GET /gpsCoords` when alk id or PER name is known → RR `gpspings` (1/s server limiter). Until a route arrives, draw a
-  straight origin→destination placeholder when both ends have coordinates; otherwise pin the origin when its address
-  embeds `latN,lonW`.
+- Loading: the list comes from RR search (summary fields only). Search paints every trip immediately from RR
+  `placeholderPath` (origin→destination dash or origin pin). A lightweight `POST /api/review/routes` with `{ mode: "lines" }`
+  overlays saved **live** local `plannedRoutePath` rows when `externalTripId` still matches `data/per.json`. TM `GET /gpsCoords`
+  and RR `gpspings` run only when a trip is focused (`GET /api/review/trips/:id?includeActual=1` or per-trip route with `force`).
 
 ### 8.4 Assets (header control)
 
@@ -441,9 +441,9 @@ Behavior confirmed against the live APIs, to save rediscovery:
 |-------|--------|
 | `server/review.js` | Date-window split (≤32 days), RR search pagination, normalize summaries, placeholders, route resolution (live local planned → TM GPS → RR), in-memory cache, batch loader, road events |
 | `GET /api/review/trips` | Query: `startDate`, `endDate`, `status`, `vehicle`/`asset`, `hasEvents` |
-| `POST /api/review/routes` | Batch route GeoJSON for `{ trips: [{ copilotTripId, externalTripId }] }` |
-| `GET /api/review/trips/:id/route` | Single-trip route (same resolution order as batch) |
-| `GET /api/review/trips/:id` | Detail + events + route |
+| `POST /api/review/routes` | Batch GeoJSON; `mode: "lines"` = local planned only; default `full` = TM + RR |
+| `GET /api/review/trips/:id/route` | Single-trip route (`force=1` bypasses non-actual cache) |
+| `GET /api/review/trips/:id` | Detail + events; `includeActual=1` loads TM/RR breadcrumb |
 | `public/js/views/review.js` | Filters, table alongside map, selection focus, debounced map refresh after batch |
 | Hash | `#/review` |
 | Smoke | `npm run smoke:review` |

@@ -19,6 +19,7 @@ import {
   combineRrTimestamp,
   tmJoinName,
   fetchTmGpsPingsForBreadcrumbs,
+  sanitizeExecuteListTrip,
 } from "./join.js";
 import * as review from "./review.js";
 import { stopsForCopilotDispatch } from "./dispatch.js";
@@ -853,7 +854,7 @@ async function handleApi(req, res, url) {
   // --- Execute: joined trips, focus, import, clear (DESIGN §8.2 / §12 step 3) ---
 
   if (pathname === "/api/execute/trips" && method === "GET") {
-    let trips = poller.getLastJoinedTrips();
+    let trips = poller.getLastJoinedTrips().map((t) => sanitizeExecuteListTrip(t));
     if (searchParams.get("refresh") === "1") {
       // refreshNow always enqueues a real poll (waits out in-flight work) so
       // Execute never paints a stale "Awaiting CoPilot" from a deferred no-op.
@@ -861,7 +862,7 @@ async function handleApi(req, res, url) {
       if (result.ok === false) {
         return sendJson(res, 502, { error: result.error, summary: result.summary, trips });
       }
-      trips = result.trips || poller.getLastJoinedTrips();
+      trips = (result.trips || poller.getLastJoinedTrips()).map((t) => sanitizeExecuteListTrip(t));
       return sendJson(res, 200, {
         trips,
         summary: result.summary,
@@ -1001,9 +1002,11 @@ async function handleApi(req, res, url) {
 
   if (pathname === "/api/review/routes" && method === "POST") {
     const body = await readJson(req);
+    const mode = body?.mode === "lines" ? "lines" : "full";
     const result = await review.loadReviewRoutesBatch({
       trips: body?.trips,
       force: body?.force === true,
+      mode,
     });
     return sendJson(res, 200, result);
   }
@@ -1028,6 +1031,8 @@ async function handleApi(req, res, url) {
   if (reviewDetail && method === "GET") {
     const copilotTripId = decodeURIComponent(reviewDetail[1]);
     const externalTripId = searchParams.get("externalTripId") || null;
+    const includeActual =
+      searchParams.get("includeActual") === "1" || searchParams.get("force") === "1";
     let detail = null;
     let detailError = null;
     try {
@@ -1042,6 +1047,7 @@ async function handleApi(req, res, url) {
     const route = await review.loadReviewRoute({
       copilotTripId,
       externalTripId,
+      force: includeActual,
     });
     const summary = detail ? review.normalizeReviewTrip(detail) : null;
     return sendJson(res, 200, {

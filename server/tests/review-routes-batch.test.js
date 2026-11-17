@@ -7,6 +7,7 @@ import {
   loadReviewRoute,
   loadReviewRoutesBatch,
   plannedPathToReviewGeoJson,
+  resolveReviewOverviewLine,
 } from "../review.js";
 
 function linePath(coords) {
@@ -106,6 +107,60 @@ test("loadReviewRoutesBatch returns local-planned for in-store trips only", asyn
     assert.equal(batch.routes["rr-batch-1"]?.source, "local-planned");
   } finally {
     store.removeTrip("9004");
+    clearReviewRouteCache();
+  }
+});
+
+test("loadReviewRoutesBatch lines mode skips TM and RR for unknown trips", async () => {
+  clearReviewRouteCache();
+  const batch = await loadReviewRoutesBatch({
+    mode: "lines",
+    trips: [{ copilotTripId: "orphan-rr", externalTripId: "NOT-IN-STORE" }],
+  });
+  assert.equal(batch.mode, "lines");
+  assert.equal(batch.total, 0);
+  assert.deepEqual(batch.routes, {});
+});
+
+test("resolveReviewOverviewLine returns null without local or planned cache", () => {
+  clearReviewRouteCache();
+  assert.equal(
+    resolveReviewOverviewLine({
+      copilotTripId: "orphan",
+      externalTripId: "NOT-IN-STORE",
+    }),
+    null
+  );
+});
+
+test("loadReviewRoute force bypasses cached local-planned", async () => {
+  clearReviewRouteCache();
+  store.upsertTrip({
+    alkTripId: "9005",
+    name: TEST_NAME,
+    tmsTripId: TEST_NAME,
+    plannedRoutePath: linePath([
+      [-76.6, 39.3],
+      [-76.7, 39.4],
+    ]),
+  });
+  try {
+    const cached = await loadReviewRoute({
+      copilotTripId: "rr-force-1",
+      externalTripId: TEST_NAME,
+    });
+    assert.equal(cached.source, "local-planned");
+    // force=true should re-enter resolution (would hit TM/RR); without API key TM/RR fail fast
+    // and still differs from cache-only short-circuit when source would stay local-planned.
+    const forced = await loadReviewRoute({
+      copilotTripId: "rr-force-1",
+      externalTripId: TEST_NAME,
+      force: true,
+    });
+    assert.ok(forced);
+    assert.notEqual(forced.cached, true);
+  } finally {
+    store.removeTrip("9005");
     clearReviewRouteCache();
   }
 });

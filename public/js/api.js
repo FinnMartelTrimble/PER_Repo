@@ -82,14 +82,15 @@ export const reviewApi = {
     const qs = q.toString();
     return api(`/api/review/trips/${encodeURIComponent(id)}/route${qs ? `?${qs}` : ""}`);
   },
-  routesBatch: ({ trips, force = false } = {}) =>
+  routesBatch: ({ trips, force = false, mode = "full" } = {}) =>
     api("/api/review/routes", {
       method: "POST",
-      body: { trips: trips || [], force },
+      body: { trips: trips || [], force, mode },
     }),
-  detail: (id, { externalTripId } = {}) => {
+  detail: (id, { externalTripId, includeActual = false } = {}) => {
     const q = new URLSearchParams();
     if (externalTripId) q.set("externalTripId", externalTripId);
+    if (includeActual) q.set("includeActual", "1");
     const qs = q.toString();
     return api(`/api/review/trips/${encodeURIComponent(id)}${qs ? `?${qs}` : ""}`);
   },

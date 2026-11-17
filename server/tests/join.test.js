@@ -14,7 +14,9 @@ import {
   tmJoinName,
   buildJoinedTripView,
   normalizeTmGpsCoordsToPings,
+  sanitizeExecuteListTrip,
 } from "../join.js";
+import * as store from "../store.js";
 
 test("pickCurrentRrTrip uses latest startTime", () => {
   const { current, others } = pickCurrentRrTrip([
@@ -173,4 +175,33 @@ test("buildJoinedTripView keeps lat/lon on already-normalized stops", () => {
   assert.equal(view.status, "InProgress");
   assert.equal(view.origin.lat, 39.32);
   assert.equal(view.destination.lon, -76.71);
+});
+
+test("sanitizeExecuteListTrip strips actualPath and attaches local planned", () => {
+  const planned = {
+    type: "Feature",
+    geometry: {
+      type: "LineString",
+      coordinates: [
+        [-76.6, 39.3],
+        [-76.7, 39.4],
+      ],
+    },
+  };
+  store.upsertTrip({
+    alkTripId: "8801",
+    name: "PER-SAN",
+    plannedRoutePath: planned,
+  });
+  try {
+    const raw = buildJoinedTripView({
+      tmTrip: { alkTripId: "8801", name: "PER-SAN", stops: [] },
+      actualPath: { type: "FeatureCollection", features: [planned] },
+    });
+    const out = sanitizeExecuteListTrip(raw);
+    assert.equal(out.actualPath, null);
+    assert.equal(out.plannedPath.geometry.type, "LineString");
+  } finally {
+    store.removeTrip("8801");
+  }
 });
