@@ -54,6 +54,7 @@
   --per-float-radius: 14px;
   --per-plan-panel-w: 22.5rem;
   --per-drawer-h: 13.5rem;
+  /* Negative overlap: side panel and trips drawer share one seam (no map sliver). */
   --per-plan-dock-overlap: 2px;
   --per-plan-side-gap: 0;
 
@@ -601,8 +602,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0;
-  padding: 1rem 1rem 0;
-  overflow: auto;
+  padding: 0;
+  overflow: hidden;
   min-height: 0;
   border-radius: var(--per-float-radius) var(--per-float-radius) 0 0;
   border: 1px solid color-mix(in srgb, var(--per-line) 65%, transparent);
@@ -615,17 +616,29 @@ body {
     0 0 0 1px light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.06));
 }
 
+.plan-side-scroll {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 1rem 1rem 0.5rem;
+  -webkit-overflow-scrolling: touch;
+}
+
 /* Plan side panel: rhythm between search, form, stops, and actions. */
-.plan-side > * {
+.plan-side-scroll > * {
   padding-bottom: 0.9rem;
 }
 
-.plan-side > * + * {
+.plan-side-scroll > * + * {
   padding-top: 0.9rem;
   border-top: 1px solid color-mix(in srgb, var(--per-line) 42%, transparent);
 }
 
-.plan-side > .plan-actions {
+.plan-side-scroll > .plan-actions {
   padding-top: 0.75rem;
   margin-top: 0.15rem;
 }
