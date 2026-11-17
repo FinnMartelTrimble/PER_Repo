@@ -162,6 +162,27 @@ body {
   line-height: 1.1;
 }
 
+.brand-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.route-command-mark {
+  display: block;
+  width: 28px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.route-command-mark__tri {
+  fill: var(--modus-wc-color-primary);
+  stroke: var(--modus-wc-color-white);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
 .brand-title {
   font-size: 1.05rem;
   font-weight: 700;
