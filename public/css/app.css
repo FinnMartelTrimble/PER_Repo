@@ -716,7 +716,7 @@ body {
 .per-route-stats-bubble::after {
   content: "";
   position: absolute;
-  left: calc(50% + 14px);
+  left: 50%;
   bottom: -10px;
   transform: translateX(-50%);
   width: 0;

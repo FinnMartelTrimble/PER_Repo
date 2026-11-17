@@ -908,6 +908,7 @@ export function syncRouteStatsBubble(map, marker, { routePath, html } = {}) {
 
   if (marker) {
     marker.setLngLat([pt.lon, pt.lat]);
+    marker.setOffset?.([0, 0]);
     const root = marker.getElement?.();
     const bubble =
       root?.querySelector?.(".per-route-stats-bubble") ||
@@ -925,7 +926,7 @@ export function syncRouteStatsBubble(map, marker, { routePath, html } = {}) {
     display: "inline-flex",
   });
   el.innerHTML = html;
-  return new TrimbleMaps.Marker({ element: el, anchor: "bottom", offset: [18, 10] })
+  return new TrimbleMaps.Marker({ element: el, anchor: "bottom", offset: [0, 0] })
     .setLngLat([pt.lon, pt.lat])
     .addTo(map);
 }
