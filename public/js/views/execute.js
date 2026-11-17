@@ -385,6 +385,13 @@ export function mountExecute(root, ctx) {
         ${trip.offRoute ? `<span class="status-pill danger">Off route</span>` : ""}
         ${trip.stale ? `<span class="status-pill warn">No signal</span>` : ""}
       </div>
+      ${
+        !trip.plannedPath && f.errors?.plannedPath
+          ? `<p class="hint">Planned route unavailable from Trip Management; map may show stops only.</p>`
+          : trip.plannedPathFromSnapshot
+            ? `<p class="hint">Planned route from last saved snapshot (pre-dispatch).</p>`
+            : ""
+      }
       <div class="summary-box">
         <strong>TM ETA / OOR</strong>
         ETA ${escapeHtml(formatEta(trip.eta))}
@@ -600,6 +607,7 @@ export function mountExecute(root, ctx) {
     if (trip.plannedPath) {
       try {
         drawRoutePath(map, trip.plannedPath, {
+          fit: true,
           tripId: trip.id || trip.alkTripId || state.focusId,
           color: tripColor,
         });
@@ -665,7 +673,7 @@ export function mountExecute(root, ctx) {
       state.focus = detail;
       renderSide();
       await paintFocusMap();
-      if (detail.errors?.plannedPath) {
+      if (detail.errors?.plannedPath && !detail.trip?.plannedPath) {
         ctx.showToast("warning", "Route path", detail.errors.plannedPath);
       }
       if (detail.errors?.actualPath) {

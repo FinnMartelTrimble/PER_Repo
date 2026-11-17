@@ -22,6 +22,10 @@ import {
 } from "./join.js";
 import * as review from "./review.js";
 import { stopsForCopilotDispatch } from "./dispatch.js";
+import {
+  persistPlannedRoutePath,
+  resolvePlannedPathForFocus,
+} from "./planned-route.js";
 
 // Optional .env — never required; missing file is fine.
 loadEnv({ path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".env") });
@@ -631,6 +635,13 @@ async function handleApi(req, res, url) {
       const body = (await readJson(req)) || {};
       const assetId =
         body.assetId || body.tspDriverId || store.getSettings().defaultAssetId || "Test_PRE";
+      try {
+        const prePath = await trimble.getRoutePathLatest(tripId);
+        const snapshot = persistPlannedRoutePath(tripId, prePath);
+        if (snapshot) store.upsertTrip(snapshot);
+      } catch {
+        /* keep prior local.plannedRoutePath if TM path unavailable */
+      }
       // CoPilot uses device GPS as origin (D15): drop planned Origin; keep dest + intermediates.
       const current = await trimble.getTrip(tripId);
       const shaped = stopsForCopilotDispatch(current?.stops || []);
@@ -672,6 +683,8 @@ async function handleApi(req, res, url) {
 
     if (action === "route-path" && method === "GET") {
       const pathGeo = await trimble.getRoutePathLatest(tripId);
+      const snapshot = persistPlannedRoutePath(tripId, pathGeo);
+      if (snapshot) store.upsertTrip(snapshot);
       return sendJson(res, 200, { routePath: pathGeo });
     }
 
@@ -701,6 +714,13 @@ async function handleApi(req, res, url) {
         currentLocation,
         currentTime,
       });
+      try {
+        const pathGeo = await trimble.getRoutePathLatest(tripId);
+        const snapshot = persistPlannedRoutePath(tripId, pathGeo);
+        if (snapshot) store.upsertTrip(snapshot);
+      } catch {
+        /* ignore */
+      }
       store.appendChange({
         tripId,
         action: "recalculate",
@@ -855,12 +875,22 @@ async function handleApi(req, res, url) {
     const cached = poller.findJoinedTrip(tripId);
     const refreshSec = store.getSettings().refreshIntervalSec || 300;
 
-    let plannedPath = null;
+    let tmPlannedPath = null;
+    let tmPlannedPathError = null;
     try {
-      plannedPath = await trimble.getRoutePathLatest(tripId);
+      tmPlannedPath = await trimble.getRoutePathLatest(tripId);
     } catch (err) {
-      plannedPath = { error: err.message };
+      tmPlannedPathError = err.message;
     }
+    const {
+      plannedPath,
+      error: plannedPathError,
+      fromLocalSnapshot,
+    } = resolvePlannedPathForFocus({
+      tmPath: tmPlannedPath,
+      localTrip: local,
+      tmError: tmPlannedPathError,
+    });
 
     let pings = [];
     let actualPath = null;
@@ -894,16 +924,17 @@ async function handleApi(req, res, url) {
         tmTrip,
         localTrip: local,
         refreshIntervalSec: refreshSec,
-        plannedPath: plannedPath?.error ? null : plannedPath,
+        plannedPath,
         actualPath: actualPath?.error ? null : actualPath,
         lastPingAt,
       });
 
     const view = {
       ...joined,
-      plannedPath: plannedPath?.error ? null : plannedPath,
+      plannedPath,
       actualPath: actualPath?.error ? null : actualPath,
       lastPingAt,
+      plannedPathFromSnapshot: fromLocalSnapshot,
       stale:
         joined.stale ??
         buildJoinedTripView({
@@ -941,7 +972,7 @@ async function handleApi(req, res, url) {
         perCreated: isPerCreatedTrip(local || tmTrip),
       },
       errors: {
-        plannedPath: plannedPath?.error || null,
+        plannedPath: plannedPath ? null : plannedPathError,
         actualPath: actualPath?.error || null,
       },
     });

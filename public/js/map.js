@@ -78,11 +78,22 @@ export function endpointsFromPath(routePath) {
  * Resolve origin/destination coords from explicit fields, stop list, then route geometry.
  */
 export function resolveRouteEndpoints({ routePath, stops, origin, destination } = {}) {
+  const pathCoords = routePath ? flattenRouteCoords(routePath) : [];
+  const fromPath = pathCoords.length
+    ? endpointsFromPath(routePath)
+    : { origin: null, destination: null };
+  const singleStop = stops?.length === 1;
+
+  if (pathCoords.length >= 2 && (singleStop || (!origin && !destination))) {
+    return { origin: fromPath.origin, destination: fromPath.destination };
+  }
+
   let o = coordsFromStopLike(origin);
   let d = coordsFromStopLike(destination);
   if (!o && stops?.length) o = coordsFromStopLike(stops[0]);
   if (!d && stops?.length > 1) d = coordsFromStopLike(stops[stops.length - 1]);
-  const fromPath = routePath ? endpointsFromPath(routePath) : { origin: null, destination: null };
+  if (!o && pathCoords.length >= 1 && singleStop) o = fromPath.origin;
+  if (!d && pathCoords.length >= 1 && singleStop) d = fromPath.destination;
   if (!o) o = fromPath.origin;
   if (!d) d = fromPath.destination;
   return { origin: o, destination: d };
