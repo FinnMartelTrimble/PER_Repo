@@ -164,7 +164,7 @@ public/
   css/app.css          layout + `--per-*` aliases to Modus WC semantic tokens (`light-dark` / OS `prefers-color-scheme`; do not force light-only). Remaps filled secondary (Modern yellow) → light primary blue + white / dark Classic gray-6 + white via `--modus-wc-color-secondary*` and DaisyUI `--s`/`--sc`.
   js/app.js            shell and router
   js/api.js            fetch wrapper and SSE client
-  js/map.js            shared map helpers (routes, markers, breadcrumb)
+  js/map.js            shared map helpers (routes, markers, breadcrumb); `ROUTE_PALETTE` / `routeColorForId` for planned lines; `ACTUAL_TRACK_COLOR` for GPS breadcrumb (no yellow-orange-amber — poor contrast on Trimble highway symbology)
   js/assets-metrics.js pure join helpers for the Assets table
   js/views/plan.js
   js/views/execute.js
