@@ -317,6 +317,21 @@ body {
   );
 }
 
+/* Plan: Modify uses stock Modus yellow secondary (not the app blue secondary remap). */
+.plan-drawer modus-wc-button[data-modify] {
+  --modus-wc-color-secondary: light-dark(
+    var(--modus-wc-color-yellow),
+    var(--modus-wc-color-yellow-light)
+  );
+  --modus-wc-color-secondary-content: light-dark(
+    var(--modus-wc-color-black),
+    var(--modus-wc-color-black)
+  );
+  --modus-wc-color-secondary-pale: var(--modus-wc-color-yellow-pale);
+  --s: light-dark(80.3357% 0.161017 74.410202, 84.7174% 0.139742 78.603787);
+  --sc: 0% 0 0;
+}
+
 /* Dark header: softer edge on filled secondary (Refresh / Settings). */
 .app-header modus-wc-button[variant="filled"] {
   --modus-wc-color-secondary: light-dark(
