@@ -13,6 +13,7 @@ import {
   pingNumberOf,
   tmJoinName,
   buildJoinedTripView,
+  computeEtaFromTmStops,
   normalizeTmGpsCoordsToPings,
   sanitizeExecuteListTrip,
 } from "../join.js";
@@ -85,6 +86,34 @@ test("deriveStale only for InProgress beyond 3 intervals", () => {
     }),
     false
   );
+});
+
+test("computeEtaFromTmStops uses normalized TM latestArrivalTime", () => {
+  const { eta, remainingMinutes } = computeEtaFromTmStops(
+    [
+      {
+        status: "Open",
+        eta: "2026-11-18T15:00:00-05:00",
+      },
+    ],
+    Date.parse("2026-11-18T14:00:00-05:00")
+  );
+  assert.equal(eta, "2026-11-18T15:00:00-05:00");
+  assert.equal(remainingMinutes, 60);
+});
+
+test("buildJoinedTripView maps latestArrivalTime onto trip eta", () => {
+  const view = buildJoinedTripView({
+    tmTrip: {
+      alkTripId: "123",
+      name: "PER-1",
+      stops: [{ latestArrivalTime: "2026-11-18T15:00:00-05:00", stopStatus: "Open" }],
+    },
+    rrTrip: { status: "InProgress", externalTripID: "PER-1", tripID: "9" },
+    now: Date.parse("2026-11-18T14:00:00-05:00"),
+  });
+  assert.ok(view.eta);
+  assert.equal(view.remainingMinutes, 60);
 });
 
 test("combineRrTimestamp attaches offset", () => {

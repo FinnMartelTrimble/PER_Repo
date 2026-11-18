@@ -432,7 +432,18 @@ function normalizeTmStops(stops) {
         null,
       lat: lat != null ? Number(lat) : null,
       lon: lon != null ? Number(lon) : null,
-      eta: s.eta || s.ETA || s.arrivalTime || s.plannedArrivalTime || null,
+      eta:
+        s.eta ||
+        s.ETA ||
+        s.latestArrivalTime ||
+        s.LatestArrivalTime ||
+        s.earliestArrivalTime ||
+        s.EarliestArrivalTime ||
+        s.actualArrivalTime ||
+        s.ActualArrivalTime ||
+        s.arrivalTime ||
+        s.plannedArrivalTime ||
+        null,
       status: s.stopStatus || s.StopStatus || s.status || null,
     };
   });
@@ -447,7 +458,14 @@ export function computeEtaFromTmStops(stops, now = Date.now()) {
   }
   const open = stops.find((s) => {
     const st = String(s.status || "").toLowerCase();
-    return !st || st === "open" || st === "pending" || st === "planned";
+    return (
+      !st ||
+      st === "open" ||
+      st === "pending" ||
+      st === "planned" ||
+      st === "inprogress" ||
+      st === "in progress"
+    );
   });
   const target = open || stops[stops.length - 1];
   const eta = target?.eta || null;

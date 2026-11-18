@@ -51,6 +51,32 @@ function formatEta(eta) {
   return new Date(ms).toLocaleString();
 }
 
+/** Match server join.deriveStale — recompute on focus merge so list poll can't stick stale wrong. */
+function deriveStaleClient({ lastPingAt, status, refreshIntervalSec = 300, now = Date.now() } = {}) {
+  if (String(status) !== "InProgress") return false;
+  if (!lastPingAt) return true;
+  const pingMs = Date.parse(lastPingAt);
+  if (!Number.isFinite(pingMs)) return true;
+  const thresholdMs = Math.max(1, Number(refreshIntervalSec) || 300) * 3 * 1000;
+  return now - pingMs > thresholdMs;
+}
+
+function scheduleEtaMs(trip) {
+  const eta = trip?.eta;
+  if (eta && Number.isFinite(Date.parse(eta))) return Date.parse(eta);
+  const stops = trip?.stops;
+  if (!Array.isArray(stops)) return NaN;
+  for (const s of stops) {
+    const ms = Date.parse(s?.eta || "");
+    if (Number.isFinite(ms)) return ms;
+  }
+  return NaN;
+}
+
+function stopsHaveSchedule(stops) {
+  return Array.isArray(stops) && stops.some((s) => s?.eta && Number.isFinite(Date.parse(s.eta)));
+}
+
 function statusClass(status) {
   const s = String(status || "");
   if (s === "InProgress") return "in-progress";
@@ -965,19 +991,32 @@ export function mountExecute(root, ctx) {
         if (state.focusId) {
           const polled = data.trips.find((t) => String(t.id) === String(state.focusId));
           if (polled && state.focus?.trip) {
-            const lastPingAt = polled.lastPingAt ?? state.focus.trip.lastPingAt;
-            const stale =
-              polled.lastPingAt != null ? polled.stale : (state.focus.trip.stale ?? polled.stale);
+            const prev = state.focus.trip;
+            const lastPingAt = polled.lastPingAt ?? prev.lastPingAt;
+            const status = polled.status ?? prev.status;
+            const refreshSec = Number(ctx.getConfig()?.refreshIntervalSec) || 300;
+            const stale = deriveStaleClient({
+              lastPingAt,
+              status,
+              refreshIntervalSec: refreshSec,
+            });
+            const keepSchedule = !Number.isFinite(scheduleEtaMs(polled));
             state.focus.trip = {
-              ...state.focus.trip,
-              eta: polled.eta ?? state.focus.trip.eta,
-              remainingMinutes: polled.remainingMinutes ?? state.focus.trip.remainingMinutes,
-              stops: polled.stops?.length ? polled.stops : state.focus.trip.stops,
-              oorMiles: polled.oorMiles ?? state.focus.trip.oorMiles,
+              ...prev,
+              eta: keepSchedule ? prev.eta : polled.eta,
+              remainingMinutes: keepSchedule
+                ? prev.remainingMinutes
+                : polled.remainingMinutes,
+              stops: stopsHaveSchedule(polled.stops)
+                ? polled.stops
+                : prev.stops?.length
+                  ? prev.stops
+                  : polled.stops,
+              oorMiles: polled.oorMiles ?? prev.oorMiles,
               offRoute: polled.offRoute,
               stale,
               lastPingAt,
-              status: polled.status ?? state.focus.trip.status,
+              status,
             };
             renderSide();
           }
