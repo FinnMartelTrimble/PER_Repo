@@ -1095,7 +1095,6 @@ export function mountPlan(root, ctx) {
   splitTeardown = mountMapDrawerSplit(root.querySelector(".plan-view"), {
     storageKey: "plan",
     defaultDrawerPx: 216,
-    minSidePx: 280,
     drawerEl: els.drawerPane,
     onLayout: () => resizeMapIfReady(state.map),
   });
