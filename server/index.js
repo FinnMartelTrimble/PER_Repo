@@ -16,9 +16,9 @@ import { TrimbleError } from "./trimble.js";
 import * as poller from "./poller.js";
 import {
   buildJoinedTripView,
-  combineRrTimestamp,
   tmJoinName,
   fetchTmGpsPingsForBreadcrumbs,
+  lastPingAtFromPings,
   sanitizeExecuteListTrip,
 } from "./join.js";
 import * as review from "./review.js";
@@ -229,20 +229,6 @@ function pingsToLine(pings) {
       },
     ],
   };
-}
-
-function lastPingAtFromPings(pings) {
-  if (!pings?.length) return null;
-  const last = pings[pings.length - 1];
-  const ts =
-    last?.Timestamp ||
-    last?.timestamp ||
-    last?.deviceDT ||
-    last?.DeviceDT;
-  const offset = last?.utcOffset || last?.UtcOffset;
-  if (!ts) return null;
-  if (!offset) return String(ts);
-  return combineRrTimestamp(ts, offset);
 }
 
 function contentType(filePath) {
@@ -908,7 +894,7 @@ async function handleApi(req, res, url) {
     let pings = [];
     let actualPath = null;
     let pingFetchWarning = null;
-    let lastPingAt = cached?.lastPingAt || null;
+    let lastPingAt = null;
     const alkTripId = tmTrip?.alkTripId || tripId;
     const tmsTripId =
       tmJoinName(tmTrip) || store.getTrip(tripId)?.tmsTripId || store.getTrip(tripId)?.name || null;
@@ -922,7 +908,7 @@ async function handleApi(req, res, url) {
       pings = gps.pings || [];
       pingFetchWarning = gps.warning || null;
       actualPath = pingsToLine(pings);
-      lastPingAt = lastPingAtFromPings(pings) || lastPingAt;
+      lastPingAt = lastPingAtFromPings(pings);
     } catch (err) {
       actualPath = { error: err.message };
       pingFetchWarning = err.message;
@@ -961,6 +947,7 @@ async function handleApi(req, res, url) {
       plannedPath,
       actualPath: actualPath?.error ? null : actualPath,
       lastPingAt,
+      signalFromTm: pings.length > 0,
       plannedPathFromSnapshot: fromLocalSnapshot,
     };
 

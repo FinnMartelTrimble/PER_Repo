@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   normalizeTmGpsCoordsToPings,
   fetchTmGpsPingsForBreadcrumbs,
+  lastPingAtFromPings,
+  fetchExecuteSignalLastPingAt,
 } from "../join.js";
 
 test("normalizeTmGpsCoordsToPings sorts by deviceDT and maps coords", () => {
@@ -69,6 +71,24 @@ test("fetchTmGpsPingsForBreadcrumbs warns when both sources empty", async () => 
   assert.match(result.warning, /No Trip Management GPS coords/);
   assert.match(result.warning, /alkTripId=1/);
   assert.match(result.warning, /tmsTripId=PER-EMPTY/);
+});
+
+test("lastPingAtFromPings uses newest TM-normalized ping", () => {
+  const pings = normalizeTmGpsCoordsToPings([
+    { coords: { lat: "1", lon: "2" }, deviceDT: "2026-01-01T10:00:00Z" },
+    { coords: { lat: "1.1", lon: "2.1" }, deviceDT: "2026-01-01T12:00:00Z" },
+  ]);
+  assert.equal(lastPingAtFromPings(pings), "2026-01-01T12:00:00Z");
+});
+
+test("fetchExecuteSignalLastPingAt does not use RR-shaped data", async () => {
+  const at = await fetchExecuteSignalLastPingAt({
+    alkTripId: "42",
+    getGpsCoords: async () => [
+      { coords: { lat: "10", lon: "20" }, deviceDT: "2026-02-15T08:30:00Z" },
+    ],
+  });
+  assert.equal(at, "2026-02-15T08:30:00Z");
 });
 
 test("fetchTmGpsPingsForBreadcrumbs does not call tmsTripId when alk has data", async () => {

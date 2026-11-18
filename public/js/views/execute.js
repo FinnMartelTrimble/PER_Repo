@@ -443,7 +443,7 @@ export function mountExecute(root, ctx) {
         ETA ${escapeHtml(formatEta(trip.eta))}
         ${trip.remainingMinutes != null ? ` · ${escapeHtml(String(trip.remainingMinutes))} min left` : ""}
         · OOR ${trip.oorMiles != null ? escapeHtml(Number(trip.oorMiles).toFixed(1)) : "—"} mi
-        ${trip.lastPingAt ? `<div class="hint">Last ping ${escapeHtml(formatEta(trip.lastPingAt))}</div>` : `<div class="hint">No RR pings yet</div>`}
+        ${trip.lastPingAt ? `<div class="hint">Last ping ${escapeHtml(formatEta(trip.lastPingAt))}</div>` : `<div class="hint">No TM GPS signal yet</div>`}
         ${f.pingCount != null ? `<div class="hint">${escapeHtml(String(f.pingCount))} ping(s) loaded</div>` : ""}
       </div>
       <div>
@@ -965,6 +965,9 @@ export function mountExecute(root, ctx) {
         if (state.focusId) {
           const polled = data.trips.find((t) => String(t.id) === String(state.focusId));
           if (polled && state.focus?.trip) {
+            const lastPingAt = polled.lastPingAt ?? state.focus.trip.lastPingAt;
+            const stale =
+              polled.lastPingAt != null ? polled.stale : (state.focus.trip.stale ?? polled.stale);
             state.focus.trip = {
               ...state.focus.trip,
               eta: polled.eta ?? state.focus.trip.eta,
@@ -972,8 +975,8 @@ export function mountExecute(root, ctx) {
               stops: polled.stops?.length ? polled.stops : state.focus.trip.stops,
               oorMiles: polled.oorMiles ?? state.focus.trip.oorMiles,
               offRoute: polled.offRoute,
-              stale: polled.stale,
-              lastPingAt: polled.lastPingAt ?? state.focus.trip.lastPingAt,
+              stale,
+              lastPingAt,
               status: polled.status ?? state.focus.trip.status,
             };
             renderSide();
