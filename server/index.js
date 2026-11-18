@@ -928,16 +928,33 @@ async function handleApi(req, res, url) {
       pingFetchWarning = err.message;
     }
 
-    const joined =
-      cached ||
-      buildJoinedTripView({
-        tmTrip,
-        localTrip: local,
-        refreshIntervalSec: refreshSec,
-        plannedPath,
-        actualPath: actualPath?.error ? null : actualPath,
-        lastPingAt,
-      });
+    // TM schedule (ETA/stops) always from live getTrip; RR join fields from poll cache.
+    const rrTrip = cached?.rr
+      ? {
+          tripID: cached.rr.copilotTripId,
+          externalTripID: cached.rr.externalTripId,
+          status: cached.status === "Awaiting CoPilot" ? null : cached.status,
+          startTime: cached.rr.startTime,
+          oorDistance: cached.oorMiles,
+        }
+      : null;
+    const rrSiblings = (cached?.rr?.siblings || []).map((s) => ({
+      tripID: s.copilotTripId,
+      status: s.status,
+      startTime: s.startTime,
+    }));
+
+    const joined = buildJoinedTripView({
+      tmTrip,
+      localTrip: local,
+      rrTrip,
+      rrSiblings,
+      offRoute: cached?.offRoute ?? false,
+      lastPingAt,
+      refreshIntervalSec: refreshSec,
+      plannedPath,
+      actualPath: actualPath?.error ? null : actualPath,
+    });
 
     const view = {
       ...joined,
@@ -945,22 +962,6 @@ async function handleApi(req, res, url) {
       actualPath: actualPath?.error ? null : actualPath,
       lastPingAt,
       plannedPathFromSnapshot: fromLocalSnapshot,
-      stale:
-        joined.stale ??
-        buildJoinedTripView({
-          tmTrip,
-          localTrip: local,
-          rrTrip: joined.rr
-            ? {
-                tripID: joined.rr.copilotTripId,
-                externalTripID: joined.rr.externalTripId,
-                status: joined.status === "Awaiting CoPilot" ? null : joined.status,
-                oorDistance: joined.oorMiles,
-              }
-            : null,
-          lastPingAt,
-          refreshIntervalSec: refreshSec,
-        }).stale,
     };
 
     const changelog = store.getChangelog({ tripId: tmTrip?.alkTripId || tripId, limit: 100 });
