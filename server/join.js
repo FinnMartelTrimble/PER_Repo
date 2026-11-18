@@ -297,6 +297,37 @@ export async function fetchTmGpsPingsForBreadcrumbs({
 }
 
 /**
+ * Newest ping timestamp for Execute signal (TM-normalized or RR-shaped pings).
+ */
+export function lastPingAtFromPings(pings) {
+  if (!pings?.length) return null;
+  const last = pings[pings.length - 1];
+  const ts = pick(last, "timestamp", "Timestamp", "deviceDT", "DeviceDT");
+  if (!ts) return null;
+  const offset = pick(last, "utcOffset", "UtcOffset");
+  if (!offset) return String(ts);
+  return combineRrTimestamp(ts, offset) || String(ts);
+}
+
+/**
+ * Execute list/focus signal: Trip Management Get GPS Coords only (never RR cache).
+ */
+export async function fetchExecuteSignalLastPingAt({
+  alkTripId,
+  tmsTripId,
+  getGpsCoords,
+  getGpsCoordsByTmsTripId,
+} = {}) {
+  const { pings } = await fetchTmGpsPingsForBreadcrumbs({
+    alkTripId,
+    tmsTripId,
+    getGpsCoords,
+    getGpsCoordsByTmsTripId,
+  });
+  return lastPingAtFromPings(pings);
+}
+
+/**
  * Build the joined trip view model the UI receives (DESIGN.md §5).
  * TM status is intentionally omitted from `status`.
  */

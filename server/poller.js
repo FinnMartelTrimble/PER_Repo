@@ -12,6 +12,7 @@ import {
   joinTrips,
   buildJoinedTripView,
   deriveOffRoute,
+  fetchExecuteSignalLastPingAt,
   rrTripId,
   rrExternalId,
   rrStatus,
@@ -200,7 +201,7 @@ function withDerivedFields(trip, { offRoute = false, lastPingAt = null } = {}) {
       startTime: s.startTime,
     })),
     offRoute,
-    lastPingAt: lastPingAt ?? trip.lastPingAt,
+    lastPingAt,
     refreshIntervalSec,
   });
 }
@@ -291,10 +292,19 @@ async function executePoll({ reason = "timer" } = {}) {
           });
           summary.bridged += 1;
           summary.pingsForwarded += r.forwarded || 0;
-          lastPingAt = r.lastPingAt;
           if (r.error) summary.errors.push({ tripId: trip.id, phase: "bridge", error: r.error });
         } catch (err) {
           summary.errors.push({ tripId: trip.id, phase: "bridge", error: err.message });
+        }
+        try {
+          lastPingAt = await fetchExecuteSignalLastPingAt({
+            alkTripId: trip.id,
+            tmsTripId: localRec?.tmsTripId || trip.name,
+            getGpsCoords: trimble.getGpsCoords,
+            getGpsCoordsByTmsTripId: trimble.getGpsCoordsByTmsTripId,
+          });
+        } catch (err) {
+          summary.errors.push({ tripId: trip.id, phase: "tmGpsSignal", error: err.message });
         }
       }
 

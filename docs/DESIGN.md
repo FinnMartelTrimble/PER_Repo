@@ -87,7 +87,7 @@ Joined trip view model (what the UI receives):
   oorMiles,                       // RR oorDistance
   eta, remainingMinutes,          // TM, next open stop and destination
   plannedPath, actualPath,        // TM route path, TM GPS coords (Execute focus)
-  lastPingAt, stale }             // stale when lastPingAt is older than 3 refresh intervals
+  lastPingAt, stale }             // TM Get GPS Coords only; stale when lastPingAt is older than 3 refresh intervals
 ```
 
 Join rule: `tm.name === rr.externalTripID`. If several RR trips share an externalTripId (RR allows this), take the one
