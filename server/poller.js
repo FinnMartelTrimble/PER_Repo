@@ -178,7 +178,7 @@ async function fetchOffRouteFlag(trip) {
 
 function withDerivedFields(trip, { offRoute = false, lastPingAt = null } = {}) {
   const refreshIntervalSec = store.getSettings().refreshIntervalSec || 300;
-  return buildJoinedTripView({
+  const view = buildJoinedTripView({
     tmTrip: {
       alkTripId: trip.id,
       name: trip.name,
@@ -204,6 +204,7 @@ function withDerivedFields(trip, { offRoute = false, lastPingAt = null } = {}) {
     lastPingAt,
     refreshIntervalSec,
   });
+  return trip.origin?.departed ? { ...view, origin: trip.origin } : view;
 }
 
 /**

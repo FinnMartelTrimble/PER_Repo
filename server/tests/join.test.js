@@ -102,12 +102,18 @@ test("computeEtaFromTmStops uses normalized TM latestArrivalTime", () => {
   assert.equal(remainingMinutes, 60);
 });
 
-test("buildJoinedTripView maps latestArrivalTime onto trip eta", () => {
+test("buildJoinedTripView maps TM currentETA (not the appointment window) onto trip eta", () => {
   const view = buildJoinedTripView({
     tmTrip: {
       alkTripId: "123",
       name: "PER-1",
-      stops: [{ latestArrivalTime: "2026-11-18T15:00:00-05:00", stopStatus: "Open" }],
+      stops: [
+        {
+          currentETA: "2026-11-18T15:00:00-05:00",
+          latestArrivalTime: "2026-11-18T18:00:00-05:00",
+          stopStatus: "Open",
+        },
+      ],
     },
     rrTrip: { status: "InProgress", externalTripID: "PER-1", tripID: "9" },
     now: Date.parse("2026-11-18T14:00:00-05:00"),

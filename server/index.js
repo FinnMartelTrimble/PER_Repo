@@ -643,6 +643,8 @@ async function handleApi(req, res, url) {
       }
       // CoPilot uses device GPS as origin (D15): drop planned Origin; keep dest + intermediates.
       const current = await trimble.getTrip(tripId);
+      const plannedOriginStop =
+        (current?.stops || []).find((s) => String(s.stopType).toLowerCase() === "origin") || null;
       const shaped = stopsForCopilotDispatch(current?.stops || []);
       if (shaped.error) {
         return sendJson(res, 400, { error: shaped.error });
@@ -659,6 +661,7 @@ async function handleApi(req, res, url) {
         tmsTripId: trip?.tmsTripId,
         name: trip?.name,
         assetId: trip?.tspDriverId || assetId,
+        ...(plannedOriginStop?.location ? { plannedOrigin: plannedOriginStop.location } : {}),
         dispatchedAt: new Date().toISOString(),
         perCreated: true,
       });

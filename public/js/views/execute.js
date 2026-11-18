@@ -476,6 +476,18 @@ export function mountExecute(root, ctx) {
         <strong class="section-title" style="font-size:0.85rem;">Stops</strong>
         <ul class="stops-list" id="ex-stops">
           ${
+            trip.origin?.departed
+              ? `<li class="stop-item">
+                  <span class="stop-index">–</span>
+                  <div class="stop-meta">
+                    <div class="stop-role">Origin · departed</div>
+                    <div class="stop-label">${escapeHtml(stopLabel(trip.origin))}</div>
+                    <div class="hint">Departed ${escapeHtml(formatEta(trip.origin.eta))}</div>
+                  </div>
+                </li>`
+              : ""
+          }
+          ${
             stops.length
               ? stops
                   .map((s, i) => {

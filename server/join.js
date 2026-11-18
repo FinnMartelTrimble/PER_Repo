@@ -352,7 +352,7 @@ export function buildJoinedTripView({
     null;
 
   const stops = normalizeTmStops(tmTrip?.stops || tmTrip?.Stops);
-  const origin = stops[0] || null;
+  const origin = resolveOrigin(stops, tmTrip, localTrip);
   const destination = stops.length ? stops[stops.length - 1] : null;
   const { eta, remainingMinutes } = computeEtaFromTmStops(stops, now);
 
@@ -413,6 +413,26 @@ export function sanitizeExecuteListTrip(trip) {
   };
 }
 
+/**
+ * TM OptimizedTrip.stops[] arrival fields (trip-management-openapi-spec.json):
+ * actualArrivalTime once stopStatus is Arrived/Completed, currentETA (live prediction),
+ * plannedETA (as dispatched). earliest/latestArrivalTime are appointment windows, not ETAs.
+ */
+function tmStopEta(s) {
+  const status = String(s.stopStatus || s.StopStatus || s.status || "").toLowerCase();
+  const arrived = status === "arrived" || status === "completed";
+  return (
+    (arrived ? s.actualArrivalTime || s.ActualArrivalTime : null) ||
+    s.currentETA ||
+    s.CurrentETA ||
+    s.plannedETA ||
+    s.PlannedETA ||
+    s.eta ||
+    s.ETA ||
+    null
+  );
+}
+
 function normalizeTmStops(stops) {
   if (!Array.isArray(stops)) return [];
   return stops.map((s, index) => {
@@ -427,26 +447,38 @@ function normalizeTmStops(stops) {
         s.stopName ||
         s.StopName ||
         s.label ||
+        s.location?.label ||
+        s.Location?.Label ||
         s.location?.address?.streetAddress ||
+        s.location?.address?.StreetAddress ||
         s.Location?.Address?.StreetAddress ||
         null,
       lat: lat != null ? Number(lat) : null,
       lon: lon != null ? Number(lon) : null,
-      eta:
-        s.eta ||
-        s.ETA ||
-        s.latestArrivalTime ||
-        s.LatestArrivalTime ||
-        s.earliestArrivalTime ||
-        s.EarliestArrivalTime ||
-        s.actualArrivalTime ||
-        s.ActualArrivalTime ||
-        s.arrivalTime ||
-        s.plannedArrivalTime ||
-        null,
+      eta: tmStopEta(s),
       status: s.stopStatus || s.StopStatus || s.status || null,
     };
   });
+}
+
+/**
+ * PER dispatch drops the planned Origin (D15), so an in-progress TM trip's stops[]
+ * starts at the next stop. Rebuild the origin from the snapshot saved at dispatch,
+ * else TM `plannedStartLocation` (returned by live Get Trip, not in the OpenAPI schema).
+ */
+function resolveOrigin(stops, tmTrip, localTrip) {
+  const first = stops[0] || null;
+  if (first && String(first.stopType || "").toLowerCase() === "origin") return first;
+  const fallback = localTrip?.plannedOrigin || tmTrip?.plannedStartLocation || null;
+  if (!fallback) return first;
+  const [o] = normalizeTmStops([{ stopType: "Origin", location: fallback }]);
+  return {
+    ...o,
+    index: null,
+    status: "Completed",
+    eta: pick(tmTrip, "actualStartDate") || null,
+    departed: true,
+  };
 }
 
 /**
