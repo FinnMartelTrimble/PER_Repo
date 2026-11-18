@@ -56,7 +56,8 @@
   --per-drawer-h: 13.5rem;
   /* Negative overlap: side panel and trips drawer share one seam (no map sliver). */
   --per-plan-dock-overlap: 2px;
-  --per-plan-side-gap: 0;
+  --per-plan-side-gap: 0.35rem;
+  --per-plan-side-scroll-pad: 1.25rem;
 
   /*
    * Remap Modus Modern yellow secondary → app preference for filled secondary
@@ -600,14 +601,14 @@ body {
   );
   width: min(var(--per-plan-panel-w), calc(100vw - 2 * var(--per-plan-edge-inset)));
   z-index: 10;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  padding: 1rem 1rem 0.5rem;
+  box-sizing: border-box;
+  padding: 1rem 1rem calc(0.5rem + var(--per-plan-side-scroll-pad));
   overflow-x: hidden;
   overflow-y: auto;
   min-height: 14rem;
+  max-height: 100%;
   overscroll-behavior: contain;
+  scroll-padding-bottom: var(--per-plan-side-scroll-pad);
   -webkit-overflow-scrolling: touch;
   border-radius: var(--per-float-radius) var(--per-float-radius) 0 0;
   border: 1px solid color-mix(in srgb, var(--per-line) 65%, transparent);
@@ -632,6 +633,7 @@ body {
 
 .plan-side > .plan-actions {
   padding-top: 0.75rem;
+  padding-bottom: 0.25rem;
   margin-top: 0.15rem;
 }
 
@@ -652,7 +654,6 @@ body {
 }
 
 .plan-search-host {
-  flex: 0 0 auto;
   width: 100%;
 }
 
