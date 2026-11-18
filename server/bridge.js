@@ -156,6 +156,7 @@ export async function fetchAllRrPings({
 
     totalPages = Number(resp?.totalPages);
     const current = Number(resp?.pageNumber);
+    if (Number.isFinite(totalPages) && totalPages <= 1) break;
     if (Number.isFinite(totalPages) && Number.isFinite(current) && current + 1 < totalPages) {
       pageNumber = current + 1;
       continue;
@@ -165,8 +166,9 @@ export async function fetchAllRrPings({
     if (!Number.isFinite(totalPages) && pagePings.length === 0 && i === 0) break;
     if (Number.isFinite(totalPages) && (current + 1 >= totalPages || pagePings.length === 0)) break;
     if (!Number.isFinite(totalPages)) {
-      // Heuristic: one page is often enough; stop unless page looked full.
-      break;
+      if (!pagePings.length) break;
+      pageNumber += 1;
+      continue;
     }
     pageNumber += 1;
   }

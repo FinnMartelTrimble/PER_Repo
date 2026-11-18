@@ -962,10 +962,27 @@ export function mountExecute(root, ctx) {
       if (Array.isArray(data?.trips)) {
         state.trips = data.trips;
         renderTable();
+        if (state.focusId) {
+          const polled = data.trips.find((t) => String(t.id) === String(state.focusId));
+          if (polled && state.focus?.trip) {
+            state.focus.trip = {
+              ...state.focus.trip,
+              eta: polled.eta ?? state.focus.trip.eta,
+              remainingMinutes: polled.remainingMinutes ?? state.focus.trip.remainingMinutes,
+              stops: polled.stops?.length ? polled.stops : state.focus.trip.stops,
+              oorMiles: polled.oorMiles ?? state.focus.trip.oorMiles,
+              offRoute: polled.offRoute,
+              stale: polled.stale,
+              lastPingAt: polled.lastPingAt ?? state.focus.trip.lastPingAt,
+              status: polled.status ?? state.focus.trip.status,
+            };
+            renderSide();
+          }
+        }
         if (!state.focusId) void paintOverviewMap();
       }
-      if (state.focusId) {
-        openFocus(state.focusId);
+      if (state.focusId && !state.busy) {
+        void openFocus(state.focusId);
       }
     },
     onTripEvent() {
