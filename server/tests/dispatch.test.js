@@ -7,8 +7,6 @@ import {
   buildDispatchOriginDropPayload,
   buildDispatchAssignAssetPayload,
   runTwoStepCopilotDispatchModifies,
-  buildExecuteModifyPayload,
-  modifyTripJoinKeys,
 } from "../dispatch.js";
 
 function stop(type, lat, lon, label) {
@@ -74,29 +72,16 @@ test("stopsForCopilotDispatch errors when nothing remains", () => {
   assert.match(shaped.error, /destination/i);
 });
 
-test("modifyTripJoinKeys prefers TM name then local store", () => {
-  assert.deepEqual(
-    modifyTripJoinKeys({ name: "PER-LIVE", tmsTripId: "PER-LIVE" }, { name: "PER-OLD" }),
-    { name: "PER-LIVE", tmsTripId: "PER-LIVE" }
-  );
-  assert.deepEqual(modifyTripJoinKeys(null, { tmsTripId: "PER-LOCAL" }), {
-    name: "PER-LOCAL",
-    tmsTripId: "PER-LOCAL",
-  });
-});
-
-test("buildDispatchOriginDropPayload has stops and join keys without tspDriverId", () => {
+test("buildDispatchOriginDropPayload has stops only without tspDriverId", () => {
   const payload = buildDispatchOriginDropPayload({
     tripId: 337370734,
     stops: [{ stopType: "Destination" }],
-    tmTrip: { name: "PER-20261130203837", tmsTripId: "PER-20261130203837" },
-    localTrip: null,
   });
-  assert.equal(payload.name, "PER-20261130203837");
-  assert.equal(payload.tmsTripId, "PER-20261130203837");
   assert.equal(payload.tripId, 337370734);
   assert.ok(Array.isArray(payload.stops));
   assert.equal("tspDriverId" in payload, false);
+  assert.equal("name" in payload, false);
+  assert.equal("tmsTripId" in payload, false);
 });
 
 test("buildDispatchAssignAssetPayload is driver-only", () => {
@@ -117,27 +102,15 @@ test("runTwoStepCopilotDispatchModifies calls modify in order with expected shap
     tripId: "42",
     assetId: "Test_PRE",
     stops: [destStop],
-    tmTrip: { name: "PER-TWO", tmsTripId: "PER-TWO" },
-    localTrip: null,
     modifyTrip: async (body) => {
       calls.push(body);
     },
   });
   assert.equal(calls.length, 2);
   assert.deepEqual(calls[0].stops, [destStop]);
-  assert.equal(calls[0].name, "PER-TWO");
+  assert.equal(calls[0].tripId, 42);
   assert.equal("tspDriverId" in calls[0], false);
+  assert.equal("name" in calls[0], false);
   assert.equal(calls[1].tspDriverId, "Test_PRE");
   assert.equal("stops" in calls[1], false);
-});
-
-test("buildExecuteModifyPayload preserves join keys on stop insert", () => {
-  const payload = buildExecuteModifyPayload({
-    tripId: "99",
-    stops: [],
-    tmTrip: { tmsTripId: "PER-X" },
-    localTrip: { name: "PER-Y" },
-  });
-  assert.equal(payload.tmsTripId, "PER-X");
-  assert.equal(payload.name, "PER-X");
 });

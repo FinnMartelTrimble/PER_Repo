@@ -22,11 +22,7 @@ import {
   sanitizeExecuteListTrip,
 } from "./join.js";
 import * as review from "./review.js";
-import {
-  stopsForCopilotDispatch,
-  runTwoStepCopilotDispatchModifies,
-  buildExecuteModifyPayload,
-} from "./dispatch.js";
+import { stopsForCopilotDispatch, runTwoStepCopilotDispatchModifies } from "./dispatch.js";
 import {
   persistPlannedRoutePath,
   resolvePlannedPathForFocus,
@@ -662,13 +658,10 @@ async function handleApi(req, res, url) {
         return sendJson(res, 400, { error: shaped.error });
       }
       // Two Modify calls so TM driver-added notification is not overridden by origin drop.
-      const localBefore = store.getTrip(tripId);
       await runTwoStepCopilotDispatchModifies({
         tripId,
         assetId,
         stops: shaped.stops,
-        tmTrip: current,
-        localTrip: localBefore,
         modifyTrip: (body) => trimble.modifyTrip(body),
       });
       const trip = await trimble.getTrip(tripId);
@@ -812,14 +805,10 @@ async function handleApi(req, res, url) {
       }
 
       const payloadStops = nextStops.map((s, i) => toModifyStop(s, i, nextStops.length));
-      await trimble.modifyTrip(
-        buildExecuteModifyPayload({
-          tripId,
-          stops: payloadStops,
-          tmTrip: current,
-          localTrip: store.getTrip(tripId),
-        })
-      );
+      await trimble.modifyTrip({
+        tripId: Number(tripId) || tripId,
+        stops: payloadStops,
+      });
       const trip = await trimble.getTrip(tripId);
       store.appendChange({
         tripId: trip?.alkTripId || tripId,
