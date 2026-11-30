@@ -73,8 +73,6 @@ async function main() {
     tripId: planned.alkTripId,
     assetId: "Test_PRE",
     stops: shaped.stops,
-    tmTrip: planned,
-    localTrip: { name, tmsTripId: name },
     modifyTrip: (body) => trimble.modifyTrip(body),
   });
 
