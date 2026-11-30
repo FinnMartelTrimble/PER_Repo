@@ -1,0 +1,79 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import {
+  deriveSimulatedRrPingsFromRoutePath,
+  coordSampleIndices,
+  SIMULATED_ROUTE_COORD_STEP,
+  validateGpsPingSettings,
+  resolveGpsPingSource,
+  isSimulatedEldSource,
+  mergeEldApiKeys,
+} from "../gps-ping-source.js";
+import { TrimbleError } from "../trimble.js";
+
+function linePath(coords) {
+  return {
+    type: "Feature",
+    geometry: { type: "LineString", coordinates: coords },
+    properties: {},
+  };
+}
+
+test("resolveGpsPingSource defaults unknown values to copilot", () => {
+  assert.equal(resolveGpsPingSource(""), "copilot");
+  assert.equal(resolveGpsPingSource("geotab"), "geotab");
+  assert.equal(resolveGpsPingSource("invalid"), "copilot");
+});
+
+test("isSimulatedEldSource is false for copilot only", () => {
+  assert.equal(isSimulatedEldSource("copilot"), false);
+  assert.equal(isSimulatedEldSource("samsara"), true);
+});
+
+test("coordSampleIndices samples every 300th point and includes terminal", () => {
+  const idx = coordSampleIndices(901, SIMULATED_ROUTE_COORD_STEP);
+  assert.deepEqual(idx, [0, 300, 600, 900]);
+});
+
+test("deriveSimulatedRrPingsFromRoutePath emits RR OpenAPI-shaped pings", () => {
+  const coords = [];
+  for (let i = 0; i < 601; i++) coords.push([-78 + i * 0.0001, 40 + i * 0.0001]);
+  const route = linePath(coords);
+  const pings = deriveSimulatedRrPingsFromRoutePath(route, {
+    baseTime: Date.parse("2025-01-01T12:00:00Z"),
+    provider: "samsara",
+  });
+  assert.equal(pings.length, 3);
+  assert.equal(pings[0].PingNumber, 1);
+  assert.equal(pings[0].Latitude, coords[0][1]);
+  assert.equal(pings[0].Longitude, coords[0][0]);
+  assert.match(pings[0].Timestamp, /^\d{4}-\d{2}-\d{2}T/);
+  assert.equal(pings[0].utcOffset, "+0000");
+});
+
+test("validateGpsPingSettings requires provider API key for simulated ELD", () => {
+  assert.throws(
+    () =>
+      validateGpsPingSettings(
+        { gpsPingSource: "samsara", eldApiKeys: mergeEldApiKeys() },
+        {}
+      ),
+    (err) => err instanceof TrimbleError && err.status === 400
+  );
+  assert.doesNotThrow(() =>
+    validateGpsPingSettings(
+      {
+        gpsPingSource: "samsara",
+        eldApiKeys: mergeEldApiKeys({}, { samsara: "sk-test" }),
+      },
+      {}
+    )
+  );
+});
+
+test("mergeEldApiKeys preserves existing keys when patch omits them", () => {
+  const merged = mergeEldApiKeys({ geotab: "keep" }, { samsara: "new" });
+  assert.equal(merged.geotab, "keep");
+  assert.equal(merged.samsara, "new");
+});

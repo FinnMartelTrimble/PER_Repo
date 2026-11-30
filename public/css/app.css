@@ -478,6 +478,14 @@ body {
   width: 8.5rem;
 }
 
+.settings-field-gps-ping-source {
+  grid-column: span 2;
+}
+
+.settings-field-eld-api-key {
+  grid-column: span 2;
+}
+
 .settings-field-map-style {
   width: 11.5rem;
 }

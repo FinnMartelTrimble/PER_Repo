@@ -308,6 +308,7 @@ async function handleApi(req, res, url) {
       defaultAssetId: settings.defaultAssetId || "Test_PRE",
       refreshIntervalSec: settings.refreshIntervalSec,
       mapStyle: settings.mapStyle,
+      gpsPingSource: settings.gpsPingSource || "copilot",
       poll: poller.getPollHealth(),
     });
   }
@@ -349,18 +350,25 @@ async function handleApi(req, res, url) {
   }
 
   if (pathname === "/api/settings" && method === "PUT") {
-    const body = await readJson(req);
-    const next = store.updateSettings(body || {});
-    // Interval change applies to the next poll schedule (D6).
-    const poll = poller.reschedulePoller();
-    store.appendChange({
-      tripId: null,
-      action: "settings",
-      source: "per",
-      detail: { refreshIntervalSec: next.refreshIntervalSec },
-    });
-    broadcast("poll", { at: new Date().toISOString(), health: poll, settings: next });
-    return sendJson(res, 200, { ...next, poll });
+    try {
+      const body = await readJson(req);
+      const next = store.updateSettings(body || {});
+      // Interval change applies to the next poll schedule (D6).
+      const poll = poller.reschedulePoller();
+      store.appendChange({
+        tripId: null,
+        action: "settings",
+        source: "per",
+        detail: {
+          refreshIntervalSec: next.refreshIntervalSec,
+          gpsPingSource: next.gpsPingSource,
+        },
+      });
+      broadcast("poll", { at: new Date().toISOString(), health: poll, settings: next });
+      return sendJson(res, 200, { ...next, poll });
+    } catch (err) {
+      return sendError(res, err);
+    }
   }
 
   if (pathname === "/api/refresh" && method === "POST") {
