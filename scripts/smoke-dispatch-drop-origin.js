@@ -12,7 +12,7 @@ loadEnv({
 
 import * as trimble from "../server/trimble.js";
 import * as store from "../server/store.js";
-import { stopsForCopilotDispatch } from "../server/dispatch.js";
+import { stopsForCopilotDispatch, buildDispatchModifyPayload } from "../server/dispatch.js";
 
 function assert(cond, msg) {
   if (!cond) throw new Error(msg);
@@ -69,11 +69,15 @@ async function main() {
   assert(shaped.stops.length === 1, "shaped dispatch should be destination only");
   assert(shaped.stops[0].stopType === "Destination", "sole stop must be Destination");
 
-  await trimble.modifyTrip({
-    tripId: planned.alkTripId,
-    tspDriverId: "Test_PRE",
-    stops: shaped.stops,
-  });
+  await trimble.modifyTrip(
+    buildDispatchModifyPayload({
+      tripId: planned.alkTripId,
+      assetId: "Test_PRE",
+      stops: shaped.stops,
+      tmTrip: planned,
+      localTrip: { name, tmsTripId: name },
+    })
+  );
 
   const afterTrip = await trimble.getTrip(planned.alkTripId);
   const after = stopSummary(afterTrip.stops);

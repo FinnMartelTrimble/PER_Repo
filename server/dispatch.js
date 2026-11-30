@@ -111,3 +111,59 @@ export function stopsForCopilotDispatch(plannedStops) {
     stops: remaining.map((s, i) => toDispatchModifyStop(s, i, remaining.length)),
   };
 }
+
+function pickTripField(trip, ...keys) {
+  if (!trip) return undefined;
+  for (const k of keys) {
+    const v = trip[k];
+    if (v !== undefined && v !== null && v !== "") return v;
+  }
+  return undefined;
+}
+
+/**
+ * Join key fields to repeat on TM Modify (OpenAPI ModifyTrip.name / tmsTripId).
+ * CoPilot Integration uses these for Route Reporter externalTripId (DESIGN D5).
+ */
+export function modifyTripJoinKeys(tmTrip, localTrip) {
+  const tmsTripId =
+    pickTripField(tmTrip, "tmsTripId", "TmsTripId") || localTrip?.tmsTripId || null;
+  const name =
+    pickTripField(tmTrip, "name", "Name") ||
+    tmsTripId ||
+    localTrip?.name ||
+    localTrip?.tmsTripId ||
+    null;
+  return { name, tmsTripId: tmsTripId || name };
+}
+
+/** Dispatch-shaped TM Modify body — preserves PER-* join identifiers. */
+export function buildDispatchModifyPayload({
+  tripId,
+  assetId,
+  stops,
+  tmTrip,
+  localTrip,
+} = {}) {
+  const { name, tmsTripId } = modifyTripJoinKeys(tmTrip, localTrip);
+  const body = {
+    tripId: Number(tripId) || tripId,
+    tspDriverId: assetId,
+    stops,
+  };
+  if (name) body.name = String(name);
+  if (tmsTripId) body.tmsTripId = String(tmsTripId);
+  return body;
+}
+
+/** Execute insert/replace Modify — same join-key preservation as dispatch. */
+export function buildExecuteModifyPayload({ tripId, stops, tmTrip, localTrip } = {}) {
+  const { name, tmsTripId } = modifyTripJoinKeys(tmTrip, localTrip);
+  const body = {
+    tripId: Number(tripId) || tripId,
+    stops,
+  };
+  if (name) body.name = String(name);
+  if (tmsTripId) body.tmsTripId = String(tmsTripId);
+  return body;
+}

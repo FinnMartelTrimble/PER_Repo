@@ -22,7 +22,11 @@ import {
   sanitizeExecuteListTrip,
 } from "./join.js";
 import * as review from "./review.js";
-import { stopsForCopilotDispatch } from "./dispatch.js";
+import {
+  stopsForCopilotDispatch,
+  buildDispatchModifyPayload,
+  buildExecuteModifyPayload,
+} from "./dispatch.js";
 import {
   persistPlannedRoutePath,
   resolvePlannedPathForFocus,
@@ -658,11 +662,16 @@ async function handleApi(req, res, url) {
         return sendJson(res, 400, { error: shaped.error });
       }
       // Modify often returns { success, message } only — re-fetch for tspDriverId / stops.
-      await trimble.modifyTrip({
-        tripId: Number(tripId) || tripId,
-        tspDriverId: assetId,
-        stops: shaped.stops,
-      });
+      const localBefore = store.getTrip(tripId);
+      await trimble.modifyTrip(
+        buildDispatchModifyPayload({
+          tripId,
+          assetId,
+          stops: shaped.stops,
+          tmTrip: current,
+          localTrip: localBefore,
+        })
+      );
       const trip = await trimble.getTrip(tripId);
       const record = store.upsertTrip({
         alkTripId: trip?.alkTripId || tripId,
@@ -799,10 +808,14 @@ async function handleApi(req, res, url) {
       }
 
       const payloadStops = nextStops.map((s, i) => toModifyStop(s, i, nextStops.length));
-      await trimble.modifyTrip({
-        tripId: Number(tripId) || tripId,
-        stops: payloadStops,
-      });
+      await trimble.modifyTrip(
+        buildExecuteModifyPayload({
+          tripId,
+          stops: payloadStops,
+          tmTrip: current,
+          localTrip: store.getTrip(tripId),
+        })
+      );
       const trip = await trimble.getTrip(tripId);
       store.appendChange({
         tripId: trip?.alkTripId || tripId,
