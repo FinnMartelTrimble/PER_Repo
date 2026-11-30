@@ -127,6 +127,64 @@ function stopMarkerRole(index, total, role, stopType) {
   return stopRoleFromIndex(index, total);
 }
 
+/** Badge text for a stop pin or sidebar index (O / 2… / D). */
+export function stopMarkerLabel(index, total) {
+  if (index <= 0) return "O";
+  if (total != null && index >= total - 1) return "D";
+  return String(index + 1);
+}
+
+/** 1×1 transparent GIF so Single Search never shows a POI-style pin. */
+export const SINGLE_SEARCH_HIDDEN_MARKER_GRAPHIC =
+  "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+
+/** Marker options for Single Search when PER owns pins via {@link syncStopMarkers}. */
+export function singleSearchMarkerSuppressedOptions() {
+  return {
+    markerStyle: {
+      externalGraphic: SINGLE_SEARCH_HIDDEN_MARKER_GRAPHIC,
+      graphicHeight: 1,
+      graphicWidth: 1,
+      graphicXOffset: 0,
+      graphicYOffset: 0,
+    },
+    markerConfig: {
+      exclusive: false,
+      centerOnMap: false,
+    },
+    popupConfig: {
+      show: false,
+      closeBox: false,
+    },
+  };
+}
+
+/**
+ * Best-effort label from basemap POI / label features at a screen point (Plan map click).
+ * @returns {string|null}
+ */
+export function labelFromMapFeatures(map, point) {
+  if (!map || !point) return null;
+  try {
+    const feats = map.queryRenderedFeatures(point);
+    for (const f of feats || []) {
+      const p = f.properties || {};
+      const name =
+        p.name ??
+        p.Name ??
+        p.label ??
+        p.Label ??
+        p.poi_name ??
+        p.POI_NAME ??
+        p.title;
+      if (name && String(name).trim()) return String(name).trim();
+    }
+  } catch {
+    /* ignore */
+  }
+  return null;
+}
+
 function markerColorForRoute({ color, tripId } = {}) {
   if (color) return color;
   if (tripId != null && tripId !== "") return routeColorForId(tripId);
@@ -361,6 +419,7 @@ function mountSearchControlDom(map, ctrl, container) {
 }
 
 export function addSingleSearch(map, { onLocation, container } = {}) {
+  const suppressed = singleSearchMarkerSuppressedOptions();
   const ctrl = new TrimbleMapsControl.SingleSearch({
     placeholderText: "Search for a stop",
     doneTypingInterval: 700,
@@ -371,21 +430,17 @@ export function addSingleSearch(map, { onLocation, container } = {}) {
       region: TrimbleMaps.Common.Region.NA,
       maxResults: 20,
     },
-    markerConfig: {
-      exclusive: true,
-      centerOnMap: true,
-      zoomLevel: 12,
-    },
-    popupConfig: {
-      show: false,
-      closeBox: false,
-    },
+    ...suppressed,
   });
   mountSearchControlDom(map, ctrl, container);
-  ctrl.on("locationselected", (evt) => {
-    const location = evt.location;
+  const dropSearchMarker = () => {
     if (typeof ctrl.removeMarker === "function") ctrl.removeMarker();
+  };
+  ctrl.on("locationselected", (evt) => {
+    dropSearchMarker();
+    const location = evt.location;
     if (onLocation) onLocation(location);
+    dropSearchMarker();
   });
   if (container) attachSingleSearchToContainer(map, container);
   return ctrl;
