@@ -24,7 +24,7 @@ import {
 import * as review from "./review.js";
 import {
   stopsForCopilotDispatch,
-  buildDispatchModifyPayload,
+  runTwoStepCopilotDispatchModifies,
   buildExecuteModifyPayload,
 } from "./dispatch.js";
 import {
@@ -661,17 +661,16 @@ async function handleApi(req, res, url) {
       if (shaped.error) {
         return sendJson(res, 400, { error: shaped.error });
       }
-      // Modify often returns { success, message } only — re-fetch for tspDriverId / stops.
+      // Two Modify calls so TM driver-added notification is not overridden by origin drop.
       const localBefore = store.getTrip(tripId);
-      await trimble.modifyTrip(
-        buildDispatchModifyPayload({
-          tripId,
-          assetId,
-          stops: shaped.stops,
-          tmTrip: current,
-          localTrip: localBefore,
-        })
-      );
+      await runTwoStepCopilotDispatchModifies({
+        tripId,
+        assetId,
+        stops: shaped.stops,
+        tmTrip: current,
+        localTrip: localBefore,
+        modifyTrip: (body) => trimble.modifyTrip(body),
+      });
       const trip = await trimble.getTrip(tripId);
       const record = store.upsertTrip({
         alkTripId: trip?.alkTripId || tripId,
@@ -690,13 +689,18 @@ async function handleApi(req, res, url) {
           assetId: record.assetId,
           droppedOrigin: true,
           stopCount: shaped.stops.length,
+          twoStepDispatch: true,
         },
       });
       broadcast("trip", { action: "dispatch", trip: record });
       return sendJson(res, 200, {
         trip,
         local: record,
-        dispatch: { droppedOrigin: true, stopCount: shaped.stops.length },
+        dispatch: {
+          droppedOrigin: true,
+          stopCount: shaped.stops.length,
+          twoStepDispatch: true,
+        },
       });
     }
 

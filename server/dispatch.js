@@ -137,23 +137,49 @@ export function modifyTripJoinKeys(tmTrip, localTrip) {
   return { name, tmsTripId: tmsTripId || name };
 }
 
-/** Dispatch-shaped TM Modify body — preserves PER-* join identifiers. */
-export function buildDispatchModifyPayload({
-  tripId,
-  assetId,
-  stops,
-  tmTrip,
-  localTrip,
-} = {}) {
+/**
+ * TM issues separate notifications for stop changes vs driver assignment. One Modify
+ * that drops the planned origin (D15) and sets tspDriverId together lets the
+ * origin-drop notification override the driver-added signal on CoPilot when the
+ * tablet is open during plan/dispatch (TM PO). Dispatch therefore uses two calls.
+ */
+
+/** Step 1: origin drop only — reshaped stops + join keys, no tspDriverId. */
+export function buildDispatchOriginDropPayload({ tripId, stops, tmTrip, localTrip } = {}) {
   const { name, tmsTripId } = modifyTripJoinKeys(tmTrip, localTrip);
   const body = {
     tripId: Number(tripId) || tripId,
-    tspDriverId: assetId,
     stops,
   };
   if (name) body.name = String(name);
   if (tmsTripId) body.tmsTripId = String(tmsTripId);
   return body;
+}
+
+/** Step 2: assign asset — tspDriverId only (OpenAPI ModifyTrip.tspDriverId). */
+export function buildDispatchAssignAssetPayload({ tripId, assetId } = {}) {
+  return {
+    tripId: Number(tripId) || tripId,
+    tspDriverId: assetId,
+  };
+}
+
+/**
+ * Run CoPilot dispatch Modify sequence in TM-notification-safe order.
+ * @param { (body: object) => Promise<unknown> } modifyTrip
+ */
+export async function runTwoStepCopilotDispatchModifies({
+  tripId,
+  assetId,
+  stops,
+  tmTrip,
+  localTrip,
+  modifyTrip,
+} = {}) {
+  await modifyTrip(
+    buildDispatchOriginDropPayload({ tripId, stops, tmTrip, localTrip })
+  );
+  await modifyTrip(buildDispatchAssignAssetPayload({ tripId, assetId }));
 }
 
 /** Execute insert/replace Modify — same join-key preservation as dispatch. */
