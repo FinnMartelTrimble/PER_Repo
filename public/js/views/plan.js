@@ -229,31 +229,33 @@ export function mountPlan(root, ctx) {
         </div>
       </div>
       <aside class="plan-side">
-        <div id="plan-search-host" class="plan-search-host" aria-label="Search for a stop"></div>
-        <div>
-          <h1 class="section-title">Plan a trip</h1>
-          <p class="section-sub">Search above or click the map to add stops. First is origin, last is destination.</p>
-        </div>
-        <div class="field-stack">
-          <modus-wc-text-input id="plan-name" label="Trip name"></modus-wc-text-input>
-          <modus-wc-text-input id="plan-start" label="Planned start" type="text" placeholder="${PLAN_START_PLACEHOLDER}"></modus-wc-text-input>
-          <modus-wc-select id="plan-profile" label="Custom routing profile"></modus-wc-select>
-        </div>
-        <div>
-          <div class="stops-heading">
-            <strong>Stops</strong>
-            <modus-wc-button id="btn-clear-stops" color="tertiary" size="sm">Clear</modus-wc-button>
+        <div class="plan-side-scroll">
+          <div id="plan-search-host" class="plan-search-host" aria-label="Search for a stop"></div>
+          <div>
+            <h1 class="section-title">Plan a trip</h1>
+            <p class="section-sub">Search above or click the map to add stops. First is origin, last is destination.</p>
           </div>
-          <ul id="stops-list" class="stops-list"></ul>
+          <div class="field-stack">
+            <modus-wc-text-input id="plan-name" label="Trip name"></modus-wc-text-input>
+            <modus-wc-text-input id="plan-start" label="Planned start" type="text" placeholder="${PLAN_START_PLACEHOLDER}"></modus-wc-text-input>
+            <modus-wc-select id="plan-profile" label="Custom routing profile"></modus-wc-select>
+          </div>
+          <div>
+            <div class="stops-heading">
+              <strong>Stops</strong>
+              <modus-wc-button id="btn-clear-stops" color="danger" size="sm">Clear</modus-wc-button>
+            </div>
+            <ul id="stops-list" class="stops-list"></ul>
+          </div>
+          <div id="plan-summary" class="summary-box" hidden></div>
+          <div class="plan-actions">
+            <modus-wc-button id="btn-plan" color="primary" full-width>Plan</modus-wc-button>
+            <modus-wc-button id="btn-dispatch" color="success" variant="filled" full-width>Dispatch</modus-wc-button>
+          </div>
         </div>
-        <div id="plan-summary" class="summary-box" hidden></div>
-        <div class="plan-actions">
-          <modus-wc-button id="btn-plan" color="primary" full-width>Plan</modus-wc-button>
-          <modus-wc-button id="btn-dispatch" color="secondary" full-width>Dispatch</modus-wc-button>
-        </div>
+        ${MAP_SPLIT_HANDLE_HTML}
       </aside>
       <section class="plan-drawer" id="plan-drawer-pane">
-        ${MAP_SPLIT_HANDLE_HTML}
         <div class="plan-drawer-header">
           <h2>Planned trips</h2>
           <modus-wc-button id="btn-refresh-trips" color="tertiary" size="sm">Refresh</modus-wc-button>
@@ -321,13 +323,7 @@ export function mountPlan(root, ctx) {
   }
 
   function syncMarkers() {
-    const tripId = state.focusedTripId;
-    syncStopMarkers(
-      state.map,
-      state.markers,
-      state.stops,
-      tripId ? { tripId } : {}
-    );
+    syncStopMarkers(state.map, state.markers, state.stops);
   }
 
   function syncMapMarkersAfterRoute(routePath, tripId) {
@@ -768,7 +764,7 @@ export function mountPlan(root, ctx) {
                     <input type="text" data-asset="${escapeAttr(t.alkTripId)}" value="${escapeAttr(t.assetId || defaultAsset)}" aria-label="Asset for ${escapeAttr(t.name || t.alkTripId)}" />
                   </td>
                   <td class="row-actions">
-                    <modus-wc-button data-dispatch="${escapeAttr(t.alkTripId)}" color="primary" size="sm">Dispatch</modus-wc-button>
+                    <modus-wc-button data-dispatch="${escapeAttr(t.alkTripId)}" color="success" variant="filled" size="sm">Dispatch</modus-wc-button>
                     ${
                       isFocused
                         ? `<modus-wc-button data-modify="${escapeAttr(t.alkTripId)}" color="secondary" size="sm" ${
@@ -779,7 +775,7 @@ export function mountPlan(root, ctx) {
                     <modus-wc-button data-clear="${escapeAttr(t.alkTripId)}" color="danger" size="sm">Clear</modus-wc-button>
                     ${
                       isFocused
-                        ? `<modus-wc-button data-recalc="${escapeAttr(t.alkTripId)}" color="secondary" size="sm">Recalc</modus-wc-button>`
+                        ? `<modus-wc-button data-recalc="${escapeAttr(t.alkTripId)}" color="primary" variant="filled" size="sm">Recalc</modus-wc-button>`
                         : ""
                     }
                   </td>
@@ -1095,7 +1091,6 @@ export function mountPlan(root, ctx) {
   splitTeardown = mountMapDrawerSplit(root.querySelector(".plan-view"), {
     storageKey: "plan",
     defaultDrawerPx: 216,
-    drawerEl: els.drawerPane,
     onLayout: () => resizeMapIfReady(state.map),
   });
   async function onMapStyleChanged() {

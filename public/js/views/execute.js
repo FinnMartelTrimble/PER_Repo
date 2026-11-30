@@ -214,7 +214,7 @@ export function mountExecute(root, ctx) {
         </div>
         <aside class="execute-side per-float-card" id="execute-side" hidden></aside>
       </div>
-      <div class="execute-table-pane per-float-card" id="execute-table-pane">
+      <div class="execute-table-pane per-map-dock" id="execute-table-pane">
         ${MAP_SPLIT_HANDLE_HTML}
         <div class="execute-toolbar">
           <div>

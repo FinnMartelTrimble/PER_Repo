@@ -116,10 +116,15 @@ export function resolveRouteEndpoints({ routePath, stops, origin, destination } 
   return { origin: o, destination: d };
 }
 
-function stopMarkerLabel(index, total) {
-  if (index <= 0) return "O";
-  if (total != null && index >= total - 1) return "D";
-  return String(index + 1);
+function stopMarkerRole(index, total, role, stopType) {
+  const raw = role ?? stopType;
+  if (raw != null && raw !== "") {
+    const r = String(raw).toLowerCase();
+    if (r === "origin") return "origin";
+    if (r === "destination") return "destination";
+    return "via";
+  }
+  return stopRoleFromIndex(index, total);
 }
 
 function markerColorForRoute({ color, tripId } = {}) {
@@ -135,14 +140,12 @@ export function syncRouteEndpointMarkers(map, markers, opts = {}) {
   if (!map) return;
   const { origin, destination } = resolveRouteEndpoints(rest);
   if (!origin && !destination) return;
-  const lineColor = markerColorForRoute({ color, tripId });
   if (origin) {
     markers.push(
       makeStopMarker(map, {
         lat: origin.lat,
         lon: origin.lon,
-        label: "O",
-        color: lineColor,
+        role: "origin",
       })
     );
   }
@@ -156,8 +159,7 @@ export function syncRouteEndpointMarkers(map, markers, opts = {}) {
       makeStopMarker(map, {
         lat: destination.lat,
         lon: destination.lon,
-        label: "D",
-        color: lineColor,
+        role: "destination",
       })
     );
   }
@@ -172,30 +174,21 @@ export function syncRouteEndpointMarkersBatch(map, markers, items, { clear = tru
   }
 }
 
-/** Numbered stop pins for Plan/Execute (clears and repopulates `markers`). */
-export function syncStopMarkers(map, markers, stops, { tripId, color } = {}) {
+/** Role-colored stop pins for Plan/Execute (clears and repopulates `markers`). */
+export function syncStopMarkers(map, markers, stops) {
   clearMarkers(markers);
   if (!map || !stops?.length) return;
   const total = stops.length;
-  const routeColor =
-    tripId != null || color ? markerColorForRoute({ tripId, color }) : null;
   stops.forEach((s, i) => {
     const pt = coordsFromStopLike(s);
     if (!pt) return;
-    const color =
-      routeColor ??
-      stopMarkerColor({
-        index: i,
-        total,
-        role: s.role,
-        stopType: s.stopType ?? s.StopType,
-      });
+    const role = stopMarkerRole(i, total, s.role, s.stopType ?? s.StopType);
     markers.push(
       makeStopMarker(map, {
         lat: pt.lat,
         lon: pt.lon,
-        label: stopMarkerLabel(i, total),
-        color,
+        role,
+        color: stopMarkerColor({ index: i, total, role }),
       })
     );
   });
@@ -433,25 +426,28 @@ export function attachSingleSearchToContainer(map, container) {
   container.appendChild(wrapper);
 }
 
-export function makeStopMarker(map, { lat, lon, index, label, color = STOP_COLOR_VIA }) {
+export function makeStopMarker(map, { lat, lon, role = "via", color } = {}) {
+  const resolvedRole =
+    role === "origin" || role === "destination" ? role : "via";
+  const fill =
+    color ??
+    (resolvedRole === "origin"
+      ? STOP_COLOR_ORIGIN
+      : resolvedRole === "destination"
+        ? STOP_COLOR_DESTINATION
+        : STOP_COLOR_VIA);
   const el = document.createElement("div");
-  el.className = "per-stop-marker";
-  const text = label != null && label !== "" ? String(label) : index != null ? String(index) : "";
-  el.textContent = text;
-  const isOd = text === "O" || text === "D";
-  Object.assign(el.style, {
-    width: isOd ? "26px" : "26px",
-    height: isOd ? "26px" : "26px",
-    borderRadius: "50%",
-    background: color,
-    color: "#fff",
-    display: "grid",
-    placeItems: "center",
-    fontSize: isOd ? "11px" : "12px",
-    fontWeight: "700",
-    border: "2px solid #fff",
-    boxShadow: "0 1px 4px rgba(0,0,0,0.35)",
-  });
+  el.className = `per-stop-marker per-stop-marker--${resolvedRole}`;
+  el.setAttribute("role", "img");
+  el.setAttribute(
+    "aria-label",
+    resolvedRole === "origin"
+      ? "Origin"
+      : resolvedRole === "destination"
+        ? "Destination"
+        : "Stop"
+  );
+  el.style.setProperty("--per-stop-fill", fill);
   return new TrimbleMaps.Marker({ element: el }).setLngLat([lon, lat]).addTo(map);
 }
 

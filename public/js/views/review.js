@@ -124,6 +124,7 @@ export function mountReview(root, ctx) {
     filterVehicle: "",
     filterEvents: "",
     selectedId: null,
+    tableFullscreen: false,
     detail: null,
     map: null,
     mapReady: null,
@@ -144,7 +145,7 @@ export function mountReview(root, ctx) {
         <aside id="rv-detail" class="review-detail review-detail-map" hidden></aside>
         <div class="map-click-hint" id="rv-map-hint">Click a route or table row for detail</div>
       </div>
-      <div class="review-table-pane review-table-float">
+      <div class="review-table-pane per-map-dock" id="review-table-pane">
         ${MAP_SPLIT_HANDLE_HTML}
         <div class="review-toolbar">
           <div>
@@ -179,8 +180,11 @@ export function mountReview(root, ctx) {
                 <option value="false">No events</option>
               </select>
             </label>
-            <modus-wc-button id="rv-btn-search" color="primary" size="sm">Search</modus-wc-button>
-            <modus-wc-button id="rv-btn-clear-sel" color="secondary" size="sm">Show all</modus-wc-button>
+            <div class="review-toolbar-actions">
+              <modus-wc-button id="rv-btn-search" color="primary" size="sm">Search</modus-wc-button>
+              <modus-wc-button id="rv-btn-clear-sel" color="secondary" size="sm">Show all</modus-wc-button>
+              <modus-wc-button id="rv-btn-fullscreen" color="tertiary" size="sm" aria-pressed="false">Full screen</modus-wc-button>
+            </div>
           </div>
         </div>
         <div id="rv-table-wrap" class="review-table-wrap">
@@ -200,8 +204,21 @@ export function mountReview(root, ctx) {
     events: root.querySelector("#rv-events"),
     btnSearch: root.querySelector("#rv-btn-search"),
     btnClearSel: root.querySelector("#rv-btn-clear-sel"),
+    btnFullscreen: root.querySelector("#rv-btn-fullscreen"),
     mapHint: root.querySelector("#rv-map-hint"),
+    reviewView: root.querySelector(".review-view"),
+    tablePane: root.querySelector("#review-table-pane"),
   };
+
+  function setTableFullscreen(on) {
+    state.tableFullscreen = on;
+    els.reviewView?.classList.toggle("is-table-fullscreen", on);
+    if (els.btnFullscreen) {
+      els.btnFullscreen.setAttribute("aria-pressed", on ? "true" : "false");
+      els.btnFullscreen.textContent = on ? "Exit full screen" : "Full screen";
+    }
+    resizeMapIfReady(state.map);
+  }
 
   function withRouteColor(feat, tripId) {
     if (!feat) return null;
@@ -570,17 +587,16 @@ export function mountReview(root, ctx) {
 
   els.btnSearch.addEventListener("click", () => runSearch());
   els.btnClearSel.addEventListener("click", () => clearSelection());
+  els.btnFullscreen?.addEventListener("click", () => setTableFullscreen(!state.tableFullscreen));
   els.vehicle.addEventListener("keydown", (e) => {
     if (e.key === "Enter") runSearch();
   });
 
-  const reviewView = root.querySelector(".review-view");
-  const floatDrawer = root.querySelector(".review-table-float");
   let splitTeardown = () => {};
-  splitTeardown = mountMapDrawerSplit(reviewView, {
+  splitTeardown = mountMapDrawerSplit(els.reviewView, {
     storageKey: "review",
     defaultDrawerPx: 288,
-    drawerEl: floatDrawer,
+    drawerEl: els.tablePane,
     onLayout: () => resizeMapIfReady(state.map),
   });
 
