@@ -2,6 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolveMapStyleId } from "./map-style.js";
+import {
+  DEFAULT_ELD_API_KEYS,
+  mergeEldApiKeys,
+  resolveGpsPingSource,
+  validateGpsPingSettings,
+} from "./gps-ping-source.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.resolve(__dirname, "..", "data");
@@ -14,6 +20,8 @@ const DEFAULT_STORE = {
     units: "miles",
     defaultAssetId: "Test_PRE",
     mapStyle: "TRANSPORTATION",
+    gpsPingSource: "copilot",
+    eldApiKeys: { ...DEFAULT_ELD_API_KEYS },
   },
   trips: {},
   cursors: {},
@@ -45,8 +53,11 @@ function readStore() {
   const raw = fs.readFileSync(STORE_PATH, "utf8");
   try {
     const parsed = JSON.parse(raw);
+    const settings = { ...DEFAULT_STORE.settings, ...(parsed.settings || {}) };
+    settings.gpsPingSource = resolveGpsPingSource(settings.gpsPingSource);
+    settings.eldApiKeys = mergeEldApiKeys(DEFAULT_STORE.settings.eldApiKeys, settings.eldApiKeys);
     return {
-      settings: { ...DEFAULT_STORE.settings, ...(parsed.settings || {}) },
+      settings,
       trips: parsed.trips || {},
       cursors: parsed.cursors || {},
       changelog: Array.isArray(parsed.changelog) ? parsed.changelog : [],
@@ -62,11 +73,23 @@ export function getSettings() {
 
 export function updateSettings(patch) {
   const store = readStore();
+  const prior = store.settings;
   const next = { ...patch };
   if (next.mapStyle != null) {
     next.mapStyle = resolveMapStyleId(next.mapStyle);
   }
-  store.settings = { ...store.settings, ...next };
+  if (next.gpsPingSource != null) {
+    next.gpsPingSource = resolveGpsPingSource(next.gpsPingSource);
+  }
+  const mergedKeys = mergeEldApiKeys(prior.eldApiKeys, next.eldApiKeys);
+  const candidate = { ...prior, ...next, eldApiKeys: mergedKeys };
+  validateGpsPingSettings(candidate, prior);
+  store.settings = {
+    ...prior,
+    ...next,
+    eldApiKeys: mergedKeys,
+    gpsPingSource: resolveGpsPingSource(candidate.gpsPingSource),
+  };
   writeStore(store);
   return store.settings;
 }

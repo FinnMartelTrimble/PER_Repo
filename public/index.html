@@ -143,6 +143,23 @@
             size="sm"
             value="TRANSPORTATION"
           ></modus-wc-select>
+          <modus-wc-select
+            id="setting-gps-ping-source"
+            class="settings-field settings-field-gps-ping-source"
+            label="GPS Ping Source"
+            size="sm"
+            value="copilot"
+          ></modus-wc-select>
+          <modus-wc-text-input
+            id="setting-eld-api-key"
+            class="settings-field settings-field-eld-api-key"
+            label="ELD provider API key"
+            size="sm"
+            type="password"
+            autocomplete="off"
+            placeholder="Required for Samsara / Platform Science / Geotab"
+            hidden
+          ></modus-wc-text-input>
           <modus-wc-button
             id="btn-save-settings"
             class="settings-save"

@@ -19,6 +19,12 @@ import {
   combineRrTimestamp,
   rrExternalId,
 } from "./join.js";
+import { routePathHasGeometry } from "./planned-route.js";
+import {
+  deriveSimulatedRrPingsFromRoutePath,
+  isSimulatedEldSource,
+  resolveGpsPingSource,
+} from "./gps-ping-source.js";
 
 export function pickPingList(gpsResponse) {
   if (!gpsResponse) return [];
@@ -316,19 +322,40 @@ export async function bridgeTrip({
   let resolvedCopilot = copilotTripId || cursor.lastRrCopilotTripId || null;
   let resolvedExternal = externalTripId || cursor.lastRrExternalTripId || null;
   try {
-    const fetched = await fetchRrPingsWithFallback({
-      copilotTripId: resolvedCopilot,
-      externalTripId: resolvedExternal,
-      cursor,
-    });
-    pings = fetched.pings;
-    resolvedCopilot = fetched.resolvedCopilotTripId;
-    resolvedExternal = fetched.resolvedExternalTripId;
-    rememberRrIdsOnCursor(id, {
-      copilotTripId: resolvedCopilot,
-      externalTripId: resolvedExternal,
-      pings,
-    });
+    const gpsPingSource = resolveGpsPingSource(store.getSettings().gpsPingSource);
+    if (isSimulatedEldSource(gpsPingSource)) {
+      let routePath = store.getTrip(id)?.plannedRoutePath || null;
+      try {
+        const live = await trimble.getRoutePathLatest(id);
+        if (routePathHasGeometry(live)) routePath = live;
+      } catch {
+        /* use local snapshot */
+      }
+      pings = deriveSimulatedRrPingsFromRoutePath(routePath, { provider: gpsPingSource });
+      store.appendChange({
+        tripId: id,
+        action: "bridge_simulated_eld",
+        source: "bridge",
+        detail: {
+          gpsPingSource,
+          sampled: pings.length,
+        },
+      });
+    } else {
+      const fetched = await fetchRrPingsWithFallback({
+        copilotTripId: resolvedCopilot,
+        externalTripId: resolvedExternal,
+        cursor,
+      });
+      pings = fetched.pings;
+      resolvedCopilot = fetched.resolvedCopilotTripId;
+      resolvedExternal = fetched.resolvedExternalTripId;
+      rememberRrIdsOnCursor(id, {
+        copilotTripId: resolvedCopilot,
+        externalTripId: resolvedExternal,
+        pings,
+      });
+    }
   } catch (err) {
     result.error = err?.message || String(err);
     store.appendChange({
