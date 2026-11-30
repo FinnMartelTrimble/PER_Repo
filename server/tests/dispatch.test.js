@@ -99,15 +99,17 @@ test("buildDispatchOriginDropPayload has stops and join keys without tspDriverId
   assert.equal("tspDriverId" in payload, false);
 });
 
-test("buildDispatchAssignAssetPayload is driver-only", () => {
+test("buildDispatchAssignAssetPayload sets driver and repeats join keys", () => {
   const payload = buildDispatchAssignAssetPayload({
     tripId: 337370734,
     assetId: "Test_PRE",
+    tmTrip: { name: "PER-20261130214711", tmsTripId: "PER-20261130214711" },
   });
   assert.equal(payload.tspDriverId, "Test_PRE");
   assert.equal(payload.tripId, 337370734);
+  assert.equal(payload.name, "PER-20261130214711");
+  assert.equal(payload.tmsTripId, "PER-20261130214711");
   assert.equal("stops" in payload, false);
-  assert.equal("name" in payload, false);
 });
 
 test("runTwoStepCopilotDispatchModifies calls modify in order with expected shapes", async () => {
@@ -128,6 +130,8 @@ test("runTwoStepCopilotDispatchModifies calls modify in order with expected shap
   assert.equal(calls[0].name, "PER-TWO");
   assert.equal("tspDriverId" in calls[0], false);
   assert.equal(calls[1].tspDriverId, "Test_PRE");
+  assert.equal(calls[1].name, "PER-TWO");
+  assert.equal(calls[1].tmsTripId, "PER-TWO");
   assert.equal("stops" in calls[1], false);
 });
 

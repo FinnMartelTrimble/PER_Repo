@@ -156,12 +156,24 @@ export function buildDispatchOriginDropPayload({ tripId, stops, tmTrip, localTri
   return body;
 }
 
-/** Step 2: assign asset — tspDriverId only (OpenAPI ModifyTrip.tspDriverId). */
-export function buildDispatchAssignAssetPayload({ tripId, assetId } = {}) {
-  return {
+/**
+ * Step 2: assign asset. Repeat join keys here — CoPilot Integration often surfaces
+ * Route Reporter from the driver-assignment modify, not the stop reshape alone.
+ */
+export function buildDispatchAssignAssetPayload({
+  tripId,
+  assetId,
+  tmTrip,
+  localTrip,
+} = {}) {
+  const { name, tmsTripId } = modifyTripJoinKeys(tmTrip, localTrip);
+  const body = {
     tripId: Number(tripId) || tripId,
     tspDriverId: assetId,
   };
+  if (name) body.name = String(name);
+  if (tmsTripId) body.tmsTripId = String(tmsTripId);
+  return body;
 }
 
 /**
@@ -179,7 +191,9 @@ export async function runTwoStepCopilotDispatchModifies({
   await modifyTrip(
     buildDispatchOriginDropPayload({ tripId, stops, tmTrip, localTrip })
   );
-  await modifyTrip(buildDispatchAssignAssetPayload({ tripId, assetId }));
+  await modifyTrip(
+    buildDispatchAssignAssetPayload({ tripId, assetId, tmTrip, localTrip })
+  );
 }
 
 /** Execute insert/replace Modify — same join-key preservation as dispatch. */
