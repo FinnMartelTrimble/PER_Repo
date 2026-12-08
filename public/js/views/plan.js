@@ -1,4 +1,5 @@
 import { configApi, tripsApi } from "../api.js";
+import { isPlanDrawerTrip } from "../trip-filters.js";
 import {
   MAP_SPLIT_HANDLE_HTML,
   mountMapDrawerSplit,
@@ -441,9 +442,9 @@ export function mountPlan(root, ctx) {
 
   async function recentPlannedTrips(limit = 10) {
     const { trips } = await tripsApi.local();
-    const sorted = [...(trips || [])].sort((a, b) =>
-      String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
-    );
+    const sorted = [...(trips || [])]
+      .filter(isPlanDrawerTrip)
+      .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
     return sorted.slice(0, limit);
   }
 

@@ -16,7 +16,7 @@ import {
   syncRouteEndpointMarkersBatch,
 } from "../map.js";
 
-const RR_STATUSES = ["Planned", "InProgress", "Completed", "Canceled", "Modified"];
+const RR_STATUSES = ["Planned", "Completed", "Canceled", "Modified"];
 
 function escapeHtml(s) {
   return String(s ?? "")
