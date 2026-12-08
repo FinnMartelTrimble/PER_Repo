@@ -249,10 +249,10 @@ export function mountPlan(root, ctx) {
             <ul id="stops-list" class="stops-list"></ul>
           </div>
           <div id="plan-summary" class="summary-box" hidden></div>
-          <div class="plan-actions">
-            <modus-wc-button id="btn-plan" color="primary" full-width>Plan</modus-wc-button>
-            <modus-wc-button id="btn-dispatch" color="success" variant="filled" full-width>Dispatch</modus-wc-button>
-          </div>
+        </div>
+        <div class="plan-actions">
+          <modus-wc-button id="btn-plan" color="primary" full-width>Plan</modus-wc-button>
+          <modus-wc-button id="btn-dispatch" color="success" variant="filled" full-width>Dispatch</modus-wc-button>
         </div>
         ${MAP_SPLIT_HANDLE_HTML}
       </aside>
@@ -1092,6 +1092,9 @@ export function mountPlan(root, ctx) {
   splitTeardown = mountMapDrawerSplit(root.querySelector(".plan-view"), {
     storageKey: "plan",
     defaultDrawerPx: 216,
+    drawerEl: els.drawerPane,
+    minSidePx: 180,
+    minMapPx: 200,
     onLayout: () => resizeMapIfReady(state.map),
   });
   async function onMapStyleChanged() {

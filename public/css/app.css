@@ -54,8 +54,7 @@
   --per-float-radius: 14px;
   --per-plan-panel-w: 22.5rem;
   --per-drawer-h: 13.5rem;
-  /* Flush dock: side panel stacks onto drawer with a shared left edge (no floating gap). */
-  --per-plan-dock-overlap: 2px;
+  /* Plan L-dock: side column meets drawer row with no seam gap. */
   --per-plan-side-gap: 0;
 
   /*
@@ -623,7 +622,17 @@ body {
 .plan-view {
   --per-plan-edge-inset: var(--per-map-inset);
   --per-plan-drawer-h: var(--per-drawer-h);
+  --per-plan-side-w: min(
+    var(--per-plan-panel-w),
+    calc(100% - 2 * var(--per-plan-edge-inset))
+  );
   position: relative;
+  display: grid;
+  grid-template-columns: var(--per-plan-side-w) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) var(--per-plan-drawer-h);
+  gap: 0;
+  box-sizing: border-box;
+  padding: var(--per-plan-edge-inset);
   height: 100%;
   min-height: 0;
   overflow: hidden;
@@ -641,14 +650,9 @@ body {
 }
 
 .plan-side {
-  position: absolute;
-  left: var(--per-plan-edge-inset);
-  top: var(--per-plan-edge-inset);
-  bottom: calc(
-    var(--per-plan-drawer-h) + var(--per-plan-side-gap) + var(--per-plan-edge-inset) -
-      var(--per-plan-dock-overlap)
-  );
-  width: min(var(--per-plan-panel-w), calc(100vw - 2 * var(--per-plan-edge-inset)));
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
   z-index: 9;
   display: flex;
   flex-direction: column;
@@ -656,6 +660,8 @@ body {
   padding: 0;
   overflow: hidden;
   min-height: 0;
+  min-width: 0;
+  align-self: stretch;
   border-radius: var(--per-float-radius) var(--per-float-radius) 0 0;
   border: 1px solid color-mix(in srgb, var(--per-line) 65%, transparent);
   border-bottom: none;
@@ -688,16 +694,17 @@ body {
   border-top: 1px solid color-mix(in srgb, var(--per-line) 42%, transparent);
 }
 
-.plan-side-scroll > .plan-actions {
-  padding-top: 0.75rem;
-  margin-top: 0.15rem;
+.plan-side > .plan-actions {
+  flex: 0 0 auto;
+  padding: 0.65rem 1rem 0.5rem;
+  border-top: 1px solid color-mix(in srgb, var(--per-line) 42%, transparent);
 }
 
 .plan-side .per-map-split-handle {
   flex: 0 0 auto;
   order: 99;
-  width: calc(100% + 2rem);
-  margin: 0.5rem -1rem 0;
+  width: 100%;
+  margin: 0;
   border-radius: 0;
   border-left: none;
   border-right: none;
@@ -782,15 +789,14 @@ body {
 }
 
 .plan-drawer {
-  position: absolute;
-  left: var(--per-plan-edge-inset);
-  right: var(--per-plan-edge-inset);
-  bottom: var(--per-plan-edge-inset);
-  height: var(--per-plan-drawer-h);
+  position: relative;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: 100%;
+  min-height: 0;
   z-index: 8;
   display: flex;
   flex-direction: column;
-  min-height: 0;
   border-radius: 0 var(--per-float-radius) var(--per-float-radius) var(--per-float-radius);
   border: 1px solid color-mix(in srgb, var(--per-line) 65%, transparent);
   background: var(--per-glass-surface, var(--per-glass));
@@ -808,7 +814,7 @@ body {
   position: absolute;
   top: 0;
   left: 0;
-  width: min(var(--per-plan-panel-w), calc(100vw - 2 * var(--per-plan-edge-inset)));
+  width: var(--per-plan-side-w);
   box-sizing: border-box;
   border-top: 1px solid color-mix(in srgb, var(--per-line) 50%, transparent);
   border-right: 1px solid color-mix(in srgb, var(--per-line) 45%, transparent);
@@ -1993,18 +1999,21 @@ body {
     margin-top: 0.85rem;
   }
 
+  .plan-view {
+    --per-plan-edge-inset: 0.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) var(--per-plan-drawer-h);
+  }
+
   .plan-side {
-    left: 0.5rem;
-    right: 0.5rem;
-    width: auto;
-    max-height: 40vh;
-    bottom: calc(var(--per-plan-drawer-h) + var(--per-plan-side-gap) + 0.5rem);
+    grid-column: 1;
+    grid-row: 1;
+    max-height: none;
   }
 
   .plan-drawer {
-    left: 0.5rem;
-    right: 0.5rem;
-    bottom: 0.5rem;
+    grid-column: 1;
+    grid-row: 2;
   }
 
   .execute-side {

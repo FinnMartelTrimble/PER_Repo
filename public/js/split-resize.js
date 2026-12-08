@@ -26,7 +26,16 @@ function storePx(storageKey, px) {
 
 function clampDrawerPx(container, drawerPx, { minDrawerPx, minMapPx, minSidePx = 0 }) {
   const maxH = container.getBoundingClientRect().height;
-  const cap = Math.max(minDrawerPx, maxH - minMapPx - minSidePx);
+  let chrome = 0;
+  let mainMinPx = minMapPx + minSidePx;
+  if (container.classList.contains("plan-view")) {
+    const cs = getComputedStyle(container);
+    chrome =
+      (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    /* Plan row 1 is shared by the side column and map — not additive mins. */
+    mainMinPx = Math.max(minMapPx, minSidePx);
+  }
+  const cap = Math.max(minDrawerPx, maxH - chrome - mainMinPx);
   return Math.min(Math.max(drawerPx, minDrawerPx), cap);
 }
 
@@ -35,8 +44,8 @@ function applyDrawerHeight(viewEl, drawerPx, { drawerEl }) {
   if (viewEl.classList.contains("plan-view")) {
     viewEl.style.setProperty("--per-plan-drawer-h", px);
     if (drawerEl) {
-      drawerEl.style.height = px;
-      drawerEl.style.maxHeight = px;
+      drawerEl.style.height = "";
+      drawerEl.style.maxHeight = "";
     }
     return;
   }
