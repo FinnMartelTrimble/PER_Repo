@@ -21,6 +21,16 @@ import {
 
 export const RR_MAX_RANGE_DAYS = 32;
 
+/** Review history only — active trips belong on Execute. */
+export function filterReviewListTrips(trips, { status } = {}) {
+  let out = Array.isArray(trips) ? trips : [];
+  if (status) {
+    const want = String(status);
+    out = out.filter((t) => String(t.status) === want);
+  }
+  return out.filter((t) => String(t.status) !== "InProgress");
+}
+
 /** @type {Map<string, { at: number, geojson: object, pingCount: number, source?: string, error?: string }>} */
 const routeCache = new Map();
 const ROUTE_CACHE_TTL_MS = 10 * 60_000;
@@ -420,12 +430,9 @@ export async function searchReviewTrips({
     if (!byId.has(key)) byId.set(key, t);
   }
 
-  let trips = [...byId.values()].map(normalizeReviewTrip);
-
-  if (status) {
-    const want = String(status);
-    trips = trips.filter((t) => String(t.status) === want);
-  }
+  let trips = filterReviewListTrips([...byId.values()].map(normalizeReviewTrip), {
+    status,
+  });
 
   if (vehicle && !vehicleIds) {
     const q = String(vehicle).toLowerCase();
