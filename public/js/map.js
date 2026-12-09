@@ -22,6 +22,15 @@ const BREADCRUMB_SOURCE = "per-breadcrumb";
 /** @deprecated Legacy dashed chord line; hidden when point layer is active. */
 const BREADCRUMB_LAYER = "per-breadcrumb-line";
 export const BREADCRUMB_POINT_LAYER = "per-breadcrumb-points";
+const BREADCRUMB_TRAVELED_SOURCE = "per-breadcrumb-traveled";
+const BREADCRUMB_TRAVELED_LAYER = "per-breadcrumb-traveled-line";
+const ROUTE_PROGRESS_SOURCE = "per-route-progress";
+const ROUTE_DRIVEN_LAYER = "per-route-driven";
+const ROUTE_REMAINING_LAYER = "per-route-remaining";
+
+/** Muted stroke for driven portion of Execute planned route. */
+export const DRIVEN_ROUTE_COLOR = "#8b939e";
+
 const REVIEW_SOURCE = "per-review-routes";
 const REVIEW_LAYER = "per-review-routes-line";
 const REVIEW_PLACEHOLDER_LAYER = "per-review-routes-placeholder";
@@ -881,11 +890,205 @@ function midpointAlongPath(pathCoords, a, b) {
   return last ? { lon: last[0], lat: last[1] } : null;
 }
 
-/** Draw GPS ping markers (GeoJSON FeatureCollection of Points). */
-export function drawBreadcrumb(map, geojson) {
-  ensureBreadcrumbLayer(map);
+/** Initial bearing in degrees (0 = north) from point A to B. */
+export function bearingDegrees(lon1, lat1, lon2, lat2) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const toDeg = (rad) => (rad * 180) / Math.PI;
+  const φ1 = toRad(lat1);
+  const φ2 = toRad(lat2);
+  const Δλ = toRad(lon2 - lon1);
+  const y = Math.sin(Δλ) * Math.cos(φ2);
+  const x =
+    Math.cos(φ1) * Math.sin(φ2) - Math.sin(φ1) * Math.cos(φ2) * Math.cos(Δλ);
+  return (toDeg(Math.atan2(y, x)) + 360) % 360;
+}
+
+export function partitionBreadcrumbFeatures(geojson) {
   const data = normalizeRouteGeoJson(geojson);
-  map.getSource(BREADCRUMB_SOURCE).setData(data);
+  const points = (data.features || []).filter((f) => f.geometry?.type === "Point");
+  if (!points.length) return { history: [], latest: null };
+  let latest =
+    points.find((f) => Number(f.properties?.isLatest) === 1) || points[points.length - 1];
+  const history = points.filter((f) => f !== latest);
+  return { history, latest };
+}
+
+/** Split flattened route coords at nearest point to vehicle (meters along path). */
+export function splitRouteCoordsAtVehicle(coords, lon, lat) {
+  if (!coords?.length || !Number.isFinite(lon) || !Number.isFinite(lat)) {
+    return { driven: coords || [], remaining: coords || [] };
+  }
+  if (coords.length === 1) {
+    return { driven: [...coords], remaining: [...coords] };
+  }
+  const along = distanceAlongPath(coords, lon, lat);
+  let cum = 0;
+  for (let i = 0; i < coords.length - 1; i++) {
+    const [ax, ay] = coords[i];
+    const [bx, by] = coords[i + 1];
+    const segLen = haversineMeters(ax, ay, bx, by);
+    if (cum + segLen >= along || i === coords.length - 2) {
+      const t = segLen > 0 ? Math.max(0, Math.min(1, (along - cum) / segLen)) : 0;
+      const splitLon = ax + t * (bx - ax);
+      const splitLat = ay + t * (by - ay);
+      const split = [splitLon, splitLat];
+      const driven = [...coords.slice(0, i + 1), split];
+      const remaining = [split, ...coords.slice(i + 1)];
+      return { driven, remaining };
+    }
+    cum += segLen;
+  }
+  return { driven: [...coords], remaining: [[coords.at(-1)[0], coords.at(-1)[1]]] };
+}
+
+function ensureRouteProgressLayer(map) {
+  if (!map.getSource(ROUTE_PROGRESS_SOURCE)) {
+    map.addSource(ROUTE_PROGRESS_SOURCE, {
+      type: "geojson",
+      data: { type: "FeatureCollection", features: [] },
+    });
+    map.addLayer({
+      id: ROUTE_DRIVEN_LAYER,
+      type: "line",
+      source: ROUTE_PROGRESS_SOURCE,
+      filter: ["==", ["get", "leg"], "driven"],
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: {
+        "line-color": DRIVEN_ROUTE_COLOR,
+        "line-width": ROUTE_LINE_WIDTH,
+        "line-opacity": 0.45,
+        "line-blur": ROUTE_LINE_BLUR,
+      },
+    });
+    map.addLayer({
+      id: ROUTE_REMAINING_LAYER,
+      type: "line",
+      source: ROUTE_PROGRESS_SOURCE,
+      filter: ["==", ["get", "leg"], "remaining"],
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: {
+        "line-color": ROUTE_COLOR_EXPR,
+        "line-width": ROUTE_LINE_WIDTH,
+        "line-opacity": ROUTE_LINE_OPACITY,
+        "line-blur": ROUTE_LINE_BLUR,
+      },
+    });
+  }
+}
+
+export function clearExecuteRouteProgress(map) {
+  if (map?.getSource?.(ROUTE_PROGRESS_SOURCE)) {
+    map.getSource(ROUTE_PROGRESS_SOURCE).setData({
+      type: "FeatureCollection",
+      features: [],
+    });
+  }
+  if (map?.getLayer?.(ROUTE_LAYER)) {
+    map.setLayoutProperty(ROUTE_LAYER, "visibility", "visible");
+  }
+}
+
+/**
+ * Execute focus: grey driven + vibrant remaining planned route at vehicle position.
+ */
+export function drawExecuteRouteProgress(
+  map,
+  routePath,
+  { vehicleLon, vehicleLat, color, tripId, fit = true } = {}
+) {
+  ensureRouteProgressLayer(map);
+  ensureRouteLayer(map);
+  if (map.getLayer(ROUTE_LAYER)) {
+    map.setLayoutProperty(ROUTE_LAYER, "visibility", "none");
+  }
+  const lineColor = resolveRouteColor({ color, tripId });
+  const coords = flattenRouteCoords(routePath);
+  const { driven, remaining } = splitRouteCoordsAtVehicle(
+    coords,
+    vehicleLon,
+    vehicleLat
+  );
+  const features = [];
+  const baseProps = {
+    ...(tripId != null && tripId !== "" ? { tripId: String(tripId) } : {}),
+    routeColor: lineColor,
+  };
+  if (driven.length >= 2) {
+    features.push({
+      type: "Feature",
+      properties: { ...baseProps, leg: "driven" },
+      geometry: { type: "LineString", coordinates: driven },
+    });
+  }
+  if (remaining.length >= 2) {
+    features.push({
+      type: "Feature",
+      properties: { ...baseProps, leg: "remaining", routeColor: lineColor },
+      geometry: { type: "LineString", coordinates: remaining },
+    });
+  }
+  const geojson = { type: "FeatureCollection", features };
+  if (map.getLayer(ROUTE_REMAINING_LAYER)) {
+    map.setPaintProperty(ROUTE_REMAINING_LAYER, "line-color", ROUTE_COLOR_EXPR);
+  }
+  map.getSource(ROUTE_PROGRESS_SOURCE).setData(geojson);
+  if (fit) fitToGeoJson(map, geojson);
+  return geojson;
+}
+
+function traveledLineFromHistoryPoints(historyFeatures) {
+  const coords = [];
+  for (const f of historyFeatures || []) {
+    const c = f.geometry?.coordinates;
+    if (c?.length >= 2) coords.push(c);
+  }
+  if (coords.length < 2) return null;
+  return {
+    type: "Feature",
+    properties: { kind: "traveled" },
+    geometry: { type: "LineString", coordinates: coords },
+  };
+}
+
+function ensureBreadcrumbTraveledLayer(map) {
+  if (map.getSource(BREADCRUMB_TRAVELED_SOURCE)) return;
+  map.addSource(BREADCRUMB_TRAVELED_SOURCE, {
+    type: "geojson",
+    data: { type: "FeatureCollection", features: [] },
+  });
+  map.addLayer(
+    {
+      id: BREADCRUMB_TRAVELED_LAYER,
+      type: "line",
+      source: BREADCRUMB_TRAVELED_SOURCE,
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: {
+        "line-color": ACTUAL_TRACK_COLOR,
+        "line-width": 2.5,
+        "line-opacity": 0.28,
+      },
+    },
+    BREADCRUMB_POINT_LAYER
+  );
+}
+
+/** Draw GPS history pings (faded); omits latest (vehicle handles current position). */
+export function drawExecuteGpsHistory(map, geojson) {
+  ensureBreadcrumbLayer(map);
+  ensureBreadcrumbTraveledLayer(map);
+  const { history } = partitionBreadcrumbFeatures(geojson);
+  const historyCollection = { type: "FeatureCollection", features: history };
+  map.getSource(BREADCRUMB_SOURCE).setData(historyCollection);
+  const traveled = traveledLineFromHistoryPoints(history);
+  map.getSource(BREADCRUMB_TRAVELED_SOURCE).setData({
+    type: "FeatureCollection",
+    features: traveled ? [traveled] : [],
+  });
+}
+
+/** @deprecated Use {@link drawExecuteGpsHistory} on Execute focus. */
+export function drawBreadcrumb(map, geojson) {
+  drawExecuteGpsHistory(map, geojson);
 }
 
 /** Locale-friendly capture time for GPS ping popups (`capturedAt` from focus API). */
@@ -984,11 +1187,18 @@ export function onBreadcrumbPointClick(map, { onPingClick } = {}) {
 }
 
 export function clearBreadcrumb(map) {
-  if (!map?.getSource?.(BREADCRUMB_SOURCE)) return;
-  map.getSource(BREADCRUMB_SOURCE).setData({
-    type: "FeatureCollection",
-    features: [],
-  });
+  if (map?.getSource?.(BREADCRUMB_SOURCE)) {
+    map.getSource(BREADCRUMB_SOURCE).setData({
+      type: "FeatureCollection",
+      features: [],
+    });
+  }
+  if (map?.getSource?.(BREADCRUMB_TRAVELED_SOURCE)) {
+    map.getSource(BREADCRUMB_TRAVELED_SOURCE).setData({
+      type: "FeatureCollection",
+      features: [],
+    });
+  }
 }
 
 /** Point at half the arc length along flattened route geometry. */
@@ -1085,6 +1295,71 @@ export function makeVehicleMarker(map, { lat, lon }) {
     boxShadow: `0 0 0 2px ${ACTUAL_TRACK_COLOR}, 0 1px 4px rgba(0,0,0,0.35)`,
   });
   return new TrimbleMaps.Marker({ element: el }).setLngLat([lon, lat]).addTo(map);
+}
+
+/** Execute focus vehicle: Modus navigation arrow + pulse ring, rotated to heading. */
+export function makeExecuteVehicleMarker(map, { lat, lon, headingDeg } = {}) {
+  const el = document.createElement("div");
+  el.className = "per-execute-vehicle-marker";
+  const pulse = document.createElement("span");
+  pulse.className = "per-execute-vehicle-pulse";
+  el.appendChild(pulse);
+  const icon = document.createElement("i");
+  icon.className = "modus-icon-navigation-arrow-fill per-execute-vehicle-icon";
+  icon.setAttribute("aria-hidden", "true");
+  el.appendChild(icon);
+  setExecuteVehicleIconHeading(el, headingDeg);
+  return new TrimbleMaps.Marker({ element: el, anchor: "center" })
+    .setLngLat([lon, lat])
+    .addTo(map);
+}
+
+export function setExecuteVehicleIconHeading(markerOrEl, headingDeg) {
+  const root =
+    markerOrEl?.getElement?.() ||
+    (markerOrEl?.classList?.contains("per-execute-vehicle-marker")
+      ? markerOrEl
+      : null);
+  const icon = root?.querySelector?.(".per-execute-vehicle-icon");
+  if (!icon) return;
+  const h = Number(headingDeg);
+  icon.style.transform = Number.isFinite(h) ? `rotate(${h}deg)` : "";
+}
+
+export function resolveExecuteVehicleHeading({ latestFeature, historyFeatures } = {}) {
+  const heading = Number(latestFeature?.properties?.heading);
+  if (Number.isFinite(heading)) return heading;
+  const latest = latestFeature?.geometry?.coordinates;
+  const prev = historyFeatures?.at(-1)?.geometry?.coordinates;
+  if (latest && prev) {
+    return bearingDegrees(prev[0], prev[1], latest[0], latest[1]);
+  }
+  return null;
+}
+
+/**
+ * Smoothly move Execute vehicle marker between polls (ease-out).
+ * @returns {() => void} cancel
+ */
+export function lerpExecuteVehicleMarker(
+  marker,
+  { fromLon, fromLat, toLon, toLat, durationMs = 2800 } = {}
+) {
+  if (!marker) return () => {};
+  const start = performance.now();
+  let frame = 0;
+  const tick = (now) => {
+    const t = Math.min(1, (now - start) / Math.max(200, durationMs));
+    const eased = 1 - (1 - t) ** 2;
+    const lon = fromLon + (toLon - fromLon) * eased;
+    const lat = fromLat + (toLat - fromLat) * eased;
+    marker.setLngLat([lon, lat]);
+    if (t < 1) frame = requestAnimationFrame(tick);
+  };
+  frame = requestAnimationFrame(tick);
+  return () => {
+    if (frame) cancelAnimationFrame(frame);
+  };
 }
 
 /** Multi-route FeatureCollection for Review (clickable). */
@@ -1246,18 +1521,64 @@ function ensureReviewLayer(map) {
 }
 
 function addBreadcrumbPointLayer(map) {
-  if (map.getLayer(BREADCRUMB_POINT_LAYER)) return;
+  const historyFilter = [
+    "all",
+    ["==", ["geometry-type"], "Point"],
+    ["!=", ["get", "isLatest"], 1],
+  ];
+  if (map.getLayer(BREADCRUMB_POINT_LAYER)) {
+    map.setFilter(BREADCRUMB_POINT_LAYER, historyFilter);
+    map.setPaintProperty(BREADCRUMB_POINT_LAYER, "circle-radius", [
+      "interpolate",
+      ["linear"],
+      ["coalesce", ["get", "historyFade"], 1],
+      0,
+      3.25,
+      1,
+      5.5,
+    ]);
+    map.setPaintProperty(BREADCRUMB_POINT_LAYER, "circle-opacity", [
+      "interpolate",
+      ["linear"],
+      ["coalesce", ["get", "historyFade"], 1],
+      0,
+      0.2,
+      1,
+      0.82,
+    ]);
+    return;
+  }
   map.addLayer({
     id: BREADCRUMB_POINT_LAYER,
     type: "circle",
     source: BREADCRUMB_SOURCE,
-    filter: ["==", ["geometry-type"], "Point"],
+    filter: [
+      "all",
+      ["==", ["geometry-type"], "Point"],
+      ["!=", ["get", "isLatest"], 1],
+    ],
     paint: {
-      "circle-radius": 5,
+      "circle-radius": [
+        "interpolate",
+        ["linear"],
+        ["coalesce", ["get", "historyFade"], 1],
+        0,
+        3.25,
+        1,
+        5.5,
+      ],
       "circle-color": ACTUAL_TRACK_COLOR,
-      "circle-stroke-width": 2,
+      "circle-stroke-width": 1.5,
       "circle-stroke-color": "#ffffff",
-      "circle-opacity": 0.92,
+      "circle-opacity": [
+        "interpolate",
+        ["linear"],
+        ["coalesce", ["get", "historyFade"], 1],
+        0,
+        0.2,
+        1,
+        0.82,
+      ],
     },
   });
 }
