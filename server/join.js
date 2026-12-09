@@ -312,8 +312,11 @@ export function lastPingAtFromPings(pings) {
 /**
  * Execute focus map: one Point feature per GPS ping (not a chord polyline between samples).
  */
-export function pingsToPointGeoJson(pings, { tripId } = {}) {
+const MAP_PING_LOC_PRECISION = 5;
+
+export function pingsToPointGeoJson(pings, { tripId, dedupeCollocated = true } = {}) {
   const features = [];
+  const seen = dedupeCollocated ? new Set() : null;
   for (const p of pings || []) {
     const nested = p.coords || p.Coords;
     const lat = Number(
@@ -323,6 +326,11 @@ export function pingsToPointGeoJson(pings, { tripId } = {}) {
       p.Longitude ?? p.longitude ?? nested?.lon ?? nested?.Lon
     );
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+    if (seen) {
+      const key = `${lon.toFixed(MAP_PING_LOC_PRECISION)}|${lat.toFixed(MAP_PING_LOC_PRECISION)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+    }
     const pingNumber = pick(p, "PingNumber", "pingNumber");
     features.push({
       type: "Feature",
@@ -335,6 +343,11 @@ export function pingsToPointGeoJson(pings, { tripId } = {}) {
     });
   }
   return { type: "FeatureCollection", features };
+}
+
+/** Map-visible ping markers (collocated TM rows collapse to one dot). */
+export function mapVisiblePingCount(pings, options = {}) {
+  return pingsToPointGeoJson(pings, options).features.length;
 }
 
 /**

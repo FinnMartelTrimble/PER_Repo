@@ -20,6 +20,7 @@ import {
   fetchTmGpsPingsForBreadcrumbs,
   lastPingAtFromPings,
   pingsToPointGeoJson,
+  mapVisiblePingCount,
   sanitizeExecuteListTrip,
 } from "./join.js";
 import * as review from "./review.js";
@@ -886,9 +887,7 @@ async function handleApi(req, res, url) {
       });
       pings = gps.pings || [];
       pingFetchWarning = gps.warning || null;
-      actualPath = pingsToPointGeoJson(pings, {
-        tripId: alkTripId ?? tmsTripId,
-      });
+      actualPath = pingsToPointGeoJson(pings, { tripId: alkTripId ?? tmsTripId });
       lastPingAt = lastPingAtFromPings(pings);
     } catch (err) {
       actualPath = { error: err.message };
@@ -944,7 +943,11 @@ async function handleApi(req, res, url) {
       tm: tmTrip,
       local,
       changelog,
-      pingCount: pings.length,
+      pingCount:
+        actualPath?.error != null
+          ? 0
+          : actualPath?.features?.length ??
+            mapVisiblePingCount(pings, { tripId: alkTripId ?? tmsTripId }),
       modify: {
         minInsertAt: lastCompleted + 1,
         stopCount: stops.length,
