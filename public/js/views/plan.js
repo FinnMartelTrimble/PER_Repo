@@ -297,17 +297,24 @@ export function mountPlan(root, ctx) {
     els.btnDispatch.disabled = busy;
   }
 
+  function stopMarkerRouteOpts() {
+    const tripId = state.focusedTripId || state.lastTrip?.alkTripId;
+    if (tripId == null || tripId === "") return {};
+    return { tripId, color: routeColorForId(tripId) };
+  }
+
   function renderStops() {
     if (!state.stops.length) {
       els.stopsList.innerHTML = `<li class="empty-state">No stops yet. Use search or click the map.</li>`;
       return;
     }
     const total = state.stops.length;
+    const routeOpts = stopMarkerRouteOpts();
     els.stopsList.innerHTML = state.stops
       .map((s, i) => {
         const role = stopRole(i, total);
         const badge = stopMarkerLabel(i, total);
-        const badgeColor = stopMarkerColor({ index: i, total });
+        const badgeColor = stopMarkerColor({ index: i, total, ...routeOpts });
         return `
           <li class="stop-item" data-i="${i}">
             <span class="stop-index" style="background:${badgeColor}">${badge}</span>
@@ -330,17 +337,18 @@ export function mountPlan(root, ctx) {
   }
 
   function syncMarkers() {
-    syncStopMarkers(state.map, state.markers, state.stops);
+    syncStopMarkers(state.map, state.markers, state.stops, stopMarkerRouteOpts());
   }
 
   function syncMapMarkersAfterRoute(routePath, tripId) {
     if (!state.map) return;
     const id = tripId ?? state.focusedTripId;
+    const routeOpts = id != null && id !== "" ? { tripId: id, color: routeColorForId(id) } : {};
     if (state.stops?.length >= 1) {
       syncMarkers();
       return;
     }
-    syncRouteEndpointMarkers(state.map, state.markers, { routePath, tripId: id });
+    syncRouteEndpointMarkers(state.map, state.markers, { routePath, ...routeOpts });
   }
 
   function addStop({ lat, lon, label, address }) {

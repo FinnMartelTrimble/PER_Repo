@@ -2,9 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   labelFromMapFeatures,
+  routeColorForId,
   singleSearchMarkerSuppressedOptions,
   stopMarkerColor,
   stopMarkerLabel,
+  STOP_COLOR_VIA,
   SINGLE_SEARCH_HIDDEN_MARKER_GRAPHIC,
 } from "../../public/js/map.js";
 
@@ -18,9 +20,24 @@ test("stopMarkerLabel uses O, numeric vias, and D", () => {
 test("stopMarkerColor maps roles to origin, via, and destination colors", () => {
   assert.equal(stopMarkerColor({ role: "origin" }), "#0b7a45");
   assert.equal(stopMarkerColor({ role: "destination" }), "#b42318");
-  assert.equal(stopMarkerColor({ index: 1, total: 3 }), "#0063a3");
+  assert.equal(stopMarkerColor({ index: 1, total: 3 }), STOP_COLOR_VIA);
   assert.equal(stopMarkerColor({ index: 0, total: 2 }), "#0b7a45");
   assert.equal(stopMarkerColor({ index: 1, total: 2 }), "#b42318");
+});
+
+test("stopMarkerColor uses route line color for O/D when tripId or color is set", () => {
+  const line = "#4338ca";
+  assert.equal(stopMarkerColor({ role: "origin", color: line }), line);
+  assert.equal(stopMarkerColor({ role: "destination", color: line }), line);
+  assert.equal(stopMarkerColor({ index: 0, total: 3, color: line }), line);
+  assert.equal(stopMarkerColor({ index: 2, total: 3, color: line }), line);
+  assert.equal(stopMarkerColor({ index: 1, total: 3, color: line }), STOP_COLOR_VIA);
+
+  const tripId = "trip-color-test-42";
+  const fromTrip = routeColorForId(tripId);
+  assert.equal(stopMarkerColor({ role: "origin", tripId }), fromTrip);
+  assert.equal(stopMarkerColor({ role: "destination", tripId }), fromTrip);
+  assert.equal(stopMarkerColor({ index: 1, total: 3, tripId }), STOP_COLOR_VIA);
 });
 
 test("singleSearchMarkerSuppressedOptions hides SDK markers", () => {
