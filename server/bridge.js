@@ -19,7 +19,7 @@ import {
   combineRrTimestamp,
   rrExternalId,
 } from "./join.js";
-import { routePathHasGeometry } from "./planned-route.js";
+import { resolveFullPlannedRoutePath } from "./planned-route.js";
 import {
   deriveSimulatedRrPingsFromRoutePath,
   isSimulatedEldSource,
@@ -327,13 +327,17 @@ export async function bridgeTrip({
     const gpsPingSource = resolveGpsPingSource(store.getSettings().gpsPingSource);
     if (isSimulatedEldSource(gpsPingSource)) {
       simulatedEld = true;
-      let routePath = store.getTrip(id)?.plannedRoutePath || null;
+      const localTrip = store.getTrip(id);
+      let liveTmPath = null;
       try {
-        const live = await trimble.getRoutePathLatest(id);
-        if (routePathHasGeometry(live)) routePath = live;
+        liveTmPath = await trimble.getRoutePathLatest(id);
       } catch {
         /* use local snapshot */
       }
+      const { routePath } = resolveFullPlannedRoutePath({
+        tmPath: liveTmPath,
+        localTrip,
+      });
       pings = deriveSimulatedRrPingsFromRoutePath(routePath, { provider: gpsPingSource });
       store.appendChange({
         tripId: id,

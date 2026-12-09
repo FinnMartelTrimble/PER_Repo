@@ -2,18 +2,22 @@
  * ELD GPS ping source settings and dev simulation (PER Known Issues: no live Samsara/PS/Geotab yet).
  *
  * When gpsPingSource is Samsara, Platform Science, or Geotab, PER does not call those APIs.
- * Instead it samples the Trip Management route path: every 300th coordinate becomes one RR-shaped ping
- * that the bridge forwards into TM POST /trip/gpsposition (OpenAPI: locations[].coords.lat/lon, deviceDT).
+ * Instead it samples the full Trip Management / local planned route path at evenly spaced
+ * arc-length fractions (~25 pings) and the bridge forwards one ping per cycle into TM
+ * POST /trip/gpsposition (OpenAPI: locations[].coords.lat/lon, deviceDT).
  */
 
 import { flattenRouteCoords } from "../public/js/map.js";
 import { TrimbleError } from "./trimble.js";
 
-/** Index step along flattened route coordinates (assumption documented in Known Issues). */
-export const SIMULATED_ROUTE_COORD_STEP = 300;
+/** Target simulated ping slots spread along route arc length (not a hard cap at runtime). */
+export const SIMULATED_ROUTE_PING_TARGET = 25;
 
 /** Forward at most this many simulated pings per bridge cycle (progressive truck motion). */
 export const SIMULATED_PINGS_PER_BRIDGE_CYCLE = 1;
+
+/** @deprecated Fixed index step; replaced by arc-length sampling for short routes. */
+export const SIMULATED_ROUTE_COORD_STEP = 300;
 
 export function sliceSimulatedForwardBatch(
   freshPings,
@@ -114,6 +118,69 @@ function formatRrLocalTimestamp(iso) {
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
 }
 
+function haversineMeters(lon1, lat1, lon2, lat2) {
+  const R = 6371000;
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(Math.min(1, a)));
+}
+
+/** Vertex index at or after `targetMeters` along cumulative segment lengths. */
+function indexAtArcMeters(segLen, targetMeters) {
+  if (!segLen.length) return 0;
+  let along = 0;
+  for (let i = 0; i < segLen.length; i++) {
+    const next = along + segLen[i];
+    if (next >= targetMeters || i === segLen.length - 1) {
+      return targetMeters <= along ? i : i + 1;
+    }
+    along = next;
+  }
+  return segLen.length;
+}
+
+/**
+ * Evenly spaced samples by driven distance: index j uses arc fraction j/(k-1).
+ * Short routes get ~targetCount pings spread across the whole path instead of every 300th vertex.
+ */
+export function routePathEvenSampleIndices(
+  coords,
+  targetCount = SIMULATED_ROUTE_PING_TARGET
+) {
+  if (!coords?.length) return [];
+  if (coords.length === 1) return [0];
+  const segLen = [];
+  let total = 0;
+  for (let i = 0; i < coords.length - 1; i++) {
+    const [lon1, lat1] = coords[i];
+    const [lon2, lat2] = coords[i + 1];
+    const len = haversineMeters(lon1, lat1, lon2, lat2);
+    segLen.push(len);
+    total += len;
+  }
+  const k = Math.max(2, Math.min(targetCount, coords.length));
+  const indices = [];
+  for (let j = 0; j < k; j++) {
+    const target =
+      total <= 0
+        ? 0
+        : k === 1
+          ? 0
+          : (total * j) / (k - 1);
+    indices.push(indexAtArcMeters(segLen, target));
+  }
+  const out = [];
+  for (const idx of indices) {
+  if (out[out.length - 1] !== idx) out.push(idx);
+  }
+  return out;
+}
+
+/** @deprecated Use {@link routePathEvenSampleIndices} for simulation. */
 export function coordSampleIndices(coordCount, step = SIMULATED_ROUTE_COORD_STEP) {
   if (!coordCount) return [];
   const indices = [];
@@ -129,11 +196,15 @@ export function coordSampleIndices(coordCount, step = SIMULATED_ROUTE_COORD_STEP
  */
 export function deriveSimulatedRrPingsFromRoutePath(
   routePath,
-  { baseTime = Date.now(), step = SIMULATED_ROUTE_COORD_STEP, provider = null } = {}
+  {
+    baseTime = Date.now(),
+    pingTarget = SIMULATED_ROUTE_PING_TARGET,
+    provider = null,
+  } = {}
 ) {
   const coords = flattenRouteCoords(routePath);
   if (!coords.length) return [];
-  const indices = coordSampleIndices(coords.length, step);
+  const indices = routePathEvenSampleIndices(coords, pingTarget);
   const baseMs = typeof baseTime === "number" ? baseTime : Date.parse(baseTime);
   const t0 = Number.isFinite(baseMs) ? baseMs : Date.now();
   const pings = [];

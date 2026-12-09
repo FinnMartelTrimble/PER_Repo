@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   persistPlannedRoutePath,
+  resolveFullPlannedRoutePath,
   resolvePlannedPathForFocus,
   routePathHasGeometry,
 } from "../planned-route.js";
@@ -44,7 +45,7 @@ test("resolvePlannedPathForFocus falls back to local snapshot", () => {
   assert.equal(out.error, "TM route path failed");
 });
 
-test("resolvePlannedPathForFocus prefers live TM path", () => {
+test("resolvePlannedPathForFocus prefers local full snapshot over trimmed TM latest", () => {
   const tm = linePath([
     [-76.5, 39.2],
     [-76.8, 39.5],
@@ -56,7 +57,17 @@ test("resolvePlannedPathForFocus prefers live TM path", () => {
     ]),
   };
   const out = resolvePlannedPathForFocus({ tmPath: tm, localTrip: local });
-  assert.equal(out.plannedPath, tm);
+  assert.equal(out.plannedPath, local.plannedRoutePath);
+  assert.equal(out.fromLocalSnapshot, true);
+});
+
+test("resolveFullPlannedRoutePath uses TM when no local snapshot", () => {
+  const tm = linePath([
+    [-76.5, 39.2],
+    [-76.8, 39.5],
+  ]);
+  const out = resolveFullPlannedRoutePath({ tmPath: tm, localTrip: null });
+  assert.equal(out.routePath, tm);
   assert.equal(out.fromLocalSnapshot, false);
 });
 

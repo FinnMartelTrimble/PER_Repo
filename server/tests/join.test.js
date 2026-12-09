@@ -17,6 +17,7 @@ import {
   normalizeTmGpsCoordsToPings,
   sanitizeExecuteListTrip,
   pingsToPointGeoJson,
+  mapVisiblePingCount,
 } from "../join.js";
 import * as store from "../store.js";
 
@@ -211,6 +212,15 @@ test("buildJoinedTripView keeps lat/lon on already-normalized stops", () => {
   assert.equal(view.status, "InProgress");
   assert.equal(view.origin.lat, 39.32);
   assert.equal(view.destination.lon, -76.71);
+});
+
+test("mapVisiblePingCount matches deduped map markers", () => {
+  const pings = [
+    { PingNumber: 1, Latitude: 39.3, Longitude: -76.6 },
+    { PingNumber: 2, Latitude: 39.3, Longitude: -76.6 },
+    { PingNumber: 3, Latitude: 39.4, Longitude: -76.5 },
+  ];
+  assert.equal(mapVisiblePingCount(pings), 2);
 });
 
 test("pingsToPointGeoJson emits one Point per ping", () => {

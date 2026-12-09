@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 
 import {
   deriveSimulatedRrPingsFromRoutePath,
-  coordSampleIndices,
-  SIMULATED_ROUTE_COORD_STEP,
+  routePathEvenSampleIndices,
+  SIMULATED_ROUTE_PING_TARGET,
   SIMULATED_PINGS_PER_BRIDGE_CYCLE,
   sliceSimulatedForwardBatch,
   validateGpsPingSettings,
@@ -33,12 +33,17 @@ test("isSimulatedEldSource is false for copilot only", () => {
   assert.equal(isSimulatedEldSource("samsara"), true);
 });
 
-test("coordSampleIndices samples every 300th point and includes terminal", () => {
-  const idx = coordSampleIndices(901, SIMULATED_ROUTE_COORD_STEP);
-  assert.deepEqual(idx, [0, 300, 600, 900]);
+test("routePathEvenSampleIndices spreads samples on a short dense path", () => {
+  const coords = [];
+  for (let i = 0; i < 50; i++) coords.push([-78 + i * 0.001, 40 + i * 0.001]);
+  const idx = routePathEvenSampleIndices(coords, SIMULATED_ROUTE_PING_TARGET);
+  assert.equal(idx.length, SIMULATED_ROUTE_PING_TARGET);
+  assert.equal(idx[0], 0);
+  assert.equal(idx[idx.length - 1], coords.length - 1);
+  assert.ok(idx[1] > idx[0] && idx[1] < idx[idx.length - 1]);
 });
 
-test("deriveSimulatedRrPingsFromRoutePath emits RR OpenAPI-shaped pings", () => {
+test("deriveSimulatedRrPingsFromRoutePath emits ~25 RR-shaped pings on long path", () => {
   const coords = [];
   for (let i = 0; i < 601; i++) coords.push([-78 + i * 0.0001, 40 + i * 0.0001]);
   const route = linePath(coords);
@@ -46,12 +51,15 @@ test("deriveSimulatedRrPingsFromRoutePath emits RR OpenAPI-shaped pings", () => 
     baseTime: Date.parse("2025-01-01T12:00:00Z"),
     provider: "samsara",
   });
-  assert.equal(pings.length, 3);
+  assert.equal(pings.length, SIMULATED_ROUTE_PING_TARGET);
   assert.equal(pings[0].PingNumber, 1);
   assert.equal(pings[0].Latitude, coords[0][1]);
   assert.equal(pings[0].Longitude, coords[0][0]);
   assert.match(pings[0].Timestamp, /^\d{4}-\d{2}-\d{2}T/);
   assert.equal(pings[0].utcOffset, "+0000");
+  const lastIdx =
+    routePathEvenSampleIndices(coords, SIMULATED_ROUTE_PING_TARGET).at(-1);
+  assert.equal(pings.at(-1).Latitude, coords[lastIdx][1]);
 });
 
 test("validateGpsPingSettings requires provider API key for simulated ELD", () => {
