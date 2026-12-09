@@ -21,7 +21,7 @@ const ROUTE_HIT_LAYER = "per-route-hit";
 const BREADCRUMB_SOURCE = "per-breadcrumb";
 /** @deprecated Legacy dashed chord line; hidden when point layer is active. */
 const BREADCRUMB_LAYER = "per-breadcrumb-line";
-const BREADCRUMB_POINT_LAYER = "per-breadcrumb-points";
+export const BREADCRUMB_POINT_LAYER = "per-breadcrumb-points";
 const REVIEW_SOURCE = "per-review-routes";
 const REVIEW_LAYER = "per-review-routes-line";
 const REVIEW_PLACEHOLDER_LAYER = "per-review-routes-placeholder";
@@ -886,6 +886,101 @@ export function drawBreadcrumb(map, geojson) {
   ensureBreadcrumbLayer(map);
   const data = normalizeRouteGeoJson(geojson);
   map.getSource(BREADCRUMB_SOURCE).setData(data);
+}
+
+/** Locale-friendly capture time for GPS ping popups (`capturedAt` from focus API). */
+export function formatPingCapturedAt(raw) {
+  if (raw == null || raw === "") return "—";
+  const ms = Date.parse(String(raw));
+  if (Number.isFinite(ms)) return new Date(ms).toLocaleString();
+  return String(raw);
+}
+
+/**
+ * Glass-style popup body for a GPS ping feature (Execute / Review breadcrumbs).
+ * Properties: `latitude`, `longitude`, `capturedAt` (TM `deviceDT` or RR `Timestamp`).
+ */
+export function gpsPingPopupHtml(properties = {}) {
+  const lat = properties.latitude ?? properties.lat;
+  const lon = properties.longitude ?? properties.lon;
+  const latNum = Number(lat);
+  const lonNum = Number(lon);
+  const latLabel = Number.isFinite(latNum) ? latNum.toFixed(5) : lat != null ? String(lat) : "—";
+  const lonLabel = Number.isFinite(lonNum) ? lonNum.toFixed(5) : lon != null ? String(lon) : "—";
+  const when = formatPingCapturedAt(properties.capturedAt ?? properties.timestamp);
+  const pingNum = properties.pingNumber;
+  const heading =
+    pingNum != null && pingNum !== ""
+      ? `GPS ping #${String(pingNum)}`
+      : "GPS ping";
+  return `<div class="per-gps-ping-popup-inner" role="dialog" aria-label="${heading}">
+    <div class="per-gps-ping-popup-title">${heading}</div>
+    <dl class="per-gps-ping-popup-meta">
+      <div><dt>Latitude</dt><dd>${latLabel}</dd></div>
+      <div><dt>Longitude</dt><dd>${lonLabel}</dd></div>
+      <div><dt>Captured</dt><dd>${when}</dd></div>
+    </dl>
+  </div>`;
+}
+
+/**
+ * Show or move the shared Trimble popup for a breadcrumb point click.
+ * @param {{ current: import("@trimblemaps/trimblemaps-js").Popup|null }} holder
+ */
+export function showGpsPingPopup(map, holder, { lngLat, properties } = {}) {
+  if (!map || !lngLat) return;
+  if (!holder.current) {
+    holder.current = new TrimbleMaps.Popup({
+      closeButton: true,
+      closeOnClick: true,
+      offset: 14,
+      className: "per-gps-ping-popup",
+      maxWidth: "280px",
+    });
+  }
+  holder.current.setLngLat(lngLat).setHTML(gpsPingPopupHtml(properties)).addTo(map);
+}
+
+export function clearGpsPingPopup(holder) {
+  if (!holder?.current) return;
+  try {
+    holder.current.remove();
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * Click + hover on `per-breadcrumb-points` (returns teardown).
+ */
+export function onBreadcrumbPointClick(map, { onPingClick } = {}) {
+  if (!map) return () => {};
+  ensureBreadcrumbLayer(map);
+  const onClick = (e) => {
+    const feat = e.features?.[0];
+    if (!feat) return;
+    if (e.originalEvent?.stopPropagation) e.originalEvent.stopPropagation();
+    onPingClick?.(feat, e);
+  };
+  const onEnter = () => {
+    map.getCanvas().style.cursor = "pointer";
+  };
+  const onLeave = () => {
+    map.getCanvas().style.cursor = "";
+  };
+  map.on("click", BREADCRUMB_POINT_LAYER, onClick);
+  map.on("mouseenter", BREADCRUMB_POINT_LAYER, onEnter);
+  map.on("mouseleave", BREADCRUMB_POINT_LAYER, onLeave);
+  return () => {
+    try {
+      map.off("click", BREADCRUMB_POINT_LAYER, onClick);
+      map.off("mouseenter", BREADCRUMB_POINT_LAYER, onEnter);
+      map.off("mouseleave", BREADCRUMB_POINT_LAYER, onLeave);
+      map.getCanvas().style.cursor = "";
+    } catch {
+      /* ignore */
+    }
+  };
 }
 
 export function clearBreadcrumb(map) {

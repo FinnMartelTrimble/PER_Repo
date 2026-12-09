@@ -314,9 +314,16 @@ export function lastPingAtFromPings(pings) {
  */
 const MAP_PING_LOC_PRECISION = 5;
 
+export function pingCapturedAtFromRow(p) {
+  return (
+    pick(p, "deviceDT", "DeviceDT", "timestamp", "Timestamp") ??
+    null
+  );
+}
+
 export function pingsToPointGeoJson(pings, { tripId, dedupeCollocated = true } = {}) {
   const features = [];
-  const seen = dedupeCollocated ? new Set() : null;
+  const collocatedIndex = dedupeCollocated ? new Map() : null;
   for (const p of pings || []) {
     const nested = p.coords || p.Coords;
     const lat = Number(
@@ -326,21 +333,33 @@ export function pingsToPointGeoJson(pings, { tripId, dedupeCollocated = true } =
       p.Longitude ?? p.longitude ?? nested?.lon ?? nested?.Lon
     );
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-    if (seen) {
-      const key = `${lon.toFixed(MAP_PING_LOC_PRECISION)}|${lat.toFixed(MAP_PING_LOC_PRECISION)}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-    }
     const pingNumber = pick(p, "PingNumber", "pingNumber");
-    features.push({
+    const capturedAt = pingCapturedAtFromRow(p);
+    const feature = {
       type: "Feature",
       properties: {
         ...(tripId != null && tripId !== "" ? { tripId: String(tripId) } : {}),
         ...(pingNumber != null ? { pingNumber } : {}),
+        latitude: String(lat),
+        longitude: String(lon),
+        ...(capturedAt != null && capturedAt !== ""
+          ? { capturedAt: String(capturedAt) }
+          : {}),
         kind: "gps-ping",
       },
       geometry: { type: "Point", coordinates: [lon, lat] },
-    });
+    };
+    if (collocatedIndex) {
+      const key = `${lon.toFixed(MAP_PING_LOC_PRECISION)}|${lat.toFixed(MAP_PING_LOC_PRECISION)}`;
+      if (collocatedIndex.has(key)) {
+        features[collocatedIndex.get(key)] = feature;
+      } else {
+        collocatedIndex.set(key, features.length);
+        features.push(feature);
+      }
+    } else {
+      features.push(feature);
+    }
   }
   return { type: "FeatureCollection", features };
 }
