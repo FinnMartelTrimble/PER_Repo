@@ -34,6 +34,7 @@ import {
   onReviewRouteClick,
   routeColorForId,
   showGpsPingPopup,
+  whenMapReady,
 } from "../map.js";
 
 function escapeHtml(s) {
@@ -896,6 +897,11 @@ export function mountExecute(root, ctx) {
           });
         },
       });
+    }
+    resizeMapIfReady(map);
+    await whenMapReady(map);
+    if (trip.actualPath) {
+      drawExecuteGpsHistory(map, trip.actualPath);
     }
   }
 
