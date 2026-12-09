@@ -11,11 +11,12 @@ const GPS_PING_SOURCE_OPTIONS = [
 
 function syncEldApiKeyFieldVisibility() {
   const gpsPingSourceSelect = document.getElementById("setting-gps-ping-source");
+  const eldKeyWrap = document.getElementById("settings-eld-key-wrap");
   const eldApiKeyInput = document.getElementById("setting-eld-api-key");
-  if (!gpsPingSourceSelect || !eldApiKeyInput) return;
+  if (!gpsPingSourceSelect || !eldKeyWrap || !eldApiKeyInput) return;
   const source = gpsPingSourceSelect.value || "copilot";
   const needsKey = source !== "copilot";
-  eldApiKeyInput.hidden = !needsKey;
+  eldKeyWrap.hidden = !needsKey;
   const label =
     GPS_PING_SOURCE_OPTIONS.find((o) => o.value === source)?.label || "ELD";
   eldApiKeyInput.label = `${label} API key`;
@@ -243,14 +244,17 @@ function wireShell() {
     if (settingsLabel) {
       settingsLabel.textContent = open ? "Close settings" : "Settings";
     }
-    if (open && focusKey) {
-      requestAnimationFrame(() => {
-        try {
-          apiKeyInput.focus?.();
-        } catch {
-          /* ignore */
-        }
-      });
+    if (open) {
+      syncEldApiKeyFieldVisibility();
+      if (focusKey) {
+        requestAnimationFrame(() => {
+          try {
+            apiKeyInput.focus?.();
+          } catch {
+            /* ignore */
+          }
+        });
+      }
     }
   }
 
@@ -378,7 +382,7 @@ async function boot() {
       settings.mapStyle || DEFAULT_MAP_STYLE_ID;
     document.getElementById("setting-gps-ping-source").value =
       settings.gpsPingSource || "copilot";
-    syncEldApiKeyFieldVisibility();
+    requestAnimationFrame(() => syncEldApiKeyFieldVisibility());
     state.config = {
       ...state.config,
       defaultAssetId: settings.defaultAssetId || "Test_PRE",
