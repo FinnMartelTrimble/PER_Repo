@@ -22,6 +22,9 @@ import {
   syncRouteEndpointMarkersBatch,
   syncRouteStatsBubble,
   routeColorForId,
+  stopMarkerColor,
+  stopMarkerLabel,
+  labelFromMapFeatures,
 } from "../map.js";
 
 function defaultTripName() {
@@ -299,12 +302,15 @@ export function mountPlan(root, ctx) {
       els.stopsList.innerHTML = `<li class="empty-state">No stops yet. Use search or click the map.</li>`;
       return;
     }
+    const total = state.stops.length;
     els.stopsList.innerHTML = state.stops
       .map((s, i) => {
-        const role = stopRole(i, state.stops.length);
+        const role = stopRole(i, total);
+        const badge = stopMarkerLabel(i, total);
+        const badgeColor = stopMarkerColor({ index: i, total });
         return `
           <li class="stop-item" data-i="${i}">
-            <span class="stop-index">${i + 1}</span>
+            <span class="stop-index" style="background:${badgeColor}">${badge}</span>
             <div class="stop-meta">
               <div class="stop-role">${role}</div>
               <div class="stop-label">${escapeHtml(s.label)}</div>
@@ -330,7 +336,7 @@ export function mountPlan(root, ctx) {
   function syncMapMarkersAfterRoute(routePath, tripId) {
     if (!state.map) return;
     const id = tripId ?? state.focusedTripId;
-    if (state.stops?.length >= 2) {
+    if (state.stops?.length >= 1) {
       syncMarkers();
       return;
     }
@@ -907,12 +913,13 @@ export function mountPlan(root, ctx) {
       if (state.busy) return;
       if (state.shapeCtrl?.shouldSuppressMapClick?.()) return;
       const { lng, lat } = e.lngLat;
+      const poiLabel = labelFromMapFeatures(state.map, e.point);
       try {
         const rev = await configApi.reverse(lat, lng);
         addStop({
           lat,
           lon: lng,
-          label: rev.label || `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+          label: poiLabel || rev.label || `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
           address: rev.location?.Address
             ? {
                 streetAddress: rev.location.Address.StreetAddress,
