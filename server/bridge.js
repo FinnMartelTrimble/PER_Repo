@@ -24,6 +24,7 @@ import {
   deriveSimulatedRrPingsFromRoutePath,
   isSimulatedEldSource,
   resolveGpsPingSource,
+  sliceSimulatedForwardBatch,
 } from "./gps-ping-source.js";
 
 export function pickPingList(gpsResponse) {
@@ -319,11 +320,13 @@ export async function bridgeTrip({
   const externalTripId = name || null;
 
   let pings;
+  let simulatedEld = false;
   let resolvedCopilot = copilotTripId || cursor.lastRrCopilotTripId || null;
   let resolvedExternal = externalTripId || cursor.lastRrExternalTripId || null;
   try {
     const gpsPingSource = resolveGpsPingSource(store.getSettings().gpsPingSource);
     if (isSimulatedEldSource(gpsPingSource)) {
+      simulatedEld = true;
       let routePath = store.getTrip(id)?.plannedRoutePath || null;
       try {
         const live = await trimble.getRoutePathLatest(id);
@@ -380,14 +383,15 @@ export async function bridgeTrip({
     );
     return Number.isFinite(ts) && ts > Date.parse(cursor.lastForwardedAt);
   });
-  result.newPings = fresh.length;
-  if (!fresh.length) {
+  const forwardPings = simulatedEld ? sliceSimulatedForwardBatch(fresh) : fresh;
+  result.newPings = forwardPings.length;
+  if (!forwardPings.length) {
     result.cursor = cursor;
     return result;
   }
 
   const locations = [];
-  for (const ping of fresh) {
+  for (const ping of forwardPings) {
     try {
       locations.push({
         location: convertRrPingToTmLocation(ping),

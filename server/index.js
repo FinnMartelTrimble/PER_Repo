@@ -19,6 +19,7 @@ import {
   tmJoinName,
   fetchTmGpsPingsForBreadcrumbs,
   lastPingAtFromPings,
+  pingsToPointGeoJson,
   sanitizeExecuteListTrip,
 } from "./join.js";
 import * as review from "./review.js";
@@ -191,45 +192,6 @@ function toModifyStop(stop, index, total) {
   return out;
 }
 
-function pingsToLine(pings) {
-  const coords = [];
-  for (const p of pings || []) {
-    const nested = p.coords || p.Coords;
-    const lat = Number(
-      p.Latitude ?? p.latitude ?? nested?.lat ?? nested?.Lat
-    );
-    const lon = Number(
-      p.Longitude ?? p.longitude ?? nested?.lon ?? nested?.Lon
-    );
-    if (Number.isFinite(lat) && Number.isFinite(lon)) {
-      coords.push([lon, lat]);
-    }
-  }
-  if (coords.length < 2) {
-    return {
-      type: "FeatureCollection",
-      features: coords.length
-        ? [
-            {
-              type: "Feature",
-              properties: {},
-              geometry: { type: "Point", coordinates: coords[0] },
-            },
-          ]
-        : [],
-    };
-  }
-  return {
-    type: "FeatureCollection",
-    features: [
-      {
-        type: "Feature",
-        properties: {},
-        geometry: { type: "LineString", coordinates: coords },
-      },
-    ],
-  };
-}
 
 function contentType(filePath) {
   const ext = path.extname(filePath).toLowerCase();
@@ -924,7 +886,9 @@ async function handleApi(req, res, url) {
       });
       pings = gps.pings || [];
       pingFetchWarning = gps.warning || null;
-      actualPath = pingsToLine(pings);
+      actualPath = pingsToPointGeoJson(pings, {
+        tripId: alkTripId ?? tmsTripId,
+      });
       lastPingAt = lastPingAtFromPings(pings);
     } catch (err) {
       actualPath = { error: err.message };

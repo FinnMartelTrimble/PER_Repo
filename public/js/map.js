@@ -19,7 +19,9 @@ const ROUTE_SOURCE = "per-route";
 const ROUTE_LAYER = "per-route-line";
 const ROUTE_HIT_LAYER = "per-route-hit";
 const BREADCRUMB_SOURCE = "per-breadcrumb";
+/** @deprecated Legacy dashed chord line; hidden when point layer is active. */
 const BREADCRUMB_LAYER = "per-breadcrumb-line";
+const BREADCRUMB_POINT_LAYER = "per-breadcrumb-points";
 const REVIEW_SOURCE = "per-review-routes";
 const REVIEW_LAYER = "per-review-routes-line";
 const REVIEW_PLACEHOLDER_LAYER = "per-review-routes-placeholder";
@@ -879,7 +881,7 @@ function midpointAlongPath(pathCoords, a, b) {
   return last ? { lon: last[0], lat: last[1] } : null;
 }
 
-/** Draw RR ping breadcrumb (GeoJSON FeatureCollection / LineString). */
+/** Draw GPS ping markers (GeoJSON FeatureCollection of Points). */
 export function drawBreadcrumb(map, geojson) {
   ensureBreadcrumbLayer(map);
   const data = normalizeRouteGeoJson(geojson);
@@ -1148,27 +1150,36 @@ function ensureReviewLayer(map) {
   });
 }
 
-function ensureBreadcrumbLayer(map) {
-  if (map.getSource(BREADCRUMB_SOURCE)) return;
-  map.addSource(BREADCRUMB_SOURCE, {
-    type: "geojson",
-    data: { type: "FeatureCollection", features: [] },
-  });
+function addBreadcrumbPointLayer(map) {
+  if (map.getLayer(BREADCRUMB_POINT_LAYER)) return;
   map.addLayer({
-    id: BREADCRUMB_LAYER,
-    type: "line",
+    id: BREADCRUMB_POINT_LAYER,
+    type: "circle",
     source: BREADCRUMB_SOURCE,
-    layout: {
-      "line-join": "round",
-      "line-cap": "round",
-    },
+    filter: ["==", ["geometry-type"], "Point"],
     paint: {
-      "line-color": ACTUAL_TRACK_COLOR,
-      "line-width": 3,
-      "line-opacity": 0.85,
-      "line-dasharray": [1.5, 1.2],
+      "circle-radius": 5,
+      "circle-color": ACTUAL_TRACK_COLOR,
+      "circle-stroke-width": 2,
+      "circle-stroke-color": "#ffffff",
+      "circle-opacity": 0.92,
     },
   });
+}
+
+function ensureBreadcrumbLayer(map) {
+  if (!map.getSource(BREADCRUMB_SOURCE)) {
+    map.addSource(BREADCRUMB_SOURCE, {
+      type: "geojson",
+      data: { type: "FeatureCollection", features: [] },
+    });
+    addBreadcrumbPointLayer(map);
+    return;
+  }
+  addBreadcrumbPointLayer(map);
+  if (map.getLayer(BREADCRUMB_LAYER)) {
+    map.setLayoutProperty(BREADCRUMB_LAYER, "visibility", "none");
+  }
 }
 
 function ensureRouteLayer(map) {
