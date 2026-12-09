@@ -5,6 +5,8 @@ import {
   deriveSimulatedRrPingsFromRoutePath,
   coordSampleIndices,
   SIMULATED_ROUTE_COORD_STEP,
+  SIMULATED_PINGS_PER_BRIDGE_CYCLE,
+  sliceSimulatedForwardBatch,
   validateGpsPingSettings,
   resolveGpsPingSource,
   isSimulatedEldSource,
@@ -76,4 +78,10 @@ test("mergeEldApiKeys preserves existing keys when patch omits them", () => {
   const merged = mergeEldApiKeys({ geotab: "keep" }, { samsara: "new" });
   assert.equal(merged.geotab, "keep");
   assert.equal(merged.samsara, "new");
+});
+
+test("sliceSimulatedForwardBatch forwards one ping per cycle by default", () => {
+  const fresh = [{ PingNumber: 1 }, { PingNumber: 2 }, { PingNumber: 3 }];
+  assert.equal(sliceSimulatedForwardBatch(fresh).length, SIMULATED_PINGS_PER_BRIDGE_CYCLE);
+  assert.equal(sliceSimulatedForwardBatch(fresh)[0].PingNumber, 1);
 });

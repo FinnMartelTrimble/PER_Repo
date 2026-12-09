@@ -12,6 +12,18 @@ import { TrimbleError } from "./trimble.js";
 /** Index step along flattened route coordinates (assumption documented in Known Issues). */
 export const SIMULATED_ROUTE_COORD_STEP = 300;
 
+/** Forward at most this many simulated pings per bridge cycle (progressive truck motion). */
+export const SIMULATED_PINGS_PER_BRIDGE_CYCLE = 1;
+
+export function sliceSimulatedForwardBatch(
+  freshPings,
+  { perCycle = SIMULATED_PINGS_PER_BRIDGE_CYCLE } = {}
+) {
+  if (!freshPings?.length) return [];
+  const n = Math.max(1, Number(perCycle) || 1);
+  return freshPings.slice(0, n);
+}
+
 export const GPS_PING_SOURCE_COPILOT = "copilot";
 export const GPS_PING_SOURCE_SAMSARA = "samsara";
 export const GPS_PING_SOURCE_PLATFORM_SCIENCE = "platform_science";

@@ -310,6 +310,34 @@ export function lastPingAtFromPings(pings) {
 }
 
 /**
+ * Execute focus map: one Point feature per GPS ping (not a chord polyline between samples).
+ */
+export function pingsToPointGeoJson(pings, { tripId } = {}) {
+  const features = [];
+  for (const p of pings || []) {
+    const nested = p.coords || p.Coords;
+    const lat = Number(
+      p.Latitude ?? p.latitude ?? nested?.lat ?? nested?.Lat
+    );
+    const lon = Number(
+      p.Longitude ?? p.longitude ?? nested?.lon ?? nested?.Lon
+    );
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+    const pingNumber = pick(p, "PingNumber", "pingNumber");
+    features.push({
+      type: "Feature",
+      properties: {
+        ...(tripId != null && tripId !== "" ? { tripId: String(tripId) } : {}),
+        ...(pingNumber != null ? { pingNumber } : {}),
+        kind: "gps-ping",
+      },
+      geometry: { type: "Point", coordinates: [lon, lat] },
+    });
+  }
+  return { type: "FeatureCollection", features };
+}
+
+/**
  * Execute list/focus signal: Trip Management Get GPS Coords only (never RR cache).
  */
 export async function fetchExecuteSignalLastPingAt({

@@ -16,6 +16,7 @@ import {
   computeEtaFromTmStops,
   normalizeTmGpsCoordsToPings,
   sanitizeExecuteListTrip,
+  pingsToPointGeoJson,
 } from "../join.js";
 import * as store from "../store.js";
 
@@ -210,6 +211,20 @@ test("buildJoinedTripView keeps lat/lon on already-normalized stops", () => {
   assert.equal(view.status, "InProgress");
   assert.equal(view.origin.lat, 39.32);
   assert.equal(view.destination.lon, -76.71);
+});
+
+test("pingsToPointGeoJson emits one Point per ping", () => {
+  const geo = pingsToPointGeoJson(
+    [
+      { PingNumber: 1, Latitude: 39.3, Longitude: -76.6 },
+      { PingNumber: 2, Latitude: 39.4, Longitude: -76.5 },
+    ],
+    { tripId: "trip-1" }
+  );
+  assert.equal(geo.features.length, 2);
+  assert.equal(geo.features[0].geometry.type, "Point");
+  assert.equal(geo.features[0].properties.tripId, "trip-1");
+  assert.equal(geo.features[1].properties.pingNumber, 2);
 });
 
 test("sanitizeExecuteListTrip strips actualPath and attaches local planned", () => {
