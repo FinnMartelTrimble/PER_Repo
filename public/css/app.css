@@ -496,6 +496,11 @@ body {
   grid-column: span 2;
 }
 
+.settings-eld-key-wrap {
+  width: 14rem;
+  flex-shrink: 0;
+}
+
 .settings-eld-key-wrap[hidden] {
   display: none !important;
 }
