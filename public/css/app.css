@@ -889,6 +889,56 @@ body {
   filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.15));
 }
 
+/* Execute: GPS ping popup on breadcrumb point click (Trimble/Mapbox popup shell). */
+.trimblemaps-popup.per-gps-ping-popup .trimblemaps-popup-content,
+.mapboxgl-popup.per-gps-ping-popup .mapboxgl-popup-content {
+  padding: 0.65rem 0.75rem 0.7rem;
+  border-radius: var(--per-float-radius);
+  background: var(--per-glass-solid);
+  border: 1px solid color-mix(in srgb, var(--per-line) 70%, transparent);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--per-ink);
+}
+
+.per-gps-ping-popup-inner {
+  min-width: 10.5rem;
+}
+
+.per-gps-ping-popup-title {
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  color: var(--per-ink);
+}
+
+.per-gps-ping-popup-meta {
+  margin: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.per-gps-ping-popup-meta > div {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 0.35rem;
+  align-items: baseline;
+}
+
+.per-gps-ping-popup-meta dt {
+  margin: 0;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--per-muted);
+}
+
+.per-gps-ping-popup-meta dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
 .per-route-stats-line {
   display: block;
 }
@@ -1715,6 +1765,82 @@ body {
 #execute-map {
   position: absolute;
   inset: 0;
+}
+
+.execute-live-pill {
+  position: absolute;
+  top: var(--per-map-inset);
+  right: var(--per-map-inset);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--per-ink);
+  pointer-events: none;
+}
+
+.execute-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--per-success);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--per-success) 55%, transparent);
+  animation: per-live-pulse 2.4s ease-out infinite;
+}
+
+@keyframes per-live-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--per-success) 52%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--per-success) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.per-execute-vehicle-marker {
+  position: relative;
+  width: 2rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.per-execute-vehicle-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--per-success) 65%, transparent);
+  animation: per-vehicle-ring 2.8s ease-out infinite;
+}
+
+@keyframes per-vehicle-ring {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.per-execute-vehicle-icon {
+  position: relative;
+  z-index: 1;
+  font-size: 1.35rem;
+  color: #be185d;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+  transform-origin: 50% 55%;
 }
 
 /* Review: full-bleed map with floating bottom table card. */

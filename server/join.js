@@ -231,11 +231,18 @@ export function normalizeTmGpsCoordsToPings(tmCoords) {
     const lon = Number(lonRaw);
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
     const deviceDT = pick(row, "deviceDT", "DeviceDT", "timestamp", "Timestamp");
+    const headingRaw =
+      pick(row, "heading", "Heading") ?? pick(coords, "heading", "Heading");
+    const headingNum = Number(headingRaw);
+    const compass = pick(row, "Direction", "direction");
+    const heading =
+      Number.isFinite(headingNum) ? headingNum : compassToDegrees(compass);
     pings.push({
       latitude: lat,
       longitude: lon,
       timestamp: deviceDT || null,
       deviceDT: deviceDT || null,
+      heading: heading != null && Number.isFinite(heading) ? heading : null,
       _tmGpsId: pick(row, "id", "Id") ?? null,
     });
   }
@@ -314,9 +321,16 @@ export function lastPingAtFromPings(pings) {
  */
 const MAP_PING_LOC_PRECISION = 5;
 
+export function pingCapturedAtFromRow(p) {
+  return (
+    pick(p, "deviceDT", "DeviceDT", "timestamp", "Timestamp") ??
+    null
+  );
+}
+
 export function pingsToPointGeoJson(pings, { tripId, dedupeCollocated = true } = {}) {
   const features = [];
-  const seen = dedupeCollocated ? new Set() : null;
+  const collocatedIndex = dedupeCollocated ? new Map() : null;
   for (const p of pings || []) {
     const nested = p.coords || p.Coords;
     const lat = Number(
@@ -326,21 +340,50 @@ export function pingsToPointGeoJson(pings, { tripId, dedupeCollocated = true } =
       p.Longitude ?? p.longitude ?? nested?.lon ?? nested?.Lon
     );
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-    if (seen) {
-      const key = `${lon.toFixed(MAP_PING_LOC_PRECISION)}|${lat.toFixed(MAP_PING_LOC_PRECISION)}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-    }
     const pingNumber = pick(p, "PingNumber", "pingNumber");
-    features.push({
+    const capturedAt = pingCapturedAtFromRow(p);
+    const headingRaw = pick(p, "heading", "Heading", "direction", "Direction");
+    const headingNum = Number(headingRaw);
+    const heading =
+      Number.isFinite(headingNum) ? headingNum : compassToDegrees(headingRaw);
+    const feature = {
       type: "Feature",
       properties: {
         ...(tripId != null && tripId !== "" ? { tripId: String(tripId) } : {}),
         ...(pingNumber != null ? { pingNumber } : {}),
+        latitude: String(lat),
+        longitude: String(lon),
+        ...(capturedAt != null && capturedAt !== ""
+          ? { capturedAt: String(capturedAt) }
+          : {}),
+        ...(heading != null && Number.isFinite(heading)
+          ? { heading: String(heading) }
+          : {}),
         kind: "gps-ping",
       },
       geometry: { type: "Point", coordinates: [lon, lat] },
-    });
+    };
+    if (collocatedIndex) {
+      const key = `${lon.toFixed(MAP_PING_LOC_PRECISION)}|${lat.toFixed(MAP_PING_LOC_PRECISION)}`;
+      if (collocatedIndex.has(key)) {
+        features[collocatedIndex.get(key)] = feature;
+      } else {
+        collocatedIndex.set(key, features.length);
+        features.push(feature);
+      }
+    } else {
+      features.push(feature);
+    }
+  }
+  const last = features.length - 1;
+  for (let i = 0; i < features.length; i++) {
+    const props = features[i].properties;
+    if (i === last) {
+      props.isLatest = 1;
+      continue;
+    }
+    props.isLatest = 0;
+    props.historyFade = i / Math.max(1, last);
   }
   return { type: "FeatureCollection", features };
 }

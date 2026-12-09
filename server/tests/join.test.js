@@ -226,14 +226,22 @@ test("mapVisiblePingCount matches deduped map markers", () => {
 test("pingsToPointGeoJson emits one Point per ping", () => {
   const geo = pingsToPointGeoJson(
     [
-      { PingNumber: 1, Latitude: 39.3, Longitude: -76.6 },
-      { PingNumber: 2, Latitude: 39.4, Longitude: -76.5 },
+      {
+        PingNumber: 1,
+        Latitude: 39.3,
+        Longitude: -76.6,
+        deviceDT: "2025-06-01T14:30:00+00:00",
+      },
+      { PingNumber: 2, Latitude: 39.4, Longitude: -76.5, Timestamp: "2025-06-01T15:00:00Z" },
     ],
     { tripId: "trip-1" }
   );
   assert.equal(geo.features.length, 2);
   assert.equal(geo.features[0].geometry.type, "Point");
   assert.equal(geo.features[0].properties.tripId, "trip-1");
+  assert.equal(geo.features[0].properties.latitude, "39.3");
+  assert.equal(geo.features[0].properties.longitude, "-76.6");
+  assert.equal(geo.features[0].properties.capturedAt, "2025-06-01T14:30:00+00:00");
   assert.equal(geo.features[1].properties.pingNumber, 2);
 });
 

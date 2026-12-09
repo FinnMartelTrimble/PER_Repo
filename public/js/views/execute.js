@@ -7,23 +7,33 @@ import {
 import {
   addSingleSearch,
   attachSingleSearchToContainer,
+  BREADCRUMB_POINT_LAYER,
   clearBreadcrumb,
+  clearGpsPingPopup,
   clearMarkers,
   clearReviewRoutes,
   clearRoutePath,
   coordsFromSearchLocation,
   createMap,
   applyMapStyle,
-  drawBreadcrumb,
+  clearExecuteRouteProgress,
+  drawExecuteGpsHistory,
+  drawExecuteRouteProgress,
   drawReviewRoutes,
   drawRoutePath,
   formatSearchLabel,
+  lerpExecuteVehicleMarker,
+  makeExecuteVehicleMarker,
+  onBreadcrumbPointClick,
+  partitionBreadcrumbFeatures,
+  resolveExecuteVehicleHeading,
+  setExecuteVehicleIconHeading,
   syncStopMarkers,
   syncRouteEndpointMarkers,
   syncRouteEndpointMarkersBatch,
-  makeVehicleMarker,
   onReviewRouteClick,
   routeColorForId,
+  showGpsPingPopup,
 } from "../map.js";
 
 function escapeHtml(s) {
@@ -190,12 +200,18 @@ export function mountExecute(root, ctx) {
     localById: new Map(),
     filterAsset: "",
     routeClickTeardown: null,
+    breadcrumbClickTeardown: null,
+    gpsPingPopup: { current: null },
     focusId: ctx.tripId || null,
     focus: null,
     map: null,
     search: null,
     markers: [],
+    paintedFocusTripId: null,
     vehicle: null,
+    vehicleDisplayPos: null,
+    vehicleLerpCancel: null,
+    liveTickTimer: null,
     clickHandler: null,
     pendingInsert: null,
     busy: false,
@@ -210,6 +226,10 @@ export function mountExecute(root, ctx) {
           <div id="execute-map"></div>
           <div class="execute-map-overview per-float-card" id="ex-overview" hidden></div>
           <modus-wc-button id="ex-map-back" class="execute-map-back" color="secondary" size="sm" hidden>← Overview</modus-wc-button>
+          <div class="execute-live-pill per-float-card" id="ex-live-pill" hidden>
+            <span class="execute-live-dot" aria-hidden="true"></span>
+            <span id="ex-live-label">LIVE</span>
+          </div>
           <div class="map-click-hint" id="ex-map-hint" hidden>Search or click map to pick an insert stop</div>
         </div>
         <aside class="execute-side per-float-card" id="execute-side" hidden></aside>
@@ -249,6 +269,8 @@ export function mountExecute(root, ctx) {
     side: root.querySelector("#execute-side"),
     overview: root.querySelector("#ex-overview"),
     mapBack: root.querySelector("#ex-map-back"),
+    livePill: root.querySelector("#ex-live-pill"),
+    liveLabel: root.querySelector("#ex-live-label"),
     filterAsset: root.querySelector("#ex-filter-asset"),
     btnRefresh: root.querySelector("#ex-btn-refresh"),
     btnImport: root.querySelector("#ex-btn-import"),
@@ -327,6 +349,90 @@ export function mountExecute(root, ctx) {
     if (els.overview) els.overview.hidden = active;
     if (els.mapBack) els.mapBack.hidden = !active;
     if (els.mapHint) els.mapHint.hidden = !active;
+    if (!active) stopLiveTelemetry();
+  }
+
+  function formatLiveAge(ms) {
+    if (!Number.isFinite(ms) || ms < 0) return "—";
+    if (ms < 10_000) return "just now";
+    const sec = Math.round(ms / 1000);
+    if (sec < 60) return `${sec}s ago`;
+    return `${Math.round(sec / 60)}m ago`;
+  }
+
+  function stopLiveTelemetry() {
+    if (state.liveTickTimer) clearInterval(state.liveTickTimer);
+    state.liveTickTimer = null;
+    if (els.livePill) els.livePill.hidden = true;
+  }
+
+  function startLiveTelemetry(trip) {
+    stopLiveTelemetry();
+    if (!els.livePill || !els.liveLabel) return;
+    const status = String(trip?.status || "");
+    if (status !== "InProgress" || !trip?.lastPingAt) {
+      els.livePill.hidden = true;
+      return;
+    }
+    const lastPingAt = trip.lastPingAt;
+    els.livePill.hidden = false;
+    const tick = () => {
+      const pingMs = Date.parse(lastPingAt);
+      if (!Number.isFinite(pingMs)) {
+        els.liveLabel.textContent = "LIVE";
+        return;
+      }
+      const age = Date.now() - pingMs;
+      els.liveLabel.textContent =
+        age < 45_000 ? "LIVE" : `Updated ${formatLiveAge(age)}`;
+    };
+    tick();
+    state.liveTickTimer = setInterval(tick, 1000);
+  }
+
+  function cancelVehicleLerp() {
+    if (state.vehicleLerpCancel) {
+      state.vehicleLerpCancel();
+      state.vehicleLerpCancel = null;
+    }
+  }
+
+  function placeExecuteVehicle(map, target, { animate = false } = {}) {
+    cancelVehicleLerp();
+    if (!target || !Number.isFinite(target.lon) || !Number.isFinite(target.lat)) {
+      if (state.vehicle) {
+        try {
+          state.vehicle.remove();
+        } catch {
+          /* ignore */
+        }
+        state.vehicle = null;
+      }
+      state.vehicleDisplayPos = null;
+      return;
+    }
+    const refreshSec = Number(ctx.getConfig()?.refreshIntervalSec) || 300;
+    const prev = state.vehicleDisplayPos;
+    if (!state.vehicle) {
+      state.vehicle = makeExecuteVehicleMarker(map, target);
+      state.vehicleDisplayPos = { lon: target.lon, lat: target.lat };
+      return;
+    }
+    setExecuteVehicleIconHeading(state.vehicle, target.heading);
+    const moved =
+      !prev || Math.abs(prev.lon - target.lon) > 1e-7 || Math.abs(prev.lat - target.lat) > 1e-7;
+    if (animate && moved && prev) {
+      state.vehicleLerpCancel = lerpExecuteVehicleMarker(state.vehicle, {
+        fromLon: prev.lon,
+        fromLat: prev.lat,
+        toLon: target.lon,
+        toLat: target.lat,
+        durationMs: Math.min(4000, refreshSec * 850),
+      });
+    } else {
+      state.vehicle.setLngLat([target.lon, target.lat]);
+    }
+    state.vehicleDisplayPos = { lon: target.lon, lat: target.lat };
   }
 
   function renderTable() {
@@ -403,6 +509,11 @@ export function mountExecute(root, ctx) {
       state.routeClickTeardown();
       state.routeClickTeardown = null;
     }
+    if (state.breadcrumbClickTeardown) {
+      state.breadcrumbClickTeardown();
+      state.breadcrumbClickTeardown = null;
+    }
+    clearGpsPingPopup(state.gpsPingPopup);
     void paintOverviewMap();
     if (location.hash.startsWith("#/execute/")) {
       location.hash = "#/execute";
@@ -573,6 +684,14 @@ export function mountExecute(root, ctx) {
       state.routeClickTeardown();
       state.routeClickTeardown = null;
     }
+    if (state.breadcrumbClickTeardown) {
+      state.breadcrumbClickTeardown();
+      state.breadcrumbClickTeardown = null;
+    }
+    clearGpsPingPopup(state.gpsPingPopup);
+    cancelVehicleLerp();
+    stopLiveTelemetry();
+    if (state.map) clearExecuteRouteProgress(state.map);
     if (state.map && state.clickHandler) {
       try {
         state.map.off("click", state.clickHandler);
@@ -655,6 +774,14 @@ export function mountExecute(root, ctx) {
     }
     state.clickHandler = async (e) => {
       if (!state.focusId || state.busy) return;
+      try {
+        const pingHit = state.map.queryRenderedFeatures(e.point, {
+          layers: [BREADCRUMB_POINT_LAYER],
+        });
+        if (pingHit.length) return;
+      } catch {
+        /* ignore */
+      }
       const { lng, lat } = e.lngLat;
       try {
         const rev = await configApi.reverse(lat, lng);
@@ -673,28 +800,58 @@ export function mountExecute(root, ctx) {
     return state.map;
   }
 
-  async function paintFocusMap() {
+  async function paintFocusMap({ animateVehicle = false } = {}) {
     const map = await ensureMap({ enableSearch: true });
     if (!map || !state.focus) return;
-    clearReviewRoutes(map);
-    clearMarkers(state.markers);
-    if (state.vehicle) {
+    if (
+      state.paintedFocusTripId &&
+      state.paintedFocusTripId !== state.focusId &&
+      state.vehicle
+    ) {
       try {
         state.vehicle.remove();
       } catch {
         /* ignore */
       }
       state.vehicle = null;
+      state.vehicleDisplayPos = null;
     }
+    state.paintedFocusTripId = state.focusId;
+    clearReviewRoutes(map);
+    clearMarkers(state.markers);
+    cancelVehicleLerp();
     const trip = state.focus.trip || {};
     const tripColor = routeColorForId(trip.id || trip.alkTripId || state.focusId);
+    const { history, latest } = partitionBreadcrumbFeatures(trip.actualPath);
+    const vehicleHeading = resolveExecuteVehicleHeading({
+      latestFeature: latest,
+      historyFeatures: history,
+    });
+    const vehicleTarget = latest?.geometry?.coordinates
+      ? {
+          lon: latest.geometry.coordinates[0],
+          lat: latest.geometry.coordinates[1],
+          heading: vehicleHeading,
+        }
+      : null;
+    clearExecuteRouteProgress(map);
     if (trip.plannedPath) {
       try {
-        drawRoutePath(map, trip.plannedPath, {
-          fit: true,
-          tripId: trip.id || trip.alkTripId || state.focusId,
-          color: tripColor,
-        });
+        if (vehicleTarget) {
+          drawExecuteRouteProgress(map, trip.plannedPath, {
+            fit: true,
+            tripId: trip.id || trip.alkTripId || state.focusId,
+            color: tripColor,
+            vehicleLon: vehicleTarget.lon,
+            vehicleLat: vehicleTarget.lat,
+          });
+        } else {
+          drawRoutePath(map, trip.plannedPath, {
+            fit: true,
+            tripId: trip.id || trip.alkTripId || state.focusId,
+            color: tripColor,
+          });
+        }
       } catch {
         /* ignore */
       }
@@ -703,7 +860,7 @@ export function mountExecute(root, ctx) {
     }
     if (trip.actualPath) {
       try {
-        drawBreadcrumb(map, trip.actualPath);
+        drawExecuteGpsHistory(map, trip.actualPath);
       } catch {
         /* ignore */
       }
@@ -723,23 +880,26 @@ export function mountExecute(root, ctx) {
         tripId: trip.id || trip.alkTripId || state.focusId,
       });
     }
-    // Last ping as vehicle marker
-    const feats = trip.actualPath?.features || [];
-    let lastCoord = null;
-    for (const f of feats) {
-      const g = f.geometry;
-      if (!g) continue;
-      if (g.type === "Point") lastCoord = g.coordinates;
-      else if (g.type === "LineString" && g.coordinates?.length) {
-        lastCoord = g.coordinates[g.coordinates.length - 1];
-      }
+    placeExecuteVehicle(map, vehicleTarget, { animate: animateVehicle });
+    startLiveTelemetry(trip);
+    if (state.breadcrumbClickTeardown) {
+      state.breadcrumbClickTeardown();
+      state.breadcrumbClickTeardown = null;
     }
-    if (lastCoord) {
-      state.vehicle = makeVehicleMarker(map, { lon: lastCoord[0], lat: lastCoord[1] });
+    clearGpsPingPopup(state.gpsPingPopup);
+    if (trip.actualPath?.features?.length) {
+      state.breadcrumbClickTeardown = onBreadcrumbPointClick(map, {
+        onPingClick: (feature, ev) => {
+          showGpsPingPopup(map, state.gpsPingPopup, {
+            lngLat: ev.lngLat,
+            properties: feature.properties || {},
+          });
+        },
+      });
     }
   }
 
-  async function openFocus(tripId) {
+  async function openFocus(tripId, { animateVehicle = false } = {}) {
     if (!tripId) return;
     state.focusId = String(tripId);
     setFocusChrome(true);
@@ -748,6 +908,11 @@ export function mountExecute(root, ctx) {
       state.routeClickTeardown();
       state.routeClickTeardown = null;
     }
+    if (state.breadcrumbClickTeardown) {
+      state.breadcrumbClickTeardown();
+      state.breadcrumbClickTeardown = null;
+    }
+    clearGpsPingPopup(state.gpsPingPopup);
     if (`#/execute/${tripId}` !== location.hash) {
       location.hash = `#/execute/${encodeURIComponent(tripId)}`;
     }
@@ -756,7 +921,7 @@ export function mountExecute(root, ctx) {
       const detail = await executeApi.focus(tripId);
       state.focus = detail;
       renderSide();
-      await paintFocusMap();
+      await paintFocusMap({ animateVehicle });
       if (detail.errors?.plannedPath && !detail.trip?.plannedPath) {
         ctx.showToast("warning", "Route path", detail.errors.plannedPath);
       }
@@ -1036,7 +1201,7 @@ export function mountExecute(root, ctx) {
         if (!state.focusId) void paintOverviewMap();
       }
       if (state.focusId && !state.busy) {
-        void openFocus(state.focusId);
+        void openFocus(state.focusId, { animateVehicle: true });
       }
     },
     onTripEvent() {
