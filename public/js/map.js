@@ -44,17 +44,26 @@ function stopRoleFromIndex(index, total) {
   return "via";
 }
 
+function hasRouteMarkerColor({ color, tripId } = {}) {
+  return Boolean(color) || (tripId != null && tripId !== "");
+}
+
 /** Resolve marker fill from TM stop role or list position. */
-export function stopMarkerColor({ index, total, role, stopType } = {}) {
+export function stopMarkerColor({ index, total, role, stopType, color, tripId } = {}) {
+  const routeColor = hasRouteMarkerColor({ color, tripId })
+    ? resolveRouteColor({ color, tripId })
+    : null;
   const raw = role ?? stopType;
   if (raw != null && raw !== "") {
     const r = String(raw).toLowerCase();
+    if (r === "via") return STOP_COLOR_VIA;
+    if (routeColor && (r === "origin" || r === "destination")) return routeColor;
     if (r === "origin") return STOP_COLOR_ORIGIN;
     if (r === "destination") return STOP_COLOR_DESTINATION;
     return STOP_COLOR_VIA;
   }
   if (index != null && total != null) {
-    return stopMarkerColor({ role: stopRoleFromIndex(index, total) });
+    return stopMarkerColor({ index, total, role: stopRoleFromIndex(index, total), color, tripId });
   }
   return STOP_COLOR_VIA;
 }
@@ -185,12 +194,6 @@ export function labelFromMapFeatures(map, point) {
   return null;
 }
 
-function markerColorForRoute({ color, tripId } = {}) {
-  if (color) return color;
-  if (tripId != null && tripId !== "") return routeColorForId(tripId);
-  return PRIMARY_ROUTE_COLOR;
-}
-
 /** Origin/destination pins when only a route polyline is visible (clears when `clear` is true). */
 export function syncRouteEndpointMarkers(map, markers, opts = {}) {
   const { clear = true, tripId, color, ...rest } = opts;
@@ -198,12 +201,14 @@ export function syncRouteEndpointMarkers(map, markers, opts = {}) {
   if (!map) return;
   const { origin, destination } = resolveRouteEndpoints(rest);
   if (!origin && !destination) return;
+  const odOpts = { color, tripId };
   if (origin) {
     markers.push(
       makeStopMarker(map, {
         lat: origin.lat,
         lon: origin.lon,
         role: "origin",
+        color: stopMarkerColor({ role: "origin", ...odOpts }),
       })
     );
   }
@@ -218,6 +223,7 @@ export function syncRouteEndpointMarkers(map, markers, opts = {}) {
         lat: destination.lat,
         lon: destination.lon,
         role: "destination",
+        color: stopMarkerColor({ role: "destination", ...odOpts }),
       })
     );
   }
@@ -233,10 +239,11 @@ export function syncRouteEndpointMarkersBatch(map, markers, items, { clear = tru
 }
 
 /** Role-colored stop pins for Plan/Execute (clears and repopulates `markers`). */
-export function syncStopMarkers(map, markers, stops) {
+export function syncStopMarkers(map, markers, stops, { color, tripId } = {}) {
   clearMarkers(markers);
   if (!map || !stops?.length) return;
   const total = stops.length;
+  const routeOpts = { color, tripId };
   stops.forEach((s, i) => {
     const pt = coordsFromStopLike(s);
     if (!pt) return;
@@ -246,7 +253,7 @@ export function syncStopMarkers(map, markers, stops) {
         lat: pt.lat,
         lon: pt.lon,
         role,
-        color: stopMarkerColor({ index: i, total, role }),
+        color: stopMarkerColor({ index: i, total, role, ...routeOpts }),
       })
     );
   });
