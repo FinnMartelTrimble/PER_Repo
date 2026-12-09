@@ -9,12 +9,16 @@ const GPS_PING_SOURCE_OPTIONS = [
   { label: "Geotab", value: "geotab" },
 ];
 
-function syncEldApiKeyFieldVisibility() {
+function getGpsPingSourceFromUi() {
   const gpsPingSourceSelect = document.getElementById("setting-gps-ping-source");
+  return gpsPingSourceSelect?.value || state?.config?.gpsPingSource || "copilot";
+}
+
+function syncEldApiKeyFieldVisibility() {
   const eldKeyWrap = document.getElementById("settings-eld-key-wrap");
   const eldApiKeyInput = document.getElementById("setting-eld-api-key");
-  if (!gpsPingSourceSelect || !eldKeyWrap || !eldApiKeyInput) return;
-  const source = gpsPingSourceSelect.value || "copilot";
+  if (!eldKeyWrap || !eldApiKeyInput) return;
+  const source = getGpsPingSourceFromUi();
   const needsKey = source !== "copilot";
   eldKeyWrap.hidden = !needsKey;
   const label =
@@ -224,7 +228,8 @@ function wireShell() {
 
   const eldApiKeyInput = document.getElementById("setting-eld-api-key");
 
-  gpsPingSourceSelect.addEventListener("valueChange", syncEldApiKeyFieldVisibility);
+  gpsPingSourceSelect.addEventListener("inputChange", syncEldApiKeyFieldVisibility);
+  gpsPingSourceSelect.addEventListener("inputBlur", syncEldApiKeyFieldVisibility);
 
   const banner = document.getElementById("settings-banner");
   const shell = document.getElementById("app");
@@ -294,8 +299,7 @@ function wireShell() {
       const unitsVal = document.getElementById("setting-units").value || "miles";
       const mapStyleVal =
         document.getElementById("setting-map-style").value || DEFAULT_MAP_STYLE_ID;
-      const gpsPingSourceVal =
-        document.getElementById("setting-gps-ping-source").value || "copilot";
+      const gpsPingSourceVal = getGpsPingSourceFromUi();
       const eldKeyVal = (eldApiKeyInput.value || "").trim();
       const keyVal = (apiKeyInput.value || "").trim();
       const wantPersist = persistEnv.value === true;
@@ -380,17 +384,18 @@ async function boot() {
     document.getElementById("setting-units").value = settings.units || "miles";
     document.getElementById("setting-map-style").value =
       settings.mapStyle || DEFAULT_MAP_STYLE_ID;
-    document.getElementById("setting-gps-ping-source").value =
-      settings.gpsPingSource || "copilot";
-    requestAnimationFrame(() => syncEldApiKeyFieldVisibility());
+    const gpsPingSource = settings.gpsPingSource || "copilot";
+    document.getElementById("setting-gps-ping-source").value = gpsPingSource;
     state.config = {
       ...state.config,
       defaultAssetId: settings.defaultAssetId || "Test_PRE",
       refreshIntervalSec: settings.refreshIntervalSec,
       units: settings.units || "miles",
       mapStyle: settings.mapStyle || DEFAULT_MAP_STYLE_ID,
-      gpsPingSource: settings.gpsPingSource || "copilot",
+      gpsPingSource,
     };
+    requestAnimationFrame(() => syncEldApiKeyFieldVisibility());
+    setTimeout(() => syncEldApiKeyFieldVisibility(), 50);
 
     if (state.config.poll) {
       state.pollHealth = state.config.poll;
