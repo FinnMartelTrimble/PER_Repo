@@ -496,8 +496,12 @@ body {
   grid-column: span 2;
 }
 
+.settings-eld-key-wrap[hidden] {
+  display: none !important;
+}
+
 .settings-field-eld-api-key {
-  grid-column: span 2;
+  width: 14rem;
 }
 
 .settings-field-map-style {

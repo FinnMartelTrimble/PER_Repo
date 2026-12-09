@@ -150,16 +150,21 @@
             size="sm"
             value="copilot"
           ></modus-wc-select>
-          <modus-wc-text-input
-            id="setting-eld-api-key"
-            class="settings-field settings-field-eld-api-key"
-            label="ELD provider API key"
-            size="sm"
-            type="password"
-            autocomplete="off"
-            placeholder="Required for Samsara / Platform Science / Geotab"
+          <div
+            id="settings-eld-key-wrap"
+            class="settings-eld-key-wrap settings-field"
             hidden
-          ></modus-wc-text-input>
+          >
+            <modus-wc-text-input
+              id="setting-eld-api-key"
+              class="settings-field-eld-api-key"
+              label="ELD provider API key"
+              size="sm"
+              type="password"
+              autocomplete="off"
+              placeholder="Required for Samsara / Platform Science / Geotab"
+            ></modus-wc-text-input>
+          </div>
           <modus-wc-button
             id="btn-save-settings"
             class="settings-save"
