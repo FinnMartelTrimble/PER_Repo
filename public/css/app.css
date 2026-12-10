@@ -1767,69 +1767,56 @@ body {
   inset: 0;
 }
 
-.execute-live-pill {
-  position: absolute;
-  top: var(--per-map-inset);
-  right: var(--per-map-inset);
-  z-index: 4;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.35rem 0.65rem;
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--per-ink);
-  pointer-events: none;
+/*
+ * Execute trip focus: canvas (route + GPS ping circles) above stop pins,
+ * vehicle chevron above canvas. Without this, HTML O/D markers cover pings.
+ */
+#execute-map.execute-map--trip-focus {
+  isolation: isolate;
 }
 
-.execute-live-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--per-success);
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--per-success) 55%, transparent);
-  animation: per-live-pulse 2.4s ease-out infinite;
+#execute-map.execute-map--trip-focus .mapboxgl-canvas-container,
+#execute-map.execute-map--trip-focus .trimblemaps-canvas-container {
+  position: relative;
+  z-index: 2;
 }
 
-@keyframes per-live-pulse {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--per-success) 52%, transparent);
-  }
-  70% {
-    box-shadow: 0 0 0 10px color-mix(in srgb, var(--per-success) 0%, transparent);
-  }
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-  }
+#execute-map.execute-map--trip-focus .mapboxgl-marker:has(.per-stop-marker),
+#execute-map.execute-map--trip-focus .trimblemaps-marker:has(.per-stop-marker) {
+  z-index: 1 !important;
+}
+
+#execute-map.execute-map--trip-focus .mapboxgl-marker:has(.per-execute-vehicle-marker),
+#execute-map.execute-map--trip-focus .trimblemaps-marker:has(.per-execute-vehicle-marker) {
+  z-index: 3 !important;
 }
 
 .per-execute-vehicle-marker {
   position: relative;
-  width: 2rem;
-  height: 2rem;
+  width: var(--per-execute-vehicle-box-px, 17.5px);
+  height: var(--per-execute-vehicle-box-px, 17.5px);
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.38));
 }
 
 .per-execute-vehicle-pulse {
   position: absolute;
-  inset: 0;
+  inset: -3px;
   border-radius: 50%;
-  border: 2px solid color-mix(in srgb, var(--per-success) 65%, transparent);
-  animation: per-vehicle-ring 2.8s ease-out infinite;
+  border: 2px solid color-mix(in srgb, var(--per-gps-track-color, #0063a3) 72%, transparent);
+  animation: per-vehicle-ring 2.6s ease-out infinite;
 }
 
 @keyframes per-vehicle-ring {
   0% {
-    transform: scale(0.55);
-    opacity: 0.85;
+    transform: scale(0.5);
+    opacity: 0.95;
   }
   100% {
-    transform: scale(1.65);
+    transform: scale(1.85);
     opacity: 0;
   }
 }
@@ -1837,10 +1824,13 @@ body {
 .per-execute-vehicle-icon {
   position: relative;
   z-index: 1;
-  font-size: 1.35rem;
-  color: #be185d;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
-  transform-origin: 50% 55%;
+  font-size: var(--per-execute-vehicle-icon-px, 14px);
+  line-height: 1;
+  color: var(--per-gps-track-color, #0063a3);
+  -webkit-text-stroke: 2px #fff;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+  transform-origin: 50% 52%;
 }
 
 /* Review: full-bleed map with floating bottom table card. */
