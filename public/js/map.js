@@ -55,6 +55,27 @@ const ROUTE_LINE_OPACITY = 0.58;
 const ROUTE_LINE_WIDTH = 3.5;
 const ROUTE_LINE_BLUR = 0.35;
 
+/** Planned route line width (px); GPS pings size relative to this (Route Reporter scale). */
+export const GPS_ROUTE_LINE_WIDTH_PX = ROUTE_LINE_WIDTH;
+/** History ping circle radius (px) at full fade — diameter ≈ 2× route line width. */
+export const GPS_BREADCRUMB_RADIUS_MAX = ROUTE_LINE_WIDTH;
+export const GPS_BREADCRUMB_RADIUS_MIN = ROUTE_LINE_WIDTH * 0.72;
+export const GPS_BREADCRUMB_STROKE_WIDTH = 2;
+/** Live vehicle chevron (px); ~2× history ping diameter for emphasis. */
+export const EXECUTE_VEHICLE_ICON_PX = ROUTE_LINE_WIDTH * 4;
+
+export function gpsBreadcrumbCircleRadiusExpr() {
+  return [
+    "interpolate",
+    ["linear"],
+    ["coalesce", ["get", "historyFade"], 1],
+    0,
+    GPS_BREADCRUMB_RADIUS_MIN,
+    1,
+    GPS_BREADCRUMB_RADIUS_MAX,
+  ];
+}
+
 function stopRoleFromIndex(index, total) {
   if (index <= 0) return "origin";
   if (total != null && index >= total - 1) return "destination";
@@ -263,8 +284,8 @@ export function syncStopMarkers(map, markers, stops) {
   });
 }
 
-/** GPS breadcrumb / vehicle pin (actual track); avoids basemap yellow-orange highways. */
-export const ACTUAL_TRACK_COLOR = "#be185d";
+/** GPS breadcrumb + live vehicle (Route Reporter–style route blue, not highway amber). */
+export const ACTUAL_TRACK_COLOR = PRIMARY_ROUTE_COLOR;
 
 /**
  * High-contrast palette for multi-trip overlays on Trimble TRANSPORTATION.
@@ -1450,9 +1471,16 @@ export function makeVehicleMarker(map, { lat, lon }) {
 }
 
 /** Execute focus vehicle: Modus navigation arrow + pulse ring, rotated to heading. */
-export function makeExecuteVehicleMarker(map, { lat, lon, headingDeg } = {}) {
+export function makeExecuteVehicleMarker(map, { lat, lon, headingDeg, trackColor } = {}) {
   const el = document.createElement("div");
   el.className = "per-execute-vehicle-marker";
+  const fill = trackColor || ACTUAL_TRACK_COLOR;
+  el.style.setProperty("--per-gps-track-color", fill);
+  el.style.setProperty("--per-execute-vehicle-icon-px", `${EXECUTE_VEHICLE_ICON_PX}px`);
+  el.style.setProperty(
+    "--per-execute-vehicle-box-px",
+    `${Math.round(EXECUTE_VEHICLE_ICON_PX * 1.25)}px`
+  );
   const pulse = document.createElement("span");
   pulse.className = "per-execute-vehicle-pulse";
   el.appendChild(pulse);
@@ -1678,17 +1706,9 @@ function addBreadcrumbPointLayer(map) {
     map.setFilter(BREADCRUMB_POINT_LAYER, historyFilter);
     map.setLayoutProperty(BREADCRUMB_POINT_LAYER, "visibility", "visible");
     map.setPaintProperty(BREADCRUMB_POINT_LAYER, "circle-color", ACTUAL_TRACK_COLOR);
-    map.setPaintProperty(BREADCRUMB_POINT_LAYER, "circle-stroke-width", 1.5);
+    map.setPaintProperty(BREADCRUMB_POINT_LAYER, "circle-stroke-width", GPS_BREADCRUMB_STROKE_WIDTH);
     map.setPaintProperty(BREADCRUMB_POINT_LAYER, "circle-stroke-color", "#ffffff");
-    map.setPaintProperty(BREADCRUMB_POINT_LAYER, "circle-radius", [
-      "interpolate",
-      ["linear"],
-      ["coalesce", ["get", "historyFade"], 1],
-      0,
-      3.25,
-      1,
-      5.5,
-    ]);
+    map.setPaintProperty(BREADCRUMB_POINT_LAYER, "circle-radius", gpsBreadcrumbCircleRadiusExpr());
     map.setPaintProperty(BREADCRUMB_POINT_LAYER, "circle-opacity", [
       "interpolate",
       ["linear"],
@@ -1706,17 +1726,9 @@ function addBreadcrumbPointLayer(map) {
     source: BREADCRUMB_SOURCE,
     filter: historyFilter,
     paint: {
-      "circle-radius": [
-        "interpolate",
-        ["linear"],
-        ["coalesce", ["get", "historyFade"], 1],
-        0,
-        3.25,
-        1,
-        5.5,
-      ],
+      "circle-radius": gpsBreadcrumbCircleRadiusExpr(),
       "circle-color": ACTUAL_TRACK_COLOR,
-      "circle-stroke-width": 1.5,
+      "circle-stroke-width": GPS_BREADCRUMB_STROKE_WIDTH,
       "circle-stroke-color": "#ffffff",
       "circle-opacity": [
         "interpolate",

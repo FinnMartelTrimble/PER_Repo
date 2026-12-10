@@ -7,10 +7,16 @@ import {
   partitionBreadcrumbFeatures,
   resolveExecuteVehicleHeading,
   breadcrumbHistoryPointFilter,
+  ACTUAL_TRACK_COLOR,
   BREADCRUMB_POINT_LAYER,
   DRIVEN_ROUTE_DASH,
   EXECUTE_FOCUS_LAYER_ORDER,
+  EXECUTE_VEHICLE_ICON_PX,
+  GPS_BREADCRUMB_RADIUS_MAX,
+  GPS_ROUTE_LINE_WIDTH_PX,
+  PRIMARY_ROUTE_COLOR,
   executeGpsHistoryPointCollection,
+  gpsBreadcrumbCircleRadiusExpr,
   orderExecuteFocusMapLayers,
 } from "../../public/js/map.js";
 import { pingsToPointGeoJson } from "../join.js";
@@ -63,6 +69,15 @@ test("executeGpsHistoryPointCollection omits latest ping only", () => {
 test("DRIVEN_ROUTE_DASH is a non-empty dash pattern for traveled route", () => {
   assert.ok(Array.isArray(DRIVEN_ROUTE_DASH));
   assert.ok(DRIVEN_ROUTE_DASH.length >= 2);
+});
+
+test("GPS breadcrumbs use route blue at 2× line-width dot diameter (RR scale)", () => {
+  assert.equal(ACTUAL_TRACK_COLOR, PRIMARY_ROUTE_COLOR);
+  assert.equal(GPS_BREADCRUMB_RADIUS_MAX, GPS_ROUTE_LINE_WIDTH_PX);
+  assert.equal(GPS_BREADCRUMB_RADIUS_MAX * 2, GPS_ROUTE_LINE_WIDTH_PX * 2);
+  assert.equal(EXECUTE_VEHICLE_ICON_PX, GPS_ROUTE_LINE_WIDTH_PX * 4);
+  const radius = gpsBreadcrumbCircleRadiusExpr();
+  assert.equal(radius.at(-1), GPS_BREADCRUMB_RADIUS_MAX);
 });
 
 test("EXECUTE_FOCUS_LAYER_ORDER stacks breadcrumb points above route progress", () => {
