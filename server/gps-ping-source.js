@@ -1,7 +1,11 @@
 /**
  * ELD GPS ping source settings and dev simulation (PER Known Issues: no live Samsara/PS/Geotab yet).
  *
- * When gpsPingSource is Samsara, Platform Science, or Geotab, PER does not call those APIs.
+ * **CoPilot (default):** the tablet posts positions to Trip Management directly. Execute live
+ * map reads TM Get GPS Coords; the RR → TM bridge must not fetch Route Reporter gpspings.
+ * Review still lazy-loads RR for historical routes.
+ *
+ * **Simulated ELD (Samsara / Platform Science / Geotab):** PER does not call those APIs yet.
  * Instead it samples the full Trip Management / local planned route path at evenly spaced
  * arc-length fractions (~25 slots) and the bridge forwards one TM-shaped location per
  * cycle via POST /trip/gpsposition (OpenAPI: locations[].coords.lat/lon, deviceDT).
@@ -78,6 +82,11 @@ export function isSimulatedEldSource(source) {
     s === GPS_PING_SOURCE_PLATFORM_SCIENCE ||
     s === GPS_PING_SOURCE_GEOTAB
   );
+}
+
+/** CoPilot mode: TM is the live GPS source of truth (no RR bridge ingest). */
+export function isCopilotTmDirectSource(source) {
+  return resolveGpsPingSource(source) === GPS_PING_SOURCE_COPILOT;
 }
 
 export function eldApiKeyForSource(settings, source = settings?.gpsPingSource) {

@@ -10,6 +10,7 @@ import {
   validateGpsPingSettings,
   resolveGpsPingSource,
   isSimulatedEldSource,
+  isCopilotTmDirectSource,
   mergeEldApiKeys,
 } from "../gps-ping-source.js";
 import { TrimbleError } from "../trimble.js";
@@ -31,6 +32,12 @@ test("resolveGpsPingSource defaults unknown values to copilot", () => {
 test("isSimulatedEldSource is false for copilot only", () => {
   assert.equal(isSimulatedEldSource("copilot"), false);
   assert.equal(isSimulatedEldSource("samsara"), true);
+});
+
+test("isCopilotTmDirectSource is true only for CoPilot", () => {
+  assert.equal(isCopilotTmDirectSource("copilot"), true);
+  assert.equal(isCopilotTmDirectSource("samsara"), false);
+  assert.equal(isCopilotTmDirectSource(""), true);
 });
 
 test("routePathEvenSampleIndices spreads samples on a short dense path", () => {
