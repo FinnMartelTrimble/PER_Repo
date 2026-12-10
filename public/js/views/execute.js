@@ -223,15 +223,13 @@ export function mountExecute(root, ctx) {
 
   root.innerHTML = `
     <section class="execute-view" id="execute-root">
-      <div class="execute-stage" id="execute-stage">
-        <div class="execute-map-wrap">
-          <div id="execute-map"></div>
-          <div class="execute-map-overview per-float-card" id="ex-overview" hidden></div>
-          <modus-wc-button id="ex-map-back" class="execute-map-back" color="secondary" size="sm" hidden>← Overview</modus-wc-button>
-          <div class="map-click-hint" id="ex-map-hint" hidden>Search or click map to pick an insert stop</div>
-        </div>
-        <aside class="execute-side per-float-card" id="execute-side" hidden></aside>
+      <div class="execute-map-wrap">
+        <div id="execute-map"></div>
+        <div class="execute-map-overview per-float-card" id="ex-overview" hidden></div>
+        <modus-wc-button id="ex-map-back" class="execute-map-back" color="secondary" size="sm" hidden>← Overview</modus-wc-button>
+        <div class="map-click-hint" id="ex-map-hint" hidden>Search or click map to pick an insert stop</div>
       </div>
+      <aside class="execute-side" id="execute-side" hidden></aside>
       <div class="execute-table-pane per-map-dock" id="execute-table-pane">
         ${MAP_SPLIT_HANDLE_HTML}
         <div class="execute-toolbar">
@@ -342,11 +340,14 @@ export function mountExecute(root, ctx) {
   }
 
   function setFocusChrome(active) {
+    const view = root.querySelector(".execute-view");
+    view?.classList.toggle("execute-view--focus", Boolean(active));
     if (els.side) els.side.hidden = !active;
     if (els.overview) els.overview.hidden = active;
     if (els.mapBack) els.mapBack.hidden = !active;
     if (els.mapHint) els.mapHint.hidden = !active;
     els.mapEl?.classList.toggle("execute-map--trip-focus", Boolean(active));
+    resizeMapIfReady(state.map);
   }
 
   function cancelVehicleLerp() {
@@ -519,6 +520,7 @@ export function mountExecute(root, ctx) {
       : `<p class="hint">Search above or click the map to choose a stop to insert.</p>`;
 
     els.side.innerHTML = `
+      <div class="execute-side-scroll">
       <div id="ex-search-host" class="per-search-host"></div>
       <div class="execute-side-header">
         <h2 class="section-title">${escapeHtml(trip.name || trip.id)}</h2>
@@ -595,6 +597,8 @@ export function mountExecute(root, ctx) {
         <strong class="section-title" style="font-size:0.85rem;">Change log</strong>
         <ul class="changelog-list">${changelog || `<li class="empty-state">No entries</li>`}</ul>
       </div>
+      </div>
+      ${MAP_SPLIT_HANDLE_HTML}
     `;
 
     const searchHost = els.side.querySelector("#ex-search-host");
@@ -1083,6 +1087,8 @@ export function mountExecute(root, ctx) {
     storageKey: "execute",
     defaultDrawerPx: 288,
     drawerEl: els.tablePane,
+    minSidePx: 180,
+    minMapPx: 200,
     onLayout: () => resizeMapIfReady(state.map),
   });
 

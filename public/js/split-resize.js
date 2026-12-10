@@ -28,12 +28,19 @@ function clampDrawerPx(container, drawerPx, { minDrawerPx, minMapPx, minSidePx =
   const maxH = container.getBoundingClientRect().height;
   let chrome = 0;
   let mainMinPx = minMapPx + minSidePx;
-  if (container.classList.contains("plan-view")) {
+  if (
+    container.classList.contains("plan-view") ||
+    container.classList.contains("execute-view")
+  ) {
     const cs = getComputedStyle(container);
     chrome =
       (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
-    /* Plan row 1 is shared by the side column and map — not additive mins. */
-    mainMinPx = Math.max(minMapPx, minSidePx);
+    /* Row 1 is shared by the side column and map — not additive mins. */
+    if (container.classList.contains("execute-view") && !container.classList.contains("execute-view--focus")) {
+      mainMinPx = minMapPx;
+    } else {
+      mainMinPx = Math.max(minMapPx, minSidePx);
+    }
   }
   const cap = Math.max(minDrawerPx, maxH - chrome - mainMinPx);
   return Math.min(Math.max(drawerPx, minDrawerPx), cap);
@@ -43,6 +50,14 @@ function applyDrawerHeight(viewEl, drawerPx, { drawerEl }) {
   const px = `${Math.round(drawerPx)}px`;
   if (viewEl.classList.contains("plan-view")) {
     viewEl.style.setProperty("--per-plan-drawer-h", px);
+    if (drawerEl) {
+      drawerEl.style.height = "";
+      drawerEl.style.maxHeight = "";
+    }
+    return;
+  }
+  if (viewEl.classList.contains("execute-view")) {
+    viewEl.style.setProperty("--per-execute-drawer-h", px);
     if (drawerEl) {
       drawerEl.style.height = "";
       drawerEl.style.maxHeight = "";
