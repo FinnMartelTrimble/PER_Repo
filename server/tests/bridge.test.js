@@ -5,7 +5,11 @@ import {
   combineRrTimestamp,
   pingNumberOf,
 } from "../join.js";
-import { pickPingList } from "../bridge.js";
+import { pickPingList, lastPingAtFromPings } from "../bridge.js";
+import {
+  deriveSimulatedTmLocationsFromRoutePath,
+  sliceSimulatedForwardBatch,
+} from "../gps-ping-source.js";
 
 /** Cursor filtering logic mirrored for unit coverage without live TM/RR. */
 function filterNewPings(pings, cursor) {
@@ -63,4 +67,30 @@ test("cursor drops already forwarded ping numbers", () => {
   );
   const locs = fresh.map((p) => convertRrPingToTmLocation(p));
   assert.equal(locs[0].deviceDT, "2024-01-01T00:00:03+00:00");
+});
+
+test("simulated ELD slots forward one TM location per cycle without RR conversion", () => {
+  const route = {
+    type: "Feature",
+    geometry: {
+      type: "LineString",
+      coordinates: [
+        [-78, 40],
+        [-77.9, 40.1],
+        [-77.8, 40.2],
+      ],
+    },
+    properties: {},
+  };
+  const slots = deriveSimulatedTmLocationsFromRoutePath(route, {
+    baseTime: Date.parse("2025-06-01T10:00:00Z"),
+    pingTarget: 3,
+    provider: "geotab",
+  });
+  const fresh = slots.filter((s) => s.pingNumber > 0);
+  const forward = sliceSimulatedForwardBatch(fresh);
+  assert.equal(forward.length, 1);
+  assert.deepEqual(forward[0].location.coords, slots[0].location.coords);
+  assert.ok(!("Latitude" in forward[0]));
+  assert.equal(lastPingAtFromPings(slots), slots.at(-1).location.deviceDT);
 });

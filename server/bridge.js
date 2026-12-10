@@ -21,7 +21,7 @@ import {
 } from "./join.js";
 import { resolveFullPlannedRoutePath } from "./planned-route.js";
 import {
-  deriveSimulatedRrPingsFromRoutePath,
+  deriveSimulatedTmLocationsFromRoutePath,
   isSimulatedEldSource,
   resolveGpsPingSource,
   sliceSimulatedForwardBatch,
@@ -338,7 +338,9 @@ export async function bridgeTrip({
         tmPath: liveTmPath,
         localTrip,
       });
-      pings = deriveSimulatedRrPingsFromRoutePath(routePath, { provider: gpsPingSource });
+      pings = deriveSimulatedTmLocationsFromRoutePath(routePath, {
+        provider: gpsPingSource,
+      });
       store.appendChange({
         tripId: id,
         action: "bridge_simulated_eld",
@@ -396,6 +398,15 @@ export async function bridgeTrip({
 
   const locations = [];
   for (const ping of forwardPings) {
+    if (simulatedEld) {
+      if (!ping?.location?.coords) continue;
+      locations.push({
+        location: ping.location,
+        pingNumber: ping.pingNumber ?? pingNumberOf(ping),
+        raw: ping,
+      });
+      continue;
+    }
     try {
       locations.push({
         location: convertRrPingToTmLocation(ping),
@@ -529,7 +540,12 @@ export function lastPingAtFromPings(pings) {
   if (!pings?.length) return null;
   const sorted = sortPings(pings);
   const ping = sorted[sorted.length - 1];
-  const ts = ping.Timestamp || ping.timestamp || ping.deviceDT || ping.DeviceDT;
+  const ts =
+    ping.Timestamp ||
+    ping.timestamp ||
+    ping.deviceDT ||
+    ping.DeviceDT ||
+    ping.location?.deviceDT;
   if (!ts) return null;
   const offset = ping.utcOffset || ping.UtcOffset;
   if (!offset) return String(ts);
