@@ -3,12 +3,24 @@
  *
  * When gpsPingSource is Samsara, Platform Science, or Geotab, PER does not call those APIs.
  * Instead it samples the full Trip Management / local planned route path at evenly spaced
- * arc-length fractions (~25 pings) and the bridge forwards one ping per cycle into TM
- * POST /trip/gpsposition (OpenAPI: locations[].coords.lat/lon, deviceDT).
+ * arc-length fractions (~25 slots) and the bridge forwards one TM-shaped location per
+ * cycle via POST /trip/gpsposition (OpenAPI: locations[].coords.lat/lon, deviceDT).
+ * Route Reporter is not used for simulation (RR remains CoPilot ingest / review only).
  */
 
 import { flattenRouteCoords } from "../public/js/map.js";
 import { TrimbleError } from "./trimble.js";
+
+/** Match TM OpenAPI coord string precision (see join.formatCoord). */
+function formatCoord(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return null;
+  let s = n.toFixed(6);
+  s = s.replace(/(\.\d{4,}?)0+$/, "$1");
+  const decimals = (s.split(".")[1] || "").length;
+  if (decimals < 4) s = n.toFixed(4);
+  return s;
+}
 
 /** Target simulated ping slots spread along route arc length (not a hard cap at runtime). */
 export const SIMULATED_ROUTE_PING_TARGET = 25;
@@ -110,14 +122,6 @@ export function validateGpsPingSettings(next, priorSettings = {}) {
   }
 }
 
-function formatRrLocalTimestamp(iso) {
-  if (!iso) return null;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
-}
-
 function haversineMeters(lon1, lat1, lon2, lat2) {
   const R = 6371000;
   const toRad = (deg) => (deg * Math.PI) / 180;
@@ -127,6 +131,19 @@ function haversineMeters(lon1, lat1, lon2, lat2) {
     Math.sin(dLat / 2) ** 2 +
     Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(Math.min(1, a)));
+}
+
+/** Initial bearing from (lon1,lat1) to (lon2,lat2), degrees 0–359. */
+function bearingDegrees(lon1, lat1, lon2, lat2) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const toDeg = (rad) => (rad * 180) / Math.PI;
+  const φ1 = toRad(lat1);
+  const φ2 = toRad(lat2);
+  const Δλ = toRad(lon2 - lon1);
+  const y = Math.sin(Δλ) * Math.cos(φ2);
+  const x =
+    Math.cos(φ1) * Math.sin(φ2) - Math.sin(φ1) * Math.cos(φ2) * Math.cos(Δλ);
+  return (toDeg(Math.atan2(y, x)) + 360) % 360;
 }
 
 /** Vertex index at or after `targetMeters` along cumulative segment lengths. */
@@ -192,9 +209,10 @@ export function coordSampleIndices(coordCount, step = SIMULATED_ROUTE_COORD_STEP
 }
 
 /**
- * Build RR gpspings-shaped rows from a TM route path GeoJSON (flattened coordinates).
+ * Build TM POST /trip/gpsposition location slots from a planned route path GeoJSON.
+ * Each slot carries `pingNumber` for bridge cursor progress (one slot forwarded per cycle).
  */
-export function deriveSimulatedRrPingsFromRoutePath(
+export function deriveSimulatedTmLocationsFromRoutePath(
   routePath,
   {
     baseTime = Date.now(),
@@ -207,23 +225,33 @@ export function deriveSimulatedRrPingsFromRoutePath(
   const indices = routePathEvenSampleIndices(coords, pingTarget);
   const baseMs = typeof baseTime === "number" ? baseTime : Date.parse(baseTime);
   const t0 = Number.isFinite(baseMs) ? baseMs : Date.now();
-  const pings = [];
+  const slots = [];
   let pingNumber = 1;
+  let prevLon = null;
+  let prevLat = null;
   for (const idx of indices) {
     const [lon, lat] = coords[idx];
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+    const latStr = formatCoord(lat);
+    const lonStr = formatCoord(lon);
+    if (latStr == null || lonStr == null) continue;
     const deviceMs = t0 + (pingNumber - 1) * 60_000;
-    const ts = formatRrLocalTimestamp(new Date(deviceMs).toISOString());
-    pings.push({
-      PingNumber: pingNumber,
-      Latitude: lat,
-      Longitude: lon,
-      Timestamp: ts,
-      utcOffset: "+0000",
-      Speed: 55,
+    const location = {
+      coords: { lat: latStr, lon: lonStr },
+      deviceDT: new Date(deviceMs).toISOString(),
+      speed: 55,
+    };
+    if (prevLon != null && prevLat != null) {
+      location.heading = Math.round(bearingDegrees(prevLon, prevLat, lon, lat));
+    }
+    slots.push({
+      pingNumber,
+      location,
       _simulatedEld: provider || true,
     });
+    prevLon = lon;
+    prevLat = lat;
     pingNumber += 1;
   }
-  return pings;
+  return slots;
 }
