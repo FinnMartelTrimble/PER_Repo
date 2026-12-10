@@ -7,8 +7,11 @@ import {
   partitionBreadcrumbFeatures,
   resolveExecuteVehicleHeading,
   breadcrumbHistoryPointFilter,
+  BREADCRUMB_POINT_LAYER,
   DRIVEN_ROUTE_DASH,
+  EXECUTE_FOCUS_LAYER_ORDER,
   executeGpsHistoryPointCollection,
+  orderExecuteFocusMapLayers,
 } from "../../public/js/map.js";
 import { pingsToPointGeoJson } from "../join.js";
 
@@ -60,6 +63,32 @@ test("executeGpsHistoryPointCollection omits latest ping only", () => {
 test("DRIVEN_ROUTE_DASH is a non-empty dash pattern for traveled route", () => {
   assert.ok(Array.isArray(DRIVEN_ROUTE_DASH));
   assert.ok(DRIVEN_ROUTE_DASH.length >= 2);
+});
+
+test("EXECUTE_FOCUS_LAYER_ORDER stacks breadcrumb points above route progress", () => {
+  const routeIdx = EXECUTE_FOCUS_LAYER_ORDER.indexOf("per-route-driven");
+  const pingIdx = EXECUTE_FOCUS_LAYER_ORDER.indexOf(BREADCRUMB_POINT_LAYER);
+  assert.ok(routeIdx >= 0 && pingIdx > routeIdx);
+});
+
+test("orderExecuteFocusMapLayers moves ping layer to top", () => {
+  const layers = new Set([
+    "per-route-driven",
+    "per-route-remaining",
+    BREADCRUMB_POINT_LAYER,
+  ]);
+  const moves = [];
+  const map = {
+    getStyle: () => ({}),
+    getLayer: (id) => layers.has(id),
+    moveLayer(id, beforeId) {
+      moves.push([id, beforeId ?? null]);
+    },
+  };
+  orderExecuteFocusMapLayers(map);
+  const pingMoves = moves.filter(([id]) => id === BREADCRUMB_POINT_LAYER);
+  assert.ok(pingMoves.length >= 1);
+  assert.equal(pingMoves.at(-1)[1], null);
 });
 
 test("resolveExecuteVehicleHeading infers from last two pings", () => {

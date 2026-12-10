@@ -25,7 +25,9 @@ import {
   lerpExecuteVehicleMarker,
   makeExecuteVehicleMarker,
   onBreadcrumbPointClick,
+  orderExecuteFocusMapLayers,
   partitionBreadcrumbFeatures,
+  raiseExecuteVehicleMarker,
   resolveExecuteVehicleHeading,
   setExecuteVehicleIconHeading,
   syncStopMarkers,
@@ -270,6 +272,7 @@ export function mountExecute(root, ctx) {
     btnImport: root.querySelector("#ex-btn-import"),
     btnClear: root.querySelector("#ex-btn-clear"),
     mapHint: root.querySelector("#ex-map-hint"),
+    mapEl: root.querySelector("#execute-map"),
   };
 
   function filteredTrips() {
@@ -343,6 +346,7 @@ export function mountExecute(root, ctx) {
     if (els.overview) els.overview.hidden = active;
     if (els.mapBack) els.mapBack.hidden = !active;
     if (els.mapHint) els.mapHint.hidden = !active;
+    els.mapEl?.classList.toggle("execute-map--trip-focus", Boolean(active));
   }
 
   function cancelVehicleLerp() {
@@ -371,6 +375,7 @@ export function mountExecute(root, ctx) {
     if (!state.vehicle) {
       state.vehicle = makeExecuteVehicleMarker(map, target);
       state.vehicleDisplayPos = { lon: target.lon, lat: target.lat };
+      raiseExecuteVehicleMarker(state.vehicle, map);
       return;
     }
     setExecuteVehicleIconHeading(state.vehicle, target.heading);
@@ -388,6 +393,7 @@ export function mountExecute(root, ctx) {
       state.vehicle.setLngLat([target.lon, target.lat]);
     }
     state.vehicleDisplayPos = { lon: target.lon, lat: target.lat };
+    raiseExecuteVehicleMarker(state.vehicle, map);
   }
 
   function renderTable() {
@@ -835,6 +841,7 @@ export function mountExecute(root, ctx) {
       });
     }
     placeExecuteVehicle(map, vehicleTarget, { animate: animateVehicle });
+    orderExecuteFocusMapLayers(map);
     if (state.breadcrumbClickTeardown) {
       state.breadcrumbClickTeardown();
       state.breadcrumbClickTeardown = null;

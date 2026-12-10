@@ -1767,31 +1767,56 @@ body {
   inset: 0;
 }
 
+/*
+ * Execute trip focus: canvas (route + GPS ping circles) above stop pins,
+ * vehicle chevron above canvas. Without this, HTML O/D markers cover pings.
+ */
+#execute-map.execute-map--trip-focus {
+  isolation: isolate;
+}
+
+#execute-map.execute-map--trip-focus .mapboxgl-canvas-container,
+#execute-map.execute-map--trip-focus .trimblemaps-canvas-container {
+  position: relative;
+  z-index: 2;
+}
+
+#execute-map.execute-map--trip-focus .mapboxgl-marker:has(.per-stop-marker),
+#execute-map.execute-map--trip-focus .trimblemaps-marker:has(.per-stop-marker) {
+  z-index: 1 !important;
+}
+
+#execute-map.execute-map--trip-focus .mapboxgl-marker:has(.per-execute-vehicle-marker),
+#execute-map.execute-map--trip-focus .trimblemaps-marker:has(.per-execute-vehicle-marker) {
+  z-index: 3 !important;
+}
+
 .per-execute-vehicle-marker {
   position: relative;
-  width: 2rem;
-  height: 2rem;
+  width: 2.5rem;
+  height: 2.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.42));
 }
 
 .per-execute-vehicle-pulse {
   position: absolute;
-  inset: 0;
+  inset: -2px;
   border-radius: 50%;
-  border: 2px solid color-mix(in srgb, var(--per-success) 65%, transparent);
-  animation: per-vehicle-ring 2.8s ease-out infinite;
+  border: 3px solid color-mix(in srgb, var(--per-success) 88%, transparent);
+  animation: per-vehicle-ring 2.6s ease-out infinite;
 }
 
 @keyframes per-vehicle-ring {
   0% {
-    transform: scale(0.55);
-    opacity: 0.85;
+    transform: scale(0.5);
+    opacity: 0.95;
   }
   100% {
-    transform: scale(1.65);
+    transform: scale(1.85);
     opacity: 0;
   }
 }
@@ -1799,10 +1824,13 @@ body {
 .per-execute-vehicle-icon {
   position: relative;
   z-index: 1;
-  font-size: 1.35rem;
+  font-size: 1.75rem;
+  line-height: 1;
   color: #be185d;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
-  transform-origin: 50% 55%;
+  -webkit-text-stroke: 1.25px #fff;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+  transform-origin: 50% 52%;
 }
 
 /* Review: full-bleed map with floating bottom table card. */

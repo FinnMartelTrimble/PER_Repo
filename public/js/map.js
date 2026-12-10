@@ -1128,6 +1128,7 @@ export function drawExecuteRouteProgress(
   const geojson = { type: "FeatureCollection", features };
   syncRouteProgressLayerPaint(map);
   map.getSource(ROUTE_PROGRESS_SOURCE).setData(geojson);
+  orderExecuteFocusMapLayers(map);
   if (fit) fitToGeoJson(map, geojson);
   return geojson;
 }
@@ -1155,10 +1156,59 @@ function hideBreadcrumbTraveledChord(map) {
   }
 }
 
-function raiseExecuteBreadcrumbLayers(map) {
-  if (!map.getLayer(BREADCRUMB_POINT_LAYER)) return;
+/** Bottom → top stack for PER overlays on Execute trip focus. */
+export const EXECUTE_FOCUS_LAYER_ORDER = [
+  ROUTE_LAYER,
+  ROUTE_HIT_LAYER,
+  ROUTE_DRIVEN_LAYER,
+  ROUTE_REMAINING_LAYER,
+  BREADCRUMB_TRAVELED_LAYER,
+  BREADCRUMB_LAYER,
+  REVIEW_LAYER,
+  REVIEW_PLACEHOLDER_LAYER,
+  REVIEW_POINT_LAYER,
+  REVIEW_HIT_LAYER,
+  BREADCRUMB_POINT_LAYER,
+];
+
+function safeMoveLayer(map, layerId, beforeId) {
+  if (!map?.getLayer?.(layerId)) return;
   try {
-    map.moveLayer(BREADCRUMB_POINT_LAYER);
+    if (beforeId == null) {
+      map.moveLayer(layerId);
+      return;
+    }
+    if (!map.getLayer(beforeId)) {
+      map.moveLayer(layerId);
+      return;
+    }
+    map.moveLayer(layerId, beforeId);
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Keep route/O·D lines under GPS ping circles on Execute focus. */
+export function orderExecuteFocusMapLayers(map) {
+  if (!map?.getStyle?.()) return;
+  const stacked = EXECUTE_FOCUS_LAYER_ORDER.filter((id) => map.getLayer(id));
+  for (let i = 0; i < stacked.length - 1; i += 1) {
+    safeMoveLayer(map, stacked[i], stacked[i + 1]);
+  }
+  if (map.getLayer(BREADCRUMB_POINT_LAYER)) {
+    safeMoveLayer(map, BREADCRUMB_POINT_LAYER);
+  }
+}
+
+function raiseExecuteBreadcrumbLayers(map) {
+  orderExecuteFocusMapLayers(map);
+}
+
+/** DOM markers stack above the map canvas; re-attach so vehicle stays topmost. */
+export function raiseExecuteVehicleMarker(marker, map) {
+  if (!marker || !map) return;
+  try {
+    marker.addTo(map);
   } catch {
     /* ignore */
   }
