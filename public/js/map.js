@@ -436,7 +436,10 @@ function hookMapOverlayStyleReload(map) {
       applyExecuteGpsHistory(map, breadcrumbGeo);
     }
     if (routeProgress?.path) {
-      drawExecuteRouteProgress(map, routeProgress.path, routeProgress.opts || {});
+      drawExecuteRouteProgress(map, routeProgress.path, {
+        ...(routeProgress.opts || {}),
+        fit: false,
+      });
     }
   });
 }
@@ -1063,14 +1066,14 @@ function ensureRouteProgressLayer(map) {
   }
 }
 
-export function clearExecuteRouteProgress(map) {
+export function clearExecuteRouteProgress(map, { restoreRouteLayer = true } = {}) {
   if (map?.getSource?.(ROUTE_PROGRESS_SOURCE)) {
     map.getSource(ROUTE_PROGRESS_SOURCE).setData({
       type: "FeatureCollection",
       features: [],
     });
   }
-  if (map?.getLayer?.(ROUTE_LAYER)) {
+  if (restoreRouteLayer && map?.getLayer?.(ROUTE_LAYER)) {
     map.setLayoutProperty(ROUTE_LAYER, "visibility", "visible");
   }
 }
@@ -1092,6 +1095,7 @@ export function drawExecuteRouteProgress(
     };
   }
   ensureRouteLayer(map);
+  clearRoutePath(map);
   if (map.getLayer(ROUTE_LAYER)) {
     map.setLayoutProperty(ROUTE_LAYER, "visibility", "none");
   }
@@ -1128,55 +1132,35 @@ export function drawExecuteRouteProgress(
   return geojson;
 }
 
-function traveledLineFromHistoryPoints(historyFeatures) {
-  const coords = [];
-  for (const f of historyFeatures || []) {
-    const c = f.geometry?.coordinates;
-    if (c?.length >= 2) coords.push(c);
-  }
-  if (coords.length < 2) return null;
-  return {
-    type: "Feature",
-    properties: { kind: "traveled" },
-    geometry: { type: "LineString", coordinates: coords },
-  };
-}
-
-function ensureBreadcrumbTraveledLayer(map) {
-  if (map.getSource(BREADCRUMB_TRAVELED_SOURCE)) return;
-  map.addSource(BREADCRUMB_TRAVELED_SOURCE, {
-    type: "geojson",
-    data: { type: "FeatureCollection", features: [] },
-  });
-  map.addLayer(
-    {
-      id: BREADCRUMB_TRAVELED_LAYER,
-      type: "line",
-      source: BREADCRUMB_TRAVELED_SOURCE,
-      layout: { "line-join": "round", "line-cap": "round" },
-      paint: {
-        "line-color": ACTUAL_TRACK_COLOR,
-        "line-width": 2.5,
-        "line-opacity": 0.28,
-      },
-    },
-    BREADCRUMB_POINT_LAYER
-  );
+/** Point-only GeoJSON for Execute history markers (latest excluded — vehicle shows it). */
+export function executeGpsHistoryPointCollection(geojson) {
+  const { history } = partitionBreadcrumbFeatures(geojson);
+  return { type: "FeatureCollection", features: history };
 }
 
 /** Filter for history ping circles (latest is omitted from source data before setData). */
 export function breadcrumbHistoryPointFilter() {
-  return ["==", ["geometry-type"], "Point"];
+  return ["==", ["get", "kind"], "gps-ping"];
+}
+
+function hideBreadcrumbTraveledChord(map) {
+  if (map.getLayer(BREADCRUMB_TRAVELED_LAYER)) {
+    map.setLayoutProperty(BREADCRUMB_TRAVELED_LAYER, "visibility", "none");
+  }
+  if (map.getSource(BREADCRUMB_TRAVELED_SOURCE)) {
+    map.getSource(BREADCRUMB_TRAVELED_SOURCE).setData({
+      type: "FeatureCollection",
+      features: [],
+    });
+  }
 }
 
 function raiseExecuteBreadcrumbLayers(map) {
-  for (const id of [BREADCRUMB_TRAVELED_LAYER, BREADCRUMB_POINT_LAYER]) {
-    if (!map.getLayer(id)) continue;
-    try {
-      map.moveLayer(id);
-    } catch {
-      /* ignore */
-    }
+  if (!map.getLayer(BREADCRUMB_POINT_LAYER)) return;
+  try {
+    map.moveLayer(BREADCRUMB_POINT_LAYER);
+  } catch {
+    /* ignore */
   }
 }
 
@@ -1185,15 +1169,9 @@ function applyExecuteGpsHistory(map, geojson) {
   const session = ensureMapOverlaySession(map);
   if (session) session.breadcrumbGeo = geojson;
   ensureBreadcrumbLayer(map);
-  ensureBreadcrumbTraveledLayer(map);
-  const { history } = partitionBreadcrumbFeatures(geojson);
-  const historyCollection = { type: "FeatureCollection", features: history };
+  hideBreadcrumbTraveledChord(map);
+  const historyCollection = executeGpsHistoryPointCollection(geojson);
   map.getSource(BREADCRUMB_SOURCE).setData(historyCollection);
-  const traveled = traveledLineFromHistoryPoints(history);
-  map.getSource(BREADCRUMB_TRAVELED_SOURCE).setData({
-    type: "FeatureCollection",
-    features: traveled ? [traveled] : [],
-  });
   raiseExecuteBreadcrumbLayers(map);
   map.triggerRepaint?.();
 }
@@ -1201,10 +1179,13 @@ function applyExecuteGpsHistory(map, geojson) {
 /** Draw GPS history pings (faded); omits latest (vehicle handles current position). */
 export function drawExecuteGpsHistory(map, geojson) {
   applyExecuteGpsHistory(map, geojson);
-  void whenMapReady(map).then(() => {
-    if (!map.getSource?.(BREADCRUMB_SOURCE)) return;
-    applyExecuteGpsHistory(map, geojson);
-  });
+}
+
+/** Re-apply GPS history markers after map idle (first focus / post-resize). */
+export async function refreshExecuteGpsHistory(map, actualPath) {
+  if (!map || !actualPath) return;
+  await whenMapReady(map);
+  applyExecuteGpsHistory(map, actualPath);
 }
 
 /** @deprecated Use {@link drawExecuteGpsHistory} on Execute focus. */
@@ -1646,6 +1627,9 @@ function addBreadcrumbPointLayer(map) {
   if (map.getLayer(BREADCRUMB_POINT_LAYER)) {
     map.setFilter(BREADCRUMB_POINT_LAYER, historyFilter);
     map.setLayoutProperty(BREADCRUMB_POINT_LAYER, "visibility", "visible");
+    map.setPaintProperty(BREADCRUMB_POINT_LAYER, "circle-color", ACTUAL_TRACK_COLOR);
+    map.setPaintProperty(BREADCRUMB_POINT_LAYER, "circle-stroke-width", 1.5);
+    map.setPaintProperty(BREADCRUMB_POINT_LAYER, "circle-stroke-color", "#ffffff");
     map.setPaintProperty(BREADCRUMB_POINT_LAYER, "circle-radius", [
       "interpolate",
       ["linear"],

@@ -8,6 +8,7 @@ import {
   resolveExecuteVehicleHeading,
   breadcrumbHistoryPointFilter,
   DRIVEN_ROUTE_DASH,
+  executeGpsHistoryPointCollection,
 } from "../../public/js/map.js";
 import { pingsToPointGeoJson } from "../join.js";
 
@@ -39,9 +40,21 @@ test("pingsToPointGeoJson marks latest and history fade", () => {
   assert.equal(geo.features[0].properties.heading, "10");
 });
 
-test("breadcrumbHistoryPointFilter does not exclude history by isLatest", () => {
+test("breadcrumbHistoryPointFilter matches gps-ping kind", () => {
   const filter = breadcrumbHistoryPointFilter();
-  assert.deepEqual(filter, ["==", ["geometry-type"], "Point"]);
+  assert.deepEqual(filter, ["==", ["get", "kind"], "gps-ping"]);
+});
+
+test("executeGpsHistoryPointCollection omits latest ping only", () => {
+  const geo = pingsToPointGeoJson([
+    { PingNumber: 1, Latitude: 39.3, Longitude: -76.62 },
+    { PingNumber: 2, Latitude: 39.31, Longitude: -76.61 },
+    { PingNumber: 3, Latitude: 39.32, Longitude: -76.6 },
+  ]);
+  const display = executeGpsHistoryPointCollection(geo);
+  assert.equal(display.features.length, 2);
+  assert.ok(display.features.every((f) => f.geometry?.type === "Point"));
+  assert.ok(display.features.every((f) => Number(f.properties?.isLatest) !== 1));
 });
 
 test("DRIVEN_ROUTE_DASH is a non-empty dash pattern for traveled route", () => {
