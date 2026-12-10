@@ -5,6 +5,7 @@ import {
   parseEmbeddedCoords,
   normalizeReviewTrip,
   pingsToLineGeoJson,
+  pingsToReviewGeoJson,
   defaultReviewWindow,
 } from "../review.js";
 
@@ -75,16 +76,25 @@ test("normalizeReviewTrip placeholder when both ends have coords", () => {
   assert.equal(trip.placeholderPath.properties.kind, "placeholder");
 });
 
-test("pingsToLineGeoJson builds LineString", () => {
-  const geo = pingsToLineGeoJson(
+test("pingsToReviewGeoJson emits one Point per ping with heading", () => {
+  const geo = pingsToReviewGeoJson(
     [
-      { Latitude: 39.3, Longitude: -76.6 },
-      { Latitude: 39.4, Longitude: -76.5 },
+      { Latitude: 39.3, Longitude: -76.62, Heading: 45 },
+      { Latitude: 39.31, Longitude: -76.61 },
     ],
     { tripId: "t1" }
   );
-  assert.equal(geo.features[0].geometry.type, "LineString");
+  assert.equal(geo.features.length, 2);
+  assert.equal(geo.features[0].geometry.type, "Point");
   assert.equal(geo.features[0].properties.tripId, "t1");
+  assert.equal(geo.features[0].properties.heading, "45");
+  assert.ok(Number.isFinite(Number(geo.features[1].properties.heading)));
+});
+
+test("pingsToLineGeoJson aliases pingsToReviewGeoJson", () => {
+  const geo = pingsToLineGeoJson([{ Latitude: 39.3, Longitude: -76.6 }], { tripId: "t1" });
+  assert.equal(geo.features.length, 1);
+  assert.equal(geo.features[0].properties.kind, "partial");
 });
 
 test("defaultReviewWindow is 7 days of YYYY-MM-DD", () => {
