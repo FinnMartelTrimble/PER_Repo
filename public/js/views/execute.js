@@ -34,7 +34,7 @@ import {
   onReviewRouteClick,
   routeColorForId,
   showGpsPingPopup,
-  whenMapReady,
+  refreshExecuteGpsHistory,
 } from "../map.js";
 
 function escapeHtml(s) {
@@ -835,7 +835,7 @@ export function mountExecute(root, ctx) {
           heading: vehicleHeading,
         }
       : null;
-    clearExecuteRouteProgress(map);
+    clearExecuteRouteProgress(map, { restoreRouteLayer: false });
     if (trip.plannedPath) {
       try {
         if (vehicleTarget) {
@@ -899,10 +899,7 @@ export function mountExecute(root, ctx) {
       });
     }
     resizeMapIfReady(map);
-    await whenMapReady(map);
-    if (trip.actualPath) {
-      drawExecuteGpsHistory(map, trip.actualPath);
-    }
+    await refreshExecuteGpsHistory(map, trip.actualPath);
   }
 
   async function openFocus(tripId, { animateVehicle = false } = {}) {
