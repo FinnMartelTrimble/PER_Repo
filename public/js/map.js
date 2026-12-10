@@ -41,7 +41,12 @@ const REVIEW_SOURCE = "per-review-routes";
 const REVIEW_LAYER = "per-review-routes-line";
 const REVIEW_PLACEHOLDER_LAYER = "per-review-routes-placeholder";
 const REVIEW_POINT_LAYER = "per-review-routes-point";
+const REVIEW_GPS_PING_LAYER = "per-review-gps-pings";
 const REVIEW_HIT_LAYER = "per-review-routes-hit";
+
+export const GPS_PING_CHEVRON_IMAGE_ID = "per-gps-ping-chevron";
+/** Modus navigation-arrow-fill pointing north; rotated via `heading` on the map. */
+const GPS_PING_CHEVRON_ICON_SIZE = 0.55;
 
 /** Primary / fallback planned-route stroke (Trimble blue). */
 export const PRIMARY_ROUTE_COLOR = "#0063a3";
@@ -1470,6 +1475,60 @@ export function makeVehicleMarker(map, { lat, lon }) {
   return new TrimbleMaps.Marker({ element: el }).setLngLat([lon, lat]).addTo(map);
 }
 
+/** Shared Modus filled navigation chevron (Execute live vehicle, Review pings). */
+export function createGpsChevronIconElement({
+  className = "per-gps-chevron-icon",
+  trackColor,
+} = {}) {
+  const icon = document.createElement("i");
+  icon.className = `modus-icon-navigation-arrow-fill ${className}`;
+  icon.setAttribute("aria-hidden", "true");
+  if (trackColor) icon.style.color = trackColor;
+  return icon;
+}
+
+/** Point features that are GPS breadcrumbs on Review (not placeholder / planned pins). */
+export function reviewGpsPingPointFilter() {
+  return [
+    "all",
+    ["==", ["geometry-type"], "Point"],
+    ["!", ["in", ["get", "kind"], ["literal", ["placeholder", "planned"]]]],
+  ];
+}
+
+/** Non-GPS Review points (placeholder origin pin, single-point planned path). */
+export function reviewNonGpsPointFilter() {
+  return [
+    "all",
+    ["==", ["geometry-type"], "Point"],
+    ["in", ["get", "kind"], ["literal", ["placeholder", "planned"]]],
+  ];
+}
+
+function addGpsPingChevronMapImage(map) {
+  if (!map?.addImage || map.hasImage?.(GPS_PING_CHEVRON_IMAGE_ID)) return;
+  const size = 64;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.clearRect(0, 0, size, size);
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.moveTo(size / 2, size * 0.1);
+  ctx.lineTo(size * 0.84, size * 0.8);
+  ctx.lineTo(size / 2, size * 0.58);
+  ctx.lineTo(size * 0.16, size * 0.8);
+  ctx.closePath();
+  ctx.fill();
+  try {
+    map.addImage(GPS_PING_CHEVRON_IMAGE_ID, ctx.getImageData(0, 0, size, size), { sdf: true });
+  } catch {
+    /* ignore — style not ready */
+  }
+}
+
 /** Execute focus vehicle: Modus navigation arrow + pulse ring, rotated to heading. */
 export function makeExecuteVehicleMarker(map, { lat, lon, headingDeg, trackColor } = {}) {
   const el = document.createElement("div");
@@ -1484,10 +1543,12 @@ export function makeExecuteVehicleMarker(map, { lat, lon, headingDeg, trackColor
   const pulse = document.createElement("span");
   pulse.className = "per-execute-vehicle-pulse";
   el.appendChild(pulse);
-  const icon = document.createElement("i");
-  icon.className = "modus-icon-navigation-arrow-fill per-execute-vehicle-icon";
-  icon.setAttribute("aria-hidden", "true");
-  el.appendChild(icon);
+  el.appendChild(
+    createGpsChevronIconElement({
+      className: "per-execute-vehicle-icon",
+      trackColor: ACTUAL_TRACK_COLOR,
+    })
+  );
   setExecuteVehicleIconHeading(el, headingDeg);
   return new TrimbleMaps.Marker({ element: el, anchor: "center" })
     .setLngLat([lon, lat])
@@ -1568,7 +1629,10 @@ export function setReviewRouteFilter(map, selectedTripId) {
       ["==", ["geometry-type"], "LineString"],
     ]);
     map.setFilter(REVIEW_PLACEHOLDER_LAYER, ["==", ["get", "kind"], "placeholder"]);
-    map.setFilter(REVIEW_POINT_LAYER, ["==", ["geometry-type"], "Point"]);
+    map.setFilter(REVIEW_POINT_LAYER, reviewNonGpsPointFilter());
+    if (map.getLayer(REVIEW_GPS_PING_LAYER)) {
+      map.setFilter(REVIEW_GPS_PING_LAYER, reviewGpsPingPointFilter());
+    }
     map.setPaintProperty(REVIEW_LAYER, "line-opacity", ROUTE_LINE_OPACITY);
     map.setPaintProperty(REVIEW_PLACEHOLDER_LAYER, "line-opacity", 0.42);
     return;
@@ -1587,8 +1651,15 @@ export function setReviewRouteFilter(map, selectedTripId) {
   map.setFilter(REVIEW_POINT_LAYER, [
     "all",
     ["==", ["get", "tripId"], id],
-    ["==", ["geometry-type"], "Point"],
+    ...reviewNonGpsPointFilter().slice(1),
   ]);
+  if (map.getLayer(REVIEW_GPS_PING_LAYER)) {
+    map.setFilter(REVIEW_GPS_PING_LAYER, [
+      "all",
+      ["==", ["get", "tripId"], id],
+      ...reviewGpsPingPointFilter().slice(1),
+    ]);
+  }
   map.setPaintProperty(REVIEW_LAYER, "line-opacity", 0.78);
   map.setPaintProperty(REVIEW_PLACEHOLDER_LAYER, "line-opacity", 0.58);
 }
@@ -1596,7 +1667,13 @@ export function setReviewRouteFilter(map, selectedTripId) {
 export function onReviewRouteClick(map, handler) {
   if (!map) return () => {};
   ensureReviewLayer(map);
-  const layers = [REVIEW_HIT_LAYER, REVIEW_POINT_LAYER, REVIEW_LAYER, REVIEW_PLACEHOLDER_LAYER];
+  const layers = [
+    REVIEW_HIT_LAYER,
+    REVIEW_GPS_PING_LAYER,
+    REVIEW_POINT_LAYER,
+    REVIEW_LAYER,
+    REVIEW_PLACEHOLDER_LAYER,
+  ];
   const onClick = (e) => {
     const feats = map.queryRenderedFeatures(e.point, { layers });
     const tripId = feats[0]?.properties?.tripId;
@@ -1626,8 +1703,44 @@ export function onReviewRouteClick(map, handler) {
   };
 }
 
+function ensureReviewGpsPingLayer(map) {
+  if (!map?.getSource?.(REVIEW_SOURCE)) return;
+  addGpsPingChevronMapImage(map);
+  if (map.getLayer(REVIEW_GPS_PING_LAYER)) {
+    map.setFilter(REVIEW_GPS_PING_LAYER, reviewGpsPingPointFilter());
+    return;
+  }
+  map.addLayer({
+    id: REVIEW_GPS_PING_LAYER,
+    type: "symbol",
+    source: REVIEW_SOURCE,
+    filter: reviewGpsPingPointFilter(),
+    layout: {
+      "icon-image": GPS_PING_CHEVRON_IMAGE_ID,
+      "icon-size": GPS_PING_CHEVRON_ICON_SIZE,
+      "icon-allow-overlap": true,
+      "icon-ignore-placement": true,
+      "icon-rotate": ["coalesce", ["to-number", ["get", "heading"]], 0],
+      "icon-rotation-alignment": "map",
+      "icon-pitch-alignment": "map",
+    },
+    paint: {
+      "icon-color": PRIMARY_ROUTE_COLOR,
+      "icon-halo-color": "#ffffff",
+      "icon-halo-width": 1.25,
+      "icon-opacity": 0.95,
+    },
+  });
+}
+
 function ensureReviewLayer(map) {
-  if (map.getSource(REVIEW_SOURCE)) return;
+  if (map.getSource(REVIEW_SOURCE)) {
+    ensureReviewGpsPingLayer(map);
+    if (map.getLayer(REVIEW_POINT_LAYER)) {
+      map.setFilter(REVIEW_POINT_LAYER, reviewNonGpsPointFilter());
+    }
+    return;
+  }
   map.addSource(REVIEW_SOURCE, {
     type: "geojson",
     data: { type: "FeatureCollection", features: [] },
@@ -1673,7 +1786,7 @@ function ensureReviewLayer(map) {
     id: REVIEW_POINT_LAYER,
     type: "circle",
     source: REVIEW_SOURCE,
-    filter: ["==", ["geometry-type"], "Point"],
+    filter: reviewNonGpsPointFilter(),
     paint: {
       "circle-radius": 6,
       "circle-color": ROUTE_COLOR_EXPR,
@@ -1682,6 +1795,7 @@ function ensureReviewLayer(map) {
       "circle-opacity": 0.95,
     },
   });
+  ensureReviewGpsPingLayer(map);
   // Wider invisible hit target for easier clicking (lines).
   map.addLayer({
     id: REVIEW_HIT_LAYER,

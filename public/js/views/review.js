@@ -130,7 +130,7 @@ export function mountReview(root, ctx) {
     mapReady: null,
     markers: [],
     routeUnsub: null,
-    routeFeatures: new Map(), // tripId -> Feature
+    routeFeatures: new Map(), // tripId -> Feature | FeatureCollection
     loadingRoutes: new Set(),
     routesLoading: false,
     uiRefreshTimer: null,
@@ -234,13 +234,44 @@ export function mountReview(root, ctx) {
     };
   }
 
+  function routeFeaturesForTrip(tripId) {
+    const stored = state.routeFeatures.get(tripId);
+    if (!stored) return [];
+    if (stored.type === "FeatureCollection") return stored.features || [];
+    return [stored];
+  }
+
+  function routeKindForTrip(tripId) {
+    const feats = routeFeaturesForTrip(tripId);
+    return feats[0]?.properties?.kind ?? null;
+  }
+
+  function storeRouteGeoJson(tripId, geojson, { defaultKind } = {}) {
+    const raw = geojson?.features?.length ? geojson.features : geojson ? [geojson] : [];
+    if (!raw.length) return;
+    const features = raw.map((f) => ({
+      ...f,
+      properties: {
+        ...(f.properties || {}),
+        tripId,
+        kind:
+          f.properties?.kind ||
+          (f.geometry?.type === "Point" && f.properties?.pingCount === 1
+            ? "partial"
+            : defaultKind || "actual"),
+        loaded: true,
+      },
+    }));
+    state.routeFeatures.set(tripId, { type: "FeatureCollection", features });
+  }
+
   function buildFeatureCollection(selectedOnly = false) {
     const features = [];
     for (const trip of state.trips) {
       if (selectedOnly && state.selectedId && trip.id !== state.selectedId) continue;
-      const feat = state.routeFeatures.get(trip.id);
-      if (feat) {
-        features.push(withRouteColor(feat, trip.id));
+      const tripFeats = routeFeaturesForTrip(trip.id);
+      if (tripFeats.length) {
+        for (const feat of tripFeats) features.push(withRouteColor(feat, trip.id));
         continue;
       }
       if (trip.placeholderPath) {
@@ -304,7 +335,7 @@ export function mountReview(root, ctx) {
           ${rows
             .map((t) => {
               const selected = t.id === state.selectedId ? "is-selected" : "";
-              const kind = state.routeFeatures.get(t.id)?.properties?.kind;
+              const kind = routeKindForTrip(t.id);
               const routeState = state.routeFeatures.has(t.id)
                 ? kind === "actual"
                   ? "actual"
@@ -421,21 +452,9 @@ export function mountReview(root, ctx) {
   }
 
   function applyRouteResult(tripId, result, trip) {
-    const features = result?.geojson?.features || [];
-    if (features.length) {
-      const f0 = features[0];
-      const kind =
-        f0.properties?.kind ||
-        (f0.geometry?.type === "Point" && f0.properties?.pingCount === 1 ? "partial" : "actual");
-      state.routeFeatures.set(tripId, {
-        ...f0,
-        properties: {
-          ...(f0.properties || {}),
-          tripId,
-          kind,
-          loaded: true,
-        },
-      });
+    const geojson = result?.geojson;
+    if (geojson?.features?.length) {
+      storeRouteGeoJson(tripId, geojson);
     } else if (trip?.placeholderPath) {
       state.routeFeatures.set(tripId, trip.placeholderPath);
     }
@@ -498,17 +517,7 @@ export function mountReview(root, ctx) {
       });
       state.detail = detail;
       if (detail?.route?.features?.length) {
-        const feat = {
-          ...detail.route.features[0],
-          properties: {
-            ...(detail.route.features[0].properties || {}),
-            tripId,
-            kind:
-              detail.route.features[0].geometry?.type === "Point" ? "partial" : "actual",
-            loaded: true,
-          },
-        };
-        state.routeFeatures.set(tripId, feat);
+        storeRouteGeoJson(tripId, detail.route);
       }
       renderDetail();
       renderTable();

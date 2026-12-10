@@ -9,7 +9,7 @@ import * as trimble from "./trimble.js";
 import { acquire } from "./limiter.js";
 import { fetchRrPingsWithFallback } from "./bridge.js";
 import { routePathHasGeometry } from "./planned-route.js";
-import { flattenRouteCoords } from "../public/js/map.js";
+import { flattenRouteCoords, bearingDegrees } from "../public/js/map.js";
 import {
   rrExternalId,
   rrTripId,
@@ -17,6 +17,7 @@ import {
   combineRrTimestamp,
   deriveOffRoute,
   fetchTmGpsPingsForBreadcrumbs,
+  pingsToPointGeoJson,
 } from "./join.js";
 
 export const RR_MAX_RANGE_DAYS = 32;
@@ -216,39 +217,57 @@ export function plannedPathToReviewGeoJson(routePath, { tripId, kind = "planned"
   };
 }
 
-export function pingsToLineGeoJson(pings, { tripId, kind = "actual", source = "rr" } = {}) {
-  const coords = [];
-  for (const p of pings || []) {
-    const lat = Number(p.Latitude ?? p.latitude);
-    const lon = Number(p.Longitude ?? p.longitude);
-    if (Number.isFinite(lat) && Number.isFinite(lon)) {
-      coords.push([lon, lat]);
+function stampReviewPingHeadings(features) {
+  for (let i = 0; i < features.length; i++) {
+    const f = features[i];
+    const props = f.properties || {};
+    let heading = Number(props.heading);
+    if (!Number.isFinite(heading)) {
+      const cur = f.geometry?.coordinates;
+      const next = features[i + 1]?.geometry?.coordinates;
+      const prev = features[i - 1]?.geometry?.coordinates;
+      if (cur && next) {
+        heading = bearingDegrees(cur[0], cur[1], next[0], next[1]);
+      } else if (cur && prev) {
+        heading = bearingDegrees(prev[0], prev[1], cur[0], cur[1]);
+      }
     }
+    if (Number.isFinite(heading)) {
+      props.heading = String(heading);
+    }
+    f.properties = props;
   }
-  if (coords.length < 2) {
+}
+
+/** One Point feature per GPS ping (Review map chevrons), with heading when available. */
+export function pingsToReviewGeoJson(pings, { tripId, kind = "actual", source = "rr" } = {}) {
+  const raw = pingsToPointGeoJson(pings, { tripId, dedupeCollocated: false });
+  const pingCount = raw.features.length;
+  const routeKind = pingCount < 2 ? "partial" : kind;
+  const features = raw.features.map((f) => {
+    const props = { ...(f.properties || {}) };
+    delete props.isLatest;
+    delete props.historyFade;
+    delete props.kind;
     return {
-      type: "FeatureCollection",
-      features: coords.length
-        ? [
-            {
-              type: "Feature",
-              properties: { tripId, kind, loaded: true, pingCount: coords.length, source },
-              geometry: { type: "Point", coordinates: coords[0] },
-            },
-          ]
-        : [],
-    };
-  }
-  return {
-    type: "FeatureCollection",
-    features: [
-      {
-        type: "Feature",
-        properties: { tripId, kind, loaded: true, pingCount: coords.length, source },
-        geometry: { type: "LineString", coordinates: coords },
+      ...f,
+      properties: {
+        ...props,
+        tripId: tripId != null ? String(tripId) : props.tripId,
+        kind: routeKind,
+        loaded: true,
+        pingCount,
+        source,
       },
-    ],
-  };
+    };
+  });
+  stampReviewPingHeadings(features);
+  return { type: "FeatureCollection", features };
+}
+
+/** @deprecated Prefer {@link pingsToReviewGeoJson}; kept for older imports. */
+export function pingsToLineGeoJson(pings, options) {
+  return pingsToReviewGeoJson(pings, options);
 }
 
 export function normalizeReviewTrip(rrTrip) {

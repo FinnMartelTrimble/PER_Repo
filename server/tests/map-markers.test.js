@@ -7,6 +7,9 @@ import {
   stopMarkerLabel,
   STOP_COLOR_VIA,
   SINGLE_SEARCH_HIDDEN_MARKER_GRAPHIC,
+  reviewGpsPingPointFilter,
+  reviewNonGpsPointFilter,
+  GPS_PING_CHEVRON_IMAGE_ID,
 } from "../../public/js/map.js";
 
 test("stopMarkerLabel uses O, numeric vias, and D", () => {
@@ -39,6 +42,12 @@ test("labelFromMapFeatures reads name from rendered features", () => {
     },
   };
   assert.equal(labelFromMapFeatures(map, { x: 1, y: 2 }), "Trimble Inc");
+});
+
+test("reviewGpsPingPointFilter excludes placeholder and planned points", () => {
+  assert.deepEqual(reviewGpsPingPointFilter()[0], "all");
+  assert.ok(reviewNonGpsPointFilter().length >= 3);
+  assert.equal(GPS_PING_CHEVRON_IMAGE_ID, "per-gps-ping-chevron");
 });
 
 test("labelFromMapFeatures returns null when no label property", () => {
