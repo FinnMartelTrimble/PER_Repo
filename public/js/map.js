@@ -57,14 +57,14 @@ export const STOP_COLOR_VIA = "#0063a3";
 export const STOP_COLOR_DESTINATION = "#b42318";
 
 const ROUTE_LINE_OPACITY = 0.58;
-const ROUTE_LINE_WIDTH = 3.5;
+export const ROUTE_LINE_WIDTH = 3.5;
 const ROUTE_LINE_BLUR = 0.35;
 
 /** Planned route line width (px); GPS pings size relative to this (Route Reporter scale). */
 export const GPS_ROUTE_LINE_WIDTH_PX = ROUTE_LINE_WIDTH;
-/** History ping circle radius (px) at full fade — diameter ≈ 2× route line width. */
-export const GPS_BREADCRUMB_RADIUS_MAX = ROUTE_LINE_WIDTH;
-export const GPS_BREADCRUMB_RADIUS_MIN = ROUTE_LINE_WIDTH * 0.72;
+/** History ping circle radius (px) at full fade — ≈2× planned route line width (RR scale). */
+export const GPS_BREADCRUMB_RADIUS_MAX = ROUTE_LINE_WIDTH * 2;
+export const GPS_BREADCRUMB_RADIUS_MIN = ROUTE_LINE_WIDTH * 2 * 0.72;
 export const GPS_BREADCRUMB_STROKE_WIDTH = 2;
 /** Live vehicle chevron (px); ~2× history ping diameter for emphasis. */
 export const EXECUTE_VEHICLE_ICON_PX = ROUTE_LINE_WIDTH * 4;
@@ -1530,7 +1530,11 @@ function addGpsPingChevronMapImage(map) {
 }
 
 /** Execute focus vehicle: Modus navigation arrow + pulse ring, rotated to heading. */
-export function makeExecuteVehicleMarker(map, { lat, lon, headingDeg, trackColor } = {}) {
+export function makeExecuteVehicleMarker(
+  map,
+  { lat, lon, headingDeg, heading, trackColor } = {}
+) {
+  const resolvedHeading = headingDeg ?? heading;
   const el = document.createElement("div");
   el.className = "per-execute-vehicle-marker";
   const fill = trackColor || ACTUAL_TRACK_COLOR;
@@ -1546,10 +1550,10 @@ export function makeExecuteVehicleMarker(map, { lat, lon, headingDeg, trackColor
   el.appendChild(
     createGpsChevronIconElement({
       className: "per-execute-vehicle-icon",
-      trackColor: ACTUAL_TRACK_COLOR,
+      trackColor: fill,
     })
   );
-  setExecuteVehicleIconHeading(el, headingDeg);
+  setExecuteVehicleIconHeading(el, resolvedHeading);
   return new TrimbleMaps.Marker({ element: el, anchor: "center" })
     .setLngLat([lon, lat])
     .addTo(map);
@@ -1576,6 +1580,65 @@ export function resolveExecuteVehicleHeading({ latestFeature, historyFeatures } 
     return bearingDegrees(prev[0], prev[1], latest[0], latest[1]);
   }
   return null;
+}
+
+/** Offset a point by distance (meters) along initial bearing (degrees). */
+export function offsetLngLatMeters(lon, lat, bearingDeg, meters) {
+  if (
+    !Number.isFinite(lon) ||
+    !Number.isFinite(lat) ||
+    !Number.isFinite(bearingDeg) ||
+    !Number.isFinite(meters) ||
+    meters <= 0
+  ) {
+    return { lon, lat };
+  }
+  const earth = 6_371_000;
+  const δ = meters / earth;
+  const θ = (bearingDeg * Math.PI) / 180;
+  const φ1 = (lat * Math.PI) / 180;
+  const λ1 = (lon * Math.PI) / 180;
+  const φ2 = Math.asin(
+    Math.sin(φ1) * Math.cos(δ) + Math.cos(φ1) * Math.sin(δ) * Math.cos(θ)
+  );
+  const λ2 =
+    λ1 +
+    Math.atan2(
+      Math.sin(θ) * Math.sin(δ) * Math.cos(φ1),
+      Math.cos(δ) - Math.sin(φ1) * Math.sin(φ2)
+    );
+  return { lon: (λ2 * 180) / Math.PI, lat: (φ2 * 180) / Math.PI };
+}
+
+/**
+ * Live vehicle map position: nudge off origin when latest ping shares origin coords
+ * (O marker would otherwise fully hide the chevron).
+ */
+export function resolveExecuteVehicleDisplayTarget({
+  latestFeature,
+  historyFeatures,
+  origin,
+  stops,
+} = {}) {
+  const coords = latestFeature?.geometry?.coordinates;
+  if (!coords?.length) return null;
+  let lon = coords[0];
+  let lat = coords[1];
+  const heading = resolveExecuteVehicleHeading({ latestFeature, historyFeatures });
+  const originPt =
+    coordsFromStopLike(origin) ||
+    (stops?.length ? coordsFromStopLike(stops[0]) : null);
+  if (originPt && haversineMeters(lon, lat, originPt.lon, originPt.lat) < 14) {
+    const nudged = offsetLngLatMeters(lon, lat, Number.isFinite(heading) ? heading : 35, 20);
+    lon = nudged.lon;
+    lat = nudged.lat;
+  }
+  return {
+    lon,
+    lat,
+    heading,
+    headingDeg: heading,
+  };
 }
 
 /**
