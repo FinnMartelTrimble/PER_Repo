@@ -212,7 +212,6 @@ export function mountExecute(root, ctx) {
     vehicle: null,
     vehicleDisplayPos: null,
     vehicleLerpCancel: null,
-    liveTickTimer: null,
     clickHandler: null,
     pendingInsert: null,
     busy: false,
@@ -227,10 +226,6 @@ export function mountExecute(root, ctx) {
           <div id="execute-map"></div>
           <div class="execute-map-overview per-float-card" id="ex-overview" hidden></div>
           <modus-wc-button id="ex-map-back" class="execute-map-back" color="secondary" size="sm" hidden>← Overview</modus-wc-button>
-          <div class="execute-live-pill per-float-card" id="ex-live-pill" hidden>
-            <span class="execute-live-dot" aria-hidden="true"></span>
-            <span id="ex-live-label">LIVE</span>
-          </div>
           <div class="map-click-hint" id="ex-map-hint" hidden>Search or click map to pick an insert stop</div>
         </div>
         <aside class="execute-side per-float-card" id="execute-side" hidden></aside>
@@ -270,8 +265,6 @@ export function mountExecute(root, ctx) {
     side: root.querySelector("#execute-side"),
     overview: root.querySelector("#ex-overview"),
     mapBack: root.querySelector("#ex-map-back"),
-    livePill: root.querySelector("#ex-live-pill"),
-    liveLabel: root.querySelector("#ex-live-label"),
     filterAsset: root.querySelector("#ex-filter-asset"),
     btnRefresh: root.querySelector("#ex-btn-refresh"),
     btnImport: root.querySelector("#ex-btn-import"),
@@ -350,45 +343,6 @@ export function mountExecute(root, ctx) {
     if (els.overview) els.overview.hidden = active;
     if (els.mapBack) els.mapBack.hidden = !active;
     if (els.mapHint) els.mapHint.hidden = !active;
-    if (!active) stopLiveTelemetry();
-  }
-
-  function formatLiveAge(ms) {
-    if (!Number.isFinite(ms) || ms < 0) return "—";
-    if (ms < 10_000) return "just now";
-    const sec = Math.round(ms / 1000);
-    if (sec < 60) return `${sec}s ago`;
-    return `${Math.round(sec / 60)}m ago`;
-  }
-
-  function stopLiveTelemetry() {
-    if (state.liveTickTimer) clearInterval(state.liveTickTimer);
-    state.liveTickTimer = null;
-    if (els.livePill) els.livePill.hidden = true;
-  }
-
-  function startLiveTelemetry(trip) {
-    stopLiveTelemetry();
-    if (!els.livePill || !els.liveLabel) return;
-    const status = String(trip?.status || "");
-    if (status !== "InProgress" || !trip?.lastPingAt) {
-      els.livePill.hidden = true;
-      return;
-    }
-    const lastPingAt = trip.lastPingAt;
-    els.livePill.hidden = false;
-    const tick = () => {
-      const pingMs = Date.parse(lastPingAt);
-      if (!Number.isFinite(pingMs)) {
-        els.liveLabel.textContent = "LIVE";
-        return;
-      }
-      const age = Date.now() - pingMs;
-      els.liveLabel.textContent =
-        age < 45_000 ? "LIVE" : `Updated ${formatLiveAge(age)}`;
-    };
-    tick();
-    state.liveTickTimer = setInterval(tick, 1000);
   }
 
   function cancelVehicleLerp() {
@@ -691,7 +645,6 @@ export function mountExecute(root, ctx) {
     }
     clearGpsPingPopup(state.gpsPingPopup);
     cancelVehicleLerp();
-    stopLiveTelemetry();
     if (state.map) clearExecuteRouteProgress(state.map);
     if (state.map && state.clickHandler) {
       try {
@@ -882,7 +835,6 @@ export function mountExecute(root, ctx) {
       });
     }
     placeExecuteVehicle(map, vehicleTarget, { animate: animateVehicle });
-    startLiveTelemetry(trip);
     if (state.breadcrumbClickTeardown) {
       state.breadcrumbClickTeardown();
       state.breadcrumbClickTeardown = null;

@@ -1767,44 +1767,6 @@ body {
   inset: 0;
 }
 
-.execute-live-pill {
-  position: absolute;
-  top: var(--per-map-inset);
-  right: var(--per-map-inset);
-  z-index: 4;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.35rem 0.65rem;
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--per-ink);
-  pointer-events: none;
-}
-
-.execute-live-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--per-success);
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--per-success) 55%, transparent);
-  animation: per-live-pulse 2.4s ease-out infinite;
-}
-
-@keyframes per-live-pulse {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--per-success) 52%, transparent);
-  }
-  70% {
-    box-shadow: 0 0 0 10px color-mix(in srgb, var(--per-success) 0%, transparent);
-  }
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-  }
-}
-
 .per-execute-vehicle-marker {
   position: relative;
   width: 2rem;
