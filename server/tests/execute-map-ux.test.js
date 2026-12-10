@@ -6,6 +6,8 @@ import {
   splitRouteCoordsAtVehicle,
   partitionBreadcrumbFeatures,
   resolveExecuteVehicleHeading,
+  breadcrumbHistoryPointFilter,
+  DRIVEN_ROUTE_DASH,
 } from "../../public/js/map.js";
 import { pingsToPointGeoJson } from "../join.js";
 
@@ -35,6 +37,16 @@ test("pingsToPointGeoJson marks latest and history fade", () => {
   assert.equal(geo.features[0].properties.isLatest, 0);
   assert.equal(geo.features[1].properties.isLatest, 1);
   assert.equal(geo.features[0].properties.heading, "10");
+});
+
+test("breadcrumbHistoryPointFilter does not exclude history by isLatest", () => {
+  const filter = breadcrumbHistoryPointFilter();
+  assert.deepEqual(filter, ["==", ["geometry-type"], "Point"]);
+});
+
+test("DRIVEN_ROUTE_DASH is a non-empty dash pattern for traveled route", () => {
+  assert.ok(Array.isArray(DRIVEN_ROUTE_DASH));
+  assert.ok(DRIVEN_ROUTE_DASH.length >= 2);
 });
 
 test("resolveExecuteVehicleHeading infers from last two pings", () => {
