@@ -1,12 +1,15 @@
 /**
- * RR → TM GPS bridge (DESIGN.md §7).
- * For each in-progress joined trip: fetch RR pings, drop those at or before
- * the stored cursor, convert, POST TM /trip/gpsposition in time order, and
- * advance the cursor only after TM accepts them.
+ * GPS bridge into Trip Management (DESIGN.md §7).
  *
- * When CoPilot posts positions directly to Trip Management, TM Get GPS Coords
- * may already be current and this forward path is redundant; Execute live map
- * reads TM coords, not RR gpspings.
+ * **Simulated ELD** (Samsara / Platform Science / Geotab): sample planned route,
+ * forward pings into TM POST /trip/gpsposition with cursor batching.
+ *
+ * **CoPilot:** tablet → TM positions are already authoritative. Bridge is a no-op
+ * (no Route Reporter fetch, no TM forward). Execute live map uses Get GPS Coords only.
+ * Review still lazy-loads RR for history.
+ *
+ * Legacy **RR → TM** path remains available only when gpsPingSource is neither CoPilot
+ * nor a simulated ELD (no current product mode uses it).
  */
 
 import * as store from "./store.js";
@@ -22,6 +25,7 @@ import {
 import { resolveFullPlannedRoutePath } from "./planned-route.js";
 import {
   deriveSimulatedTmLocationsFromRoutePath,
+  isCopilotTmDirectSource,
   isSimulatedEldSource,
   resolveGpsPingSource,
   sliceSimulatedForwardBatch,
@@ -306,6 +310,7 @@ export async function bridgeTrip({
     newPings: 0,
     forwarded: 0,
     skipped: false,
+    skipReason: null,
     error: null,
     cursor: null,
     lastPingAt: null,
@@ -313,6 +318,24 @@ export async function bridgeTrip({
 
   if (!force && String(status) !== "InProgress") {
     result.skipped = true;
+    result.skipReason = "not_in_progress";
+    return result;
+  }
+
+  const gpsPingSource = resolveGpsPingSource(store.getSettings().gpsPingSource);
+  if (isCopilotTmDirectSource(gpsPingSource)) {
+    result.skipped = true;
+    result.skipReason = "copilot_tm_direct";
+    result.cursor = store.getCursor(id);
+    store.appendChange({
+      tripId: id,
+      action: "bridge_skip_copilot_tm",
+      source: "bridge",
+      detail: {
+        gpsPingSource,
+        note: "CoPilot posts to TM; RR bridge ingest skipped",
+      },
+    });
     return result;
   }
 
@@ -324,7 +347,6 @@ export async function bridgeTrip({
   let resolvedCopilot = copilotTripId || cursor.lastRrCopilotTripId || null;
   let resolvedExternal = externalTripId || cursor.lastRrExternalTripId || null;
   try {
-    const gpsPingSource = resolveGpsPingSource(store.getSettings().gpsPingSource);
     if (isSimulatedEldSource(gpsPingSource)) {
       simulatedEld = true;
       const localTrip = store.getTrip(id);

@@ -5,9 +5,11 @@ import {
   combineRrTimestamp,
   pingNumberOf,
 } from "../join.js";
-import { pickPingList, lastPingAtFromPings } from "../bridge.js";
+import { pickPingList, lastPingAtFromPings, bridgeTrip } from "../bridge.js";
+import * as store from "../store.js";
 import {
   deriveSimulatedTmLocationsFromRoutePath,
+  GPS_PING_SOURCE_COPILOT,
   sliceSimulatedForwardBatch,
 } from "../gps-ping-source.js";
 
@@ -93,4 +95,23 @@ test("simulated ELD slots forward one TM location per cycle without RR conversio
   assert.deepEqual(forward[0].location.coords, slots[0].location.coords);
   assert.ok(!("Latitude" in forward[0]));
   assert.equal(lastPingAtFromPings(slots), slots.at(-1).location.deviceDT);
+});
+
+test("bridgeTrip skips RR fetch when GPS ping source is CoPilot", async () => {
+  store.updateSettings({ gpsPingSource: GPS_PING_SOURCE_COPILOT });
+  const tripId = `bridge-copilot-skip-${Date.now()}`;
+
+  const result = await bridgeTrip({
+    alkTripId: tripId,
+    tmsTripId: "PER-COPILOT",
+    name: "PER-COPILOT",
+    copilotTripId: "rr-99",
+    status: "InProgress",
+  });
+
+  assert.equal(result.skipped, true);
+  assert.equal(result.skipReason, "copilot_tm_direct");
+  assert.equal(result.fetched, 0);
+  assert.equal(result.forwarded, 0);
+  assert.equal(result.error, null);
 });
