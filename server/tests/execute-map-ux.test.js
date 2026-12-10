@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 
 import {
   bearingDegrees,
@@ -17,9 +19,14 @@ import {
   PRIMARY_ROUTE_COLOR,
   executeGpsHistoryPointCollection,
   gpsBreadcrumbCircleRadiusExpr,
+  offsetLngLatMeters,
   orderExecuteFocusMapLayers,
+  resolveExecuteVehicleDisplayTarget,
 } from "../../public/js/map.js";
+import { formatFocusPingHint } from "../../public/js/views/execute.js";
 import { pingsToPointGeoJson } from "../join.js";
+
+const repoRoot = path.resolve(import.meta.dirname, "../..");
 
 test("bearingDegrees points east for due-east displacement", () => {
   const b = bearingDegrees(-76.6, 39.3, -76.59, 39.3);
@@ -71,13 +78,39 @@ test("DRIVEN_ROUTE_DASH is a non-empty dash pattern for traveled route", () => {
   assert.ok(DRIVEN_ROUTE_DASH.length >= 2);
 });
 
-test("GPS breadcrumbs use route blue at 2× line-width dot diameter (RR scale)", () => {
+test("GPS breadcrumbs use route blue at 2× line-width circle radius (RR scale)", () => {
   assert.equal(ACTUAL_TRACK_COLOR, PRIMARY_ROUTE_COLOR);
-  assert.equal(GPS_BREADCRUMB_RADIUS_MAX, GPS_ROUTE_LINE_WIDTH_PX);
-  assert.equal(GPS_BREADCRUMB_RADIUS_MAX * 2, GPS_ROUTE_LINE_WIDTH_PX * 2);
+  assert.equal(GPS_BREADCRUMB_RADIUS_MAX, GPS_ROUTE_LINE_WIDTH_PX * 2);
+  assert.equal(GPS_BREADCRUMB_RADIUS_MAX * 2, GPS_ROUTE_LINE_WIDTH_PX * 4);
   assert.equal(EXECUTE_VEHICLE_ICON_PX, GPS_ROUTE_LINE_WIDTH_PX * 4);
   const radius = gpsBreadcrumbCircleRadiusExpr();
   assert.equal(radius.at(-1), GPS_BREADCRUMB_RADIUS_MAX);
+});
+
+test("index.html loads Modus fill icons for navigation chevron", () => {
+  const html = fs.readFileSync(path.join(repoRoot, "public/index.html"), "utf8");
+  assert.match(html, /modus-icons-fill\.css/);
+});
+
+test("formatFocusPingHint explains history vs live on map", () => {
+  assert.match(formatFocusPingHint(4), /3 history.*1 live/);
+  assert.match(formatFocusPingHint(1), /live vehicle/);
+});
+
+test("resolveExecuteVehicleDisplayTarget nudges latest off origin stop", () => {
+  const geo = pingsToPointGeoJson([
+    { PingNumber: 1, Latitude: 39.3, Longitude: -76.62 },
+    { PingNumber: 2, Latitude: 39.3, Longitude: -76.61 },
+  ]);
+  const { latest, history } = partitionBreadcrumbFeatures(geo);
+  const atOrigin = resolveExecuteVehicleDisplayTarget({
+    latestFeature: latest,
+    historyFeatures: history,
+    origin: { lat: 39.3, lon: -76.61 },
+  });
+  assert.ok(Math.abs(atOrigin.lon - -76.61) > 1e-4 || Math.abs(atOrigin.lat - 39.3) > 1e-4);
+  const moved = offsetLngLatMeters(-76.61, 39.3, 90, 100);
+  assert.ok(Math.abs(moved.lon - -76.61) > 0.0005);
 });
 
 test("EXECUTE_FOCUS_LAYER_ORDER stacks breadcrumb points above route progress", () => {

@@ -28,7 +28,7 @@ import {
   orderExecuteFocusMapLayers,
   partitionBreadcrumbFeatures,
   raiseExecuteVehicleMarker,
-  resolveExecuteVehicleHeading,
+  resolveExecuteVehicleDisplayTarget,
   setExecuteVehicleIconHeading,
   syncStopMarkers,
   syncRouteEndpointMarkers,
@@ -49,6 +49,15 @@ function escapeHtml(s) {
 
 function escapeAttr(s) {
   return escapeHtml(s).replaceAll("'", "&#39;");
+}
+
+/** Focus sidebar: TM samples vs on-map history dots + live chevron. */
+export function formatFocusPingHint(count) {
+  const n = Number(count);
+  if (!Number.isFinite(n) || n < 0) return `${count} ping(s) loaded`;
+  if (n === 0) return "0 pings loaded";
+  if (n === 1) return "1 ping loaded (live vehicle on map)";
+  return `${n} pings loaded (${n - 1} history on map + 1 live vehicle)`;
 }
 
 function stopLabel(stop) {
@@ -378,7 +387,7 @@ export function mountExecute(root, ctx) {
       raiseExecuteVehicleMarker(state.vehicle, map);
       return;
     }
-    setExecuteVehicleIconHeading(state.vehicle, target.heading);
+    setExecuteVehicleIconHeading(state.vehicle, target.headingDeg ?? target.heading);
     const moved =
       !prev || Math.abs(prev.lon - target.lon) > 1e-7 || Math.abs(prev.lat - target.lat) > 1e-7;
     if (animate && moved && prev) {
@@ -542,7 +551,11 @@ export function mountExecute(root, ctx) {
         ${trip.remainingMinutes != null ? ` · ${escapeHtml(String(trip.remainingMinutes))} min left` : ""}
         · OOR ${trip.oorMiles != null ? escapeHtml(Number(trip.oorMiles).toFixed(1)) : "—"} mi
         ${trip.lastPingAt ? `<div class="hint">Last ping ${escapeHtml(formatEta(trip.lastPingAt))}</div>` : `<div class="hint">No TM GPS signal yet</div>`}
-        ${f.pingCount != null ? `<div class="hint">${escapeHtml(String(f.pingCount))} ping(s) loaded</div>` : ""}
+        ${
+          f.pingCount != null
+            ? `<div class="hint">${escapeHtml(formatFocusPingHint(f.pingCount))}</div>`
+            : ""
+        }
       </div>
       <div>
         <strong class="section-title" style="font-size:0.85rem;">Stops</strong>
@@ -781,19 +794,15 @@ export function mountExecute(root, ctx) {
     clearMarkers(state.markers);
     cancelVehicleLerp();
     const trip = state.focus.trip || {};
+    const stops = trip.stops || [];
     const tripColor = routeColorForId(trip.id || trip.alkTripId || state.focusId);
     const { history, latest } = partitionBreadcrumbFeatures(trip.actualPath);
-    const vehicleHeading = resolveExecuteVehicleHeading({
+    const vehicleTarget = resolveExecuteVehicleDisplayTarget({
       latestFeature: latest,
       historyFeatures: history,
+      origin: trip.origin,
+      stops,
     });
-    const vehicleTarget = latest?.geometry?.coordinates
-      ? {
-          lon: latest.geometry.coordinates[0],
-          lat: latest.geometry.coordinates[1],
-          heading: vehicleHeading,
-        }
-      : null;
     clearExecuteRouteProgress(map, { restoreRouteLayer: false });
     if (trip.plannedPath) {
       try {
@@ -827,7 +836,6 @@ export function mountExecute(root, ctx) {
     } else {
       clearBreadcrumb(map);
     }
-    const stops = trip.stops || [];
     const tripKey = trip.id || trip.alkTripId || state.focusId;
     if (stops.length >= 2) {
       syncStopMarkers(map, state.markers, stops, { tripId: tripKey });
