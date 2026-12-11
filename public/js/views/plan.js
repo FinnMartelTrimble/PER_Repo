@@ -254,8 +254,8 @@ export function mountPlan(root, ctx) {
           <div id="plan-summary" class="summary-box" hidden></div>
         </div>
         <div class="plan-actions">
-          <modus-wc-button id="btn-plan" color="primary" full-width>Plan</modus-wc-button>
-          <modus-wc-button id="btn-dispatch" color="success" variant="filled" full-width>Dispatch</modus-wc-button>
+          <modus-wc-button id="btn-plan" color="warning" variant="filled" full-width>Plan</modus-wc-button>
+          <modus-wc-button id="btn-dispatch" color="primary" variant="filled" full-width>Dispatch</modus-wc-button>
         </div>
         ${MAP_SPLIT_HANDLE_HTML}
       </aside>
@@ -776,10 +776,10 @@ export function mountPlan(root, ctx) {
                     </span>
                   </td>
                   <td class="row-actions">
-                    <modus-wc-button data-dispatch="${escapeAttr(t.alkTripId)}" color="success" variant="filled" size="sm">Dispatch</modus-wc-button>
+                    <modus-wc-button data-dispatch="${escapeAttr(t.alkTripId)}" color="primary" variant="filled" size="sm">Dispatch</modus-wc-button>
                     ${
                       isFocused
-                        ? `<modus-wc-button data-modify="${escapeAttr(t.alkTripId)}" color="secondary" size="sm" ${
+                        ? `<modus-wc-button data-modify="${escapeAttr(t.alkTripId)}" color="success" variant="filled" size="sm" ${
                             state.modifyEnabled ? 'data-active="1"' : ""
                           }>Modify</modus-wc-button>`
                         : ""

@@ -397,33 +397,32 @@ body {
   );
 }
 
-/* Plan drawer / actions: semantic action colors (Dispatch / Modify / Clear / Recalc). */
-.plan-drawer modus-wc-button[data-dispatch],
-.plan-side modus-wc-button#btn-dispatch,
-.review-toolbar modus-wc-button#rv-btn-clear-sel {
-  --modus-wc-color-success: var(--modus-wc-color-green);
-  --modus-wc-color-success-content: var(--modus-wc-color-white);
+/* Plan drawer / actions: semantic action colors (Plan=planned yellow, Dispatch=in-progress blue, Modify=success green). */
+.plan-side modus-wc-button#btn-plan {
+  --modus-wc-color-warning: light-dark(
+    var(--modus-wc-color-yellow),
+    var(--modus-wc-color-yellow-light)
+  );
+  --modus-wc-color-warning-content: light-dark(
+    var(--modus-wc-color-gray-10),
+    var(--modus-wc-color-gray-10)
+  );
+  --wa: light-dark(80.3357% 0.161017 74.410202, 84.7174% 0.139742 78.603787);
+  --wac: 26.1422% 0.009893 268.371081;
 }
 
+.plan-drawer modus-wc-button[data-dispatch],
+.plan-side modus-wc-button#btn-dispatch,
 .plan-drawer modus-wc-button[data-recalc],
 .plan-side modus-wc-button[data-recalc] {
   --modus-wc-color-primary: var(--modus-wc-color-trimble-blue);
   --modus-wc-color-primary-content: var(--modus-wc-color-white);
 }
 
-/* Plan: Modify uses stock Modus yellow secondary (not the app blue secondary remap). */
-.plan-drawer modus-wc-button[data-modify] {
-  --modus-wc-color-secondary: light-dark(
-    var(--modus-wc-color-yellow),
-    var(--modus-wc-color-yellow-light)
-  );
-  --modus-wc-color-secondary-content: light-dark(
-    var(--modus-wc-color-black),
-    var(--modus-wc-color-black)
-  );
-  --modus-wc-color-secondary-pale: var(--modus-wc-color-yellow-pale);
-  --s: light-dark(80.3357% 0.161017 74.410202, 84.7174% 0.139742 78.603787);
-  --sc: 0% 0 0;
+.plan-drawer modus-wc-button[data-modify],
+.review-toolbar modus-wc-button#rv-btn-clear-sel {
+  --modus-wc-color-success: var(--modus-wc-color-green);
+  --modus-wc-color-success-content: var(--modus-wc-color-white);
 }
 
 /* Dark header: softer edge on filled secondary (Refresh / Settings). */
