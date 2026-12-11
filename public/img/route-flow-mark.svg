@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 44" fill="none" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="route-flow-a" x1="6" y1="4" x2="30" y2="40" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8BE4FF" />
+      <stop offset="0.42" stop-color="#3B9CF5" />
+      <stop offset="1" stop-color="#1A4FC4" />
+    </linearGradient>
+    <linearGradient id="route-flow-b" x1="22" y1="4" x2="52" y2="40" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6FD4FA" />
+      <stop offset="0.45" stop-color="#2F86EB" />
+      <stop offset="1" stop-color="#143D9E" />
+    </linearGradient>
+    <linearGradient id="route-flow-fold-a" x1="18" y1="14" x2="28" y2="30" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0B2D6E" stop-opacity="0.55" />
+      <stop offset="1" stop-color="#0B2D6E" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="route-flow-fold-b" x1="34" y1="14" x2="44" y2="30" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#082454" stop-opacity="0.5" />
+      <stop offset="1" stop-color="#082454" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <path
+    fill="url(#route-flow-a)"
+    d="M8 7.5c0-2.4 2.7-3.8 4.6-2.4l16.2 10.4c1.8 1.2 1.8 3.8 0 5L12.6 31.9c-1.9 1.4-4.6 0-4.6-2.4V7.5z"
+  />
+  <path fill="url(#route-flow-fold-a)" d="M22 16.5 28 22l-6 5.5V16.5z" />
+  <path
+    fill="url(#route-flow-b)"
+    d="M24 7.5c0-2.4 2.7-3.8 4.6-2.4l16.2 10.4c1.8 1.2 1.8 3.8 0 5L28.6 31.9c-1.9 1.4-4.6 0-4.6-2.4V7.5z"
+  />
+  <path fill="url(#route-flow-fold-b)" d="M38 16.5 44 22l-6 5.5V16.5z" />
+</svg>
