@@ -66,8 +66,8 @@ export const GPS_ROUTE_LINE_WIDTH_PX = ROUTE_LINE_WIDTH;
 export const GPS_BREADCRUMB_RADIUS_MAX = ROUTE_LINE_WIDTH * 2;
 export const GPS_BREADCRUMB_RADIUS_MIN = ROUTE_LINE_WIDTH * 2 * 0.72;
 export const GPS_BREADCRUMB_STROKE_WIDTH = 2;
-/** Live vehicle chevron (px); ~2× history ping diameter for emphasis. */
-export const EXECUTE_VEHICLE_ICON_PX = ROUTE_LINE_WIDTH * 4;
+/** Live vehicle chevron (px); emphasis above history ping diameter on focus map. */
+export const EXECUTE_VEHICLE_ICON_PX = ROUTE_LINE_WIDTH * 5;
 
 export function gpsBreadcrumbCircleRadiusExpr() {
   return [
@@ -909,6 +909,37 @@ function projectPointOnSegment(px, py, ax, ay, bx, by) {
   return { x, y, t, dist: haversineMeters(px, py, x, y) };
 }
 
+/** Nearest point on a flattened [lon, lat] path to a GPS sample (segment projection). */
+export function nearestPointOnFlattenedPath(coords, lon, lat) {
+  if (!coords?.length || !Number.isFinite(lon) || !Number.isFinite(lat)) {
+    return null;
+  }
+  if (coords.length === 1) {
+    const [x, y] = coords[0];
+    return {
+      lon: x,
+      lat: y,
+      headingDeg: null,
+      distMeters: haversineMeters(lon, lat, x, y),
+    };
+  }
+  let best = null;
+  for (let i = 0; i < coords.length - 1; i++) {
+    const [ax, ay] = coords[i];
+    const [bx, by] = coords[i + 1];
+    const proj = projectPointOnSegment(lon, lat, ax, ay, bx, by);
+    if (!best || proj.dist < best.distMeters) {
+      best = {
+        lon: proj.x,
+        lat: proj.y,
+        headingDeg: bearingDegrees(ax, ay, bx, by),
+        distMeters: proj.dist,
+      };
+    }
+  }
+  return best;
+}
+
 /** Distance along flattened path (meters) from start to nearest point on path. */
 function distanceAlongPath(coords, lon, lat) {
   if (!coords?.length) return 0;
@@ -1542,7 +1573,7 @@ export function makeExecuteVehicleMarker(
   el.style.setProperty("--per-execute-vehicle-icon-px", `${EXECUTE_VEHICLE_ICON_PX}px`);
   el.style.setProperty(
     "--per-execute-vehicle-box-px",
-    `${Math.round(EXECUTE_VEHICLE_ICON_PX * 1.25)}px`
+    `${Math.round(EXECUTE_VEHICLE_ICON_PX * 1.35)}px`
   );
   const pulse = document.createElement("span");
   pulse.className = "per-execute-vehicle-pulse";
@@ -1619,12 +1650,24 @@ export function resolveExecuteVehicleDisplayTarget({
   historyFeatures,
   origin,
   stops,
+  routePath,
 } = {}) {
   const coords = latestFeature?.geometry?.coordinates;
   if (!coords?.length) return null;
   let lon = coords[0];
   let lat = coords[1];
-  const heading = resolveExecuteVehicleHeading({ latestFeature, historyFeatures });
+  let heading = resolveExecuteVehicleHeading({ latestFeature, historyFeatures });
+  const pathCoords = routePath ? flattenRouteCoords(routePath) : null;
+  if (pathCoords?.length) {
+    const snap = nearestPointOnFlattenedPath(pathCoords, lon, lat);
+    if (snap) {
+      lon = snap.lon;
+      lat = snap.lat;
+      if (Number.isFinite(snap.headingDeg)) {
+        heading = snap.headingDeg;
+      }
+    }
+  }
   const originPt =
     coordsFromStopLike(origin) ||
     (stops?.length ? coordsFromStopLike(stops[0]) : null);

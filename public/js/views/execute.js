@@ -806,6 +806,7 @@ export function mountExecute(root, ctx) {
       historyFeatures: history,
       origin: trip.origin,
       stops,
+      routePath: trip.plannedPath,
     });
     clearExecuteRouteProgress(map, { restoreRouteLayer: false });
     if (trip.plannedPath) {
