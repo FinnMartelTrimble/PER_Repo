@@ -236,12 +236,12 @@ body {
 
 /* Shell nav: segmented pill switcher on Modus boxed tabs. */
 .main-tabs .modus-wc-tabs {
-  font-size: var(--modus-wc-font-size-lg, 1.125rem);
+  font-size: var(--modus-wc-font-size-3xl, 1.5rem);
   font-weight: var(--modus-wc-font-weight-bold, 700);
-  letter-spacing: 0.05em;
-  gap: 0.15rem;
+  letter-spacing: 0.07em;
+  gap: 0.25rem;
   height: auto;
-  min-height: 2.75rem;
+  min-height: 3.25rem;
 }
 
 .main-tabs .modus-wc-tabs.modus-wc-tabs-boxed {
@@ -256,12 +256,12 @@ body {
 }
 
 .main-tabs .modus-wc-tab {
-  padding-inline: 1.15rem;
-  padding-block: 0.38rem;
+  padding-inline: 1.35rem;
+  padding-block: 0.45rem;
   font-weight: inherit;
   font-size: inherit;
   line-height: 1.15;
-  min-height: 2.35rem;
+  min-height: 3.25rem;
   border-radius: 999px;
   border: none;
   transition:
