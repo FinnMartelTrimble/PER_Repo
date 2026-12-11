@@ -161,7 +161,7 @@ export function mountReview(root, ctx) {
         ${MAP_SPLIT_HANDLE_HTML}
         <div class="review-toolbar">
           <div class="review-toolbar-leading">
-            <modus-wc-button id="rv-btn-fullscreen" color="tertiary" size="sm" aria-pressed="false">Full screen</modus-wc-button>
+            <h1 class="section-title">Historical Routes</h1>
           </div>
           <div class="review-filters">
             <label class="filter-field">
@@ -191,10 +191,11 @@ export function mountReview(root, ctx) {
                 <option value="false">No events</option>
               </select>
             </label>
+            <modus-wc-button id="rv-btn-clear-sel" color="success" variant="filled" size="sm">Show all</modus-wc-button>
           </div>
           <div class="review-toolbar-actions">
             <modus-wc-button id="rv-btn-search" color="primary" size="sm">Search</modus-wc-button>
-            <modus-wc-button id="rv-btn-clear-sel" color="success" variant="filled" size="sm">Show all</modus-wc-button>
+            <modus-wc-button id="rv-btn-fullscreen" color="tertiary" size="sm" aria-pressed="false">Full screen</modus-wc-button>
           </div>
         </div>
         <div id="rv-table-wrap" class="review-table-wrap">
