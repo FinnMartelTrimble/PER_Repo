@@ -100,12 +100,39 @@ function stopsHaveSchedule(stops) {
 }
 
 function statusClass(status) {
-  const s = String(status || "");
-  if (s === "InProgress") return "in-progress";
+  const s = String(status || "").trim();
+  if (s === "InProgress" || s === "Modified") return "in-progress";
+  if (s === "Planned") return "planned";
   if (s === "Completed") return "completed";
   if (s === "Canceled") return "canceled";
   if (s === "Awaiting CoPilot") return "awaiting";
   return "";
+}
+
+function executeStatusLabel(status) {
+  const s = status != null ? String(status).trim() : "";
+  return s || "—";
+}
+
+function renderExecuteStatusPill(status) {
+  const label = executeStatusLabel(status);
+  const tone = label === "—" ? "" : statusClass(label);
+  const cls = tone ? `status-pill ${tone}` : "status-pill";
+  return `<span class="${cls}">${escapeHtml(label)}</span>`;
+}
+
+function mergePollTrips(incoming, previous) {
+  if (!Array.isArray(incoming)) return [];
+  const prevById = new Map((previous || []).map((t) => [String(t.id ?? ""), t]));
+  return incoming.map((trip) => {
+    const id = String(trip.id ?? "");
+    const prior = prevById.get(id);
+    const nextStatus = trip.status != null ? String(trip.status).trim() : "";
+    if (nextStatus) return trip;
+    const prevStatus = prior?.status != null ? String(prior.status).trim() : "";
+    if (prevStatus) return { ...trip, status: prior.status };
+    return trip;
+  });
 }
 
 function stopCoords(stop) {
@@ -243,8 +270,7 @@ export function mountExecute(root, ctx) {
         ${MAP_SPLIT_HANDLE_HTML}
         <div class="execute-toolbar">
           <div>
-            <h1 class="section-title">Execute</h1>
-            <p class="section-sub">In-progress trips with a dispatched asset. Overview shows saved planned routes (or stop-to-stop placeholders). Focus a trip to load Trip Management GPS breadcrumbs.</p>
+            <h1 class="section-title">Routes in Progress</h1>
           </div>
           <div class="execute-filters">
             <label class="filter-field">
@@ -260,7 +286,6 @@ export function mountExecute(root, ctx) {
           <p class="empty-state">Loading trips…</p>
         </div>
         <div class="execute-footer">
-          <p class="hint">Clear deletes only PER-created trips (<code>PER-*</code>) from TM and the local store. Shared-account trips are never touched.</p>
           <modus-wc-button id="ex-btn-clear" color="danger" size="sm">Clear PER trips</modus-wc-button>
         </div>
       </div>
@@ -420,7 +445,7 @@ export function mountExecute(root, ctx) {
             <th>Asset</th>
             <th>Origin</th>
             <th>Destination</th>
-            <th>Status (RR)</th>
+            <th>Status</th>
             <th>OOR mi</th>
             <th>ETA</th>
             <th></th>
@@ -449,7 +474,7 @@ export function mountExecute(root, ctx) {
                 <td>${escapeHtml(stopLabel(t.origin))}</td>
                 <td>${escapeHtml(stopLabel(t.destination))}</td>
                 <td>
-                  <span class="status-pill ${statusClass(t.status)}">${escapeHtml(t.status || "—")}</span>
+                  ${renderExecuteStatusPill(t.status)}
                   ${flags ? `<div class="flag-line">${escapeHtml(flags)}</div>` : ""}
                 </td>
                 <td>${t.oorMiles != null ? escapeHtml(Number(t.oorMiles).toFixed(1)) : "—"}</td>
@@ -536,7 +561,7 @@ export function mountExecute(root, ctx) {
         <p class="section-sub">ID ${escapeHtml(String(trip.id || ""))} · Asset ${escapeHtml(trip.assetId || "—")}</p>
       </div>
       <div class="flag-row">
-        <span class="status-pill ${statusClass(trip.status)}">${escapeHtml(trip.status || "—")}</span>
+        ${renderExecuteStatusPill(trip.status)}
         ${trip.offRoute ? `<span class="status-pill danger">Off route</span>` : ""}
         ${trip.stale ? `<span class="status-pill warn">No signal</span>` : ""}
       </div>
@@ -1142,7 +1167,7 @@ export function mountExecute(root, ctx) {
     },
     onPoll(data) {
       if (Array.isArray(data?.trips)) {
-        state.trips = data.trips;
+        state.trips = mergePollTrips(data.trips, state.trips);
         renderTable();
         if (state.focusId) {
           const polled = data.trips.find((t) => String(t.id) === String(state.focusId));

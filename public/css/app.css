@@ -1524,6 +1524,11 @@ body {
     inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.04));
 }
 
+.execute-table-pane.per-map-dock .status-pill {
+  min-inline-size: 3.5rem;
+  justify-content: flex-start;
+}
+
 .execute-table-pane.per-map-dock .execute-toolbar,
 .execute-table-pane.per-map-dock .execute-table-wrap,
 .execute-table-pane.per-map-dock .execute-footer,

@@ -178,6 +178,8 @@ async function fetchOffRouteFlag(trip) {
 
 function withDerivedFields(trip, { offRoute = false, lastPingAt = null } = {}) {
   const refreshIntervalSec = store.getSettings().refreshIntervalSec || 300;
+  const listStatus =
+    trip.status != null && String(trip.status).trim() !== "" ? String(trip.status).trim() : "";
   const view = buildJoinedTripView({
     tmTrip: {
       alkTripId: trip.id,
@@ -190,7 +192,8 @@ function withDerivedFields(trip, { offRoute = false, lastPingAt = null } = {}) {
       ? {
           tripID: trip.rr.copilotTripId,
           externalTripID: trip.rr.externalTripId,
-          status: trip.status === "Awaiting CoPilot" ? null : trip.status,
+          status:
+            listStatus && listStatus !== "Awaiting CoPilot" ? listStatus : null,
           startTime: trip.rr.startTime,
           oorDistance: trip.oorMiles,
         }
@@ -204,7 +207,15 @@ function withDerivedFields(trip, { offRoute = false, lastPingAt = null } = {}) {
     lastPingAt,
     refreshIntervalSec,
   });
-  return trip.origin?.departed ? { ...view, origin: trip.origin } : view;
+  let merged = view;
+  if (
+    listStatus &&
+    listStatus !== "Awaiting CoPilot" &&
+    merged.status === "Awaiting CoPilot"
+  ) {
+    merged = { ...merged, status: listStatus };
+  }
+  return trip.origin?.departed ? { ...merged, origin: trip.origin } : merged;
 }
 
 /**
