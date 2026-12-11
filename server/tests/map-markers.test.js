@@ -21,6 +21,7 @@ import {
   reviewGpsPingChevronMapIconSizeExpr,
   createGpsPingChevronCanvasElement,
   EXECUTE_VEHICLE_ICON_PX,
+  mergeReviewTripRouteFeatures,
 } from "../../public/js/map.js";
 import fs from "node:fs";
 import path from "node:path";
@@ -57,6 +58,23 @@ test("labelFromMapFeatures reads name from rendered features", () => {
     },
   };
   assert.equal(labelFromMapFeatures(map, { x: 1, y: 2 }), "Trimble Inc");
+});
+
+test("mergeReviewTripRouteFeatures keeps planned line when detail adds GPS points only", () => {
+  const planned = {
+    type: "Feature",
+    geometry: { type: "LineString", coordinates: [[0, 0], [1, 1]] },
+    properties: { kind: "planned" },
+  };
+  const ping = {
+    type: "Feature",
+    geometry: { type: "Point", coordinates: [0.5, 0.5] },
+    properties: { kind: "actual", pingCount: 4 },
+  };
+  const merged = mergeReviewTripRouteFeatures([planned], [ping]);
+  assert.equal(merged.length, 2);
+  assert.equal(merged[0].properties.kind, "planned");
+  assert.equal(merged[1].properties.kind, "actual");
 });
 
 test("reviewGpsPingPointFilter excludes placeholder and planned points", () => {

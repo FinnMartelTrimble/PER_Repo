@@ -99,7 +99,7 @@ export const GPS_BREADCRUMB_STROKE_WIDTH = 2;
 /** Live vehicle chevron (px); emphasis above history ping diameter on focus map. */
 export const EXECUTE_VEHICLE_ICON_PX = ROUTE_LINE_WIDTH * 5;
 /** Screen diameter for map-symbol GPS chevrons (Review + Execute history). */
-export const GPS_PING_CHEVRON_DISPLAY_PX = EXECUTE_VEHICLE_ICON_PX;
+export const GPS_PING_CHEVRON_DISPLAY_PX = Math.round(ROUTE_LINE_WIDTH * 6.5);
 
 export function gpsBreadcrumbCircleRadiusExpr() {
   return [
@@ -1024,6 +1024,26 @@ export function snapGpsPingFeaturesToTripRoutes(features) {
       (tripId && pathsByTrip.get(tripId)) || pathsByTrip.values().next().value;
     return snapGpsPingPointFeatureToPath(f, pathCoords);
   });
+}
+
+/**
+ * When Review detail loads GPS pings only, keep overview LineStrings (planned path).
+ */
+export function mergeReviewTripRouteFeatures(existingFeatures, incomingFeatures) {
+  const existing = Array.isArray(existingFeatures) ? existingFeatures : [];
+  const incoming = Array.isArray(incomingFeatures) ? incomingFeatures : [];
+  const existingLines = existing.filter((f) => f.geometry?.type === "LineString");
+  const incomingLines = incoming.filter((f) => f.geometry?.type === "LineString");
+  const incomingPoints = incoming.filter((f) => f.geometry?.type === "Point");
+  if (!incomingLines.length) {
+    return [...existingLines, ...incomingPoints];
+  }
+  const plannedLines = existingLines.filter(
+    (f) =>
+      f.properties?.kind === "planned" ||
+      f.properties?.source === "local-planned"
+  );
+  return [...plannedLines, ...incomingLines, ...incomingPoints];
 }
 
 /** Distance along flattened path (meters) from start to nearest point on path. */

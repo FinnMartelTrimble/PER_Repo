@@ -10,6 +10,7 @@ import {
   createMap,
   applyMapStyle,
   drawReviewRoutes,
+  mergeReviewTripRouteFeatures,
   onReviewRouteClick,
   routeColorForId,
   setReviewRouteFilter,
@@ -257,7 +258,11 @@ export function mountReview(root, ctx) {
         loaded: true,
       },
     }));
-    state.routeFeatures.set(tripId, { type: "FeatureCollection", features });
+    const merged = mergeReviewTripRouteFeatures(
+      routeFeaturesForTrip(tripId),
+      features
+    );
+    state.routeFeatures.set(tripId, { type: "FeatureCollection", features: merged });
   }
 
   function buildFeatureCollection(selectedOnly = false) {
