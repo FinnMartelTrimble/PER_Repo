@@ -1357,26 +1357,27 @@ body {
   opacity: 0.92;
 }
 
+/* Status tones (Plan / Execute / Review): planned=yellow, in-progress=blue, completed=green, canceled=red */
 .status-pill.planned {
-  background: light-dark(
-    var(--modus-wc-color-gray-1),
-    color-mix(in srgb, var(--modus-wc-color-gray-8) 88%, transparent)
+  background: var(--modus-wc-color-warning-pale);
+  color: light-dark(
+    var(--modus-wc-color-yellow-dark),
+    var(--modus-wc-color-yellow-light)
   );
-  color: light-dark(var(--modus-wc-color-gray-7), var(--modus-wc-color-gray-3));
 }
 
 .status-pill.dispatched,
 .status-pill.in-progress {
-  background: var(--modus-wc-color-success-pale);
-  color: var(--per-success);
+  background: var(--modus-wc-color-primary-pale);
+  color: light-dark(
+    var(--modus-wc-color-blue-dark),
+    var(--modus-wc-color-blue-light)
+  );
 }
 
 .status-pill.completed {
-  background: light-dark(
-    var(--modus-wc-color-gray-1),
-    color-mix(in srgb, var(--modus-wc-color-gray-8) 85%, transparent)
-  );
-  color: var(--per-muted);
+  background: var(--modus-wc-color-success-pale);
+  color: var(--per-success);
 }
 
 .status-pill.canceled,
@@ -1385,13 +1386,44 @@ body {
   color: var(--per-danger);
 }
 
-.status-pill.awaiting,
+/* Awaiting CoPilot: waiting state — yellow family, ring distinguishes from Planned */
+.status-pill.awaiting {
+  background: var(--modus-wc-color-warning-pale);
+  color: light-dark(
+    var(--modus-wc-color-yellow-dark),
+    var(--modus-wc-color-yellow-light)
+  );
+  box-shadow: 0 0 0 1px light-dark(
+    color-mix(in srgb, var(--modus-wc-color-yellow-dark) 55%, transparent),
+    color-mix(in srgb, var(--modus-wc-color-yellow) 45%, transparent)
+  );
+}
+
+/* Execute telemetry alerts — semantic warning/danger, unchanged mapping */
 .status-pill.warn {
   background: var(--modus-wc-color-warning-pale);
   color: light-dark(
     var(--modus-wc-color-gray-9),
     var(--modus-wc-color-gray-10)
   );
+}
+
+.per-float-card .status-pill,
+.execute-table-pane.per-float-card .status-pill,
+.review-table-float .status-pill {
+  box-shadow:
+    0 0 0 1px light-dark(rgba(15, 23, 42, 0.08), rgba(255, 255, 255, 0.1)),
+    0 1px 3px light-dark(rgba(15, 23, 42, 0.14), rgba(0, 0, 0, 0.4));
+  text-shadow: var(--per-glass-text-shadow);
+}
+
+.per-float-card .status-pill.awaiting {
+  box-shadow:
+    0 0 0 1px light-dark(
+      color-mix(in srgb, var(--modus-wc-color-yellow-dark) 55%, transparent),
+      color-mix(in srgb, var(--modus-wc-color-yellow) 45%, transparent)
+    ),
+    0 1px 3px light-dark(rgba(15, 23, 42, 0.14), rgba(0, 0, 0, 0.4));
 }
 
 /* Docked map table/footer panes (solid panel, flush to map edges — more map room). */

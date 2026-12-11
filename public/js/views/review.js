@@ -35,7 +35,7 @@ function statusClass(status) {
   if (s === "InProgress") return "in-progress";
   if (s === "Completed") return "completed";
   if (s === "Canceled") return "canceled";
-  if (s === "Modified") return "warn";
+  if (s === "Modified") return "in-progress";
   return "";
 }
 
