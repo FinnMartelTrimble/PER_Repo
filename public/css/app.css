@@ -1432,7 +1432,7 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  max-height: calc(100% - 1.5rem);
+  max-height: calc(100% - 0.5rem);
   overflow: hidden;
   left: 0;
   right: 0;
@@ -2041,6 +2041,18 @@ body {
   background: var(--per-panel);
 }
 
+.review-table-pane.per-map-dock .review-toolbar {
+  gap: 0.5rem;
+  padding: 0.42rem 1rem 0.38rem;
+  align-items: center;
+}
+
+.review-table-pane.per-map-dock .review-toolbar .section-title {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+
 .review-table-pane.review-table-float .review-toolbar {
   background: var(--per-on-glass-scrim);
 }
@@ -2099,6 +2111,30 @@ body {
 
 .review-trips tr {
   cursor: pointer;
+}
+
+.review-trips th.review-num,
+.review-trips td.review-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.review-place-cell {
+  max-width: 14rem;
+  vertical-align: top;
+}
+
+.review-place-primary {
+  font-size: 0.82rem;
+  line-height: 1.3;
+  color: var(--per-ink);
+  word-break: break-word;
+}
+
+.review-place-secondary {
+  margin-top: 0.12rem;
+  font-size: 0.72rem;
+  line-height: 1.25;
 }
 
 .trips-table tr.is-selected {
