@@ -310,7 +310,7 @@ export function mountExecute(root, ctx) {
           <p class="empty-state">Loading trips…</p>
         </div>
         <div class="execute-footer">
-          <modus-wc-button id="ex-btn-clear" color="danger" size="sm">Clear PER trips</modus-wc-button>
+          <modus-wc-button id="ex-btn-clear" class="per-btn-clear" color="tertiary" variant="borderless" size="sm">Clear PER trips</modus-wc-button>
         </div>
       </div>
     </section>

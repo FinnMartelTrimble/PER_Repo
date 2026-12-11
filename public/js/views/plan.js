@@ -247,14 +247,14 @@ export function mountPlan(root, ctx) {
           <div>
             <div class="stops-heading">
               <strong>Stops</strong>
-              <modus-wc-button id="btn-clear-stops" color="danger" size="sm">Clear</modus-wc-button>
+              <modus-wc-button id="btn-clear-stops" class="per-btn-clear" color="tertiary" variant="borderless" size="sm">Clear</modus-wc-button>
             </div>
             <ul id="stops-list" class="stops-list"></ul>
           </div>
           <div id="plan-summary" class="summary-box" hidden></div>
         </div>
         <div class="plan-actions">
-          <modus-wc-button id="btn-plan" color="warning" variant="filled" full-width>Plan</modus-wc-button>
+          <modus-wc-button id="btn-plan" color="secondary" variant="filled" full-width>Plan</modus-wc-button>
           <modus-wc-button id="btn-dispatch" color="primary" variant="filled" full-width>Dispatch</modus-wc-button>
         </div>
         ${MAP_SPLIT_HANDLE_HTML}
@@ -262,7 +262,14 @@ export function mountPlan(root, ctx) {
       <section class="plan-drawer" id="plan-drawer-pane">
         <div class="plan-drawer-header">
           <h2>Planned trips</h2>
-          <modus-wc-button id="btn-refresh-trips" color="tertiary" size="sm">Refresh</modus-wc-button>
+          <modus-wc-button
+            id="btn-refresh-trips"
+            color="secondary"
+            variant="filled"
+            size="sm"
+            button-aria-label="Refresh planned trips"
+            ><modus-wc-icon name="refresh" size="sm" decorative></modus-wc-icon
+          ></modus-wc-button>
         </div>
         <div class="plan-drawer-body">
           <div id="trips-drawer"></div>
@@ -779,15 +786,15 @@ export function mountPlan(root, ctx) {
                     <modus-wc-button data-dispatch="${escapeAttr(t.alkTripId)}" color="primary" variant="filled" size="sm">Dispatch</modus-wc-button>
                     ${
                       isFocused
-                        ? `<modus-wc-button data-modify="${escapeAttr(t.alkTripId)}" color="success" variant="filled" size="sm" ${
+                        ? `<modus-wc-button data-modify="${escapeAttr(t.alkTripId)}" color="secondary" variant="filled" size="sm" ${
                             state.modifyEnabled ? 'data-active="1"' : ""
                           }>Modify</modus-wc-button>`
                         : ""
                     }
-                    <modus-wc-button data-clear="${escapeAttr(t.alkTripId)}" color="danger" size="sm">Clear</modus-wc-button>
+                    <modus-wc-button data-clear="${escapeAttr(t.alkTripId)}" class="per-btn-clear" color="tertiary" variant="borderless" size="sm">Clear</modus-wc-button>
                     ${
                       isFocused
-                        ? `<modus-wc-button data-recalc="${escapeAttr(t.alkTripId)}" color="primary" variant="filled" size="sm">Recalc</modus-wc-button>`
+                        ? `<modus-wc-button data-recalc="${escapeAttr(t.alkTripId)}" color="secondary" variant="filled" size="sm">Recalc</modus-wc-button>`
                         : ""
                     }
                   </td>
