@@ -150,92 +150,85 @@ body {
 .brand-block {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.75rem;
   min-width: 10rem;
   justify-self: start;
 }
 
-.brand-text {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, auto));
-  column-gap: 0.55rem;
-  align-items: end;
-  line-height: 1.05;
+.brand-divider {
+  flex-shrink: 0;
+  align-self: center;
+  width: 1px;
+  height: 2.15rem;
+  background: color-mix(in srgb, var(--per-line) 88%, transparent);
 }
 
-.brand-wordmark {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.12rem;
-  line-height: 1.1;
-}
-
-.brand-title-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.4rem;
-}
-
-.brand-title-col {
+.brand-lockup {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.12rem;
+  gap: 0.14rem;
+  min-width: 0;
+  line-height: 1.05;
 }
 
-.route-command-mark {
+.brand-lockup-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.route-flow-mark {
   display: block;
-  width: 28px;
+  width: 2rem;
   height: auto;
   flex-shrink: 0;
-  align-self: flex-start;
-  margin-top: 0.08rem;
+  filter: drop-shadow(0 1px 2px light-dark(rgba(15, 23, 42, 0.12), rgba(0, 0, 0, 0.45)));
 }
 
-.route-command-mark__tri {
-  fill: var(--modus-wc-color-primary);
-  stroke: var(--per-soft-white-stroke);
-  stroke-width: 1.25;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
+.brand-product-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.02rem;
 }
 
-.brand-title {
-  font-size: 1.05rem;
+.brand-title-line {
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--per-ink);
   white-space: nowrap;
+  line-height: 1.02;
 }
 
 .brand-tagline {
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   font-weight: 500;
   color: var(--per-muted);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   white-space: nowrap;
+  text-align: center;
 }
 
-.brand-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-}
+@media (max-width: 520px) {
+  .brand-divider {
+    height: 1.75rem;
+  }
 
-.brand-name {
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: 0;
-  color: var(--per-ink);
-}
+  .brand-product-name {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.3rem;
+  }
 
-.brand-sub {
-  font-size: 0.62rem;
-  color: var(--per-muted);
-  letter-spacing: 0.01em;
-  white-space: nowrap;
+  .brand-title-line {
+    font-size: 0.95rem;
+  }
+
+  .route-flow-mark {
+    width: 1.65rem;
+  }
 }
 
 .main-tabs {
