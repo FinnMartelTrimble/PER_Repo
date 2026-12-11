@@ -241,11 +241,6 @@ export function mountReview(root, ctx) {
     return [stored];
   }
 
-  function routeKindForTrip(tripId) {
-    const feats = routeFeaturesForTrip(tripId);
-    return feats[0]?.properties?.kind ?? null;
-  }
-
   function storeRouteGeoJson(tripId, geojson, { defaultKind } = {}) {
     const raw = geojson?.features?.length ? geojson.features : geojson ? [geojson] : [];
     if (!raw.length) return;
@@ -335,20 +330,6 @@ export function mountReview(root, ctx) {
           ${rows
             .map((t) => {
               const selected = t.id === state.selectedId ? "is-selected" : "";
-              const kind = routeKindForTrip(t.id);
-              const routeState = state.routeFeatures.has(t.id)
-                ? kind === "actual"
-                  ? "actual"
-                  : kind === "planned"
-                    ? "planned"
-                    : kind === "placeholder"
-                      ? "placeholder"
-                      : "partial"
-                : t.placeholderPath
-                  ? "placeholder"
-                  : state.loadingRoutes.has(t.id)
-                    ? "loading"
-                    : "none";
               const swatch = routeColorForId(t.id);
               return `
               <tr class="${selected}" data-trip="${escapeAttr(t.id || "")}">
@@ -358,7 +339,6 @@ export function mountReview(root, ctx) {
                     <span>${escapeHtml(t.externalTripId || t.id || "—")}</span>
                   </div>
                   <div class="hint">${escapeHtml(t.id || "")}</div>
-                  <div class="route-state ${routeState}">${escapeHtml(routeState)}</div>
                 </td>
                 <td>${escapeHtml(t.vehicleName || t.vehicleId || "—")}</td>
                 <td>${escapeHtml(placeLabel(t.origin))}</td>
