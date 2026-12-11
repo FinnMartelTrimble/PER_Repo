@@ -16,6 +16,7 @@ import {
   setReviewRouteFilter,
   syncRouteEndpointMarkersBatch,
 } from "../map.js";
+import { formatReviewPlaceDisplay } from "../review-place-format.js";
 
 const RR_STATUSES = ["Planned", "Completed", "Canceled", "Modified"];
 
@@ -107,9 +108,19 @@ function defaultDates() {
   };
 }
 
-function placeLabel(place) {
-  if (!place) return "—";
-  return place.label || place.address || "—";
+function placeCellHtml(place) {
+  const { primary, secondary, title } = formatReviewPlaceDisplay(place);
+  const titleAttr = title ? ` title="${escapeAttr(title)}"` : "";
+  const secondaryLine = secondary
+    ? `<div class="review-place-secondary hint">${escapeHtml(secondary)}</div>`
+    : "";
+  return `<td class="review-place-cell"${titleAttr}><div class="review-place-primary">${escapeHtml(primary)}</div>${secondaryLine}</td>`;
+}
+
+function placeSummaryLine(place) {
+  const { primary, secondary } = formatReviewPlaceDisplay(place);
+  if (!secondary) return primary;
+  return `${primary} · ${secondary}`;
 }
 
 /**
@@ -151,7 +162,6 @@ export function mountReview(root, ctx) {
         <div class="review-toolbar">
           <div>
             <h1 class="section-title">Review</h1>
-            <p class="section-sub">Historical RR trips. Search paints every trip immediately (dashed origin→destination placeholders plus saved planned paths from the local store). Click a row or route to load Trip Management GPS or Route Reporter breadcrumbs for that trip only.</p>
           </div>
           <div class="review-filters">
             <label class="filter-field">
@@ -324,10 +334,10 @@ export function mountReview(root, ctx) {
             <th>Origin</th>
             <th>Destination</th>
             <th>Status</th>
-            <th>Mileage Δ</th>
-            <th>Time Δ</th>
-            <th>OOR</th>
-            <th>Events</th>
+            <th class="review-num">Mileage Δ</th>
+            <th class="review-num">Time Δ</th>
+            <th class="review-num">OOR</th>
+            <th class="review-num">Events</th>
             <th>Started</th>
           </tr>
         </thead>
@@ -346,13 +356,13 @@ export function mountReview(root, ctx) {
                   <div class="hint">${escapeHtml(t.id || "")}</div>
                 </td>
                 <td>${escapeHtml(t.vehicleName || t.vehicleId || "—")}</td>
-                <td>${escapeHtml(placeLabel(t.origin))}</td>
-                <td>${escapeHtml(placeLabel(t.destination))}</td>
+                ${placeCellHtml(t.origin)}
+                ${placeCellHtml(t.destination)}
                 <td><span class="status-pill ${statusClass(t.status)}">${escapeHtml(t.status || "—")}</span></td>
-                <td>${fmtDeltaMiles(t.plannedDistance, t.actualDistance)}</td>
-                <td>${fmtDeltaTime(t.plannedDuration, t.actualDuration)}</td>
-                <td>${escapeHtml(fmtMiles(t.oorMiles))}</td>
-                <td>${escapeHtml(String((t.numberOfRoutingEvents || 0) + (t.numberOfSafetyEvents || 0)))}</td>
+                <td class="review-num">${fmtDeltaMiles(t.plannedDistance, t.actualDistance)}</td>
+                <td class="review-num">${fmtDeltaTime(t.plannedDuration, t.actualDuration)}</td>
+                <td class="review-num">${escapeHtml(fmtMiles(t.oorMiles))}</td>
+                <td class="review-num">${escapeHtml(String((t.numberOfRoutingEvents || 0) + (t.numberOfSafetyEvents || 0)))}</td>
                 <td>${escapeHtml(fmtStarted(t.startTime))}</td>
               </tr>`;
             })
@@ -410,7 +420,7 @@ export function mountReview(root, ctx) {
         <div><dt>Stops</dt><dd>${escapeHtml(t.numberOfStops != null ? String(t.numberOfStops) : "—")}</dd></div>
         <div><dt>Pings</dt><dd>${escapeHtml(String(d?.pingCount ?? "…"))}${d?.offRoute ? " · off route" : ""}</dd></div>
       </dl>
-      <p class="hint">${escapeHtml(placeLabel(t.origin))} → ${escapeHtml(placeLabel(t.destination))}</p>
+      <p class="hint">${escapeHtml(placeSummaryLine(t.origin))} → ${escapeHtml(placeSummaryLine(t.destination))}</p>
       <h3 class="side-heading">Events</h3>
       <ul class="changelog-list">${eventLines}</ul>
     `;
@@ -589,7 +599,7 @@ export function mountReview(root, ctx) {
   let splitTeardown = () => {};
   splitTeardown = mountMapDrawerSplit(els.reviewView, {
     storageKey: "review",
-    defaultDrawerPx: 288,
+    defaultDrawerPx: 248,
     drawerEl: els.tablePane,
     onLayout: () => resizeMapIfReady(state.map),
   });
