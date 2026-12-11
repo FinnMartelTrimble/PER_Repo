@@ -177,6 +177,13 @@ body {
   gap: 0.4rem;
 }
 
+.brand-title-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12rem;
+}
+
 .route-command-mark {
   display: block;
   width: 28px;

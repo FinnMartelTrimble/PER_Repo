@@ -17,6 +17,7 @@ const TRIMBLE_STYLE_BY_ID = {
 
 const ROUTE_SOURCE = "per-route";
 const ROUTE_LAYER = "per-route-line";
+const ROUTE_CASING_LAYER = "per-route-line-casing";
 const ROUTE_HIT_LAYER = "per-route-hit";
 const BREADCRUMB_SOURCE = "per-breadcrumb";
 /** @deprecated Legacy dashed chord line; hidden when point layer is active. */
@@ -25,7 +26,9 @@ export const BREADCRUMB_POINT_LAYER = "per-breadcrumb-points";
 const BREADCRUMB_TRAVELED_SOURCE = "per-breadcrumb-traveled";
 const BREADCRUMB_TRAVELED_LAYER = "per-breadcrumb-traveled-line";
 const ROUTE_PROGRESS_SOURCE = "per-route-progress";
+const ROUTE_DRIVEN_CASING_LAYER = "per-route-driven-casing";
 const ROUTE_DRIVEN_LAYER = "per-route-driven";
+const ROUTE_REMAINING_CASING_LAYER = "per-route-remaining-casing";
 const ROUTE_REMAINING_LAYER = "per-route-remaining";
 
 /** Dashed pattern for driven (traveled) portion of Execute planned route. */
@@ -39,7 +42,9 @@ const mapOverlaySession = new WeakMap();
 
 const REVIEW_SOURCE = "per-review-routes";
 const REVIEW_LAYER = "per-review-routes-line";
+const REVIEW_CASING_LAYER = "per-review-routes-line-casing";
 const REVIEW_PLACEHOLDER_LAYER = "per-review-routes-placeholder";
+const REVIEW_PLACEHOLDER_CASING_LAYER = "per-review-routes-placeholder-casing";
 const REVIEW_POINT_LAYER = "per-review-routes-point";
 const REVIEW_GPS_PING_LAYER = "per-review-gps-pings";
 const REVIEW_HIT_LAYER = "per-review-routes-hit";
@@ -87,8 +92,88 @@ export const STOP_COLOR_VIA = "#0063a3";
 export const STOP_COLOR_DESTINATION = "#b42318";
 
 const ROUTE_LINE_OPACITY = 0.58;
-export const ROUTE_LINE_WIDTH = 3.5;
-const ROUTE_LINE_BLUR = 0.35;
+export const ROUTE_LINE_WIDTH = 4.25;
+const ROUTE_LINE_BLUR = 0.22;
+const ROUTE_CASING_EXTRA_WIDTH = 2.75;
+const ROUTE_CASING_WIDTH = ROUTE_LINE_WIDTH + ROUTE_CASING_EXTRA_WIDTH;
+/** Soft halo under trip-colored strokes (glass map; reads on light/dark basemaps). */
+const ROUTE_CASING_COLOR = "#f1f5f9";
+const ROUTE_CASING_OPACITY = 0.4;
+const ROUTE_CASING_BLUR = 0.7;
+const REVIEW_PLACEHOLDER_LINE_WIDTH = 2.25;
+const REVIEW_PLACEHOLDER_CASING_WIDTH =
+  REVIEW_PLACEHOLDER_LINE_WIDTH + ROUTE_CASING_EXTRA_WIDTH;
+
+function routeLineLayout() {
+  return { "line-join": "round", "line-cap": "round" };
+}
+
+function routeLineCasingPaint(width = ROUTE_CASING_WIDTH) {
+  return {
+    "line-color": ROUTE_CASING_COLOR,
+    "line-width": width,
+    "line-opacity": ROUTE_CASING_OPACITY,
+    "line-blur": ROUTE_CASING_BLUR,
+  };
+}
+
+function routeLineCorePaint({
+  width = ROUTE_LINE_WIDTH,
+  opacity = ROUTE_LINE_OPACITY,
+  dash,
+} = {}) {
+  const paint = {
+    "line-color": ROUTE_COLOR_EXPR,
+    "line-width": width,
+    "line-opacity": opacity,
+    "line-blur": ROUTE_LINE_BLUR,
+  };
+  if (dash) {
+    paint["line-dasharray"] = dash;
+  }
+  return paint;
+}
+
+function syncRouteLineCorePaint(map, layerId, opts) {
+  if (!map.getLayer(layerId)) return;
+  const paint = routeLineCorePaint(opts);
+  map.setPaintProperty(layerId, "line-color", paint["line-color"]);
+  map.setPaintProperty(layerId, "line-width", paint["line-width"]);
+  map.setPaintProperty(layerId, "line-opacity", paint["line-opacity"]);
+  map.setPaintProperty(layerId, "line-blur", paint["line-blur"]);
+  if (opts?.dash) {
+    map.setPaintProperty(layerId, "line-dasharray", opts.dash);
+  }
+  map.setLayoutProperty(layerId, "line-cap", "round");
+}
+
+function syncRouteLineCasingPaint(map, layerId, width = ROUTE_CASING_WIDTH) {
+  if (!map.getLayer(layerId)) return;
+  const paint = routeLineCasingPaint(width);
+  map.setPaintProperty(layerId, "line-color", paint["line-color"]);
+  map.setPaintProperty(layerId, "line-width", paint["line-width"]);
+  map.setPaintProperty(layerId, "line-opacity", paint["line-opacity"]);
+  map.setPaintProperty(layerId, "line-blur", paint["line-blur"]);
+  map.setLayoutProperty(layerId, "line-cap", "round");
+}
+
+function ensureRouteLineCasingLayer(map, { id, source, filter, width, beforeId }) {
+  if (map.getLayer(id)) {
+    syncRouteLineCasingPaint(map, id, width);
+    return;
+  }
+  map.addLayer(
+    {
+      id,
+      type: "line",
+      source,
+      ...(filter ? { filter } : {}),
+      layout: routeLineLayout(),
+      paint: routeLineCasingPaint(width),
+    },
+    beforeId
+  );
+}
 
 /** Planned route line width (px); GPS pings size relative to this (Route Reporter scale). */
 export const GPS_ROUTE_LINE_WIDTH_PX = ROUTE_LINE_WIDTH;
@@ -1168,20 +1253,13 @@ export function splitRouteCoordsAtVehicle(coords, lon, lat) {
 }
 
 function syncRouteProgressLayerPaint(map) {
-  if (map.getLayer(ROUTE_DRIVEN_LAYER)) {
-    map.setPaintProperty(ROUTE_DRIVEN_LAYER, "line-color", ROUTE_COLOR_EXPR);
-    map.setPaintProperty(ROUTE_DRIVEN_LAYER, "line-width", ROUTE_LINE_WIDTH);
-    map.setPaintProperty(ROUTE_DRIVEN_LAYER, "line-opacity", ROUTE_LINE_OPACITY);
-    map.setPaintProperty(ROUTE_DRIVEN_LAYER, "line-blur", ROUTE_LINE_BLUR);
-    map.setPaintProperty(ROUTE_DRIVEN_LAYER, "line-dasharray", DRIVEN_ROUTE_DASH);
-    map.setLayoutProperty(ROUTE_DRIVEN_LAYER, "line-cap", "round");
-  }
+  syncRouteLineCasingPaint(map, ROUTE_DRIVEN_CASING_LAYER);
+  syncRouteLineCasingPaint(map, ROUTE_REMAINING_CASING_LAYER);
+  syncRouteLineCorePaint(map, ROUTE_DRIVEN_LAYER, {
+    dash: DRIVEN_ROUTE_DASH,
+  });
+  syncRouteLineCorePaint(map, ROUTE_REMAINING_LAYER);
   if (map.getLayer(ROUTE_REMAINING_LAYER)) {
-    map.setPaintProperty(ROUTE_REMAINING_LAYER, "line-color", ROUTE_COLOR_EXPR);
-    map.setPaintProperty(ROUTE_REMAINING_LAYER, "line-width", ROUTE_LINE_WIDTH);
-    map.setPaintProperty(ROUTE_REMAINING_LAYER, "line-opacity", ROUTE_LINE_OPACITY);
-    map.setPaintProperty(ROUTE_REMAINING_LAYER, "line-blur", ROUTE_LINE_BLUR);
-    map.setLayoutProperty(ROUTE_REMAINING_LAYER, "line-cap", "round");
     try {
       map.setPaintProperty(ROUTE_REMAINING_LAYER, "line-dasharray", null);
     } catch {
@@ -1197,32 +1275,31 @@ function ensureRouteProgressLayer(map) {
       type: "geojson",
       data: { type: "FeatureCollection", features: [] },
     });
+    ensureRouteLineCasingLayer(map, {
+      id: ROUTE_DRIVEN_CASING_LAYER,
+      source: ROUTE_PROGRESS_SOURCE,
+      filter: ["==", ["get", "leg"], "driven"],
+    });
     map.addLayer({
       id: ROUTE_DRIVEN_LAYER,
       type: "line",
       source: ROUTE_PROGRESS_SOURCE,
       filter: ["==", ["get", "leg"], "driven"],
-      layout: { "line-join": "round", "line-cap": "round" },
-      paint: {
-        "line-color": ROUTE_COLOR_EXPR,
-        "line-width": ROUTE_LINE_WIDTH,
-        "line-opacity": ROUTE_LINE_OPACITY,
-        "line-blur": ROUTE_LINE_BLUR,
-        "line-dasharray": DRIVEN_ROUTE_DASH,
-      },
+      layout: routeLineLayout(),
+      paint: routeLineCorePaint({ dash: DRIVEN_ROUTE_DASH }),
+    });
+    ensureRouteLineCasingLayer(map, {
+      id: ROUTE_REMAINING_CASING_LAYER,
+      source: ROUTE_PROGRESS_SOURCE,
+      filter: ["==", ["get", "leg"], "remaining"],
     });
     map.addLayer({
       id: ROUTE_REMAINING_LAYER,
       type: "line",
       source: ROUTE_PROGRESS_SOURCE,
       filter: ["==", ["get", "leg"], "remaining"],
-      layout: { "line-join": "round", "line-cap": "round" },
-      paint: {
-        "line-color": ROUTE_COLOR_EXPR,
-        "line-width": ROUTE_LINE_WIDTH,
-        "line-opacity": ROUTE_LINE_OPACITY,
-        "line-blur": ROUTE_LINE_BLUR,
-      },
+      layout: routeLineLayout(),
+      paint: routeLineCorePaint(),
     });
   } else {
     syncRouteProgressLayerPaint(map);
@@ -1361,14 +1438,19 @@ function hideBreadcrumbTraveledChord(map) {
 
 /** Bottom → top stack for PER overlays on Execute trip focus. */
 export const EXECUTE_FOCUS_LAYER_ORDER = [
+  ROUTE_CASING_LAYER,
   ROUTE_LAYER,
   ROUTE_HIT_LAYER,
+  ROUTE_DRIVEN_CASING_LAYER,
   ROUTE_DRIVEN_LAYER,
+  ROUTE_REMAINING_CASING_LAYER,
   ROUTE_REMAINING_LAYER,
   BREADCRUMB_TRAVELED_LAYER,
   BREADCRUMB_LAYER,
-  REVIEW_LAYER,
+  REVIEW_PLACEHOLDER_CASING_LAYER,
   REVIEW_PLACEHOLDER_LAYER,
+  REVIEW_CASING_LAYER,
+  REVIEW_LAYER,
   REVIEW_POINT_LAYER,
   REVIEW_HIT_LAYER,
   BREADCRUMB_POINT_LAYER,
@@ -2062,34 +2144,79 @@ function ensureReviewGpsPingLayer(map) {
   });
 }
 
+function syncReviewRouteGlowPaint(map) {
+  syncRouteLineCasingPaint(map, REVIEW_PLACEHOLDER_CASING_LAYER, REVIEW_PLACEHOLDER_CASING_WIDTH);
+  syncRouteLineCasingPaint(map, REVIEW_CASING_LAYER);
+  syncRouteLineCorePaint(map, REVIEW_LAYER);
+  if (map.getLayer(REVIEW_PLACEHOLDER_LAYER)) {
+    syncRouteLineCorePaint(map, REVIEW_PLACEHOLDER_LAYER, {
+      width: REVIEW_PLACEHOLDER_LINE_WIDTH,
+      opacity: 0.42,
+    });
+    map.setPaintProperty(REVIEW_PLACEHOLDER_LAYER, "line-dasharray", [1.2, 1.4]);
+  }
+}
+
 function ensureReviewLayer(map) {
   if (map.getSource(REVIEW_SOURCE)) {
     ensureReviewGpsPingLayer(map);
     if (map.getLayer(REVIEW_POINT_LAYER)) {
       map.setFilter(REVIEW_POINT_LAYER, reviewNonGpsPointFilter());
     }
+    if (!map.getLayer(REVIEW_CASING_LAYER)) {
+      ensureRouteLineCasingLayer(map, {
+        id: REVIEW_PLACEHOLDER_CASING_LAYER,
+        source: REVIEW_SOURCE,
+        filter: ["==", ["get", "kind"], "placeholder"],
+        width: REVIEW_PLACEHOLDER_CASING_WIDTH,
+        beforeId: REVIEW_PLACEHOLDER_LAYER,
+      });
+      ensureRouteLineCasingLayer(map, {
+        id: REVIEW_CASING_LAYER,
+        source: REVIEW_SOURCE,
+        filter: [
+          "all",
+          ["!=", ["get", "kind"], "placeholder"],
+          ["==", ["geometry-type"], "LineString"],
+        ],
+        beforeId: REVIEW_LAYER,
+      });
+    }
+    syncReviewRouteGlowPaint(map);
     return;
   }
   map.addSource(REVIEW_SOURCE, {
     type: "geojson",
     data: { type: "FeatureCollection", features: [] },
   });
+  ensureRouteLineCasingLayer(map, {
+    id: REVIEW_PLACEHOLDER_CASING_LAYER,
+    source: REVIEW_SOURCE,
+    filter: ["==", ["get", "kind"], "placeholder"],
+    width: REVIEW_PLACEHOLDER_CASING_WIDTH,
+  });
   map.addLayer({
     id: REVIEW_PLACEHOLDER_LAYER,
     type: "line",
     source: REVIEW_SOURCE,
     filter: ["==", ["get", "kind"], "placeholder"],
-    layout: {
-      "line-join": "round",
-      "line-cap": "round",
-    },
+    layout: routeLineLayout(),
     paint: {
-      "line-color": ROUTE_COLOR_EXPR,
-      "line-width": 2.25,
-      "line-opacity": 0.42,
-      "line-blur": ROUTE_LINE_BLUR,
+      ...routeLineCorePaint({
+        width: REVIEW_PLACEHOLDER_LINE_WIDTH,
+        opacity: 0.42,
+      }),
       "line-dasharray": [1.2, 1.4],
     },
+  });
+  ensureRouteLineCasingLayer(map, {
+    id: REVIEW_CASING_LAYER,
+    source: REVIEW_SOURCE,
+    filter: [
+      "all",
+      ["!=", ["get", "kind"], "placeholder"],
+      ["==", ["geometry-type"], "LineString"],
+    ],
   });
   map.addLayer({
     id: REVIEW_LAYER,
@@ -2100,16 +2227,8 @@ function ensureReviewLayer(map) {
       ["!=", ["get", "kind"], "placeholder"],
       ["==", ["geometry-type"], "LineString"],
     ],
-    layout: {
-      "line-join": "round",
-      "line-cap": "round",
-    },
-    paint: {
-      "line-color": ROUTE_COLOR_EXPR,
-      "line-width": ROUTE_LINE_WIDTH,
-      "line-opacity": ROUTE_LINE_OPACITY,
-      "line-blur": ROUTE_LINE_BLUR,
-    },
+    layout: routeLineLayout(),
+    paint: routeLineCorePaint(),
   });
   map.addLayer({
     id: REVIEW_POINT_LAYER,
@@ -2185,26 +2304,35 @@ function ensureBreadcrumbLayer(map) {
 }
 
 function ensureRouteLayer(map) {
-  if (map.getSource(ROUTE_SOURCE)) return;
-  map.addSource(ROUTE_SOURCE, {
-    type: "geojson",
-    data: { type: "FeatureCollection", features: [] },
-  });
-  map.addLayer({
-    id: ROUTE_LAYER,
-    type: "line",
-    source: ROUTE_SOURCE,
-    layout: {
-      "line-join": "round",
-      "line-cap": "round",
-    },
-    paint: {
-      "line-color": ROUTE_COLOR_EXPR,
-      "line-width": ROUTE_LINE_WIDTH,
-      "line-opacity": ROUTE_LINE_OPACITY,
-      "line-blur": ROUTE_LINE_BLUR,
-    },
-  });
+  if (!map.getSource(ROUTE_SOURCE)) {
+    map.addSource(ROUTE_SOURCE, {
+      type: "geojson",
+      data: { type: "FeatureCollection", features: [] },
+    });
+    ensureRouteLineCasingLayer(map, {
+      id: ROUTE_CASING_LAYER,
+      source: ROUTE_SOURCE,
+    });
+    map.addLayer({
+      id: ROUTE_LAYER,
+      type: "line",
+      source: ROUTE_SOURCE,
+      layout: routeLineLayout(),
+      paint: routeLineCorePaint(),
+    });
+  } else {
+    if (!map.getLayer(ROUTE_CASING_LAYER)) {
+      ensureRouteLineCasingLayer(map, {
+        id: ROUTE_CASING_LAYER,
+        source: ROUTE_SOURCE,
+        beforeId: ROUTE_LAYER,
+      });
+    } else {
+      syncRouteLineCasingPaint(map, ROUTE_CASING_LAYER);
+    }
+    syncRouteLineCorePaint(map, ROUTE_LAYER);
+  }
+  if (map.getLayer(ROUTE_HIT_LAYER)) return;
   // Wider invisible hit target so Plan can drag the polyline to insert vias.
   map.addLayer({
     id: ROUTE_HIT_LAYER,
