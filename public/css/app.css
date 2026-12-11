@@ -1896,6 +1896,13 @@ body {
   height: var(--per-execute-vehicle-icon-px, 18px);
 }
 
+.per-execute-vehicle-icon.per-gps-chevron-canvas {
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  display: block;
+}
+
 /* Review: full-bleed map with floating bottom table card. */
 .review-view {
   position: relative;

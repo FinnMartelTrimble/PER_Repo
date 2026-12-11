@@ -1510,7 +1510,7 @@ export function makeVehicleMarker(map, { lat, lon }) {
   return new TrimbleMaps.Marker({ element: el }).setLngLat([lon, lat]).addTo(map);
 }
 
-/** Shared Modus circle + arrow (Execute live vehicle); Review uses matching raster on map. */
+/** Shared Modus circle + arrow (legacy DOM); Execute live vehicle uses canvas below. */
 export function createGpsChevronIconElement({
   className = "per-gps-chevron-icon",
   trackColor,
@@ -1522,6 +1522,29 @@ export function createGpsChevronIconElement({
   icon.style.setProperty("--per-gps-track-color", fill);
   if (trackColor) icon.style.color = trackColor;
   return icon;
+}
+
+/** DOM marker: same raster as Review `drawGpsPingChevronCanvas` / map symbol layer. */
+export function createGpsPingChevronCanvasElement({
+  className = "per-gps-chevron-canvas",
+  trackColor,
+  displayPx = EXECUTE_VEHICLE_ICON_PX,
+  canvasPx = GPS_PING_CHEVRON_CANVAS_PX,
+} = {}) {
+  const canvas = document.createElement("canvas");
+  canvas.className = className;
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.width = canvasPx;
+  canvas.height = canvasPx;
+  canvas.style.width = `${displayPx}px`;
+  canvas.style.height = `${displayPx}px`;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    drawGpsPingChevronCanvas(ctx, canvasPx, {
+      trackColor: trackColor || ACTUAL_TRACK_COLOR,
+    });
+  }
+  return canvas;
 }
 
 /** Point features that are GPS breadcrumbs on Review (not placeholder / planned pins). */
@@ -1601,7 +1624,7 @@ function addGpsPingChevronMapImage(map) {
   }
 }
 
-/** Execute focus vehicle: Modus circle+arrow + pulse ring, rotated to heading. */
+/** Execute focus vehicle: Route Reporter canvas chevron + pulse ring, rotated to heading. */
 export function makeExecuteVehicleMarker(
   map,
   { lat, lon, headingDeg, heading, trackColor } = {}
@@ -1619,12 +1642,12 @@ export function makeExecuteVehicleMarker(
   const pulse = document.createElement("span");
   pulse.className = "per-execute-vehicle-pulse";
   el.appendChild(pulse);
-  el.appendChild(
-    createGpsChevronIconElement({
-      className: "per-execute-vehicle-icon",
-      trackColor: fill,
-    })
-  );
+  const icon = createGpsPingChevronCanvasElement({
+    className: "per-execute-vehicle-icon per-gps-chevron-canvas",
+    trackColor: fill,
+    displayPx: EXECUTE_VEHICLE_ICON_PX,
+  });
+  el.appendChild(icon);
   setExecuteVehicleIconHeading(el, resolvedHeading);
   return new TrimbleMaps.Marker({ element: el, anchor: "center" })
     .setLngLat([lon, lat])
@@ -1695,8 +1718,10 @@ export function resolveExecuteVehicleDisplayTarget({
 } = {}) {
   const coords = latestFeature?.geometry?.coordinates;
   if (!coords?.length) return null;
-  let lon = coords[0];
-  let lat = coords[1];
+  const rawLon = coords[0];
+  const rawLat = coords[1];
+  let lon = rawLon;
+  let lat = rawLat;
   let heading = resolveExecuteVehicleHeading({ latestFeature, historyFeatures });
   const pathCoords = routePath ? flattenRouteCoords(routePath) : null;
   if (pathCoords?.length) {
@@ -1712,7 +1737,10 @@ export function resolveExecuteVehicleDisplayTarget({
   const originPt =
     coordsFromStopLike(origin) ||
     (stops?.length ? coordsFromStopLike(stops[0]) : null);
-  if (originPt && haversineMeters(lon, lat, originPt.lon, originPt.lat) < 14) {
+  if (
+    originPt &&
+    haversineMeters(rawLon, rawLat, originPt.lon, originPt.lat) < 14
+  ) {
     const nudged = offsetLngLatMeters(lon, lat, Number.isFinite(heading) ? heading : 35, 20);
     lon = nudged.lon;
     lat = nudged.lat;

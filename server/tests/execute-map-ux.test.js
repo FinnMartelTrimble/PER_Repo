@@ -88,11 +88,11 @@ test("GPS breadcrumbs use route blue at 2× line-width circle radius (RR scale)"
   assert.equal(radius.at(-1), GPS_BREADCRUMB_RADIUS_MAX);
 });
 
-test("index.html loads Modus fill icons for circle navigation chevron", () => {
-  const html = fs.readFileSync(path.join(repoRoot, "public/index.html"), "utf8");
+test("Execute live vehicle uses drawGpsPingChevronCanvas DOM marker at RR scale", () => {
   const mapJs = fs.readFileSync(path.join(repoRoot, "public/js/map.js"), "utf8");
-  assert.match(html, /modus-icons-fill\.css/);
-  assert.match(mapJs, /modus-icon-circle-navigation-arrow-fill/);
+  assert.match(mapJs, /createGpsPingChevronCanvasElement/);
+  assert.match(mapJs, /makeExecuteVehicleMarker[\s\S]*createGpsPingChevronCanvasElement/);
+  assert.equal(EXECUTE_VEHICLE_ICON_PX, GPS_ROUTE_LINE_WIDTH_PX * 5);
 });
 
 test("formatFocusPingHint explains history vs live on map", () => {
@@ -156,6 +156,31 @@ test("resolveExecuteVehicleDisplayTarget nudges latest off origin stop", () => {
   assert.ok(Math.abs(atOrigin.lon - -76.61) > 1e-4 || Math.abs(atOrigin.lat - 39.3) > 1e-4);
   const moved = offsetLngLatMeters(-76.61, 39.3, 90, 100);
   assert.ok(Math.abs(moved.lon - -76.61) > 0.0005);
+});
+
+test("resolveExecuteVehicleDisplayTarget keeps route snap when raw GPS is not at origin", () => {
+  const routePath = {
+    type: "Feature",
+    geometry: {
+      type: "LineString",
+      coordinates: [
+        [-76.62, 39.3],
+        [-76.61, 39.3],
+        [-76.6, 39.3],
+      ],
+    },
+  };
+  const geo = pingsToPointGeoJson([
+    { PingNumber: 1, Latitude: 39.301, Longitude: -76.615, heading: 180 },
+  ]);
+  const { latest } = partitionBreadcrumbFeatures(geo);
+  const target = resolveExecuteVehicleDisplayTarget({
+    latestFeature: latest,
+    routePath,
+    origin: { lat: 39.3, lon: -76.62 },
+  });
+  assert.ok(Math.abs(target.lat - 39.3) < 1e-4);
+  assert.ok(Math.abs(target.lon - -76.615) < 1e-3);
 });
 
 test("EXECUTE_FOCUS_LAYER_ORDER stacks breadcrumb points above route progress", () => {
