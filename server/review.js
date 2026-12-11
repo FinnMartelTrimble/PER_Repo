@@ -557,10 +557,99 @@ export function resolveReviewOverviewLine({
   return null;
 }
 
+/** RR must return strictly more than this many pings before Review trusts it over Execute TM cache. */
+export const REVIEW_RR_PING_TRUST_MIN = 1;
+
 /**
- * Resolve Review route geometry: in-memory cache → local planned snapshot → TM GPS → RR gpspings.
+ * Whether Route Reporter returned enough pings to use without TM Execute fallback.
+ * Threshold is exclusive: exactly 1 RR ping is not enough ({@link REVIEW_RR_PING_TRUST_MIN}).
  */
-export async function loadReviewRoute({ copilotTripId, externalTripId, force = false } = {}) {
+export function shouldUseRrPingsForReview(rrPingCount) {
+  return Number(rrPingCount) > REVIEW_RR_PING_TRUST_MIN;
+}
+
+/**
+ * Choose breadcrumb pings for Review detail: RR when indexed (>1 ping), else TM Get GPS Coords
+ * (same source Execute used while InProgress — `execute-cache`).
+ */
+export function pickReviewBreadcrumbPings({ rrPings = [], executePings = [] } = {}) {
+  const rr = Array.isArray(rrPings) ? rrPings : [];
+  const execute = Array.isArray(executePings) ? executePings : [];
+  if (shouldUseRrPingsForReview(rr.length)) {
+    return { pings: rr, source: "rr" };
+  }
+  if (execute.length) {
+    return { pings: execute, source: "execute-cache" };
+  }
+  return { pings: rr, source: "rr" };
+}
+
+async function fetchExecuteCachedPings({ local, externalTripId } = {}) {
+  const alkTripId = local?.alkTripId || null;
+  const tmsTripId = local?.tmsTripId || local?.name || externalTripId || null;
+  if (!alkTripId && !tmsTripId) return [];
+  const tm = await fetchTmGpsPingsForBreadcrumbs({
+    alkTripId,
+    tmsTripId,
+    getGpsCoords: trimble.getGpsCoords,
+    getGpsCoordsByTmsTripId: trimble.getGpsCoordsByTmsTripId,
+  });
+  return tm.pings || [];
+}
+
+/**
+ * RR gpspings first; when RR has ≤1 ping, fall back to TM Get GPS Coords (Execute cache).
+ */
+async function resolveReviewActualBreadcrumbs({
+  copilotTripId,
+  externalTripId,
+  local,
+  tripId,
+} = {}) {
+  let rrPings = [];
+  let rrError = null;
+  try {
+    const fetched = await fetchRrPingsWithFallback({
+      copilotTripId: copilotTripId || null,
+      externalTripId: externalTripId || null,
+    });
+    rrPings = fetched.pings || [];
+  } catch (err) {
+    rrError = err?.message || String(err);
+  }
+
+  let executePings = [];
+  if (!shouldUseRrPingsForReview(rrPings.length)) {
+    try {
+      executePings = await fetchExecuteCachedPings({ local, externalTripId });
+    } catch (err) {
+      console.warn("[review] Execute TM gps cache failed for", tripId, err?.message || err);
+    }
+  }
+
+  const { pings, source } = pickReviewBreadcrumbPings({ rrPings, executePings });
+  const geojson = pingsToLineGeoJson(pings, {
+    tripId,
+    kind: "actual",
+    source,
+  });
+  return {
+    geojson,
+    pingCount: pings.length,
+    source,
+    error: pings.length ? null : rrError,
+  };
+}
+
+/**
+ * Resolve Review route geometry: cache → local planned (overview) → RR gpspings → TM Execute cache.
+ */
+export async function loadReviewRoute({
+  copilotTripId,
+  externalTripId,
+  force = false,
+  includeActual = false,
+} = {}) {
   if (!copilotTripId && !externalTripId) {
     throw Object.assign(new Error("copilotTripId or externalTripId required"), { status: 400 });
   }
@@ -574,7 +663,7 @@ export async function loadReviewRoute({ copilotTripId, externalTripId, force = f
   const tripId = String(copilotTripId || externalTripId);
   const local = findLocalTripByExternalId(externalTripId);
 
-  if (local && routePathHasGeometry(local.plannedRoutePath)) {
+  if (!includeActual && local && routePathHasGeometry(local.plannedRoutePath)) {
     const geojson = plannedPathToReviewGeoJson(local.plannedRoutePath, { tripId, kind: "planned" });
     const entry = {
       geojson,
@@ -586,67 +675,20 @@ export async function loadReviewRoute({ copilotTripId, externalTripId, force = f
     return routeResultFromEntry(entry, { cached: false });
   }
 
-  const alkTripId = local?.alkTripId || null;
-  const tmsTripId = local?.tmsTripId || local?.name || externalTripId || null;
-  if (alkTripId || tmsTripId) {
-    try {
-      const tm = await fetchTmGpsPingsForBreadcrumbs({
-        alkTripId,
-        tmsTripId,
-        getGpsCoords: trimble.getGpsCoords,
-        getGpsCoordsByTmsTripId: trimble.getGpsCoordsByTmsTripId,
-      });
-      const pings = tm.pings || [];
-      if (pings.length) {
-        const geojson = pingsToLineGeoJson(pings, {
-          tripId,
-          kind: "actual",
-          source: "tm",
-        });
-        const entry = {
-          geojson,
-          pingCount: pings.length,
-          source: "tm",
-          error: null,
-        };
-        putRouteCache(copilotTripId, externalTripId, entry);
-        return routeResultFromEntry(entry, { cached: false });
-      }
-    } catch (err) {
-      console.warn("[review] TM gps coords failed for", tripId, err?.message || err);
-    }
-  }
-
-  try {
-    const fetched = await fetchRrPingsWithFallback({
-      copilotTripId: copilotTripId || null,
-      externalTripId: externalTripId || null,
-    });
-    const pings = fetched.pings || [];
-    const geojson = pingsToLineGeoJson(pings, {
-      tripId,
-      kind: "actual",
-      source: "rr",
-    });
-    const entry = {
-      geojson,
-      pingCount: pings.length,
-      source: "rr",
-      error: null,
-    };
-    putRouteCache(copilotTripId, externalTripId, entry);
-    return routeResultFromEntry(entry, { cached: false });
-  } catch (err) {
-    const empty = { type: "FeatureCollection", features: [] };
-    const entry = {
-      geojson: empty,
-      pingCount: 0,
-      source: "rr",
-      error: err?.message || String(err),
-    };
-    putRouteCache(copilotTripId, externalTripId, entry);
-    return routeResultFromEntry(entry, { cached: false });
-  }
+  const resolved = await resolveReviewActualBreadcrumbs({
+    copilotTripId,
+    externalTripId,
+    local,
+    tripId,
+  });
+  const entry = {
+    geojson: resolved.geojson,
+    pingCount: resolved.pingCount,
+    source: resolved.source,
+    error: resolved.error,
+  };
+  putRouteCache(copilotTripId, externalTripId, entry);
+  return routeResultFromEntry(entry, { cached: false });
 }
 
 /**
@@ -699,47 +741,12 @@ export async function loadReviewRoutesBatch({ trips, force = false, mode = "full
 
   await Promise.all(
     pending.map(async (item) => {
-      const { copilotTripId, externalTripId, mapKey, local } = item;
-      const alkTripId = local?.alkTripId || null;
-      const tmsTripId = local?.tmsTripId || local?.name || externalTripId || null;
-      if (!alkTripId && !tmsTripId) return;
-
-      try {
-        const tm = await fetchTmGpsPingsForBreadcrumbs({
-          alkTripId,
-          tmsTripId,
-          getGpsCoords: trimble.getGpsCoords,
-          getGpsCoordsByTmsTripId: trimble.getGpsCoordsByTmsTripId,
-        });
-        const pings = tm.pings || [];
-        if (!pings.length) return;
-        const geojson = pingsToLineGeoJson(pings, {
-          tripId: mapKey,
-          kind: "actual",
-          source: "tm",
-        });
-        const entry = {
-          geojson,
-          pingCount: pings.length,
-          source: "tm",
-          error: null,
-        };
-        putRouteCache(copilotTripId, externalTripId, entry);
-        routes[mapKey] = { tripId: mapKey, ...routeResultFromEntry(entry, { cached: false }) };
-        item.resolved = true;
-      } catch (err) {
-        console.warn("[review] batch TM gps failed for", mapKey, err?.message || err);
-      }
-    })
-  );
-
-  const needRr = pending.filter((p) => !p.resolved && !routes[p.mapKey]);
-  await Promise.all(
-    needRr.map(async (item) => {
+      if (routes[item.mapKey]) return;
       const result = await loadReviewRoute({
         copilotTripId: item.copilotTripId,
         externalTripId: item.externalTripId,
         force,
+        includeActual: true,
       });
       routes[item.mapKey] = { tripId: item.mapKey, ...result };
     })

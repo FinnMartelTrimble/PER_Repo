@@ -994,6 +994,7 @@ async function handleApi(req, res, url) {
       copilotTripId,
       externalTripId,
       force,
+      includeActual: true,
     });
     return sendJson(res, 200, {
       tripId: copilotTripId,
@@ -1022,6 +1023,7 @@ async function handleApi(req, res, url) {
       copilotTripId,
       externalTripId,
       force: includeActual,
+      includeActual,
     });
     const summary = detail ? review.normalizeReviewTrip(detail) : null;
     return sendJson(res, 200, {
@@ -1032,6 +1034,7 @@ async function handleApi(req, res, url) {
       offRoute: events.offRoute,
       route: route.geojson,
       pingCount: route.pingCount,
+      routeSource: route.source,
       routeCached: route.cached,
       errors: {
         detail: detailError,

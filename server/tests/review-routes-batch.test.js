@@ -156,6 +156,7 @@ test("loadReviewRoute force bypasses cached local-planned", async () => {
       copilotTripId: "rr-force-1",
       externalTripId: TEST_NAME,
       force: true,
+      includeActual: true,
     });
     assert.ok(forced);
     assert.notEqual(forced.cached, true);
