@@ -319,9 +319,8 @@ body {
 
 .header-actions {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.28rem;
+  align-items: center;
+  justify-content: flex-end;
   justify-self: end;
   min-width: 0;
 }
@@ -481,23 +480,6 @@ modus-wc-button.per-btn-text:not([disabled]):focus-visible {
 
 .stops-heading modus-wc-button.per-btn-clear {
   margin-inline-start: auto;
-}
-
-.header-refresh-caption {
-  margin: 0;
-  font-size: 0.68rem;
-  font-style: italic;
-  font-weight: 400;
-  line-height: 1.2;
-  color: var(--per-muted);
-  text-transform: lowercase;
-  letter-spacing: 0.02em;
-  max-width: min(18rem, 42vw);
-  text-align: right;
-}
-
-.header-refresh-caption.is-error {
-  color: var(--per-danger);
 }
 
 #btn-assets.is-active {
@@ -671,13 +653,23 @@ modus-wc-button.per-btn-text:not([disabled]):focus-visible {
   outline: none;
 }
 
-.settings-hint {
+.settings-last-refresh {
   flex: 1 1 10rem;
   min-width: 8rem;
   margin: 0.85rem 0 0;
+  font-size: 0.68rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.2;
+  text-transform: lowercase;
+  letter-spacing: 0.02em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.settings-last-refresh.is-error {
+  color: var(--per-danger);
 }
 
 .hint {
@@ -2526,7 +2518,7 @@ modus-wc-button.per-btn-text:not([disabled]):focus-visible {
     padding: 0.45rem 0.75rem 0.55rem;
   }
 
-  .settings-hint {
+  .settings-last-refresh {
     flex-basis: 100%;
     margin-top: 0;
     white-space: normal;

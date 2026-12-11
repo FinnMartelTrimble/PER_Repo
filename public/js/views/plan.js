@@ -261,7 +261,7 @@ export function mountPlan(root, ctx) {
       </aside>
       <section class="plan-drawer" id="plan-drawer-pane">
         <div class="plan-drawer-header">
-          <h2>Planned trips</h2>
+          <h2>Planned Routes</h2>
           <modus-wc-button
             id="btn-refresh-trips"
             color="secondary"
