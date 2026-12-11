@@ -1855,6 +1855,8 @@ function ensureReviewGpsPingLayer(map) {
   addGpsPingChevronMapImage(map);
   if (map.getLayer(REVIEW_GPS_PING_LAYER)) {
     map.setFilter(REVIEW_GPS_PING_LAYER, reviewGpsPingPointFilter());
+    map.setLayoutProperty(REVIEW_GPS_PING_LAYER, "icon-size", gpsPingChevronMapIconSize());
+    map.setPaintProperty(REVIEW_GPS_PING_LAYER, "icon-opacity", 0.95);
     return;
   }
   map.addLayer({
