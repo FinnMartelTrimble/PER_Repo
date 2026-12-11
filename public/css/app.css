@@ -173,7 +173,7 @@ body {
 
 .brand-title-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.4rem;
 }
 
@@ -189,6 +189,8 @@ body {
   width: 28px;
   height: auto;
   flex-shrink: 0;
+  align-self: flex-start;
+  margin-top: 0.08rem;
 }
 
 .route-command-mark__tri {
@@ -395,32 +397,32 @@ body {
   );
 }
 
-/* Plan drawer / actions: semantic action colors (Dispatch / Modify / Clear / Recalc). */
-.plan-drawer modus-wc-button[data-dispatch],
-.plan-side modus-wc-button#btn-dispatch {
-  --modus-wc-color-success: var(--modus-wc-color-green);
-  --modus-wc-color-success-content: var(--modus-wc-color-white);
+/* Plan drawer / actions: semantic action colors (Plan=planned yellow, Dispatch=in-progress blue, Modify=success green). */
+.plan-side modus-wc-button#btn-plan {
+  --modus-wc-color-warning: light-dark(
+    var(--modus-wc-color-yellow),
+    var(--modus-wc-color-yellow-light)
+  );
+  --modus-wc-color-warning-content: light-dark(
+    var(--modus-wc-color-gray-10),
+    var(--modus-wc-color-gray-10)
+  );
+  --wa: light-dark(80.3357% 0.161017 74.410202, 84.7174% 0.139742 78.603787);
+  --wac: 26.1422% 0.009893 268.371081;
 }
 
+.plan-drawer modus-wc-button[data-dispatch],
+.plan-side modus-wc-button#btn-dispatch,
 .plan-drawer modus-wc-button[data-recalc],
 .plan-side modus-wc-button[data-recalc] {
   --modus-wc-color-primary: var(--modus-wc-color-trimble-blue);
   --modus-wc-color-primary-content: var(--modus-wc-color-white);
 }
 
-/* Plan: Modify uses stock Modus yellow secondary (not the app blue secondary remap). */
-.plan-drawer modus-wc-button[data-modify] {
-  --modus-wc-color-secondary: light-dark(
-    var(--modus-wc-color-yellow),
-    var(--modus-wc-color-yellow-light)
-  );
-  --modus-wc-color-secondary-content: light-dark(
-    var(--modus-wc-color-black),
-    var(--modus-wc-color-black)
-  );
-  --modus-wc-color-secondary-pale: var(--modus-wc-color-yellow-pale);
-  --s: light-dark(80.3357% 0.161017 74.410202, 84.7174% 0.139742 78.603787);
-  --sc: 0% 0 0;
+.plan-drawer modus-wc-button[data-modify],
+.review-toolbar modus-wc-button#rv-btn-clear-sel {
+  --modus-wc-color-success: var(--modus-wc-color-green);
+  --modus-wc-color-success-content: var(--modus-wc-color-white);
 }
 
 /* Dark header: softer edge on filled secondary (Refresh / Settings). */
@@ -473,8 +475,9 @@ body {
   z-index: 50;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  max-width: min(26rem, calc(100vw - 2rem));
+  gap: 0.35rem;
+  max-width: min(20rem, calc(100vw - 2rem));
+  pointer-events: none;
 }
 
 .app-shell.settings-open .toast-host {
@@ -483,6 +486,33 @@ body {
 
 .toast-host modus-wc-alert {
   display: block;
+  pointer-events: auto;
+  --alert-border-left-width: 4px;
+  font-size: 0.8125rem;
+}
+
+.toast-host modus-wc-alert .modus-wc-alert {
+  min-height: 0;
+  gap: var(--modus-wc-spacing-xs);
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    0 4px 16px light-dark(rgba(15, 23, 42, 0.08), rgba(0, 0, 0, 0.35)),
+    0 0 0 1px light-dark(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.06)) inset;
+}
+
+.toast-host modus-wc-alert.per-toast--success .modus-wc-alert.modus-wc-alert-success {
+  background-color: light-dark(
+    color-mix(in srgb, var(--modus-wc-color-success-pale) 42%, var(--modus-wc-color-base-page)),
+    color-mix(in srgb, var(--modus-wc-color-success) 22%, var(--modus-wc-color-gray-10))
+  );
+  border-color: light-dark(
+    color-mix(in srgb, var(--modus-wc-color-green) 55%, var(--modus-wc-color-gray-3)),
+    color-mix(in srgb, var(--modus-wc-color-green-light) 72%, var(--modus-wc-color-gray-8))
+  );
+  color: light-dark(var(--modus-wc-color-gray-8), var(--modus-wc-color-gray-1));
 }
 
 .settings-banner {
@@ -1084,8 +1114,7 @@ body {
   max-width: 36rem;
 }
 
-.execute-toolbar > div:first-child,
-.review-toolbar > div:first-child {
+.execute-toolbar > div:first-child {
   flex: 1 1 14rem;
   min-width: min(100%, 12rem);
   max-width: min(38rem, 52vw);
@@ -1386,12 +1415,16 @@ body {
   border-radius: 50%;
   background: currentColor;
   flex-shrink: 0;
-  opacity: 0.92;
+  opacity: 1;
+  box-shadow: 0 0 0 1px light-dark(rgba(15, 23, 42, 0.12), rgba(0, 0, 0, 0.35));
 }
 
 /* Status tones (Plan / Execute / Review): planned=yellow, in-progress=blue, completed=green, canceled=red */
 .status-pill.planned {
-  background: var(--modus-wc-color-warning-pale);
+  background: light-dark(
+    var(--modus-wc-color-warning-pale),
+    color-mix(in srgb, var(--modus-wc-color-yellow) 24%, var(--modus-wc-color-gray-9))
+  );
   color: light-dark(
     var(--modus-wc-color-yellow-dark),
     var(--modus-wc-color-yellow-light)
@@ -1400,7 +1433,10 @@ body {
 
 .status-pill.dispatched,
 .status-pill.in-progress {
-  background: var(--modus-wc-color-primary-pale);
+  background: light-dark(
+    var(--modus-wc-color-primary-pale),
+    color-mix(in srgb, var(--modus-wc-color-blue-light) 26%, var(--modus-wc-color-gray-9))
+  );
   color: light-dark(
     var(--modus-wc-color-blue-dark),
     var(--modus-wc-color-blue-light)
@@ -1408,19 +1444,34 @@ body {
 }
 
 .status-pill.completed {
-  background: var(--modus-wc-color-success-pale);
-  color: var(--per-success);
+  background: light-dark(
+    var(--modus-wc-color-success-pale),
+    color-mix(in srgb, var(--modus-wc-color-green) 26%, var(--modus-wc-color-gray-9))
+  );
+  color: light-dark(
+    var(--modus-wc-color-green-dark),
+    var(--modus-wc-color-green-light)
+  );
 }
 
 .status-pill.canceled,
 .status-pill.danger {
-  background: var(--modus-wc-color-error-pale);
-  color: var(--per-danger);
+  background: light-dark(
+    var(--modus-wc-color-error-pale),
+    color-mix(in srgb, var(--modus-wc-color-red) 28%, var(--modus-wc-color-gray-9))
+  );
+  color: light-dark(
+    var(--modus-wc-color-red-dark),
+    var(--modus-wc-color-red-light)
+  );
 }
 
 /* Awaiting CoPilot: waiting state — yellow family, ring distinguishes from Planned */
 .status-pill.awaiting {
-  background: var(--modus-wc-color-warning-pale);
+  background: light-dark(
+    var(--modus-wc-color-warning-pale),
+    color-mix(in srgb, var(--modus-wc-color-yellow) 24%, var(--modus-wc-color-gray-9))
+  );
   color: light-dark(
     var(--modus-wc-color-yellow-dark),
     var(--modus-wc-color-yellow-light)
@@ -1433,10 +1484,13 @@ body {
 
 /* Execute telemetry alerts — semantic warning/danger, unchanged mapping */
 .status-pill.warn {
-  background: var(--modus-wc-color-warning-pale);
+  background: light-dark(
+    var(--modus-wc-color-warning-pale),
+    color-mix(in srgb, var(--modus-wc-color-yellow) 20%, var(--modus-wc-color-gray-9))
+  );
   color: light-dark(
-    var(--modus-wc-color-gray-9),
-    var(--modus-wc-color-gray-10)
+    var(--modus-wc-color-yellow-dark),
+    var(--modus-wc-color-yellow-light)
   );
 }
 
@@ -1468,6 +1522,11 @@ body {
   box-shadow:
     0 -2px 12px light-dark(rgba(15, 23, 42, 0.08), rgba(0, 0, 0, 0.35)),
     inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.04));
+}
+
+.execute-table-pane.per-map-dock .status-pill {
+  min-inline-size: 3.5rem;
+  justify-content: flex-start;
 }
 
 .execute-table-pane.per-map-dock .execute-toolbar,
@@ -1537,6 +1596,7 @@ body {
   flex-wrap: wrap;
   gap: 0.45rem;
   align-items: flex-end;
+  justify-self: end;
 }
 
 /* ---- Floating map panels (Execute overview chip; Plan map back) ---- */
@@ -2095,26 +2155,25 @@ body {
 }
 
 .review-toolbar {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.65rem 0.85rem;
   padding: 0.85rem 1rem 0.65rem;
   border-bottom: 1px solid var(--per-line);
   background: var(--per-panel);
 }
 
-.review-table-pane.per-map-dock .review-toolbar {
-  gap: 0.5rem;
-  padding: 0.42rem 1rem 0.38rem;
+.review-toolbar-leading {
+  display: flex;
   align-items: center;
+  justify-self: start;
 }
 
-.review-table-pane.per-map-dock .review-toolbar .section-title {
-  margin: 0;
-  font-size: 1.05rem;
-  line-height: 1.2;
+.review-table-pane.per-map-dock .review-toolbar {
+  gap: 0.45rem 0.75rem;
+  padding: 0.42rem 1rem 0.38rem;
+  align-items: center;
 }
 
 .review-table-pane.review-table-float .review-toolbar {
@@ -2126,6 +2185,32 @@ body {
   flex-wrap: wrap;
   gap: 0.65rem 0.8rem;
   align-items: flex-end;
+  justify-content: center;
+  justify-self: center;
+  max-width: 100%;
+}
+
+@media (max-width: 960px) {
+  .review-toolbar {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "leading actions"
+      "filters filters";
+  }
+
+  .review-toolbar-leading {
+    grid-area: leading;
+  }
+
+  .review-toolbar-actions {
+    grid-area: actions;
+  }
+
+  .review-filters {
+    grid-area: filters;
+    justify-self: stretch;
+    justify-content: flex-start;
+  }
 }
 
 .review-table-pane {
