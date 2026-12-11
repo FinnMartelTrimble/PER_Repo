@@ -234,57 +234,69 @@ body {
   min-width: 0;
 }
 
-/* Dominant shell nav: larger type, bold weight; Modus WC stays the control. */
+/* Shell nav: segmented pill switcher on Modus boxed tabs. */
 .main-tabs .modus-wc-tabs {
-  font-size: var(--modus-wc-font-size-3xl, 1.5rem);
+  font-size: var(--modus-wc-font-size-lg, 1.125rem);
   font-weight: var(--modus-wc-font-weight-bold, 700);
-  letter-spacing: 0.07em;
-  gap: 0.25rem;
+  letter-spacing: 0.05em;
+  gap: 0.15rem;
   height: auto;
-  min-height: 3.25rem;
+  min-height: 2.75rem;
+}
+
+.main-tabs .modus-wc-tabs.modus-wc-tabs-boxed {
+  padding: 0.22rem;
+  border-radius: 999px;
+  border: 1px solid var(--per-line);
+  background: light-dark(
+    color-mix(in srgb, var(--modus-wc-color-gray-2) 48%, var(--per-panel-muted)),
+    color-mix(in srgb, var(--modus-wc-color-gray-8) 88%, transparent)
+  );
+  box-shadow: inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.04));
 }
 
 .main-tabs .modus-wc-tab {
-  padding-inline: 1.35rem;
-  padding-block: 0.45rem;
+  padding-inline: 1.15rem;
+  padding-block: 0.38rem;
   font-weight: inherit;
   font-size: inherit;
   line-height: 1.15;
-  min-height: 3.25rem;
-  border-radius: 8px 8px 0 0;
+  min-height: 2.35rem;
+  border-radius: 999px;
+  border: none;
   transition:
-  background-color 0.15s ease,
-  color 0.15s ease;
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .main-tabs .modus-wc-tab:not(.modus-wc-tab-disabled):not([disabled]):hover {
   background: light-dark(
-    color-mix(in srgb, var(--per-accent) 9%, transparent),
-    color-mix(in srgb, var(--modus-wc-color-gray-0) 7%, transparent)
+    color-mix(in srgb, var(--per-accent) 8%, transparent),
+    color-mix(in srgb, var(--modus-wc-color-gray-0) 6%, transparent)
   );
+  color: var(--per-ink);
 }
 
 .main-tabs
-  .modus-wc-tab:is(.modus-wc-tab-active, [aria-selected="true"]):not(
+  .modus-wc-tabs.modus-wc-tabs-boxed
+  > .modus-wc-tab:is(.modus-wc-tab-active, [aria-selected="true"]):not(
     .modus-wc-tab-disabled
   ):not([disabled]) {
   background: light-dark(
-    color-mix(in srgb, var(--per-accent) 14%, transparent),
-    color-mix(in srgb, var(--modus-wc-color-gray-8) 88%, transparent)
+    var(--modus-wc-color-white),
+    color-mix(in srgb, var(--modus-wc-color-gray-7) 92%, var(--modus-wc-color-gray-8))
   );
+  color: var(--per-ink);
+  box-shadow:
+    0 1px 2px light-dark(rgba(15, 23, 42, 0.1), rgba(0, 0, 0, 0.35)),
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.06));
 }
 
 .main-tabs .modus-wc-tab span {
   font-weight: inherit;
   font-size: inherit;
   letter-spacing: inherit;
-}
-
-.main-tabs .modus-wc-tabs.modus-wc-tabs-bordered
-  .modus-wc-tab:is(.modus-wc-tab-active, [aria-selected="true"]):not(
-    .modus-wc-tab-disabled
-  ):not([disabled]) {
-  border-bottom-width: 0.22rem;
 }
 
 /* Shell uses hash routing only — hide unused Modus tab panels. */
@@ -304,9 +316,26 @@ body {
 .header-actions-buttons {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.15rem;
   flex-wrap: wrap;
   justify-content: flex-end;
+}
+
+.header-actions-buttons modus-wc-button {
+  border-radius: 0.45rem;
+  transition: background-color 0.15s ease;
+}
+
+.header-actions-buttons modus-wc-button:not([disabled]):hover {
+  background: light-dark(
+    color-mix(in srgb, var(--per-accent) 9%, transparent),
+    color-mix(in srgb, var(--modus-wc-color-gray-0) 7%, transparent)
+  );
+}
+
+.header-actions-buttons modus-wc-button modus-wc-icon + span,
+.header-actions-buttons modus-wc-button modus-wc-icon:not(:only-child) {
+  margin-inline-end: 0.2rem;
 }
 
 /*
@@ -400,8 +429,11 @@ body {
 }
 
 #btn-assets.is-active {
-  outline: 2px solid var(--per-accent);
-  outline-offset: 1px;
+  background: light-dark(
+    color-mix(in srgb, var(--per-accent) 14%, transparent),
+    color-mix(in srgb, var(--modus-wc-color-primary) 22%, transparent)
+  );
+  color: var(--per-accent);
 }
 
 .view-root {
@@ -1217,15 +1249,29 @@ body {
 }
 
 .trips-table button.plan-route-link {
-  color: var(--per-accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  color: var(--per-ink);
+  text-decoration: none;
   cursor: pointer;
   background: none;
   border: none;
   font: inherit;
+  font-size: inherit;
+  font-weight: 650;
   padding: 0;
   text-align: left;
+}
+
+.trips-table button.plan-route-link:hover,
+.trips-table button.plan-route-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  color: var(--per-ink);
+}
+
+.trips-table td .trip-id-hint {
+  margin-top: 0.12rem;
+  font-size: 0.72rem;
+  color: light-dark(var(--modus-wc-color-gray-6), var(--modus-wc-color-gray-3));
 }
 
 .trips-table .row-actions {
@@ -1235,57 +1281,112 @@ body {
   align-items: center;
 }
 
-.trips-table input[type="text"] {
-  width: 7.5rem;
+.trips-table .table-asset-cell {
+  vertical-align: middle;
+}
+
+.trips-table .table-asset-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  max-width: 100%;
+}
+
+.trips-table .table-asset-chevron {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex-shrink: 0;
+  opacity: 0;
+  color: var(--per-muted);
+  transition: opacity 0.12s ease;
+  pointer-events: none;
+}
+
+.trips-table tbody tr:hover .table-asset-chevron,
+.trips-table .table-asset-field:focus-within .table-asset-chevron {
+  opacity: 0.75;
+}
+
+.trips-table input.table-asset-input {
+  width: auto;
+  min-width: 5.75rem;
+  max-width: 9rem;
   font: inherit;
   font-size: 0.78rem;
-  padding: 0.2rem 0.35rem;
-  border: 1px solid var(--per-line);
-  background: var(--per-panel);
+  padding: 0.12rem 0.15rem;
+  border: none;
+  border-radius: 0.25rem;
+  background: transparent;
   color: var(--per-ink);
 }
 
+.trips-table .table-asset-field:focus-within input.table-asset-input {
+  background: light-dark(
+    color-mix(in srgb, var(--per-panel) 88%, var(--modus-wc-color-white)),
+    color-mix(in srgb, var(--per-panel-soft) 90%, transparent)
+  );
+  outline: 1px solid var(--per-line);
+  outline-offset: 0;
+}
+
 .status-pill {
-  display: inline-block;
-  padding: 0.1rem 0.45rem;
-  border: 1px solid var(--per-line);
-  background: var(--per-panel-muted);
-  color: var(--per-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.14rem 0.55rem;
+  border: none;
+  border-radius: 999px;
+  background: light-dark(
+    var(--modus-wc-color-gray-1),
+    color-mix(in srgb, var(--modus-wc-color-gray-8) 85%, transparent)
+  );
+  color: light-dark(var(--modus-wc-color-gray-8), var(--modus-wc-color-gray-2));
   font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.status-pill::before {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+  opacity: 0.92;
+}
+
+.status-pill.planned {
+  background: light-dark(
+    var(--modus-wc-color-gray-1),
+    color-mix(in srgb, var(--modus-wc-color-gray-8) 88%, transparent)
+  );
+  color: light-dark(var(--modus-wc-color-gray-7), var(--modus-wc-color-gray-3));
 }
 
 .status-pill.dispatched,
 .status-pill.in-progress {
-  border-color: light-dark(
-    var(--modus-wc-color-green-light),
-    var(--modus-wc-color-green)
-  );
   background: var(--modus-wc-color-success-pale);
   color: var(--per-success);
 }
 
 .status-pill.completed {
-  border-color: var(--per-line);
-  background: var(--per-panel-muted);
+  background: light-dark(
+    var(--modus-wc-color-gray-1),
+    color-mix(in srgb, var(--modus-wc-color-gray-8) 85%, transparent)
+  );
   color: var(--per-muted);
 }
 
 .status-pill.canceled,
 .status-pill.danger {
-  border-color: light-dark(
-    var(--modus-wc-color-red-light),
-    var(--modus-wc-color-red)
-  );
   background: var(--modus-wc-color-error-pale);
   color: var(--per-danger);
 }
 
 .status-pill.awaiting,
 .status-pill.warn {
-  border-color: light-dark(
-    var(--modus-wc-color-yellow-dark),
-    var(--modus-wc-color-yellow)
-  );
   background: var(--modus-wc-color-warning-pale);
   color: light-dark(
     var(--modus-wc-color-gray-9),
@@ -1478,18 +1579,30 @@ body {
 }
 
 .per-float-card .trips-table button.plan-route-link {
-  color: var(--per-on-glass-link);
+  color: var(--per-on-glass-ink, var(--per-ink));
   font-weight: 650;
   text-shadow: var(--per-glass-text-shadow);
 }
 
-.per-float-card .trips-table input[type="text"],
-.execute-table-pane.per-float-card .trips-table input[type="text"] {
-  background: var(--per-panel);
-  color: var(--per-on-glass-ink);
-  border-color: light-dark(
-    var(--modus-wc-color-gray-3),
-    var(--modus-wc-color-gray-6)
+.per-float-card .trips-table button.plan-route-link:hover,
+.per-float-card .trips-table button.plan-route-link:focus-visible {
+  color: var(--per-on-glass-ink, var(--per-ink));
+}
+
+.per-float-card .trips-table td .trip-id-hint {
+  color: light-dark(var(--modus-wc-color-gray-5), var(--modus-wc-color-gray-3));
+  text-shadow: var(--per-glass-text-shadow);
+}
+
+.per-float-card .trips-table input.table-asset-input,
+.execute-table-pane.per-float-card .trips-table input.table-asset-input {
+  color: var(--per-on-glass-ink, var(--per-ink));
+}
+
+.per-float-card .trips-table .table-asset-field:focus-within input.table-asset-input {
+  background: light-dark(
+    color-mix(in srgb, var(--per-panel) 92%, transparent),
+    color-mix(in srgb, var(--per-panel-soft) 88%, transparent)
   );
 }
 
