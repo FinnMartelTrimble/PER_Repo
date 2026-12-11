@@ -14,6 +14,11 @@ import {
   GPS_BREADCRUMB_RADIUS_MAX,
   drawGpsPingChevronCanvas,
   gpsPingChevronMapIconSize,
+  gpsPingChevronLogicalPx,
+  GPS_PING_CHEVRON_DISPLAY_PX,
+  GPS_PING_CHEVRON_PIXEL_RATIO,
+  reviewGpsPingChevronMapIconSize,
+  reviewGpsPingChevronMapIconSizeExpr,
   createGpsPingChevronCanvasElement,
   EXECUTE_VEHICLE_ICON_PX,
 } from "../../public/js/map.js";
@@ -103,8 +108,15 @@ test("createGpsPingChevronCanvasElement sizes canvas for Execute vehicle display
   assert.equal(el.style.height, `${EXECUTE_VEHICLE_ICON_PX}px`);
 });
 
-test("gpsPingChevronMapIconSize matches breadcrumb diameter", () => {
-  assert.equal(gpsPingChevronMapIconSize(), (GPS_BREADCRUMB_RADIUS_MAX * 2) / GPS_PING_CHEVRON_CANVAS_PX);
+test("gpsPingChevronMapIconSize accounts for pixelRatio (RR screen diameter)", () => {
+  assert.equal(
+    gpsPingChevronLogicalPx(),
+    GPS_PING_CHEVRON_CANVAS_PX / GPS_PING_CHEVRON_PIXEL_RATIO
+  );
+  assert.equal(gpsPingChevronMapIconSize(), GPS_PING_CHEVRON_DISPLAY_PX / gpsPingChevronLogicalPx());
+  assert.equal(reviewGpsPingChevronMapIconSize(), gpsPingChevronMapIconSize());
+  assert.ok(gpsPingChevronMapIconSize() > 0.5, "icon-size should be ~0.55+ not pinhead ~0.29");
+  assert.equal(reviewGpsPingChevronMapIconSizeExpr()[0], "interpolate");
 });
 
 test("drawGpsPingChevronCanvas fills blue disc then white chevron", () => {
