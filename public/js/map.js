@@ -45,8 +45,12 @@ const REVIEW_GPS_PING_LAYER = "per-review-gps-pings";
 const REVIEW_HIT_LAYER = "per-review-routes-hit";
 
 export const GPS_PING_CHEVRON_IMAGE_ID = "per-gps-ping-chevron";
-/** Modus navigation-arrow-fill pointing north; rotated via `heading` on the map. */
-const GPS_PING_CHEVRON_ICON_SIZE = 0.55;
+/** Raster map icon px; `icon-size` scales to ~2× route line width on Review. */
+export const GPS_PING_CHEVRON_CANVAS_PX = 48;
+/** Map symbol scale: breadcrumb diameter ÷ canvas px (Route Reporter proportion). */
+export function gpsPingChevronMapIconSize() {
+  return (GPS_BREADCRUMB_RADIUS_MAX * 2) / GPS_PING_CHEVRON_CANVAS_PX;
+}
 
 /** Primary / fallback planned-route stroke (Trimble blue). */
 export const PRIMARY_ROUTE_COLOR = "#0063a3";
@@ -1506,14 +1510,16 @@ export function makeVehicleMarker(map, { lat, lon }) {
   return new TrimbleMaps.Marker({ element: el }).setLngLat([lon, lat]).addTo(map);
 }
 
-/** Shared Modus filled navigation chevron (Execute live vehicle, Review pings). */
+/** Shared Modus circle + arrow (Execute live vehicle); Review uses matching raster on map. */
 export function createGpsChevronIconElement({
   className = "per-gps-chevron-icon",
   trackColor,
 } = {}) {
   const icon = document.createElement("i");
-  icon.className = `modus-icon-navigation-arrow-fill ${className}`;
+  icon.className = `modus-icon-circle-navigation-arrow-fill ${className}`;
   icon.setAttribute("aria-hidden", "true");
+  const fill = trackColor || ACTUAL_TRACK_COLOR;
+  icon.style.setProperty("--per-gps-track-color", fill);
   if (trackColor) icon.style.color = trackColor;
   return icon;
 }
@@ -1536,31 +1542,66 @@ export function reviewNonGpsPointFilter() {
   ];
 }
 
+/** Review map raster: blue disc, white ring, white north-pointing chevron (matches Modus glyph). */
+export function drawGpsPingChevronCanvas(ctx, size, {
+  trackColor = ACTUAL_TRACK_COLOR,
+  strokePx = GPS_BREADCRUMB_STROKE_WIDTH,
+} = {}) {
+  const cx = size / 2;
+  const cy = size / 2;
+  const outerR = size * 0.42;
+  const stroke = Math.max(1, (strokePx / GPS_BREADCRUMB_RADIUS_MAX) * outerR * 0.55);
+
+  ctx.clearRect(0, 0, size, size);
+  ctx.save();
+  ctx.shadowColor = "rgba(0, 0, 0, 0.38)";
+  ctx.shadowBlur = size * 0.06;
+  ctx.shadowOffsetY = size * 0.04;
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+
+  ctx.shadowColor = "transparent";
+  ctx.beginPath();
+  ctx.arc(cx, cy, outerR - stroke, 0, Math.PI * 2);
+  ctx.fillStyle = trackColor;
+  ctx.fill();
+
+  const tipY = cy - outerR * 0.62;
+  const neckY = cy + outerR * 0.08;
+  const halfW = outerR * 0.38;
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.moveTo(cx, tipY);
+  ctx.lineTo(cx + halfW, neckY);
+  ctx.lineTo(cx, neckY - outerR * 0.12);
+  ctx.lineTo(cx - halfW, neckY);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
 function addGpsPingChevronMapImage(map) {
   if (!map?.addImage || map.hasImage?.(GPS_PING_CHEVRON_IMAGE_ID)) return;
-  const size = 64;
+  const size = GPS_PING_CHEVRON_CANVAS_PX;
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  ctx.clearRect(0, 0, size, size);
-  ctx.fillStyle = "#ffffff";
-  ctx.beginPath();
-  ctx.moveTo(size / 2, size * 0.1);
-  ctx.lineTo(size * 0.84, size * 0.8);
-  ctx.lineTo(size / 2, size * 0.58);
-  ctx.lineTo(size * 0.16, size * 0.8);
-  ctx.closePath();
-  ctx.fill();
+  drawGpsPingChevronCanvas(ctx, size);
   try {
-    map.addImage(GPS_PING_CHEVRON_IMAGE_ID, ctx.getImageData(0, 0, size, size), { sdf: true });
+    map.addImage(GPS_PING_CHEVRON_IMAGE_ID, ctx.getImageData(0, 0, size, size), {
+      pixelRatio: 2,
+    });
   } catch {
     /* ignore — style not ready */
   }
 }
 
-/** Execute focus vehicle: Modus navigation arrow + pulse ring, rotated to heading. */
+/** Execute focus vehicle: Modus circle+arrow + pulse ring, rotated to heading. */
 export function makeExecuteVehicleMarker(
   map,
   { lat, lon, headingDeg, heading, trackColor } = {}
@@ -1814,6 +1855,8 @@ function ensureReviewGpsPingLayer(map) {
   addGpsPingChevronMapImage(map);
   if (map.getLayer(REVIEW_GPS_PING_LAYER)) {
     map.setFilter(REVIEW_GPS_PING_LAYER, reviewGpsPingPointFilter());
+    map.setLayoutProperty(REVIEW_GPS_PING_LAYER, "icon-size", gpsPingChevronMapIconSize());
+    map.setPaintProperty(REVIEW_GPS_PING_LAYER, "icon-opacity", 0.95);
     return;
   }
   map.addLayer({
@@ -1823,7 +1866,7 @@ function ensureReviewGpsPingLayer(map) {
     filter: reviewGpsPingPointFilter(),
     layout: {
       "icon-image": GPS_PING_CHEVRON_IMAGE_ID,
-      "icon-size": GPS_PING_CHEVRON_ICON_SIZE,
+      "icon-size": gpsPingChevronMapIconSize(),
       "icon-allow-overlap": true,
       "icon-ignore-placement": true,
       "icon-rotate": ["coalesce", ["to-number", ["get", "heading"]], 0],
@@ -1831,9 +1874,6 @@ function ensureReviewGpsPingLayer(map) {
       "icon-pitch-alignment": "map",
     },
     paint: {
-      "icon-color": PRIMARY_ROUTE_COLOR,
-      "icon-halo-color": "#ffffff",
-      "icon-halo-width": 1.25,
       "icon-opacity": 0.95,
     },
   });

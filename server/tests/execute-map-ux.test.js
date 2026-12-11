@@ -88,9 +88,11 @@ test("GPS breadcrumbs use route blue at 2× line-width circle radius (RR scale)"
   assert.equal(radius.at(-1), GPS_BREADCRUMB_RADIUS_MAX);
 });
 
-test("index.html loads Modus fill icons for navigation chevron", () => {
+test("index.html loads Modus fill icons for circle navigation chevron", () => {
   const html = fs.readFileSync(path.join(repoRoot, "public/index.html"), "utf8");
+  const mapJs = fs.readFileSync(path.join(repoRoot, "public/js/map.js"), "utf8");
   assert.match(html, /modus-icons-fill\.css/);
+  assert.match(mapJs, /modus-icon-circle-navigation-arrow-fill/);
 });
 
 test("formatFocusPingHint explains history vs live on map", () => {

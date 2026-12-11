@@ -10,7 +10,15 @@ import {
   reviewGpsPingPointFilter,
   reviewNonGpsPointFilter,
   GPS_PING_CHEVRON_IMAGE_ID,
+  GPS_PING_CHEVRON_CANVAS_PX,
+  GPS_BREADCRUMB_RADIUS_MAX,
+  drawGpsPingChevronCanvas,
+  gpsPingChevronMapIconSize,
 } from "../../public/js/map.js";
+import fs from "node:fs";
+import path from "node:path";
+
+const repoRoot = path.resolve(import.meta.dirname, "../..");
 
 test("stopMarkerLabel uses O, numeric vias, and D", () => {
   assert.equal(stopMarkerLabel(0, 3), "O");
@@ -48,6 +56,49 @@ test("reviewGpsPingPointFilter excludes placeholder and planned points", () => {
   assert.deepEqual(reviewGpsPingPointFilter()[0], "all");
   assert.ok(reviewNonGpsPointFilter().length >= 3);
   assert.equal(GPS_PING_CHEVRON_IMAGE_ID, "per-gps-ping-chevron");
+});
+
+test("createGpsChevronIconElement uses Modus circle navigation arrow fill", () => {
+  const mapJs = fs.readFileSync(path.join(repoRoot, "public/js/map.js"), "utf8");
+  assert.match(mapJs, /modus-icon-circle-navigation-arrow-fill/);
+  assert.match(mapJs, /per-gps-chevron-icon/);
+});
+
+test("gpsPingChevronMapIconSize matches breadcrumb diameter", () => {
+  assert.equal(gpsPingChevronMapIconSize(), (GPS_BREADCRUMB_RADIUS_MAX * 2) / GPS_PING_CHEVRON_CANVAS_PX);
+});
+
+test("drawGpsPingChevronCanvas fills blue disc then white chevron", () => {
+  const fills = [];
+  const ctx = {
+    save() {},
+    restore() {},
+    clearRect() {},
+    beginPath() {},
+    closePath() {},
+    moveTo() {},
+    lineTo() {},
+    arc() {},
+    get shadowColor() {
+      return "";
+    },
+    set shadowColor(_) {},
+    get shadowBlur() {
+      return 0;
+    },
+    set shadowBlur(_) {},
+    get shadowOffsetY() {
+      return 0;
+    },
+    set shadowOffsetY(_) {},
+    set fillStyle(color) {
+      fills.push(color);
+    },
+    fill() {},
+  };
+  drawGpsPingChevronCanvas(ctx, GPS_PING_CHEVRON_CANVAS_PX, { trackColor: "#0063a3" });
+  assert.ok(fills.includes("#ffffff"));
+  assert.ok(fills.includes("#0063a3"));
 });
 
 test("labelFromMapFeatures returns null when no label property", () => {
