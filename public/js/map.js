@@ -1710,14 +1710,14 @@ export function reviewNonGpsPointFilter() {
   ];
 }
 
-/** Review map raster: blue disc, white ring, white north-pointing chevron (matches Modus glyph). */
+/** Review map raster: white ring, blue disc, white chevron protruding above circle (Route Reporter). */
 export function drawGpsPingChevronCanvas(ctx, size, {
   trackColor = ACTUAL_TRACK_COLOR,
   strokePx = GPS_BREADCRUMB_STROKE_WIDTH,
 } = {}) {
   const cx = size / 2;
-  const cy = size / 2;
-  const outerR = size * 0.42;
+  const cy = size * 0.54;
+  const outerR = size * 0.4;
   const stroke = Math.max(1, (strokePx / GPS_BREADCRUMB_RADIUS_MAX) * outerR * 0.55);
 
   ctx.clearRect(0, 0, size, size);
@@ -1737,15 +1737,17 @@ export function drawGpsPingChevronCanvas(ctx, size, {
   ctx.fillStyle = trackColor;
   ctx.fill();
 
-  const tipY = cy - outerR * 0.62;
-  const neckY = cy + outerR * 0.08;
-  const halfW = outerR * 0.38;
+  const circleTopY = cy - outerR;
+  const tipY = circleTopY - size * 0.14;
+  const baseY = circleTopY + stroke * 0.4;
+  const halfW = outerR * 0.34;
+  const notchY = baseY + outerR * 0.08;
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
   ctx.moveTo(cx, tipY);
-  ctx.lineTo(cx + halfW, neckY);
-  ctx.lineTo(cx, neckY - outerR * 0.12);
-  ctx.lineTo(cx - halfW, neckY);
+  ctx.lineTo(cx + halfW, baseY);
+  ctx.lineTo(cx, notchY);
+  ctx.lineTo(cx - halfW, baseY);
   ctx.closePath();
   ctx.fill();
   ctx.restore();

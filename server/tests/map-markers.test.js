@@ -137,15 +137,21 @@ test("gpsPingChevronMapIconSize accounts for pixelRatio (RR screen diameter)", (
   assert.equal(reviewGpsPingChevronMapIconSizeExpr()[0], "interpolate");
 });
 
-test("drawGpsPingChevronCanvas fills blue disc then white chevron", () => {
+test("drawGpsPingChevronCanvas fills ring, blue disc, external white chevron", () => {
+  const size = GPS_PING_CHEVRON_CANVAS_PX;
+  const cy = size * 0.54;
+  const outerR = size * 0.4;
   const fills = [];
+  let tipY;
   const ctx = {
     save() {},
     restore() {},
     clearRect() {},
     beginPath() {},
     closePath() {},
-    moveTo() {},
+    moveTo(_x, y) {
+      tipY = y;
+    },
     lineTo() {},
     arc() {},
     get shadowColor() {
@@ -165,9 +171,9 @@ test("drawGpsPingChevronCanvas fills blue disc then white chevron", () => {
     },
     fill() {},
   };
-  drawGpsPingChevronCanvas(ctx, GPS_PING_CHEVRON_CANVAS_PX, { trackColor: "#0063a3" });
-  assert.ok(fills.includes("#ffffff"));
-  assert.ok(fills.includes("#0063a3"));
+  drawGpsPingChevronCanvas(ctx, size, { trackColor: "#0063a3" });
+  assert.deepEqual(fills, ["#ffffff", "#0063a3", "#ffffff"]);
+  assert.ok(tipY < cy - outerR, "chevron tip must sit outside the disc");
 });
 
 test("labelFromMapFeatures returns null when no label property", () => {
