@@ -54,10 +54,16 @@ function showToast(variant, title, description) {
   alert.alertTitle = title;
   if (description) alert.alertDescription = description;
   alert.dismissible = true;
-  alert.delay = 6000;
+  alert.customClass = "per-toast";
+  const isSuccess = variant === "success";
+  if (isSuccess) {
+    alert.disableIcon = true;
+    alert.customClass = "per-toast per-toast--success";
+  }
+  alert.delay = isSuccess ? 3200 : 5000;
   host.appendChild(alert);
   alert.addEventListener("dismiss", () => alert.remove(), { once: true });
-  setTimeout(() => alert.remove(), 6500);
+  setTimeout(() => alert.remove(), isSuccess ? 3600 : 5500);
 }
 
 function parseRoute() {
