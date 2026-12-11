@@ -83,11 +83,12 @@ test("DRIVEN_ROUTE_DASH is a non-empty dash pattern for traveled route", () => {
   assert.ok(DRIVEN_ROUTE_DASH.length >= 2);
 });
 
-test("GPS chevrons use route blue at 5× line-width map symbol (RR scale)", () => {
+test("GPS chevrons use route blue slightly above 5× line-width map symbol", () => {
   assert.equal(ACTUAL_TRACK_COLOR, PRIMARY_ROUTE_COLOR);
   assert.equal(GPS_BREADCRUMB_RADIUS_MAX, GPS_ROUTE_LINE_WIDTH_PX * 2);
   assert.equal(EXECUTE_VEHICLE_ICON_PX, GPS_ROUTE_LINE_WIDTH_PX * 5);
-  assert.equal(GPS_PING_CHEVRON_DISPLAY_PX, EXECUTE_VEHICLE_ICON_PX);
+  assert.equal(GPS_PING_CHEVRON_DISPLAY_PX, Math.round(GPS_ROUTE_LINE_WIDTH_PX * 6.5));
+  assert.ok(GPS_PING_CHEVRON_DISPLAY_PX > EXECUTE_VEHICLE_ICON_PX);
   assert.ok(gpsPingChevronMapIconSize() > 0.5);
 });
 
