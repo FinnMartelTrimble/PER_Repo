@@ -755,6 +755,7 @@ export function mountPlan(root, ctx) {
             ${sorted
               .map((t) => {
                 const status = planLabel(t);
+                const statusTone = t.assetId ? "dispatched" : "planned";
                 const isFocused =
                   state.focusedTripId && String(state.focusedTripId) === String(t.alkTripId);
                 const selectedRow = isFocused ? "is-selected" : "";
@@ -764,11 +765,14 @@ export function mountPlan(root, ctx) {
                     <button type="button" class="plan-route-link" data-focus-trip="${escapeAttr(t.alkTripId)}">
                       ${escapeHtml(t.name || t.tmsTripId || t.alkTripId)}
                     </button>
-                    <div class="hint">${escapeHtml(String(t.alkTripId))}</div>
+                    <div class="hint trip-id-hint">${escapeHtml(String(t.alkTripId))}</div>
                   </td>
-                  <td><span class="status-pill ${t.assetId ? "dispatched" : ""}">${status}</span></td>
-                  <td>
-                    <input type="text" data-asset="${escapeAttr(t.alkTripId)}" value="${escapeAttr(t.assetId || defaultAsset)}" aria-label="Asset for ${escapeAttr(t.name || t.alkTripId)}" />
+                  <td><span class="status-pill ${statusTone}">${status}</span></td>
+                  <td class="table-asset-cell">
+                    <span class="table-asset-field">
+                      <input type="text" class="table-asset-input" data-asset="${escapeAttr(t.alkTripId)}" value="${escapeAttr(t.assetId || defaultAsset)}" aria-label="Asset for ${escapeAttr(t.name || t.alkTripId)}" />
+                      <i class="modus-icon-caret-down table-asset-chevron" aria-hidden="true"></i>
+                    </span>
                   </td>
                   <td class="row-actions">
                     <modus-wc-button data-dispatch="${escapeAttr(t.alkTripId)}" color="success" variant="filled" size="sm">Dispatch</modus-wc-button>
