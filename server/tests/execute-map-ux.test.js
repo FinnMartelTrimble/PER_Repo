@@ -22,6 +22,7 @@ import {
   offsetLngLatMeters,
   orderExecuteFocusMapLayers,
   resolveExecuteVehicleDisplayTarget,
+  nearestPointOnFlattenedPath,
 } from "../../public/js/map.js";
 import { formatFocusPingHint } from "../../public/js/views/execute.js";
 import { pingsToPointGeoJson } from "../join.js";
@@ -82,7 +83,7 @@ test("GPS breadcrumbs use route blue at 2× line-width circle radius (RR scale)"
   assert.equal(ACTUAL_TRACK_COLOR, PRIMARY_ROUTE_COLOR);
   assert.equal(GPS_BREADCRUMB_RADIUS_MAX, GPS_ROUTE_LINE_WIDTH_PX * 2);
   assert.equal(GPS_BREADCRUMB_RADIUS_MAX * 2, GPS_ROUTE_LINE_WIDTH_PX * 4);
-  assert.equal(EXECUTE_VEHICLE_ICON_PX, GPS_ROUTE_LINE_WIDTH_PX * 4);
+  assert.equal(EXECUTE_VEHICLE_ICON_PX, GPS_ROUTE_LINE_WIDTH_PX * 5);
   const radius = gpsBreadcrumbCircleRadiusExpr();
   assert.equal(radius.at(-1), GPS_BREADCRUMB_RADIUS_MAX);
 });
@@ -95,6 +96,48 @@ test("index.html loads Modus fill icons for navigation chevron", () => {
 test("formatFocusPingHint explains history vs live on map", () => {
   assert.match(formatFocusPingHint(4), /3 history.*1 live/);
   assert.match(formatFocusPingHint(1), /live vehicle/);
+});
+
+test("nearestPointOnFlattenedPath projects GPS onto route segment with route bearing", () => {
+  const coords = [
+    [-76.62, 39.3],
+    [-76.61, 39.3],
+    [-76.6, 39.3],
+  ];
+  const snap = nearestPointOnFlattenedPath(coords, -76.615, 39.301);
+  assert.ok(snap);
+  assert.ok(Math.abs(snap.lat - 39.3) < 1e-4);
+  assert.ok(snap.headingDeg > 80 && snap.headingDeg < 100);
+  assert.ok(snap.distMeters > 0);
+});
+
+test("resolveExecuteVehicleDisplayTarget snaps to planned path and uses route heading", () => {
+  const routePath = {
+    type: "FeatureCollection",
+    features: [
+      {
+        type: "Feature",
+        geometry: {
+          type: "LineString",
+          coordinates: [
+            [-76.62, 39.3],
+            [-76.61, 39.3],
+            [-76.6, 39.3],
+          ],
+        },
+      },
+    ],
+  };
+  const geo = pingsToPointGeoJson([
+    { PingNumber: 1, Latitude: 39.301, Longitude: -76.615, heading: 180 },
+  ]);
+  const { latest } = partitionBreadcrumbFeatures(geo);
+  const target = resolveExecuteVehicleDisplayTarget({
+    latestFeature: latest,
+    routePath,
+  });
+  assert.ok(Math.abs(target.lat - 39.3) < 1e-4);
+  assert.ok(target.heading > 80 && target.heading < 100);
 });
 
 test("resolveExecuteVehicleDisplayTarget nudges latest off origin stop", () => {
