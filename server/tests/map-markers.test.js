@@ -14,6 +14,13 @@ import {
   GPS_BREADCRUMB_RADIUS_MAX,
   drawGpsPingChevronCanvas,
   gpsPingChevronMapIconSize,
+  gpsPingChevronLogicalPx,
+  GPS_PING_CHEVRON_DISPLAY_PX,
+  GPS_PING_CHEVRON_PIXEL_RATIO,
+  reviewGpsPingChevronMapIconSize,
+  reviewGpsPingChevronMapIconSizeExpr,
+  createGpsPingChevronCanvasElement,
+  EXECUTE_VEHICLE_ICON_PX,
 } from "../../public/js/map.js";
 import fs from "node:fs";
 import path from "node:path";
@@ -64,8 +71,52 @@ test("createGpsChevronIconElement uses Modus circle navigation arrow fill", () =
   assert.match(mapJs, /per-gps-chevron-icon/);
 });
 
-test("gpsPingChevronMapIconSize matches breadcrumb diameter", () => {
-  assert.equal(gpsPingChevronMapIconSize(), (GPS_BREADCRUMB_RADIUS_MAX * 2) / GPS_PING_CHEVRON_CANVAS_PX);
+test("createGpsPingChevronCanvasElement sizes canvas for Execute vehicle display", () => {
+  const style = { width: "", height: "" };
+  globalThis.document = {
+    createElement() {
+      return {
+        tagName: "CANVAS",
+        width: 0,
+        height: 0,
+        style,
+        setAttribute() {},
+        getContext() {
+          const noop = () => {};
+          return {
+            save: noop,
+            restore: noop,
+            clearRect: noop,
+            beginPath: noop,
+            closePath: noop,
+            moveTo: noop,
+            lineTo: noop,
+            arc: noop,
+            fill: noop,
+            fillStyle: "",
+          };
+        },
+      };
+    },
+  };
+  const el = createGpsPingChevronCanvasElement({
+    displayPx: EXECUTE_VEHICLE_ICON_PX,
+  });
+  assert.equal(el.tagName, "CANVAS");
+  assert.equal(el.width, GPS_PING_CHEVRON_CANVAS_PX);
+  assert.equal(el.style.width, `${EXECUTE_VEHICLE_ICON_PX}px`);
+  assert.equal(el.style.height, `${EXECUTE_VEHICLE_ICON_PX}px`);
+});
+
+test("gpsPingChevronMapIconSize accounts for pixelRatio (RR screen diameter)", () => {
+  assert.equal(
+    gpsPingChevronLogicalPx(),
+    GPS_PING_CHEVRON_CANVAS_PX / GPS_PING_CHEVRON_PIXEL_RATIO
+  );
+  assert.equal(gpsPingChevronMapIconSize(), GPS_PING_CHEVRON_DISPLAY_PX / gpsPingChevronLogicalPx());
+  assert.equal(reviewGpsPingChevronMapIconSize(), gpsPingChevronMapIconSize());
+  assert.ok(gpsPingChevronMapIconSize() > 0.5, "icon-size should be ~0.55+ not pinhead ~0.29");
+  assert.equal(reviewGpsPingChevronMapIconSizeExpr()[0], "interpolate");
 });
 
 test("drawGpsPingChevronCanvas fills blue disc then white chevron", () => {

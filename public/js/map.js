@@ -45,11 +45,37 @@ const REVIEW_GPS_PING_LAYER = "per-review-gps-pings";
 const REVIEW_HIT_LAYER = "per-review-routes-hit";
 
 export const GPS_PING_CHEVRON_IMAGE_ID = "per-gps-ping-chevron";
-/** Raster map icon px; `icon-size` scales to ~2× route line width on Review. */
-export const GPS_PING_CHEVRON_CANVAS_PX = 48;
-/** Map symbol scale: breadcrumb diameter ÷ canvas px (Route Reporter proportion). */
-export function gpsPingChevronMapIconSize() {
-  return (GPS_BREADCRUMB_RADIUS_MAX * 2) / GPS_PING_CHEVRON_CANVAS_PX;
+/** High-res raster for map symbol + DOM markers (Route Reporter chevron). */
+export const GPS_PING_CHEVRON_CANVAS_PX = 64;
+export const GPS_PING_CHEVRON_PIXEL_RATIO = 2;
+/** Logical map-image px (`canvas ÷ pixelRatio`); multiply by `icon-size` for screen px. */
+export function gpsPingChevronLogicalPx() {
+  return GPS_PING_CHEVRON_CANVAS_PX / GPS_PING_CHEVRON_PIXEL_RATIO;
+}
+/** Map symbol scale: target screen diameter ÷ logical image px. */
+export function gpsPingChevronMapIconSize(displayPx = GPS_PING_CHEVRON_DISPLAY_PX) {
+  return displayPx / gpsPingChevronLogicalPx();
+}
+/** Review `per-review-gps-pings` — Route Reporter visibility at road scale. */
+export function reviewGpsPingChevronMapIconSize() {
+  return gpsPingChevronMapIconSize(GPS_PING_CHEVRON_DISPLAY_PX);
+}
+/** Slight zoom compensation so chevrons stay RR-sized across overview zooms. */
+export function reviewGpsPingChevronMapIconSizeExpr() {
+  const base = reviewGpsPingChevronMapIconSize();
+  return [
+    "interpolate",
+    ["linear"],
+    ["zoom"],
+    9,
+    base * 0.82,
+    11,
+    base * 0.92,
+    13,
+    base,
+    16,
+    base * 1.06,
+  ];
 }
 
 /** Primary / fallback planned-route stroke (Trimble blue). */
@@ -72,6 +98,8 @@ export const GPS_BREADCRUMB_RADIUS_MIN = ROUTE_LINE_WIDTH * 2 * 0.72;
 export const GPS_BREADCRUMB_STROKE_WIDTH = 2;
 /** Live vehicle chevron (px); emphasis above history ping diameter on focus map. */
 export const EXECUTE_VEHICLE_ICON_PX = ROUTE_LINE_WIDTH * 5;
+/** Screen diameter for map-symbol GPS chevrons (Review + Execute history). */
+export const GPS_PING_CHEVRON_DISPLAY_PX = EXECUTE_VEHICLE_ICON_PX;
 
 export function gpsBreadcrumbCircleRadiusExpr() {
   return [
@@ -461,9 +489,9 @@ function hookMapOverlayStyleReload(map) {
   map.on("style.load", () => {
     const stash = mapOverlaySession.get(map);
     if (!stash) return;
-    const { breadcrumbGeo, routeProgress } = stash;
+    const { breadcrumbGeo, breadcrumbRoutePath, routeProgress } = stash;
     if (breadcrumbGeo) {
-      applyExecuteGpsHistory(map, breadcrumbGeo);
+      applyExecuteGpsHistory(map, breadcrumbGeo, { routePath: breadcrumbRoutePath });
     }
     if (routeProgress?.path) {
       drawExecuteRouteProgress(map, routeProgress.path, {
@@ -944,6 +972,60 @@ export function nearestPointOnFlattenedPath(coords, lon, lat) {
   return best;
 }
 
+function isGpsPingMapPointFeature(feature) {
+  if (feature?.geometry?.type !== "Point") return false;
+  const kind = String(feature.properties?.kind ?? "");
+  if (kind === "placeholder" || kind === "planned") return false;
+  return kind === "gps-ping" || kind === "actual" || kind === "partial";
+}
+
+/** Snap GPS ping points onto a route polyline; set heading from segment bearing. */
+export function snapGpsPingPointFeaturesToRoute(features, routePath) {
+  const pathCoords = routePath ? flattenRouteCoords(routePath) : null;
+  if (!pathCoords?.length) return features;
+  return features.map((f) => snapGpsPingPointFeatureToPath(f, pathCoords));
+}
+
+function snapGpsPingPointFeatureToPath(feature, pathCoords) {
+  if (!isGpsPingMapPointFeature(feature) || !pathCoords?.length) return feature;
+  const coords = feature.geometry?.coordinates;
+  if (!coords?.length) return feature;
+  const snap = nearestPointOnFlattenedPath(pathCoords, coords[0], coords[1]);
+  if (!snap) return feature;
+  const props = { ...(feature.properties || {}) };
+  if (Number.isFinite(snap.headingDeg)) {
+    props.heading = String(snap.headingDeg);
+  }
+  return {
+    ...feature,
+    properties: props,
+    geometry: { type: "Point", coordinates: [snap.lon, snap.lat] },
+  };
+}
+
+/** Snap review/overview pings onto each trip's LineString in the same collection. */
+export function snapGpsPingFeaturesToTripRoutes(features) {
+  if (!Array.isArray(features)) return features;
+  const pathsByTrip = new Map();
+  for (const f of features) {
+    if (f.geometry?.type !== "LineString") continue;
+    const tripId = f.properties?.tripId;
+    if (tripId == null) continue;
+    const coords = f.geometry.coordinates;
+    if (coords?.length >= 2) {
+      pathsByTrip.set(String(tripId), coords);
+    }
+  }
+  return features.map((f) => {
+    if (!isGpsPingMapPointFeature(f)) return f;
+    const tripId =
+      f.properties?.tripId != null ? String(f.properties.tripId) : null;
+    const pathCoords =
+      (tripId && pathsByTrip.get(tripId)) || pathsByTrip.values().next().value;
+    return snapGpsPingPointFeatureToPath(f, pathCoords);
+  });
+}
+
 /** Distance along flattened path (meters) from start to nearest point on path. */
 function distanceAlongPath(coords, lon, lat) {
   if (!coords?.length) return 0;
@@ -1195,14 +1277,54 @@ export function drawExecuteRouteProgress(
 }
 
 /** Point-only GeoJSON for Execute history markers (latest excluded — vehicle shows it). */
-export function executeGpsHistoryPointCollection(geojson) {
+export function executeGpsHistoryPointCollection(geojson, { routePath } = {}) {
   const { history } = partitionBreadcrumbFeatures(geojson);
-  return { type: "FeatureCollection", features: history };
+  const features = routePath
+    ? snapGpsPingPointFeaturesToRoute(history, routePath)
+    : history;
+  return { type: "FeatureCollection", features };
 }
 
-/** Filter for history ping circles (latest is omitted from source data before setData). */
+/** Filter for history ping chevrons (latest is omitted from source data before setData). */
 export function breadcrumbHistoryPointFilter() {
   return ["==", ["get", "kind"], "gps-ping"];
+}
+
+function breadcrumbChevronLayout() {
+  return {
+    "icon-image": GPS_PING_CHEVRON_IMAGE_ID,
+    "icon-size": reviewGpsPingChevronMapIconSizeExpr(),
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true,
+    "icon-rotate": ["coalesce", ["to-number", ["get", "heading"]], 0],
+    "icon-rotation-alignment": "map",
+    "icon-pitch-alignment": "map",
+  };
+}
+
+function breadcrumbChevronPaint() {
+  return {
+    "icon-opacity": [
+      "interpolate",
+      ["linear"],
+      ["coalesce", ["get", "historyFade"], 1],
+      0,
+      0.22,
+      1,
+      0.88,
+    ],
+  };
+}
+
+function upgradeLegacyBreadcrumbCircleLayer(map) {
+  if (!map.getLayer(BREADCRUMB_POINT_LAYER)) return;
+  const layer = map.getStyle()?.layers?.find((l) => l.id === BREADCRUMB_POINT_LAYER);
+  if (layer?.type === "symbol") return;
+  try {
+    map.removeLayer(BREADCRUMB_POINT_LAYER);
+  } catch {
+    /* ignore */
+  }
 }
 
 function hideBreadcrumbTraveledChord(map) {
@@ -1275,28 +1397,31 @@ export function raiseExecuteVehicleMarker(marker, map) {
   }
 }
 
-function applyExecuteGpsHistory(map, geojson) {
+function applyExecuteGpsHistory(map, geojson, { routePath } = {}) {
   hookMapOverlayStyleReload(map);
   const session = ensureMapOverlaySession(map);
-  if (session) session.breadcrumbGeo = geojson;
+  if (session) {
+    session.breadcrumbGeo = geojson;
+    session.breadcrumbRoutePath = routePath;
+  }
   ensureBreadcrumbLayer(map);
   hideBreadcrumbTraveledChord(map);
-  const historyCollection = executeGpsHistoryPointCollection(geojson);
+  const historyCollection = executeGpsHistoryPointCollection(geojson, { routePath });
   map.getSource(BREADCRUMB_SOURCE).setData(historyCollection);
   raiseExecuteBreadcrumbLayers(map);
   map.triggerRepaint?.();
 }
 
-/** Draw GPS history pings (faded); omits latest (vehicle handles current position). */
-export function drawExecuteGpsHistory(map, geojson) {
-  applyExecuteGpsHistory(map, geojson);
+/** Draw GPS history pings (faded chevrons); omits latest (vehicle handles current position). */
+export function drawExecuteGpsHistory(map, geojson, { routePath } = {}) {
+  applyExecuteGpsHistory(map, geojson, { routePath });
 }
 
 /** Re-apply GPS history markers after map idle (first focus / post-resize). */
-export async function refreshExecuteGpsHistory(map, actualPath) {
+export async function refreshExecuteGpsHistory(map, actualPath, { routePath } = {}) {
   if (!map || !actualPath) return;
   await whenMapReady(map);
-  applyExecuteGpsHistory(map, actualPath);
+  applyExecuteGpsHistory(map, actualPath, { routePath });
 }
 
 /** @deprecated Use {@link drawExecuteGpsHistory} on Execute focus. */
@@ -1510,7 +1635,7 @@ export function makeVehicleMarker(map, { lat, lon }) {
   return new TrimbleMaps.Marker({ element: el }).setLngLat([lon, lat]).addTo(map);
 }
 
-/** Shared Modus circle + arrow (Execute live vehicle); Review uses matching raster on map. */
+/** Shared Modus circle + arrow (legacy DOM); Execute live vehicle uses canvas below. */
 export function createGpsChevronIconElement({
   className = "per-gps-chevron-icon",
   trackColor,
@@ -1522,6 +1647,29 @@ export function createGpsChevronIconElement({
   icon.style.setProperty("--per-gps-track-color", fill);
   if (trackColor) icon.style.color = trackColor;
   return icon;
+}
+
+/** DOM marker: same raster as Review `drawGpsPingChevronCanvas` / map symbol layer. */
+export function createGpsPingChevronCanvasElement({
+  className = "per-gps-chevron-canvas",
+  trackColor,
+  displayPx = EXECUTE_VEHICLE_ICON_PX,
+  canvasPx = GPS_PING_CHEVRON_CANVAS_PX,
+} = {}) {
+  const canvas = document.createElement("canvas");
+  canvas.className = className;
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.width = canvasPx;
+  canvas.height = canvasPx;
+  canvas.style.width = `${displayPx}px`;
+  canvas.style.height = `${displayPx}px`;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    drawGpsPingChevronCanvas(ctx, canvasPx, {
+      trackColor: trackColor || ACTUAL_TRACK_COLOR,
+    });
+  }
+  return canvas;
 }
 
 /** Point features that are GPS breadcrumbs on Review (not placeholder / planned pins). */
@@ -1594,14 +1742,14 @@ function addGpsPingChevronMapImage(map) {
   drawGpsPingChevronCanvas(ctx, size);
   try {
     map.addImage(GPS_PING_CHEVRON_IMAGE_ID, ctx.getImageData(0, 0, size, size), {
-      pixelRatio: 2,
+      pixelRatio: GPS_PING_CHEVRON_PIXEL_RATIO,
     });
   } catch {
     /* ignore — style not ready */
   }
 }
 
-/** Execute focus vehicle: Modus circle+arrow + pulse ring, rotated to heading. */
+/** Execute focus vehicle: Route Reporter canvas chevron + pulse ring, rotated to heading. */
 export function makeExecuteVehicleMarker(
   map,
   { lat, lon, headingDeg, heading, trackColor } = {}
@@ -1619,12 +1767,12 @@ export function makeExecuteVehicleMarker(
   const pulse = document.createElement("span");
   pulse.className = "per-execute-vehicle-pulse";
   el.appendChild(pulse);
-  el.appendChild(
-    createGpsChevronIconElement({
-      className: "per-execute-vehicle-icon",
-      trackColor: fill,
-    })
-  );
+  const icon = createGpsPingChevronCanvasElement({
+    className: "per-execute-vehicle-icon per-gps-chevron-canvas",
+    trackColor: fill,
+    displayPx: EXECUTE_VEHICLE_ICON_PX,
+  });
+  el.appendChild(icon);
   setExecuteVehicleIconHeading(el, resolvedHeading);
   return new TrimbleMaps.Marker({ element: el, anchor: "center" })
     .setLngLat([lon, lat])
@@ -1695,8 +1843,10 @@ export function resolveExecuteVehicleDisplayTarget({
 } = {}) {
   const coords = latestFeature?.geometry?.coordinates;
   if (!coords?.length) return null;
-  let lon = coords[0];
-  let lat = coords[1];
+  const rawLon = coords[0];
+  const rawLat = coords[1];
+  let lon = rawLon;
+  let lat = rawLat;
   let heading = resolveExecuteVehicleHeading({ latestFeature, historyFeatures });
   const pathCoords = routePath ? flattenRouteCoords(routePath) : null;
   if (pathCoords?.length) {
@@ -1712,7 +1862,10 @@ export function resolveExecuteVehicleDisplayTarget({
   const originPt =
     coordsFromStopLike(origin) ||
     (stops?.length ? coordsFromStopLike(stops[0]) : null);
-  if (originPt && haversineMeters(lon, lat, originPt.lon, originPt.lat) < 14) {
+  if (
+    originPt &&
+    haversineMeters(rawLon, rawLat, originPt.lon, originPt.lat) < 14
+  ) {
     const nudged = offsetLngLatMeters(lon, lat, Number.isFinite(heading) ? heading : 35, 20);
     lon = nudged.lon;
     lat = nudged.lat;
@@ -1753,7 +1906,11 @@ export function lerpExecuteVehicleMarker(
 /** Multi-route FeatureCollection for Review (clickable). */
 export function drawReviewRoutes(map, featureCollection, { fit = true } = {}) {
   ensureReviewLayer(map);
-  const data = stampRouteColors(featureCollection);
+  const stamped = stampRouteColors(featureCollection);
+  const data = {
+    ...stamped,
+    features: snapGpsPingFeaturesToTripRoutes(stamped.features || []),
+  };
   map.getSource(REVIEW_SOURCE).setData(data);
   if (fit) fitToGeoJson(map, data);
 }
@@ -1855,7 +2012,11 @@ function ensureReviewGpsPingLayer(map) {
   addGpsPingChevronMapImage(map);
   if (map.getLayer(REVIEW_GPS_PING_LAYER)) {
     map.setFilter(REVIEW_GPS_PING_LAYER, reviewGpsPingPointFilter());
-    map.setLayoutProperty(REVIEW_GPS_PING_LAYER, "icon-size", gpsPingChevronMapIconSize());
+    map.setLayoutProperty(
+      REVIEW_GPS_PING_LAYER,
+      "icon-size",
+      reviewGpsPingChevronMapIconSizeExpr()
+    );
     map.setPaintProperty(REVIEW_GPS_PING_LAYER, "icon-opacity", 0.95);
     return;
   }
@@ -1866,7 +2027,7 @@ function ensureReviewGpsPingLayer(map) {
     filter: reviewGpsPingPointFilter(),
     layout: {
       "icon-image": GPS_PING_CHEVRON_IMAGE_ID,
-      "icon-size": gpsPingChevronMapIconSize(),
+      "icon-size": reviewGpsPingChevronMapIconSizeExpr(),
       "icon-allow-overlap": true,
       "icon-ignore-placement": true,
       "icon-rotate": ["coalesce", ["to-number", ["get", "heading"]], 0],
@@ -1961,45 +2122,23 @@ function ensureReviewLayer(map) {
 }
 
 function addBreadcrumbPointLayer(map) {
+  addGpsPingChevronMapImage(map);
+  upgradeLegacyBreadcrumbCircleLayer(map);
   const historyFilter = breadcrumbHistoryPointFilter();
   if (map.getLayer(BREADCRUMB_POINT_LAYER)) {
     map.setFilter(BREADCRUMB_POINT_LAYER, historyFilter);
     map.setLayoutProperty(BREADCRUMB_POINT_LAYER, "visibility", "visible");
-    map.setPaintProperty(BREADCRUMB_POINT_LAYER, "circle-color", ACTUAL_TRACK_COLOR);
-    map.setPaintProperty(BREADCRUMB_POINT_LAYER, "circle-stroke-width", GPS_BREADCRUMB_STROKE_WIDTH);
-    map.setPaintProperty(BREADCRUMB_POINT_LAYER, "circle-stroke-color", "#ffffff");
-    map.setPaintProperty(BREADCRUMB_POINT_LAYER, "circle-radius", gpsBreadcrumbCircleRadiusExpr());
-    map.setPaintProperty(BREADCRUMB_POINT_LAYER, "circle-opacity", [
-      "interpolate",
-      ["linear"],
-      ["coalesce", ["get", "historyFade"], 1],
-      0,
-      0.2,
-      1,
-      0.82,
-    ]);
+    map.setLayoutProperty(BREADCRUMB_POINT_LAYER, "icon-size", reviewGpsPingChevronMapIconSizeExpr());
+    map.setPaintProperty(BREADCRUMB_POINT_LAYER, "icon-opacity", breadcrumbChevronPaint()["icon-opacity"]);
     return;
   }
   map.addLayer({
     id: BREADCRUMB_POINT_LAYER,
-    type: "circle",
+    type: "symbol",
     source: BREADCRUMB_SOURCE,
     filter: historyFilter,
-    paint: {
-      "circle-radius": gpsBreadcrumbCircleRadiusExpr(),
-      "circle-color": ACTUAL_TRACK_COLOR,
-      "circle-stroke-width": GPS_BREADCRUMB_STROKE_WIDTH,
-      "circle-stroke-color": "#ffffff",
-      "circle-opacity": [
-        "interpolate",
-        ["linear"],
-        ["coalesce", ["get", "historyFade"], 1],
-        0,
-        0.2,
-        1,
-        0.82,
-      ],
-    },
+    layout: breadcrumbChevronLayout(),
+    paint: breadcrumbChevronPaint(),
   });
 }
 

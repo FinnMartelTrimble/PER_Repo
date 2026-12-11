@@ -834,7 +834,7 @@ export function mountExecute(root, ctx) {
     }
     if (trip.actualPath) {
       try {
-        drawExecuteGpsHistory(map, trip.actualPath);
+        drawExecuteGpsHistory(map, trip.actualPath, { routePath: trip.plannedPath });
       } catch {
         /* ignore */
       }
@@ -871,7 +871,9 @@ export function mountExecute(root, ctx) {
       });
     }
     resizeMapIfReady(map);
-    await refreshExecuteGpsHistory(map, trip.actualPath);
+    await refreshExecuteGpsHistory(map, trip.actualPath, {
+      routePath: trip.plannedPath,
+    });
   }
 
   async function openFocus(tripId, { animateVehicle = false } = {}) {

@@ -23,6 +23,10 @@ import {
   orderExecuteFocusMapLayers,
   resolveExecuteVehicleDisplayTarget,
   nearestPointOnFlattenedPath,
+  GPS_PING_CHEVRON_DISPLAY_PX,
+  gpsPingChevronMapIconSize,
+  snapGpsPingPointFeaturesToRoute,
+  snapGpsPingFeaturesToTripRoutes,
 } from "../../public/js/map.js";
 import { formatFocusPingHint } from "../../public/js/views/execute.js";
 import { pingsToPointGeoJson } from "../join.js";
@@ -79,20 +83,19 @@ test("DRIVEN_ROUTE_DASH is a non-empty dash pattern for traveled route", () => {
   assert.ok(DRIVEN_ROUTE_DASH.length >= 2);
 });
 
-test("GPS breadcrumbs use route blue at 2× line-width circle radius (RR scale)", () => {
+test("GPS chevrons use route blue at 5× line-width map symbol (RR scale)", () => {
   assert.equal(ACTUAL_TRACK_COLOR, PRIMARY_ROUTE_COLOR);
   assert.equal(GPS_BREADCRUMB_RADIUS_MAX, GPS_ROUTE_LINE_WIDTH_PX * 2);
-  assert.equal(GPS_BREADCRUMB_RADIUS_MAX * 2, GPS_ROUTE_LINE_WIDTH_PX * 4);
   assert.equal(EXECUTE_VEHICLE_ICON_PX, GPS_ROUTE_LINE_WIDTH_PX * 5);
-  const radius = gpsBreadcrumbCircleRadiusExpr();
-  assert.equal(radius.at(-1), GPS_BREADCRUMB_RADIUS_MAX);
+  assert.equal(GPS_PING_CHEVRON_DISPLAY_PX, EXECUTE_VEHICLE_ICON_PX);
+  assert.ok(gpsPingChevronMapIconSize() > 0.5);
 });
 
-test("index.html loads Modus fill icons for circle navigation chevron", () => {
-  const html = fs.readFileSync(path.join(repoRoot, "public/index.html"), "utf8");
+test("Execute live vehicle uses drawGpsPingChevronCanvas DOM marker at RR scale", () => {
   const mapJs = fs.readFileSync(path.join(repoRoot, "public/js/map.js"), "utf8");
-  assert.match(html, /modus-icons-fill\.css/);
-  assert.match(mapJs, /modus-icon-circle-navigation-arrow-fill/);
+  assert.match(mapJs, /createGpsPingChevronCanvasElement/);
+  assert.match(mapJs, /makeExecuteVehicleMarker[\s\S]*createGpsPingChevronCanvasElement/);
+  assert.equal(EXECUTE_VEHICLE_ICON_PX, GPS_ROUTE_LINE_WIDTH_PX * 5);
 });
 
 test("formatFocusPingHint explains history vs live on map", () => {
@@ -158,6 +161,31 @@ test("resolveExecuteVehicleDisplayTarget nudges latest off origin stop", () => {
   assert.ok(Math.abs(moved.lon - -76.61) > 0.0005);
 });
 
+test("resolveExecuteVehicleDisplayTarget keeps route snap when raw GPS is not at origin", () => {
+  const routePath = {
+    type: "Feature",
+    geometry: {
+      type: "LineString",
+      coordinates: [
+        [-76.62, 39.3],
+        [-76.61, 39.3],
+        [-76.6, 39.3],
+      ],
+    },
+  };
+  const geo = pingsToPointGeoJson([
+    { PingNumber: 1, Latitude: 39.301, Longitude: -76.615, heading: 180 },
+  ]);
+  const { latest } = partitionBreadcrumbFeatures(geo);
+  const target = resolveExecuteVehicleDisplayTarget({
+    latestFeature: latest,
+    routePath,
+    origin: { lat: 39.3, lon: -76.62 },
+  });
+  assert.ok(Math.abs(target.lat - 39.3) < 1e-4);
+  assert.ok(Math.abs(target.lon - -76.615) < 1e-3);
+});
+
 test("EXECUTE_FOCUS_LAYER_ORDER stacks breadcrumb points above route progress", () => {
   const routeIdx = EXECUTE_FOCUS_LAYER_ORDER.indexOf("per-route-driven");
   const pingIdx = EXECUTE_FOCUS_LAYER_ORDER.indexOf(BREADCRUMB_POINT_LAYER);
@@ -182,6 +210,67 @@ test("orderExecuteFocusMapLayers moves ping layer to top", () => {
   const pingMoves = moves.filter(([id]) => id === BREADCRUMB_POINT_LAYER);
   assert.ok(pingMoves.length >= 1);
   assert.equal(pingMoves.at(-1)[1], null);
+});
+
+test("snapGpsPingPointFeaturesToRoute projects pings onto planned path", () => {
+  const routePath = {
+    type: "Feature",
+    geometry: {
+      type: "LineString",
+      coordinates: [
+        [-76.62, 39.3],
+        [-76.61, 39.3],
+      ],
+    },
+  };
+  const geo = pingsToPointGeoJson([
+    { PingNumber: 1, Latitude: 39.301, Longitude: -76.615 },
+  ]);
+  const snapped = snapGpsPingPointFeaturesToRoute(geo.features, routePath);
+  assert.ok(Math.abs(snapped[0].geometry.coordinates[1] - 39.3) < 1e-4);
+  assert.ok(Number(snapped[0].properties.heading) > 80);
+});
+
+test("snapGpsPingFeaturesToTripRoutes matches trip line in collection", () => {
+  const features = [
+    {
+      type: "Feature",
+      properties: { tripId: "99", kind: "planned" },
+      geometry: {
+        type: "LineString",
+        coordinates: [
+          [-76.62, 39.3],
+          [-76.6, 39.3],
+        ],
+      },
+    },
+    {
+      type: "Feature",
+      properties: { tripId: "99", kind: "actual" },
+      geometry: { type: "Point", coordinates: [-76.615, 39.301] },
+    },
+  ];
+  const out = snapGpsPingFeaturesToTripRoutes(features);
+  const ping = out.find((f) => f.geometry.type === "Point");
+  assert.ok(Math.abs(ping.geometry.coordinates[1] - 39.3) < 1e-4);
+});
+
+test("executeGpsHistoryPointCollection snaps history when routePath given", () => {
+  const geo = pingsToPointGeoJson([
+    { PingNumber: 1, Latitude: 39.301, Longitude: -76.615 },
+    { PingNumber: 2, Latitude: 39.32, Longitude: -76.6 },
+  ]);
+  const routePath = {
+    type: "LineString",
+    coordinates: [
+      [-76.62, 39.3],
+      [-76.61, 39.3],
+      [-76.6, 39.3],
+    ],
+  };
+  const coll = executeGpsHistoryPointCollection(geo, { routePath });
+  assert.equal(coll.features.length, 1);
+  assert.ok(Math.abs(coll.features[0].geometry.coordinates[1] - 39.3) < 1e-4);
 });
 
 test("resolveExecuteVehicleHeading infers from last two pings", () => {
