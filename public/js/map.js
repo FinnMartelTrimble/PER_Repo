@@ -181,10 +181,12 @@ export const GPS_ROUTE_LINE_WIDTH_PX = ROUTE_LINE_WIDTH;
 export const GPS_BREADCRUMB_RADIUS_MAX = ROUTE_LINE_WIDTH * 2;
 export const GPS_BREADCRUMB_RADIUS_MIN = ROUTE_LINE_WIDTH * 2 * 0.72;
 export const GPS_BREADCRUMB_STROKE_WIDTH = 2;
-/** Live vehicle chevron (px); emphasis above history ping diameter on focus map. */
-export const EXECUTE_VEHICLE_ICON_PX = ROUTE_LINE_WIDTH * 5;
 /** Screen diameter for map-symbol GPS chevrons (Review + Execute history). */
 export const GPS_PING_CHEVRON_DISPLAY_PX = Math.round(ROUTE_LINE_WIDTH * 6.5);
+/** Live vehicle chevron (px); same Route Reporter scale as history, slightly larger for emphasis. */
+export const EXECUTE_VEHICLE_ICON_PX = Math.round(ROUTE_LINE_WIDTH * 7);
+/** Collocated GPS pings collapse at this decimal precision (matches TM `join` dedupe). */
+export const MAP_PING_LOC_PRECISION = 5;
 
 export function gpsBreadcrumbCircleRadiusExpr() {
   return [
@@ -1373,13 +1375,46 @@ export function drawExecuteRouteProgress(
   return geojson;
 }
 
+function dedupeCollocatedPointFeatures(features, precision = MAP_PING_LOC_PRECISION) {
+  const index = new Map();
+  const out = [];
+  for (const f of features) {
+    const coords = f.geometry?.coordinates;
+    if (!coords?.length) continue;
+    const lon = Number(coords[0]);
+    const lat = Number(coords[1]);
+    if (!Number.isFinite(lon) || !Number.isFinite(lat)) continue;
+    const key = `${lon.toFixed(precision)}|${lat.toFixed(precision)}`;
+    if (index.has(key)) {
+      const at = index.get(key);
+      const prevFade = Number(out[at].properties?.historyFade ?? 0);
+      const nextFade = Number(f.properties?.historyFade ?? 0);
+      if (nextFade >= prevFade) out[at] = f;
+    } else {
+      index.set(key, out.length);
+      out.push(f);
+    }
+  }
+  return out;
+}
+
 /** Point-only GeoJSON for Execute history markers (latest excluded — vehicle shows it). */
 export function executeGpsHistoryPointCollection(geojson, { routePath } = {}) {
   const { history } = partitionBreadcrumbFeatures(geojson);
-  const features = routePath
+  let features = routePath
     ? snapGpsPingPointFeaturesToRoute(history, routePath)
     : history;
+  features = dedupeCollocatedPointFeatures(features);
   return { type: "FeatureCollection", features };
+}
+
+/** Sidebar hint counts: TM samples loaded vs chevrons on `per-breadcrumb-points` + live vehicle. */
+export function executeFocusPingMapStats(geojson, { routePath } = {}) {
+  const data = normalizeRouteGeoJson(geojson);
+  const loaded = (data.features || []).filter((f) => f.geometry?.type === "Point").length;
+  const historyOnMap = executeGpsHistoryPointCollection(geojson, { routePath }).features.length;
+  const liveOnMap = partitionBreadcrumbFeatures(geojson).latest ? 1 : 0;
+  return { loaded, historyOnMap, liveOnMap };
 }
 
 /** Filter for history ping chevrons (latest is omitted from source data before setData). */

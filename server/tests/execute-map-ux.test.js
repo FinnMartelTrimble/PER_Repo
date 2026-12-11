@@ -18,6 +18,7 @@ import {
   GPS_ROUTE_LINE_WIDTH_PX,
   PRIMARY_ROUTE_COLOR,
   executeGpsHistoryPointCollection,
+  executeFocusPingMapStats,
   gpsBreadcrumbCircleRadiusExpr,
   offsetLngLatMeters,
   orderExecuteFocusMapLayers,
@@ -83,12 +84,12 @@ test("DRIVEN_ROUTE_DASH is a non-empty dash pattern for traveled route", () => {
   assert.ok(DRIVEN_ROUTE_DASH.length >= 2);
 });
 
-test("GPS chevrons use route blue slightly above 5× line-width map symbol", () => {
+test("GPS chevrons use route blue RR map symbol; live vehicle slightly larger", () => {
   assert.equal(ACTUAL_TRACK_COLOR, PRIMARY_ROUTE_COLOR);
   assert.equal(GPS_BREADCRUMB_RADIUS_MAX, GPS_ROUTE_LINE_WIDTH_PX * 2);
-  assert.equal(EXECUTE_VEHICLE_ICON_PX, GPS_ROUTE_LINE_WIDTH_PX * 5);
   assert.equal(GPS_PING_CHEVRON_DISPLAY_PX, Math.round(GPS_ROUTE_LINE_WIDTH_PX * 6.5));
-  assert.ok(GPS_PING_CHEVRON_DISPLAY_PX > EXECUTE_VEHICLE_ICON_PX);
+  assert.equal(EXECUTE_VEHICLE_ICON_PX, Math.round(GPS_ROUTE_LINE_WIDTH_PX * 7));
+  assert.ok(EXECUTE_VEHICLE_ICON_PX >= GPS_PING_CHEVRON_DISPLAY_PX);
   assert.ok(gpsPingChevronMapIconSize() > 0.5);
 });
 
@@ -96,12 +97,41 @@ test("Execute live vehicle uses drawGpsPingChevronCanvas DOM marker at RR scale"
   const mapJs = fs.readFileSync(path.join(repoRoot, "public/js/map.js"), "utf8");
   assert.match(mapJs, /createGpsPingChevronCanvasElement/);
   assert.match(mapJs, /makeExecuteVehicleMarker[\s\S]*createGpsPingChevronCanvasElement/);
-  assert.equal(EXECUTE_VEHICLE_ICON_PX, GPS_ROUTE_LINE_WIDTH_PX * 5);
+  assert.ok(EXECUTE_VEHICLE_ICON_PX >= GPS_PING_CHEVRON_DISPLAY_PX);
 });
 
 test("formatFocusPingHint explains history vs live on map", () => {
-  assert.match(formatFocusPingHint(4), /3 history.*1 live/);
+  assert.match(
+    formatFocusPingHint({ loaded: 4, historyOnMap: 3, liveOnMap: 1 }),
+    /3 history.*1 live/
+  );
   assert.match(formatFocusPingHint(1), /live vehicle/);
+});
+
+test("executeFocusPingMapStats matches history layer after route snap dedupe", () => {
+  const geo = pingsToPointGeoJson([
+    { PingNumber: 1, Latitude: 39.301, Longitude: -76.615 },
+    { PingNumber: 2, Latitude: 39.299, Longitude: -76.615 },
+    { PingNumber: 3, Latitude: 39.301, Longitude: -76.61 },
+    { PingNumber: 4, Latitude: 39.32, Longitude: -76.6 },
+  ]);
+  const routePath = {
+    type: "LineString",
+    coordinates: [
+      [-76.62, 39.3],
+      [-76.61, 39.3],
+      [-76.6, 39.3],
+    ],
+  };
+  const stats = executeFocusPingMapStats(geo, { routePath });
+  assert.equal(stats.loaded, 4);
+  assert.equal(stats.liveOnMap, 1);
+  assert.equal(stats.historyOnMap, 2);
+  assert.equal(
+    stats.historyOnMap,
+    executeGpsHistoryPointCollection(geo, { routePath }).features.length
+  );
+  assert.match(formatFocusPingHint(stats), /2 history.*1 live/);
 });
 
 test("nearestPointOnFlattenedPath projects GPS onto route segment with route bearing", () => {

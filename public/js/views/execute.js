@@ -37,6 +37,7 @@ import {
   routeColorForId,
   showGpsPingPopup,
   refreshExecuteGpsHistory,
+  executeFocusPingMapStats,
 } from "../map.js";
 
 function escapeHtml(s) {
@@ -51,13 +52,36 @@ function escapeAttr(s) {
   return escapeHtml(s).replaceAll("'", "&#39;");
 }
 
-/** Focus sidebar: TM samples vs on-map history dots + live chevron. */
-export function formatFocusPingHint(count) {
-  const n = Number(count);
-  if (!Number.isFinite(n) || n < 0) return `${count} ping(s) loaded`;
-  if (n === 0) return "0 pings loaded";
-  if (n === 1) return "1 ping loaded (live vehicle on map)";
-  return `${n} pings loaded (${n - 1} history on map + 1 live vehicle)`;
+/**
+ * Focus sidebar: TM samples loaded vs markers actually drawn (history layer + live vehicle).
+ * @param {number | { loaded?: number, historyOnMap?: number, liveOnMap?: number }} statsOrCount
+ */
+export function formatFocusPingHint(statsOrCount) {
+  let loaded;
+  let historyOnMap;
+  let liveOnMap;
+  if (typeof statsOrCount === "number") {
+    const n = statsOrCount;
+    if (!Number.isFinite(n) || n < 0) return `${statsOrCount} ping(s) loaded`;
+    loaded = n;
+    historyOnMap = Math.max(0, n - 1);
+    liveOnMap = n > 0 ? 1 : 0;
+  } else {
+    loaded = Number(statsOrCount?.loaded);
+    historyOnMap = Number(statsOrCount?.historyOnMap);
+    liveOnMap = Number(statsOrCount?.liveOnMap);
+    if (!Number.isFinite(loaded) || loaded < 0) return "—";
+    if (!Number.isFinite(historyOnMap) || historyOnMap < 0) historyOnMap = 0;
+    if (!Number.isFinite(liveOnMap) || liveOnMap < 0) liveOnMap = 0;
+  }
+  if (loaded === 0) return "0 pings loaded";
+  if (loaded === 1 && liveOnMap === 1 && historyOnMap === 0) {
+    return "1 ping loaded (live vehicle on map)";
+  }
+  const historyPart =
+    historyOnMap === 1 ? "1 history on map" : `${historyOnMap} history on map`;
+  const livePart = liveOnMap === 1 ? "1 live vehicle" : `${liveOnMap} live vehicles`;
+  return `${loaded} pings loaded (${historyPart} + ${livePart})`;
 }
 
 function stopLabel(stop) {
@@ -579,9 +603,15 @@ export function mountExecute(root, ctx) {
         · OOR ${trip.oorMiles != null ? escapeHtml(Number(trip.oorMiles).toFixed(1)) : "—"} mi
         ${trip.lastPingAt ? `<div class="hint">Last ping ${escapeHtml(formatEta(trip.lastPingAt))}</div>` : `<div class="hint">No TM GPS signal yet</div>`}
         ${
-          f.pingCount != null
-            ? `<div class="hint">${escapeHtml(formatFocusPingHint(f.pingCount))}</div>`
-            : ""
+          trip.actualPath
+            ? `<div class="hint">${escapeHtml(
+                formatFocusPingHint(
+                  executeFocusPingMapStats(trip.actualPath, { routePath: trip.plannedPath })
+                )
+              )}</div>`
+            : f.pingCount != null
+              ? `<div class="hint">${escapeHtml(formatFocusPingHint(f.pingCount))}</div>`
+              : ""
         }
       </div>
       <div>
