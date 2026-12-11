@@ -313,9 +313,8 @@ body {
 
 .header-actions {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.28rem;
+  align-items: center;
+  justify-content: flex-end;
   justify-self: end;
   min-width: 0;
 }
@@ -402,6 +401,22 @@ body {
   --modus-wc-color-success-content: var(--modus-wc-color-white);
 }
 
+/* Plan footer: filled warning yellow (Planned status semantic), dark ink label. */
+.plan-side modus-wc-button#btn-plan {
+  --modus-wc-color-warning: light-dark(
+    var(--modus-wc-color-yellow),
+    var(--modus-wc-color-yellow-light)
+  );
+  --modus-wc-color-warning-content: light-dark(
+    var(--modus-wc-color-black),
+    var(--modus-wc-color-black)
+  );
+  --fallback-wa: var(--modus-wc-color-warning);
+  --fallback-wac: var(--modus-wc-color-warning-content);
+  --wa: light-dark(80.3357% 0.161017 74.410202, 84.7174% 0.139742 78.603787);
+  --wac: 0% 0 0;
+}
+
 .plan-drawer modus-wc-button[data-recalc],
 .plan-side modus-wc-button[data-recalc] {
   --modus-wc-color-primary: var(--modus-wc-color-trimble-blue);
@@ -433,23 +448,6 @@ body {
     var(--modus-wc-color-white),
     color-mix(in srgb, var(--modus-wc-color-gray-0) 88%, var(--modus-wc-color-gray-3))
   );
-}
-
-.header-refresh-caption {
-  margin: 0;
-  font-size: 0.68rem;
-  font-style: italic;
-  font-weight: 400;
-  line-height: 1.2;
-  color: var(--per-muted);
-  text-transform: lowercase;
-  letter-spacing: 0.02em;
-  max-width: min(18rem, 42vw);
-  text-align: right;
-}
-
-.header-refresh-caption.is-error {
-  color: var(--per-danger);
 }
 
 #btn-assets.is-active {
@@ -595,13 +593,23 @@ body {
   outline: none;
 }
 
-.settings-hint {
+.settings-last-refresh {
   flex: 1 1 10rem;
   min-width: 8rem;
   margin: 0.85rem 0 0;
+  font-size: 0.68rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.2;
+  text-transform: lowercase;
+  letter-spacing: 0.02em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.settings-last-refresh.is-error {
+  color: var(--per-danger);
 }
 
 .hint {
@@ -2388,7 +2396,7 @@ body {
     padding: 0.45rem 0.75rem 0.55rem;
   }
 
-  .settings-hint {
+  .settings-last-refresh {
     flex-basis: 100%;
     margin-top: 0;
     white-space: normal;

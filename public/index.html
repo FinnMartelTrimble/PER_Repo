@@ -89,9 +89,6 @@
               ><span id="btn-settings-label">Settings</span></modus-wc-button
             >
           </div>
-          <p id="header-last-refresh" class="header-refresh-caption" aria-live="polite">
-            last refresh …
-          </p>
         </div>
       </header>
 
@@ -186,8 +183,12 @@
             rel="noopener noreferrer"
             >Account Management</a
           >
-          <p class="hint settings-hint" title="API key defaults to this process only. Check Save to .env to write the gitignored local file. RR is polled on the interval (default 300s). Use Refresh for an immediate poll. Status comes from Route Reporter only — TM trip status is not shown on Execute.">
-            Key: runtime by default · optional .env · RR poll / Refresh
+          <p
+            id="settings-last-refresh"
+            class="hint settings-last-refresh"
+            aria-live="polite"
+          >
+            last refresh …
           </p>
         </div>
       </aside>

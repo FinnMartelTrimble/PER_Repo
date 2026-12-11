@@ -98,7 +98,7 @@ function formatPollChip(health, _summary) {
 }
 
 function applyPollHealth(health, summary) {
-  const caption = document.getElementById("header-last-refresh");
+  const caption = document.getElementById("settings-last-refresh");
   if (caption) {
     caption.textContent = formatPollChip(health, summary);
     caption.classList.toggle("is-error", Boolean(health?.lastError));
@@ -426,7 +426,7 @@ async function boot() {
     } else if (type === "trip") {
       state.viewApi?.onTripEvent?.(data);
     } else if (type === "error") {
-      const caption = document.getElementById("header-last-refresh");
+      const caption = document.getElementById("settings-last-refresh");
       if (caption) {
         caption.textContent = "sse disconnected";
         caption.classList.add("is-error");

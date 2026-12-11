@@ -254,14 +254,14 @@ export function mountPlan(root, ctx) {
           <div id="plan-summary" class="summary-box" hidden></div>
         </div>
         <div class="plan-actions">
-          <modus-wc-button id="btn-plan" color="primary" full-width>Plan</modus-wc-button>
+          <modus-wc-button id="btn-plan" color="warning" variant="filled" full-width>Plan</modus-wc-button>
           <modus-wc-button id="btn-dispatch" color="success" variant="filled" full-width>Dispatch</modus-wc-button>
         </div>
         ${MAP_SPLIT_HANDLE_HTML}
       </aside>
       <section class="plan-drawer" id="plan-drawer-pane">
         <div class="plan-drawer-header">
-          <h2>Planned trips</h2>
+          <h2>Planned Routes</h2>
           <modus-wc-button id="btn-refresh-trips" color="tertiary" size="sm">Refresh</modus-wc-button>
         </div>
         <div class="plan-drawer-body">
