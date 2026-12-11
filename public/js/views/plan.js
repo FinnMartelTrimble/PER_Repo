@@ -770,6 +770,12 @@ export function mountPlan(root, ctx) {
                   <td><span class="status-pill ${statusTone}">${status}</span></td>
                   <td class="table-asset-cell">
                     <span class="table-asset-field">
+                      <modus-wc-icon
+                        class="table-asset-truck"
+                        name="truck"
+                        size="sm"
+                        decorative
+                      ></modus-wc-icon>
                       <input type="text" class="table-asset-input" data-asset="${escapeAttr(t.alkTripId)}" value="${escapeAttr(t.assetId || defaultAsset)}" aria-label="Asset for ${escapeAttr(t.name || t.alkTripId)}" />
                       <i class="modus-icon-caret-down table-asset-chevron" aria-hidden="true"></i>
                     </span>
