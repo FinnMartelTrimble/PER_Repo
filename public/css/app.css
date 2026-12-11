@@ -338,6 +338,23 @@ body {
   margin-inline-end: 0.2rem;
 }
 
+.header-actions-buttons .header-btn-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin-inline-end: 0.2rem;
+  flex-shrink: 0;
+  color: inherit;
+}
+
+.header-actions-buttons modus-wc-button.header-settings--needs-key {
+  --modus-wc-color-tertiary-content: var(--modus-wc-color-error);
+}
+
+.header-actions-buttons modus-wc-button.header-settings--needs-key .header-btn-icon,
+.header-actions-buttons modus-wc-button.header-settings--needs-key modus-wc-icon {
+  color: var(--modus-wc-color-error);
+}
+
 /*
  * Filled secondary on the glass header/panels: re-assert Trimble blue + white in light
  * mode (Daisy oklch --s can render as low-contrast pale fill otherwise).
@@ -1294,6 +1311,8 @@ body {
 
 .trips-table .table-asset-truck {
   flex-shrink: 0;
+  width: 0.95rem;
+  height: 0.95rem;
   color: var(--per-muted);
   opacity: 0.88;
 }

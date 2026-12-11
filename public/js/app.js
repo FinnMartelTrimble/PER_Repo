@@ -111,7 +111,9 @@ function applyPollHealth(health, summary) {
 /** Missing-key signal on Settings (no duplicate key chip). Never prints the key. */
 function applyApiKeyState(hasApiKey) {
   const settingsBtn = document.getElementById("btn-settings");
-  settingsBtn.color = hasApiKey ? "secondary" : "danger";
+  if (!settingsBtn) return;
+  settingsBtn.color = "tertiary";
+  settingsBtn.classList.toggle("header-settings--needs-key", !hasApiKey);
   settingsBtn.title = hasApiKey
     ? "Open settings"
     : "API key missing — open Settings to enter a key";
