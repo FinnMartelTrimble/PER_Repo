@@ -1595,7 +1595,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
-  align-items: flex-end;
+  align-items: center;
   justify-self: end;
 }
 
@@ -2168,6 +2168,13 @@ body {
   display: flex;
   align-items: center;
   justify-self: start;
+  flex: 0 0 auto;
+  min-width: min(100%, 10rem);
+}
+
+.review-toolbar-leading .section-title {
+  margin: 0;
+  white-space: nowrap;
 }
 
 .review-table-pane.per-map-dock .review-toolbar {
