@@ -32,13 +32,25 @@ test("header brand lockup is horizontal without Plan Execute Review tagline", ()
   assert.match(css, /\.rc-product-name\s*\{[^}]*flex-direction:\s*column/s);
   assert.match(css, /\.rc-product-name\s*\{[^}]*font-size:\s*1\.25rem/s);
   const panelToken = css.match(/--per-panel:\s*light-dark\([^;]+;/s)?.[0] ?? "";
-  assert.match(panelToken, /#18181b/i);
-  assert.doesNotMatch(panelToken, /--per-panel-surface/);
+  assert.match(panelToken, /var\(--per-panel-surface\)/);
   assert.match(
     css,
-    /\.app-header\s*\{[^}]*background:\s*light-dark\(var\(--per-glass\),\s*var\(--per-panel-surface\)\)/s
+    /--per-bg:\s*light-dark\([\s\S]*var\(--per-panel-surface\)\s*\)/s
   );
-  assert.match(css, /--per-chrome:[\s\S]*var\(--per-canvas\)/);
+  assert.match(
+    css,
+    /\.app-header\s*\{[^}]*background:\s*light-dark\(var\(--per-glass\),\s*var\(--per-panel\)\)/s
+  );
+  const chromeToken = css.match(/--per-chrome:\s*light-dark\([^;]+;/s)?.[0] ?? "";
+  assert.match(chromeToken, /var\(--per-panel-surface\)/);
+  assert.doesNotMatch(chromeToken, /var\(--per-canvas\)/);
+  assert.match(css, /\.plan-map-wrap\s*\{[^}]*background:\s*var\(--per-canvas\)/s);
+  assert.match(css, /\.execute-map-wrap\s*\{[^}]*background:\s*var\(--per-canvas\)/s);
+  assert.match(css, /\.review-map-wrap\s*\{[^}]*background:\s*var\(--per-canvas\)/s);
+  assert.match(
+    css,
+    /@media \(prefers-color-scheme: dark\)[\s\S]*\.app-header\s*\{[^}]*background:\s*var\(--per-panel-surface\)/s
+  );
   assert.match(css, /@media \(max-width: 767px\)[\s\S]*\.rc-parent-logo[\s\S]*display:\s*none/);
 
   assert.ok(
@@ -65,9 +77,11 @@ test("Plan drawer heading is Planned Routes", () => {
 
 test("Plan drawer table uses subtle row selection chrome", () => {
   const css = fs.readFileSync(path.join(repoRoot, "public/css/app.css"), "utf8");
-  assert.match(css, /\.plan-drawer \.trips-table tbody tr\s*\{[^}]*background-color:\s*#18181b/si);
-  assert.match(css, /\.plan-drawer \.trips-table tbody tr td\s*\{[^}]*#27272a/si);
-  assert.match(css, /\.plan-drawer \.trips-table tbody tr:hover:not\(\.is-selected\)\s*\{[^}]*#1f1f24/si);
+  assert.match(css, /--per-panel-surface:\s*#282c30/i);
+  assert.match(css, /--per-canvas:\s*#111113/i);
+  assert.match(css, /\.plan-drawer \.trips-table tbody tr\s*\{[^}]*background-color:\s*var\(--per-panel\)/si);
+  assert.match(css, /\.plan-drawer \.trips-table tbody tr td\s*\{[^}]*var\(--per-panel-row-line\)/si);
+  assert.match(css, /\.plan-drawer \.trips-table tbody tr:hover:not\(\.is-selected\)\s*\{[^}]*var\(--per-panel-row-hover\)/si);
   assert.match(
     css,
     /\.plan-drawer \.trips-table tbody tr\.is-selected\s*\{[^}]*rgba\(0,\s*119,\s*194,\s*0\.12\)/s

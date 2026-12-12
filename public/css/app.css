@@ -1,6 +1,9 @@
 :root {
   /* App tokens map to Modus WC 2.0 semantic colors (auto light/dark via color-scheme). */
-  --per-bg: var(--modus-wc-color-base-page);
+  --per-bg: light-dark(
+    var(--modus-wc-color-base-page),
+    var(--per-panel-surface)
+  );
   --per-ink: var(--modus-wc-color-base-content);
   --per-muted: var(--modus-wc-color-base-content-low-contrast);
   --per-line: light-dark(
@@ -9,19 +12,20 @@
   );
   --per-panel: light-dark(
     var(--modus-wc-color-white),
-    #18181b
+    var(--per-panel-surface)
   );
   --per-panel-soft: light-dark(
     var(--modus-wc-color-gray-01),
-    var(--modus-wc-color-gray-8)
+    color-mix(in srgb, var(--per-panel-surface) 88%, #ffffff)
   );
   --per-panel-muted: light-dark(
     var(--modus-wc-color-gray-02),
-    var(--modus-wc-color-gray-8)
+    color-mix(in srgb, var(--per-panel-surface) 78%, var(--modus-wc-color-gray-5))
   );
+  /* Legacy shell chrome alias (panels); map wells use --per-canvas on *-map-wrap only. */
   --per-chrome: light-dark(
     var(--modus-wc-color-gray-0),
-    var(--per-canvas)
+    var(--per-panel-surface)
   );
   --per-glass: light-dark(
     color-mix(in srgb, var(--modus-wc-color-white) 50%, transparent),
@@ -59,7 +63,13 @@
 
   /* Unified button system (Finn spec) — dark tokens; light uses modus grays + same primary. */
   --per-canvas: #111113;
-  --per-panel-surface: #18181b;
+  /*
+   * Docked shell (header, L-panel, drawers, tables): lifted charcoal so it reads
+   * clearly above map canvas #111113 on calibrated displays (~#282C30 / gray-8 family).
+   */
+  --per-panel-surface: #282c30;
+  --per-panel-row-hover: #303438;
+  --per-panel-row-line: #353a40;
   --per-control: #242429;
   --per-control-hover: color-mix(in srgb, var(--per-control) 82%, #ffffff);
   --per-border-unified: #323238;
@@ -102,6 +112,14 @@
 /* modus-wc-styles.css sets yellow --s in this query; app.css loads after. */
 @media (prefers-color-scheme: dark) {
   :root {
+    --per-bg: var(--per-panel-surface);
+    --per-panel: var(--per-panel-surface);
+    --per-chrome: var(--per-panel-surface);
+    --per-panel-soft: color-mix(in srgb, var(--per-panel-surface) 90%, #ffffff);
+    --per-panel-muted: color-mix(in srgb, var(--per-panel-surface) 82%, var(--modus-wc-color-gray-5));
+    --modus-wc-color-base-page: var(--per-panel-surface);
+    --modus-wc-color-base-100: var(--per-panel-soft);
+    --modus-wc-color-base-200: var(--per-panel-muted);
     --modus-wc-color-secondary: var(--per-control);
     --modus-wc-color-secondary-content: var(--modus-wc-color-white);
     --fallback-s: var(--per-control);
@@ -109,6 +127,7 @@
     --s: 28.5% 0.008 269.82;
     --sc: 100% 0 0;
   }
+
 }
 
 * {
@@ -141,6 +160,7 @@ body {
   grid-template-rows: var(--per-header-h) 1fr;
   height: 100vh;
   min-height: 100vh;
+  background: light-dark(transparent, var(--per-panel-surface));
 }
 
 .app-shell.settings-open {
@@ -155,7 +175,7 @@ body {
   gap: 1rem;
   padding: 0 1.15rem;
   border-bottom: 1px solid var(--per-line);
-  background: light-dark(var(--per-glass), var(--per-panel-surface));
+  background: light-dark(var(--per-glass), var(--per-panel));
   backdrop-filter: light-dark(blur(10px), none);
   -webkit-backdrop-filter: light-dark(blur(10px), none);
   box-shadow: 0 1px 0 light-dark(rgba(15, 23, 42, 0.05), transparent);
@@ -617,6 +637,7 @@ modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderl
   position: relative;
   min-height: 0;
   overflow: hidden;
+  background: light-dark(transparent, var(--per-panel-surface));
 }
 
 .toast-host {
@@ -669,8 +690,9 @@ modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderl
 .settings-banner {
   grid-row: 3;
   border-top: 1px solid var(--per-line);
-  background: var(--per-glass-solid);
-  backdrop-filter: blur(8px);
+  background: light-dark(var(--per-glass-solid), var(--per-panel-soft));
+  backdrop-filter: light-dark(blur(8px), none);
+  -webkit-backdrop-filter: light-dark(blur(8px), none);
   z-index: 25;
   min-height: 0;
 }
@@ -894,7 +916,7 @@ modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderl
 .plan-map-wrap {
   position: absolute;
   inset: 0;
-  background: var(--per-chrome);
+  background: var(--per-canvas);
 }
 
 #plan-map {
@@ -1397,7 +1419,7 @@ modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderl
   border-radius: 10px;
   background: light-dark(
     color-mix(in srgb, var(--per-panel-soft) 80%, transparent),
-    color-mix(in srgb, var(--modus-wc-color-gray-8) 55%, transparent)
+    var(--per-panel-soft)
   );
 }
 
@@ -1462,18 +1484,18 @@ modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderl
   );
 }
 
-/* Plan drawer: charcoal rows + subtle blue selection (not legacy accent fill). */
+/* Plan drawer: same panel token as side column + subtle blue selection. */
 .plan-drawer .trips-table tbody tr {
-  background-color: #18181b;
+  background-color: var(--per-panel);
   transition: background-color 120ms ease;
 }
 
 .plan-drawer .trips-table tbody tr td {
-  border-bottom: 1px solid #27272a;
+  border-bottom: 1px solid var(--per-panel-row-line);
 }
 
 .plan-drawer .trips-table tbody tr:hover:not(.is-selected) {
-  background-color: #1f1f24;
+  background-color: var(--per-panel-row-hover);
 }
 
 .plan-drawer .trips-table tbody tr.is-selected {
@@ -2243,7 +2265,7 @@ modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderl
   position: absolute;
   inset: 0;
   min-height: 0;
-  background: var(--per-chrome);
+  background: var(--per-canvas);
 }
 
 #execute-map {
@@ -2343,7 +2365,7 @@ modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderl
 .review-map-wrap {
   position: absolute;
   inset: 0;
-  background: var(--per-chrome);
+  background: var(--per-canvas);
 }
 
 .review-toolbar {
@@ -2781,4 +2803,44 @@ modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderl
   padding: 0.65rem 1rem;
   border-top: 1px solid var(--per-line);
   background: var(--per-panel-soft);
+}
+
+/* Dark shell: panel charcoal everywhere except map wells (--per-canvas). */
+@media (prefers-color-scheme: dark) {
+  html,
+  body {
+    background-color: var(--per-panel-surface);
+    background-image: none;
+  }
+
+  .app-shell,
+  .view-root {
+    background-color: var(--per-panel-surface);
+    background-image: none;
+  }
+
+  .plan-side,
+  .plan-drawer,
+  .plan-drawer-body,
+  .plan-drawer-header,
+  .plan-side-scroll {
+    background-color: var(--per-panel-surface);
+  }
+
+  .plan-side > .plan-actions,
+  .plan-drawer-header {
+    background-color: var(--per-panel-soft);
+  }
+
+  .app-header {
+    background: var(--per-panel-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .settings-banner {
+    background: var(--per-panel-soft);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
