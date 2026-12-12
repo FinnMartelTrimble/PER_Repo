@@ -209,6 +209,14 @@ body {
   width: auto;
   line-height: 0;
   transform: translateY(0.5px);
+  /*
+   * Modus trimble.svg uses .logo-accent → --modus-wc-color-primary.
+   * On charcoal header, remap to light wordmark (#f4f4f5); keep Trimble blue in light chrome.
+   */
+  --modus-wc-color-primary: light-dark(
+    var(--modus-wc-color-trimble-blue),
+    #f4f4f5
+  );
 }
 
 .rc-brand-divider {
@@ -239,21 +247,14 @@ body {
 }
 
 .rc-product-name {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  display: block;
   align-self: center;
-  gap: 0;
+  white-space: nowrap;
   font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: #f4f4f5;
   line-height: 1.02;
-}
-
-.rc-product-name-line {
-  display: block;
-  white-space: nowrap;
 }
 
 @media (max-width: 767px) {

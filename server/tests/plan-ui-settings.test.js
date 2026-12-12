@@ -19,9 +19,8 @@ test("header brand lockup is horizontal without Plan Execute Review tagline", ()
   assert.match(html, /class="rc-brand-lockup"/);
   assert.match(html, /aria-label="Trimble Route Command Home"/);
   assert.match(html, /route-command-icon\.webp/);
-  assert.match(html, /class="rc-product-name-line">Route</);
-  assert.match(html, /class="rc-product-name-line">Command</);
-  assert.doesNotMatch(html, /class="rc-product-name">Route Command</);
+  assert.match(html, /class="rc-product-name">Route Command</);
+  assert.doesNotMatch(html, /rc-product-name-line/);
   assert.doesNotMatch(html, /brand-tagline/);
   assert.doesNotMatch(html, /Plan · Execute · Review/);
 
@@ -29,8 +28,12 @@ test("header brand lockup is horizontal without Plan Execute Review tagline", ()
   assert.match(css, /\.rc-brand-lockup\s*\{[^}]*gap:\s*12px/s);
   assert.match(css, /\.rc-product-brand\s*\{[^}]*gap:\s*8px/s);
   assert.match(css, /\.rc-brand-divider\s*\{[^}]*#2e2e34/s);
-  assert.match(css, /\.rc-product-name\s*\{[^}]*flex-direction:\s*column/s);
+  assert.match(css, /\.rc-product-name\s*\{[^}]*white-space:\s*nowrap/s);
   assert.match(css, /\.rc-product-name\s*\{[^}]*font-size:\s*1\.25rem/s);
+  assert.match(
+    css,
+    /\.rc-parent-logo\s*\{[^}]*--modus-wc-color-primary:\s*light-dark\([\s\S]*#f4f4f5/s
+  );
   const panelToken = css.match(/--per-panel:\s*light-dark\([^;]+;/s)?.[0] ?? "";
   assert.match(panelToken, /var\(--per-panel-surface\)/);
   assert.match(

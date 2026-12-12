@@ -231,9 +231,6 @@ export function mountPlan(root, ctx) {
       <div class="plan-map-wrap">
         <div id="plan-map"></div>
         <button type="button" id="plan-map-back" class="plan-map-back" hidden aria-label="Back to route overview">←</button>
-        <div class="map-click-hint" id="plan-map-hint">
-          Click map to reverse-geocode a stop · Search in the plan panel
-        </div>
       </div>
       <aside class="plan-side">
         <div class="plan-side-scroll">
@@ -295,7 +292,6 @@ export function mountPlan(root, ctx) {
     btnDispatch: root.querySelector("#btn-dispatch"),
     btnClearStops: root.querySelector("#btn-clear-stops"),
     btnRefreshTrips: root.querySelector("#btn-refresh-trips"),
-    mapHint: root.querySelector("#plan-map-hint"),
   };
 
   els.name.value = defaultTripName();
@@ -394,7 +390,7 @@ export function mountPlan(root, ctx) {
     `;
   }
 
-  function clearShapeInteraction({ resetHint = true, clearGeo = true } = {}) {
+  function clearShapeInteraction({ clearGeo = true } = {}) {
     if (state.shapeCtrl) {
       try {
         state.shapeCtrl.dispose();
@@ -405,10 +401,6 @@ export function mountPlan(root, ctx) {
     }
     if (clearGeo) state.routeGeoJson = null;
     state.shapingTripId = null;
-    if (resetHint && els.mapHint) {
-      els.mapHint.textContent =
-        "Click map to reverse-geocode a stop · Search in the plan panel";
-    }
     state.modifyEnabled = false;
   }
 
@@ -467,7 +459,7 @@ export function mountPlan(root, ctx) {
   async function enterOverviewMode({ fit = true } = {}) {
     state.focusedTripId = null;
     state.modifyEnabled = false;
-    clearShapeInteraction({ resetHint: true, clearGeo: true });
+    clearShapeInteraction({ clearGeo: true });
     if (state.map) {
       clearRouteStatsOnMap();
       clearRoutePath(state.map);
@@ -572,10 +564,7 @@ export function mountPlan(root, ctx) {
       await enableShapingForTrip(tripId);
       ctx.showToast("info", "Modify", "Drag the route to shape it.");
     } else {
-      clearShapeInteraction({ resetHint: false, clearGeo: false });
-      if (els.mapHint) {
-        els.mapHint.textContent = "Focused trip · click Modify to shape the route";
-      }
+      clearShapeInteraction({ clearGeo: false });
     }
     await refreshDrawer();
   }
@@ -583,7 +572,7 @@ export function mountPlan(root, ctx) {
   async function enableShapingForTrip(alkTripId) {
     if (!state.map || !alkTripId) return;
     // Keep the current route GeoJSON; only tear down prior handles/listeners.
-    clearShapeInteraction({ resetHint: false, clearGeo: false });
+    clearShapeInteraction({ clearGeo: false });
     let trip = state.lastTrip;
     if (!trip || String(trip.alkTripId) !== String(alkTripId)) {
       try {
@@ -598,10 +587,6 @@ export function mountPlan(root, ctx) {
     const stops = tmStopsFromTrip(trip);
     if (stops.length < 2) return;
     state.shapingTripId = String(alkTripId);
-    if (els.mapHint) {
-      els.mapHint.textContent =
-        "Drag the route or white handles to shape it (via waypoints) · Click map to add stops";
-    }
     state.shapeCtrl = enableRouteShaping(state.map, {
       stops,
       routeGeoJson: state.routeGeoJson,
@@ -689,7 +674,7 @@ export function mountPlan(root, ctx) {
         renderStops();
         syncMarkers();
       }
-      clearShapeInteraction({ resetHint: false, clearGeo: false });
+      clearShapeInteraction({ clearGeo: false });
       state.modifyEnabled = true;
       await loadRoutePath(tripId, { fit: false, enableShape: true });
       await refreshDrawer();
@@ -713,7 +698,7 @@ export function mountPlan(root, ctx) {
       state.focusedTripId = String(alkTripId);
       state.modifyEnabled = false;
       syncMapBackButton();
-      clearShapeInteraction({ resetHint: false, clearGeo: false });
+      clearShapeInteraction({ clearGeo: false });
       const { trip } = await tripsApi.get(alkTripId);
       state.lastTrip = trip;
       renderSummary(trip);
@@ -731,9 +716,6 @@ export function mountPlan(root, ctx) {
         syncMarkers();
       }
       await loadRoutePath(alkTripId, { fit: true, enableShape: false });
-      if (els.mapHint) {
-        els.mapHint.textContent = "Focused trip · click Modify to shape the route";
-      }
       await refreshDrawer();
       ctx.showToast("info", "Trip selected", trip.name || String(alkTripId));
     } catch (err) {
