@@ -58,6 +58,22 @@ test("Plan drawer heading is Planned Routes", () => {
   assert.match(planJs, /<h2>Planned Routes<\/h2>/);
 });
 
+test("Plan drawer table uses subtle row selection chrome", () => {
+  const css = fs.readFileSync(path.join(repoRoot, "public/css/app.css"), "utf8");
+  assert.match(css, /\.plan-drawer \.trips-table tbody tr\s*\{[^}]*background-color:\s*#18181b/si);
+  assert.match(css, /\.plan-drawer \.trips-table tbody tr td\s*\{[^}]*#27272a/si);
+  assert.match(css, /\.plan-drawer \.trips-table tbody tr:hover:not\(\.is-selected\)\s*\{[^}]*#1f1f24/si);
+  assert.match(
+    css,
+    /\.plan-drawer \.trips-table tbody tr\.is-selected\s*\{[^}]*rgba\(0,\s*119,\s*194,\s*0\.12\)/s
+  );
+  assert.match(css, /\.plan-drawer \.trips-table tbody tr\.is-selected\s*\{[^}]*inset 3px 0 0 #0077c2/si);
+  assert.match(
+    css,
+    /\.plan-drawer \.trips-table tbody tr\.is-selected td\s*\{[^}]*rgba\(0,\s*119,\s*194,\s*0\.32\)/s
+  );
+});
+
 test("Unified button tokens present without Plan warning override", () => {
   const css = fs.readFileSync(path.join(repoRoot, "public/css/app.css"), "utf8");
   assert.match(css, /--per-primary-btn:\s*#0063a3/i);
