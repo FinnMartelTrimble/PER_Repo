@@ -67,6 +67,10 @@
   --per-primary-btn-hover: color-mix(in srgb, var(--per-primary-btn) 82%, #5eb3f0);
   --per-btn-radius: 4px;
   --per-btn-disabled-opacity: 0.42;
+  --per-btn-clear-hover-bg: color-mix(in srgb, var(--per-danger) 48%, #140306);
+  --per-btn-clear-hover-text: color-mix(in srgb, var(--per-danger) 32%, #ffffff);
+  --per-btn-clear-hover-border: color-mix(in srgb, var(--per-danger) 88%, #000000);
+  --per-btn-focus-ring: color-mix(in srgb, var(--per-primary-btn) 55%, transparent);
 
   /*
    * Modus semantic remap: primary = Trimble blue; secondary = control surface (not yellow).
@@ -311,7 +315,7 @@ body {
 }
 
 .header-actions-buttons modus-wc-button {
-  border-radius: 0.45rem;
+  border-radius: var(--per-btn-radius);
   transition: background-color 0.15s ease;
 }
 
@@ -417,50 +421,153 @@ body {
   cursor: not-allowed;
 }
 
+/*
+ * Pierce Modus shadow button: kill default focus rings / white borderless chrome;
+ * secondary filled uses --per-border-unified (#323238).
+ */
+.app-header modus-wc-button .modus-wc-btn,
+.per-float-card modus-wc-button .modus-wc-btn,
+.plan-side modus-wc-button .modus-wc-btn,
+.plan-drawer modus-wc-button .modus-wc-btn,
+.execute-toolbar modus-wc-button .modus-wc-btn,
+.review-toolbar modus-wc-button .modus-wc-btn,
+.trips-table modus-wc-button .modus-wc-btn {
+  box-sizing: border-box;
+  outline: none;
+  box-shadow: none;
+}
+
+.app-header modus-wc-button .modus-wc-btn:focus-visible,
+.per-float-card modus-wc-button .modus-wc-btn:focus-visible,
+.plan-side modus-wc-button .modus-wc-btn:focus-visible,
+.plan-drawer modus-wc-button .modus-wc-btn:focus-visible,
+.execute-toolbar modus-wc-button .modus-wc-btn:focus-visible,
+.review-toolbar modus-wc-button .modus-wc-btn:focus-visible,
+.trips-table modus-wc-button .modus-wc-btn:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.app-header modus-wc-button[color="secondary"][variant="filled"] .modus-wc-btn,
+.per-float-card modus-wc-button[color="secondary"][variant="filled"] .modus-wc-btn,
+.plan-side modus-wc-button[color="secondary"][variant="filled"] .modus-wc-btn,
+.plan-drawer modus-wc-button[color="secondary"][variant="filled"] .modus-wc-btn,
+.execute-toolbar modus-wc-button[color="secondary"][variant="filled"] .modus-wc-btn,
+.review-toolbar modus-wc-button[color="secondary"][variant="filled"] .modus-wc-btn,
+.trips-table modus-wc-button[color="secondary"][variant="filled"] .modus-wc-btn {
+  border: 1px solid var(--per-border-unified);
+}
+
+.app-header modus-wc-button[color="primary"][variant="filled"] .modus-wc-btn,
+.per-float-card modus-wc-button[color="primary"][variant="filled"] .modus-wc-btn,
+.plan-side modus-wc-button[color="primary"][variant="filled"] .modus-wc-btn,
+.plan-drawer modus-wc-button[color="primary"][variant="filled"] .modus-wc-btn,
+.execute-toolbar modus-wc-button[color="primary"][variant="filled"] .modus-wc-btn,
+.review-toolbar modus-wc-button[color="primary"][variant="filled"] .modus-wc-btn,
+.trips-table modus-wc-button[color="primary"][variant="filled"] .modus-wc-btn {
+  border: 1px solid color-mix(in srgb, var(--per-primary-btn) 62%, #000000);
+}
+
+.app-header modus-wc-button[variant="borderless"] .modus-wc-btn:focus-visible,
+.per-float-card modus-wc-button[variant="borderless"] .modus-wc-btn:focus-visible,
+.plan-side modus-wc-button[variant="borderless"] .modus-wc-btn:focus-visible,
+.plan-drawer modus-wc-button[variant="borderless"] .modus-wc-btn:focus-visible,
+.execute-toolbar modus-wc-button[variant="borderless"] .modus-wc-btn:focus-visible,
+.review-toolbar modus-wc-button[variant="borderless"] .modus-wc-btn:focus-visible,
+.trips-table modus-wc-button[variant="borderless"] .modus-wc-btn:focus-visible,
+modus-wc-button.per-btn-clear .modus-wc-btn:focus-visible,
+modus-wc-button.per-btn-text .modus-wc-btn:focus-visible {
+  border-color: transparent;
+  box-shadow: none;
+  outline: none;
+}
+
+/* Keyboard focus: subtle primary tint, not Modus white/gray halo. */
+.app-header modus-wc-button:not(.per-btn-clear) .modus-wc-btn:focus-visible,
+.per-float-card modus-wc-button:not(.per-btn-clear) .modus-wc-btn:focus-visible,
+.plan-side modus-wc-button:not(.per-btn-clear) .modus-wc-btn:focus-visible,
+.plan-drawer modus-wc-button:not(.per-btn-clear) .modus-wc-btn:focus-visible,
+.execute-toolbar modus-wc-button:not(.per-btn-clear) .modus-wc-btn:focus-visible,
+.review-toolbar modus-wc-button:not(.per-btn-clear) .modus-wc-btn:focus-visible,
+.trips-table modus-wc-button:not(.per-btn-clear) .modus-wc-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--per-btn-focus-ring);
+}
+
 /* Text / link controls: Clear destructive (resting red border), Review Show all (Option B). */
 modus-wc-button.per-btn-text {
   --modus-wc-color-tertiary-content: light-dark(
     var(--modus-wc-color-gray-7),
     color-mix(in srgb, var(--modus-wc-color-gray-0) 88%, var(--modus-wc-color-gray-3))
   );
+  display: inline-flex;
+  vertical-align: middle;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-weight: 600;
+}
+
+modus-wc-button.per-btn-text .modus-wc-btn {
   border: 1px solid transparent;
   border-radius: var(--per-btn-radius);
-  font-weight: 600;
+  box-shadow: none;
+}
+
+modus-wc-button.per-btn-text:not([disabled]) .modus-wc-btn:hover,
+modus-wc-button.per-btn-text:not([disabled]) .modus-wc-btn:focus-visible {
+  --modus-wc-color-tertiary-content: var(--per-ink);
+  background: color-mix(in srgb, var(--per-control) 35%, transparent);
+  border-color: transparent;
+  box-shadow: none;
+  outline: none;
 }
 
 modus-wc-button.per-btn-clear {
   --modus-wc-color-tertiary-content: var(--per-danger);
+  display: inline-flex;
+  vertical-align: middle;
+  box-sizing: border-box;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-weight: 600;
+}
+
+/* Chrome on inner shadow button (host bg looked inset on hover; Modus adds white focus ring). */
+modus-wc-button.per-btn-clear .modus-wc-btn {
+  box-sizing: border-box;
+  min-height: var(--modus-wc-size-sm);
   border: 1px solid var(--per-danger);
   border-radius: var(--per-btn-radius);
-  font-weight: 600;
   background: color-mix(in srgb, var(--per-danger) 14%, transparent);
+  color: var(--per-danger);
+  box-shadow: none;
 }
 
-modus-wc-button.per-btn-clear:not([disabled]):hover,
-modus-wc-button.per-btn-clear:not([disabled]):focus-visible {
-  background: color-mix(in srgb, var(--per-danger) 24%, transparent);
-  border-color: light-dark(
-    color-mix(in srgb, var(--per-danger) 82%, #000),
-    color-mix(in srgb, var(--per-danger) 72%, var(--modus-wc-color-white))
-  );
-}
-
-modus-wc-button.per-btn-text:not([disabled]):hover,
-modus-wc-button.per-btn-text:not([disabled]):focus-visible {
-  --modus-wc-color-tertiary-content: var(--per-ink);
-  background: color-mix(in srgb, var(--per-control) 35%, transparent);
+modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn:hover,
+modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn:focus-visible,
+modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderless:hover,
+modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderless:focus-visible {
+  background: var(--per-btn-clear-hover-bg);
+  border-color: var(--per-btn-clear-hover-border);
+  color: var(--per-btn-clear-hover-text);
+  box-shadow: none;
+  outline: none;
 }
 
 .trips-table .row-actions modus-wc-button.per-btn-clear {
   margin-inline-start: 0.2rem;
-  padding-inline-start: 0.55rem;
-  padding-inline-end: 0.35rem;
 }
 
 .plan-drawer-header modus-wc-button#btn-refresh-trips {
   min-width: 2.1rem;
+  padding: 0;
+  border: none;
+}
+
+.plan-drawer-header modus-wc-button#btn-refresh-trips .modus-wc-btn {
+  min-width: 2.1rem;
   padding-inline: 0.4rem;
-  border: 1px solid var(--per-border-unified);
 }
 
 .stops-heading modus-wc-button.per-btn-clear {
@@ -1377,18 +1484,18 @@ modus-wc-button.per-btn-text:not([disabled]):focus-visible {
 }
 
 .trips-table .table-asset-chevron {
+  display: none;
   width: 0.85rem;
   height: 0.85rem;
   flex-shrink: 0;
-  opacity: 0;
   color: var(--per-muted);
-  transition: opacity 0.12s ease;
+  opacity: 0.75;
   pointer-events: none;
 }
 
 .trips-table tbody tr:hover .table-asset-chevron,
 .trips-table .table-asset-field:focus-within .table-asset-chevron {
-  opacity: 0.75;
+  display: inline-block;
 }
 
 .trips-table input.table-asset-input {
