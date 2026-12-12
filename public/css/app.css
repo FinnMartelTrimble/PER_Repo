@@ -9,7 +9,7 @@
   );
   --per-panel: light-dark(
     var(--modus-wc-color-white),
-    var(--modus-wc-color-gray-9)
+    var(--per-panel-surface)
   );
   --per-panel-soft: light-dark(
     var(--modus-wc-color-gray-01),
@@ -151,10 +151,10 @@ body {
   gap: 1rem;
   padding: 0 1.15rem;
   border-bottom: 1px solid var(--per-line);
-  background: light-dark(var(--per-glass), #18181b);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 1px 0 light-dark(rgba(15, 23, 42, 0.05), rgba(0, 0, 0, 0.42));
+  background: light-dark(var(--per-glass), var(--per-panel-surface));
+  backdrop-filter: light-dark(blur(10px), none);
+  -webkit-backdrop-filter: light-dark(blur(10px), none);
+  box-shadow: 0 1px 0 light-dark(rgba(15, 23, 42, 0.05), transparent);
   z-index: 20;
 }
 
