@@ -914,8 +914,13 @@ modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderl
 }
 
 .plan-map-wrap {
-  position: absolute;
-  inset: 0;
+  /* Map lives in grid row 1 only (not under the drawer) — avoids canvas letterbox band. */
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: 0;
   background: var(--per-canvas);
 }
 

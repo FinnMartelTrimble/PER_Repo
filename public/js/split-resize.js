@@ -195,6 +195,27 @@ export function scheduleMapResize(map) {
   });
 }
 
+/** Trimble Map can letterbox until the host has a stable non-zero layout. */
+export function waitForMapHostLayout(host, { minPx = 240 } = {}) {
+  return new Promise((resolve) => {
+    if (!host) {
+      resolve();
+      return;
+    }
+    let attempts = 0;
+    const done = () => resolve();
+    const check = () => {
+      attempts += 1;
+      const h = host.clientHeight;
+      const viewH = host.closest(".plan-view, .execute-view, .review-view")?.clientHeight ?? 0;
+      if (h >= minPx && viewH >= minPx) return done();
+      if (attempts >= 30) return done();
+      requestAnimationFrame(check);
+    };
+    check();
+  });
+}
+
 export function observeMapContainerResize(container, map) {
   if (!container || !map || typeof ResizeObserver === "undefined") {
     return () => {};

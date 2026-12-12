@@ -6,6 +6,7 @@ import {
   observeMapContainerResize,
   resizeMapIfReady,
   scheduleMapResize,
+  waitForMapHostLayout,
 } from "../split-resize.js";
 import {
   addSingleSearch,
@@ -897,11 +898,27 @@ export function mountPlan(root, ctx) {
     }
     TrimbleMaps.setAPIKey(cfg.mapsApiKey);
     const mapHost = document.getElementById("plan-map");
+    await waitForMapHostLayout(mapHost, { minPx: 520 });
+    const mapWrap = mapHost.closest(".plan-map-wrap");
+    const hostH = mapWrap?.clientHeight || mapHost.clientHeight;
+    const hostW = mapWrap?.clientWidth || mapHost.clientWidth;
+    if (hostH > 0) mapHost.style.height = `${hostH}px`;
+    if (hostW > 0) mapHost.style.width = `${hostW}px`;
     state.map = createMap(mapHost, { style: cfg.mapStyle });
     mapResizeTeardown = observeMapContainerResize(mapHost, state.map);
     await new Promise((resolve) => state.map.on("load", resolve));
     scheduleMapResize(state.map);
-    state.map.once("idle", () => scheduleMapResize(state.map));
+    state.map.once("idle", () => {
+      scheduleMapResize(state.map);
+      try {
+        state.map.jumpTo({ center: [-104.9903, 39.7392], zoom: 10 });
+      } catch {
+        /* ignore */
+      }
+    });
+    for (const delay of [50, 200, 500, 1000]) {
+      setTimeout(() => scheduleMapResize(state.map), delay);
+    }
     state.search = addSingleSearch(state.map, {
       container: els.searchHost,
       onLocation: (location) => {

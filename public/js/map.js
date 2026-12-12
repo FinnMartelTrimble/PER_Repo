@@ -593,12 +593,27 @@ export function createMap(
   container,
   { center = [-104.9903, 39.7392], zoom = 10, style: styleId } = {}
 ) {
-  return new TrimbleMaps.Map({
+  const map = new TrimbleMaps.Map({
     container,
     style: trimbleStyleEnum(styleId),
     center,
     zoom,
   });
+  map.once("load", () => {
+    try {
+      map.resize();
+    } catch {
+      /* ignore */
+    }
+    requestAnimationFrame(() => {
+      try {
+        map.resize();
+      } catch {
+        /* ignore */
+      }
+    });
+  });
+  return map;
 }
 
 function mountSearchControlDom(map, ctrl, container) {

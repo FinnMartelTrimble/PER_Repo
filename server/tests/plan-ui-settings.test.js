@@ -44,6 +44,7 @@ test("header brand lockup is horizontal without Plan Execute Review tagline", ()
   const chromeToken = css.match(/--per-chrome:\s*light-dark\([^;]+;/s)?.[0] ?? "";
   assert.match(chromeToken, /var\(--per-panel-surface\)/);
   assert.doesNotMatch(chromeToken, /var\(--per-canvas\)/);
+  assert.match(css, /\.plan-map-wrap\s*\{[^}]*grid-column:\s*2/s);
   assert.match(css, /\.plan-map-wrap\s*\{[^}]*background:\s*var\(--per-canvas\)/s);
   assert.match(css, /\.execute-map-wrap\s*\{[^}]*background:\s*var\(--per-canvas\)/s);
   assert.match(css, /\.review-map-wrap\s*\{[^}]*background:\s*var\(--per-canvas\)/s);
