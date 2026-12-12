@@ -14,6 +14,21 @@ test("Plan footer uses unified secondary Plan (not warning yellow)", () => {
   assert.doesNotMatch(planJs, /id="btn-plan"[^>]*color="warning"/);
 });
 
+test("header brand lockup is horizontal without Plan Execute Review tagline", () => {
+  const html = fs.readFileSync(path.join(repoRoot, "public/index.html"), "utf8");
+  assert.match(html, /class="rc-brand-lockup"/);
+  assert.match(html, /aria-label="Trimble Route Command Home"/);
+  assert.match(html, /class="rc-product-name">Route Command</);
+  assert.doesNotMatch(html, /brand-tagline/);
+  assert.doesNotMatch(html, /Plan · Execute · Review/);
+
+  const css = fs.readFileSync(path.join(repoRoot, "public/css/app.css"), "utf8");
+  assert.match(css, /\.rc-brand-lockup\s*\{[^}]*gap:\s*12px/s);
+  assert.match(css, /\.rc-product-brand\s*\{[^}]*gap:\s*8px/s);
+  assert.match(css, /\.rc-brand-divider\s*\{[^}]*#2e2e34/s);
+  assert.match(css, /@media \(max-width: 767px\)[\s\S]*\.rc-parent-logo[\s\S]*display:\s*none/);
+});
+
 test("last refresh caption lives in Settings panel, not header", () => {
   const html = fs.readFileSync(path.join(repoRoot, "public/index.html"), "utf8");
   assert.doesNotMatch(html, /header-last-refresh/);
