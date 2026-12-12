@@ -255,7 +255,7 @@ export function mountPlan(root, ctx) {
         </div>
         <div class="plan-actions">
           <modus-wc-button id="btn-plan" class="per-btn-plan" color="secondary" variant="filled" full-width>Plan</modus-wc-button>
-          <modus-wc-button id="btn-dispatch" class="per-btn-dispatch" color="primary" variant="filled" full-width>Dispatch</modus-wc-button>
+          <modus-wc-button id="btn-dispatch" class="per-btn-dispatch" color="secondary" variant="filled" full-width>Dispatch</modus-wc-button>
         </div>
         ${MAP_SPLIT_HANDLE_HTML}
       </aside>
@@ -768,7 +768,7 @@ export function mountPlan(root, ctx) {
                     </span>
                   </td>
                   <td class="row-actions">
-                    <modus-wc-button data-dispatch="${escapeAttr(t.alkTripId)}" class="per-btn-dispatch" color="primary" variant="filled" size="sm">Dispatch</modus-wc-button>
+                    <modus-wc-button data-dispatch="${escapeAttr(t.alkTripId)}" class="per-btn-dispatch" color="secondary" variant="filled" size="sm">Dispatch</modus-wc-button>
                     ${
                       isFocused
                         ? `<modus-wc-button data-modify="${escapeAttr(t.alkTripId)}" class="per-btn-modify" color="secondary" variant="filled" size="sm" ${

@@ -11,7 +11,10 @@ test("Plan footer uses unified secondary Plan with yellow hover class", () => {
     planJs,
     /id="btn-plan"[^>]*class="per-btn-plan"[^>]*color="secondary"[^>]*variant="filled"/
   );
-  assert.match(planJs, /id="btn-dispatch"[^>]*class="per-btn-dispatch"/);
+  assert.match(
+    planJs,
+    /id="btn-dispatch"[^>]*class="per-btn-dispatch"[^>]*color="secondary"[^>]*variant="filled"/
+  );
   assert.doesNotMatch(planJs, /id="btn-plan"[^>]*color="warning"/);
 });
 
