@@ -779,7 +779,7 @@ export function mountPlan(root, ctx) {
                     <span class="table-asset-field">
                       <i class="modus-icon-truck-fill table-asset-truck" aria-hidden="true"></i>
                       <input type="text" class="table-asset-input" data-asset="${escapeAttr(t.alkTripId)}" value="${escapeAttr(t.assetId || defaultAsset)}" aria-label="Asset for ${escapeAttr(t.name || t.alkTripId)}" />
-                      <i class="modus-icon-caret-down table-asset-chevron" aria-hidden="true"></i>
+                      <i class="modus-icon-caret-down-fill table-asset-chevron" aria-hidden="true"></i>
                     </span>
                   </td>
                   <td class="row-actions">

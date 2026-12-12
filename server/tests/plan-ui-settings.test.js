@@ -62,7 +62,24 @@ test("Unified button tokens present without Plan warning override", () => {
   const css = fs.readFileSync(path.join(repoRoot, "public/css/app.css"), "utf8");
   assert.match(css, /--per-primary-btn:\s*#0063a3/i);
   assert.match(css, /--per-control:\s*#242429/i);
+  assert.match(css, /--per-border-unified:\s*#323238/i);
+  assert.match(css, /--per-btn-clear-hover-text:/);
   assert.doesNotMatch(css, /\.plan-side modus-wc-button#btn-plan/);
+});
+
+test("Unified buttons pierce Modus shadow: secondary border + no white focus halo", () => {
+  const css = fs.readFileSync(path.join(repoRoot, "public/css/app.css"), "utf8");
+  assert.match(
+    css,
+    /\.trips-table modus-wc-button\[color="secondary"\]\[variant="filled"\] \.modus-wc-btn \{[^}]*border: 1px solid var\(--per-border-unified\)/
+  );
+  assert.match(
+    css,
+    /modus-wc-button\.per-btn-clear \.modus-wc-btn:focus-visible,\s*\nmodus-wc-button\.per-btn-text \.modus-wc-btn:focus-visible \{[^}]*border-color: transparent/
+  );
+  const clearHoverBorder =
+    css.match(/--per-btn-clear-hover-border:\s*[^;]+;/)?.[0] ?? "";
+  assert.doesNotMatch(clearHoverBorder, /modus-wc-color-white/);
 });
 
 test("Header actions use a single row (not stacked caption column)", () => {
@@ -70,4 +87,28 @@ test("Header actions use a single row (not stacked caption column)", () => {
   const headerActionsBlock = css.match(/\.header-actions\s*\{[^}]+\}/s)?.[0] ?? "";
   assert.match(headerActionsBlock, /align-items:\s*center/);
   assert.doesNotMatch(headerActionsBlock, /flex-direction:\s*column/);
+});
+
+test("Plan asset chevron stays out of layout until hover/focus (no gray icon box)", () => {
+  const css = fs.readFileSync(path.join(repoRoot, "public/css/app.css"), "utf8");
+  const chevronBlock =
+    css.match(/\.trips-table \.table-asset-chevron\s*\{[^}]+\}/s)?.[0] ?? "";
+  assert.match(chevronBlock, /display:\s*none/);
+
+  const planJs = fs.readFileSync(path.join(repoRoot, "public/js/views/plan.js"), "utf8");
+  assert.match(planJs, /modus-icon-caret-down-fill table-asset-chevron/);
+  assert.doesNotMatch(planJs, /modus-icon-caret-down table-asset-chevron/);
+});
+
+test("per-btn-clear hover/focus fill targets inner Modus button (full border box)", () => {
+  const css = fs.readFileSync(path.join(repoRoot, "public/css/app.css"), "utf8");
+  assert.match(css, /modus-wc-button\.per-btn-clear \.modus-wc-btn\s*\{[^}]*border:\s*1px solid var\(--per-danger\)/s);
+  assert.match(
+    css,
+    /modus-wc-button\.per-btn-clear:not\(\[disabled\]\) \.modus-wc-btn:hover[\s\S]*--per-btn-clear-hover-bg/
+  );
+  assert.doesNotMatch(
+    css,
+    /modus-wc-button\.per-btn-clear:not\(\[disabled\]\):hover[\s\S]*background:/
+  );
 });
