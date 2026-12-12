@@ -1,6 +1,9 @@
 :root {
   /* App tokens map to Modus WC 2.0 semantic colors (auto light/dark via color-scheme). */
-  --per-bg: var(--modus-wc-color-base-page);
+  --per-bg: light-dark(
+    var(--modus-wc-color-base-page),
+    var(--per-panel-surface)
+  );
   --per-ink: var(--modus-wc-color-base-content);
   --per-muted: var(--modus-wc-color-base-content-low-contrast);
   --per-line: light-dark(
@@ -9,7 +12,7 @@
   );
   --per-panel: light-dark(
     var(--modus-wc-color-white),
-    #18181b
+    var(--per-panel-surface)
   );
   --per-panel-soft: light-dark(
     var(--modus-wc-color-gray-01),
@@ -19,10 +22,8 @@
     var(--modus-wc-color-gray-02),
     var(--modus-wc-color-gray-8)
   );
-  --per-chrome: light-dark(
-    var(--modus-wc-color-gray-0),
-    var(--per-canvas)
-  );
+  /* Map wells only — docked UI uses --per-panel / --per-panel-surface. */
+  --per-chrome: light-dark(var(--modus-wc-color-gray-0), var(--per-canvas));
   --per-glass: light-dark(
     color-mix(in srgb, var(--modus-wc-color-white) 50%, transparent),
     color-mix(in srgb, var(--modus-wc-color-trimble-gray) 52%, transparent)
@@ -102,6 +103,8 @@
 /* modus-wc-styles.css sets yellow --s in this query; app.css loads after. */
 @media (prefers-color-scheme: dark) {
   :root {
+    --per-bg: var(--per-panel-surface);
+    --per-panel: var(--per-panel-surface);
     --modus-wc-color-secondary: var(--per-control);
     --modus-wc-color-secondary-content: var(--modus-wc-color-white);
     --fallback-s: var(--per-control);
@@ -109,6 +112,7 @@
     --s: 28.5% 0.008 269.82;
     --sc: 100% 0 0;
   }
+
 }
 
 * {
@@ -141,6 +145,7 @@ body {
   grid-template-rows: var(--per-header-h) 1fr;
   height: 100vh;
   min-height: 100vh;
+  background: light-dark(transparent, var(--per-panel-surface));
 }
 
 .app-shell.settings-open {
@@ -155,7 +160,7 @@ body {
   gap: 1rem;
   padding: 0 1.15rem;
   border-bottom: 1px solid var(--per-line);
-  background: light-dark(var(--per-glass), var(--per-panel-surface));
+  background: light-dark(var(--per-glass), var(--per-panel));
   backdrop-filter: light-dark(blur(10px), none);
   -webkit-backdrop-filter: light-dark(blur(10px), none);
   box-shadow: 0 1px 0 light-dark(rgba(15, 23, 42, 0.05), transparent);
@@ -617,6 +622,7 @@ modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderl
   position: relative;
   min-height: 0;
   overflow: hidden;
+  background: light-dark(transparent, var(--per-panel-surface));
 }
 
 .toast-host {
@@ -669,8 +675,9 @@ modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderl
 .settings-banner {
   grid-row: 3;
   border-top: 1px solid var(--per-line);
-  background: var(--per-glass-solid);
-  backdrop-filter: blur(8px);
+  background: light-dark(var(--per-glass-solid), var(--per-panel-soft));
+  backdrop-filter: light-dark(blur(8px), none);
+  -webkit-backdrop-filter: light-dark(blur(8px), none);
   z-index: 25;
   min-height: 0;
 }
@@ -894,7 +901,7 @@ modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderl
 .plan-map-wrap {
   position: absolute;
   inset: 0;
-  background: var(--per-chrome);
+  background: var(--per-canvas);
 }
 
 #plan-map {
@@ -2243,7 +2250,7 @@ modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderl
   position: absolute;
   inset: 0;
   min-height: 0;
-  background: var(--per-chrome);
+  background: var(--per-canvas);
 }
 
 #execute-map {
@@ -2343,7 +2350,7 @@ modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderl
 .review-map-wrap {
   position: absolute;
   inset: 0;
-  background: var(--per-chrome);
+  background: var(--per-canvas);
 }
 
 .review-toolbar {
@@ -2781,4 +2788,26 @@ modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderl
   padding: 0.65rem 1rem;
   border-top: 1px solid var(--per-line);
   background: var(--per-panel-soft);
+}
+
+/* Dark shell: panel charcoal everywhere except map wells (--per-canvas). */
+@media (prefers-color-scheme: dark) {
+  body,
+  .app-shell,
+  .view-root {
+    background-color: var(--per-panel-surface);
+    background-image: none;
+  }
+
+  .app-header {
+    background: var(--per-panel-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .settings-banner {
+    background: var(--per-panel-soft);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
