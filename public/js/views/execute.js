@@ -297,10 +297,14 @@ export function mountExecute(root, ctx) {
             <h1 class="section-title">Routes in Progress</h1>
           </div>
           <div class="execute-filters">
-            <label class="filter-field">
-              <span>Asset</span>
-              <input id="ex-filter-asset" type="text" placeholder="Asset ID" />
-            </label>
+            <div class="filter-field filter-field--compact">
+              <input
+                id="ex-filter-asset"
+                type="text"
+                placeholder="Asset ID"
+                aria-label="Asset ID"
+              />
+            </div>
             <modus-wc-button id="ex-btn-refresh" color="secondary" size="sm">Refresh</modus-wc-button>
             <modus-wc-button id="ex-btn-import" color="secondary" size="sm">Import</modus-wc-button>
           </div>
