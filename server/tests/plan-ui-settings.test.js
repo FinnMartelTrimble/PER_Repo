@@ -44,6 +44,7 @@ test("header brand lockup is horizontal without Plan Execute Review tagline", ()
   const chromeToken = css.match(/--per-chrome:\s*light-dark\([^;]+;/s)?.[0] ?? "";
   assert.match(chromeToken, /var\(--per-panel-surface\)/);
   assert.doesNotMatch(chromeToken, /var\(--per-canvas\)/);
+  assert.match(css, /\.plan-map-wrap\s*\{[^}]*grid-column:\s*2/s);
   assert.match(css, /\.plan-map-wrap\s*\{[^}]*background:\s*var\(--per-canvas\)/s);
   assert.match(css, /\.execute-map-wrap\s*\{[^}]*background:\s*var\(--per-canvas\)/s);
   assert.match(css, /\.review-map-wrap\s*\{[^}]*background:\s*var\(--per-canvas\)/s);
@@ -77,7 +78,11 @@ test("Plan drawer heading is Planned Routes", () => {
 
 test("Plan drawer table uses subtle row selection chrome", () => {
   const css = fs.readFileSync(path.join(repoRoot, "public/css/app.css"), "utf8");
-  assert.match(css, /--per-panel-surface:\s*#282c30/i);
+  assert.match(css, /--per-panel-surface:\s*#464b52/i);
+  assert.match(
+    css,
+    /\.plan-map-wrap \.trimblemaps-canvas-container[\s\S]*height:\s*100%/s
+  );
   assert.match(css, /--per-canvas:\s*#111113/i);
   assert.match(css, /\.plan-drawer \.trips-table tbody tr\s*\{[^}]*background-color:\s*var\(--per-panel\)/si);
   assert.match(css, /\.plan-drawer \.trips-table tbody tr td\s*\{[^}]*var\(--per-panel-row-line\)/si);

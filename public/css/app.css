@@ -64,12 +64,12 @@
   /* Unified button system (Finn spec) — dark tokens; light uses modus grays + same primary. */
   --per-canvas: #111113;
   /*
-   * Docked shell (header, L-panel, drawers, tables): lifted charcoal so it reads
-   * clearly above map canvas #111113 on calibrated displays (~#282C30 / gray-8 family).
+   * Docked shell (header, L-panel, drawers, tables): Modus gray-8 charcoal — ~2× the
+   * luminance gap vs map canvas #111113 so screenshots read obviously grey, not black.
    */
-  --per-panel-surface: #282c30;
-  --per-panel-row-hover: #303438;
-  --per-panel-row-line: #353a40;
+  --per-panel-surface: #464b52;
+  --per-panel-row-hover: #50565e;
+  --per-panel-row-line: #565c64;
   --per-control: #242429;
   --per-control-hover: color-mix(in srgb, var(--per-control) 82%, #ffffff);
   --per-border-unified: #323238;
@@ -914,14 +914,37 @@ modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderl
 }
 
 .plan-map-wrap {
-  position: absolute;
-  inset: 0;
+  /* Map lives in grid row 1 only (not under the drawer) — avoids canvas letterbox band. */
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: 0;
   background: var(--per-canvas);
 }
 
 #plan-map {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+}
+
+/* Trimble Maps: collapsed canvas-container causes a black letterbox until resize. */
+.plan-map-wrap .trimblemaps-map,
+.plan-map-wrap .mapboxgl-map {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.plan-map-wrap .trimblemaps-canvas-container,
+.plan-map-wrap .mapboxgl-canvas-container {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
 }
 
 .plan-side {
