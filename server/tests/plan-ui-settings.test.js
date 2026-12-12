@@ -30,10 +30,15 @@ test("header brand lockup is horizontal without Plan Execute Review tagline", ()
   assert.match(css, /\.rc-product-brand\s*\{[^}]*gap:\s*8px/s);
   assert.match(css, /\.rc-brand-divider\s*\{[^}]*#2e2e34/s);
   assert.match(css, /\.rc-product-name\s*\{[^}]*flex-direction:\s*column/s);
+  assert.match(css, /\.rc-product-name\s*\{[^}]*font-size:\s*1\.25rem/s);
+  const panelToken = css.match(/--per-panel:\s*light-dark\([^;]+;/s)?.[0] ?? "";
+  assert.match(panelToken, /#18181b/i);
+  assert.doesNotMatch(panelToken, /--per-panel-surface/);
   assert.match(
     css,
     /\.app-header\s*\{[^}]*background:\s*light-dark\(var\(--per-glass\),\s*var\(--per-panel-surface\)\)/s
   );
+  assert.match(css, /--per-chrome:[\s\S]*var\(--per-canvas\)/);
   assert.match(css, /@media \(max-width: 767px\)[\s\S]*\.rc-parent-logo[\s\S]*display:\s*none/);
 
   assert.ok(
@@ -96,6 +101,19 @@ test("Unified buttons pierce Modus shadow: secondary border + no white focus hal
   const clearHoverBorder =
     css.match(/--per-btn-clear-hover-border:\s*[^;]+;/)?.[0] ?? "";
   assert.doesNotMatch(clearHoverBorder, /modus-wc-color-white/);
+});
+
+test("Shell main tabs use capsule segment highlight inside boxed track", () => {
+  const css = fs.readFileSync(path.join(repoRoot, "public/css/app.css"), "utf8");
+  assert.match(css, /modus-wc-tabs\.main-tabs[\s\S]*--per-shell-tab-radius:\s*999px/);
+  assert.match(
+    css,
+    /modus-wc-tabs\.main-tabs\s+\.modus-wc-tabs\.modus-wc-tabs-boxed\s*>\s*\.modus-wc-tab[\s\S]*border-radius:\s*var\(--per-shell-tab-radius\)/s
+  );
+  assert.match(
+    css,
+    /modus-wc-tabs\.main-tabs[\s\S]*>\s*\.modus-wc-tab:is\(\.modus-wc-tab-active[\s\S]*border-radius:\s*var\(--per-shell-tab-radius\)/s
+  );
 });
 
 test("Header actions use a single row (not stacked caption column)", () => {
