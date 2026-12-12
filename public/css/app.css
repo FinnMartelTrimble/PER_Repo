@@ -440,8 +440,7 @@ body {
   cursor: not-allowed;
 }
 
-/* Text / link controls: Clear (destructive hover), Review Show all (Option B). */
-modus-wc-button.per-btn-clear,
+/* Text / link controls: Clear destructive (resting red border), Review Show all (Option B). */
 modus-wc-button.per-btn-text {
   --modus-wc-color-tertiary-content: light-dark(
     var(--modus-wc-color-gray-7),
@@ -452,11 +451,21 @@ modus-wc-button.per-btn-text {
   font-weight: 600;
 }
 
+modus-wc-button.per-btn-clear {
+  --modus-wc-color-tertiary-content: var(--per-danger);
+  border: 1px solid var(--per-danger);
+  border-radius: var(--per-btn-radius);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--per-danger) 14%, transparent);
+}
+
 modus-wc-button.per-btn-clear:not([disabled]):hover,
 modus-wc-button.per-btn-clear:not([disabled]):focus-visible {
-  --modus-wc-color-tertiary-content: var(--per-danger);
-  border-color: var(--per-danger);
-  background: color-mix(in srgb, var(--per-danger) 14%, transparent);
+  background: color-mix(in srgb, var(--per-danger) 24%, transparent);
+  border-color: light-dark(
+    color-mix(in srgb, var(--per-danger) 82%, #000),
+    color-mix(in srgb, var(--per-danger) 72%, var(--modus-wc-color-white))
+  );
 }
 
 modus-wc-button.per-btn-text:not([disabled]):hover,
@@ -466,7 +475,6 @@ modus-wc-button.per-btn-text:not([disabled]):focus-visible {
 }
 
 .trips-table .row-actions modus-wc-button.per-btn-clear {
-  border-inline-start: 1px solid var(--per-border-unified);
   margin-inline-start: 0.2rem;
   padding-inline-start: 0.55rem;
   padding-inline-end: 0.35rem;
