@@ -1440,6 +1440,33 @@ modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderl
   );
 }
 
+/* Plan drawer: charcoal rows + subtle blue selection (not legacy accent fill). */
+.plan-drawer .trips-table tbody tr {
+  background-color: #18181b;
+  transition: background-color 120ms ease;
+}
+
+.plan-drawer .trips-table tbody tr td {
+  border-bottom: 1px solid #27272a;
+}
+
+.plan-drawer .trips-table tbody tr:hover:not(.is-selected) {
+  background-color: #1f1f24;
+}
+
+.plan-drawer .trips-table tbody tr.is-selected {
+  background-color: rgba(0, 119, 194, 0.12);
+  box-shadow: inset 3px 0 0 #0077c2;
+}
+
+.plan-drawer .trips-table tbody tr.is-selected td {
+  border-top: 1px solid rgba(0, 119, 194, 0.32);
+  border-bottom: 1px solid rgba(0, 119, 194, 0.32);
+  border-color: rgba(255, 255, 255, 0.06);
+  border-top-color: rgba(0, 119, 194, 0.32);
+  border-bottom-color: rgba(0, 119, 194, 0.32);
+}
+
 .trips-table button.plan-route-link {
   color: var(--per-ink);
   text-decoration: none;
