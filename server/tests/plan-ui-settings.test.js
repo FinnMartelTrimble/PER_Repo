@@ -103,6 +103,19 @@ test("Unified buttons pierce Modus shadow: secondary border + no white focus hal
   assert.doesNotMatch(clearHoverBorder, /modus-wc-color-white/);
 });
 
+test("Shell main tabs use capsule segment highlight inside boxed track", () => {
+  const css = fs.readFileSync(path.join(repoRoot, "public/css/app.css"), "utf8");
+  assert.match(css, /modus-wc-tabs\.main-tabs[\s\S]*--per-shell-tab-radius:\s*999px/);
+  assert.match(
+    css,
+    /modus-wc-tabs\.main-tabs\s+\.modus-wc-tabs\.modus-wc-tabs-boxed\s*>\s*\.modus-wc-tab[\s\S]*border-radius:\s*var\(--per-shell-tab-radius\)/s
+  );
+  assert.match(
+    css,
+    /modus-wc-tabs\.main-tabs[\s\S]*>\s*\.modus-wc-tab:is\(\.modus-wc-tab-active[\s\S]*border-radius:\s*var\(--per-shell-tab-radius\)/s
+  );
+});
+
 test("Header actions use a single row (not stacked caption column)", () => {
   const css = fs.readFileSync(path.join(repoRoot, "public/css/app.css"), "utf8");
   const headerActionsBlock = css.match(/\.header-actions\s*\{[^}]+\}/s)?.[0] ?? "";
