@@ -173,12 +173,16 @@ test("per-btn-clear hover/focus fill targets inner Modus button (full border box
   );
 });
 
-test("Plan action accent buttons rest on unified border; hover uses inner Modus button", () => {
+test("Plan action accent buttons keep unified rest; hover/focus uses inner Modus button", () => {
   const css = fs.readFileSync(path.join(repoRoot, "public/css/app.css"), "utf8");
   const planJs = fs.readFileSync(path.join(repoRoot, "public/js/views/plan.js"), "utf8");
-  assert.match(
+  assert.doesNotMatch(
     css,
-    /modus-wc-button\.per-btn-plan \.modus-wc-btn[\s\S]*border:\s*1px solid var\(--per-border-unified\)/s
+    /modus-wc-button\.per-btn-plan \.modus-wc-btn[\s\S]*background:\s*var\(--per-control\)/s
+  );
+  assert.doesNotMatch(
+    css,
+    /modus-wc-button\.per-btn-dispatch \.modus-wc-btn[\s\S]*background:\s*var\(--per-control\)/s
   );
   assert.match(
     css,
@@ -191,6 +195,6 @@ test("Plan action accent buttons rest on unified border; hover uses inner Modus 
   assert.match(planJs, /class="per-btn-modify"/);
   assert.match(
     css,
-    /modus-wc-button\.per-btn-modify\[data-active="1"\]:not\(\[disabled\]\) \.modus-wc-btn[\s\S]*--per-btn-modify-hover-bg/
+    /modus-wc-button\.per-btn-modify:not\(\[disabled\]\) \.modus-wc-btn:focus-visible[\s\S]*--per-btn-modify-hover-bg/
   );
 });

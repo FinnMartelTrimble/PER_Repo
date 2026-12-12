@@ -633,21 +633,9 @@ modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderl
   outline: none;
 }
 
-/* Plan / Dispatch / Modify — unified panel rest (#323238), accent fill on hover/focus/active (Clear pattern). */
-modus-wc-button.per-btn-plan .modus-wc-btn,
-modus-wc-button.per-btn-dispatch .modus-wc-btn,
-modus-wc-button.per-btn-modify .modus-wc-btn {
-  box-sizing: border-box;
-  border: 1px solid var(--per-border-unified);
-  border-radius: var(--per-btn-radius);
-  background: var(--per-control);
-  color: var(--modus-wc-color-white);
-  box-shadow: none;
-}
-
+/* Plan / Dispatch / Modify — rest uses unified filled chrome; accent fill on hover/focus only (Clear hover pattern). */
 modus-wc-button.per-btn-plan:not([disabled]) .modus-wc-btn:hover,
-modus-wc-button.per-btn-plan:not([disabled]) .modus-wc-btn:focus-visible,
-modus-wc-button.per-btn-plan:not([disabled]) .modus-wc-btn:active {
+modus-wc-button.per-btn-plan:not([disabled]) .modus-wc-btn:focus-visible {
   background: var(--per-btn-plan-hover-bg);
   border-color: var(--per-btn-plan-hover-border);
   color: var(--per-btn-plan-hover-text);
@@ -656,8 +644,7 @@ modus-wc-button.per-btn-plan:not([disabled]) .modus-wc-btn:active {
 }
 
 modus-wc-button.per-btn-dispatch:not([disabled]) .modus-wc-btn:hover,
-modus-wc-button.per-btn-dispatch:not([disabled]) .modus-wc-btn:focus-visible,
-modus-wc-button.per-btn-dispatch:not([disabled]) .modus-wc-btn:active {
+modus-wc-button.per-btn-dispatch:not([disabled]) .modus-wc-btn:focus-visible {
   background: var(--per-btn-dispatch-hover-bg);
   border-color: var(--per-btn-dispatch-hover-border);
   color: var(--per-btn-dispatch-hover-text);
@@ -666,9 +653,7 @@ modus-wc-button.per-btn-dispatch:not([disabled]) .modus-wc-btn:active {
 }
 
 modus-wc-button.per-btn-modify:not([disabled]) .modus-wc-btn:hover,
-modus-wc-button.per-btn-modify:not([disabled]) .modus-wc-btn:focus-visible,
-modus-wc-button.per-btn-modify:not([disabled]) .modus-wc-btn:active,
-modus-wc-button.per-btn-modify[data-active="1"]:not([disabled]) .modus-wc-btn {
+modus-wc-button.per-btn-modify:not([disabled]) .modus-wc-btn:focus-visible {
   background: var(--per-btn-modify-hover-bg);
   border-color: var(--per-btn-modify-hover-border);
   color: var(--per-btn-modify-hover-text);
