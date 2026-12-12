@@ -3,7 +3,9 @@ import { isPlanDrawerTrip } from "../trip-filters.js";
 import {
   MAP_SPLIT_HANDLE_HTML,
   mountMapDrawerSplit,
+  observeMapContainerResize,
   resizeMapIfReady,
+  scheduleMapResize,
 } from "../split-resize.js";
 import {
   addSingleSearch,
@@ -894,8 +896,12 @@ export function mountPlan(root, ctx) {
       return;
     }
     TrimbleMaps.setAPIKey(cfg.mapsApiKey);
-    state.map = createMap("plan-map", { style: cfg.mapStyle });
+    const mapHost = document.getElementById("plan-map");
+    state.map = createMap(mapHost, { style: cfg.mapStyle });
+    mapResizeTeardown = observeMapContainerResize(mapHost, state.map);
     await new Promise((resolve) => state.map.on("load", resolve));
+    scheduleMapResize(state.map);
+    state.map.once("idle", () => scheduleMapResize(state.map));
     state.search = addSingleSearch(state.map, {
       container: els.searchHost,
       onLocation: (location) => {
@@ -1108,13 +1114,14 @@ export function mountPlan(root, ctx) {
 
   renderStops();
   let splitTeardown = () => {};
+  let mapResizeTeardown = () => {};
   splitTeardown = mountMapDrawerSplit(root.querySelector(".plan-view"), {
     storageKey: "plan",
     defaultDrawerPx: 216,
     drawerEl: els.drawerPane,
     minSidePx: 180,
     minMapPx: 200,
-    onLayout: () => resizeMapIfReady(state.map),
+    onLayout: () => scheduleMapResize(state.map),
   });
   async function onMapStyleChanged() {
     if (!state.map) return;
@@ -1130,13 +1137,15 @@ export function mountPlan(root, ctx) {
   window.addEventListener("per:map-style-changed", onMapStyleEvent);
 
   const boot = Promise.all([initMap(), loadOptions()]).then(async () => {
-    resizeMapIfReady(state.map);
+    scheduleMapResize(state.map);
     await enterOverviewMode({ fit: true });
+    scheduleMapResize(state.map);
   });
 
   return {
     destroy() {
       window.removeEventListener("per:map-style-changed", onMapStyleEvent);
+      mapResizeTeardown();
       splitTeardown();
       clearShapeInteraction();
       if (state.map && state.clickHandler) state.map.off("click", state.clickHandler);

@@ -922,6 +922,24 @@ modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderl
 #plan-map {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+}
+
+/* Trimble Maps: collapsed canvas-container causes a black letterbox until resize. */
+.plan-map-wrap .trimblemaps-map,
+.plan-map-wrap .mapboxgl-map {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.plan-map-wrap .trimblemaps-canvas-container,
+.plan-map-wrap .mapboxgl-canvas-container {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
 }
 
 .plan-side {

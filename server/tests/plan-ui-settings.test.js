@@ -78,6 +78,10 @@ test("Plan drawer heading is Planned Routes", () => {
 test("Plan drawer table uses subtle row selection chrome", () => {
   const css = fs.readFileSync(path.join(repoRoot, "public/css/app.css"), "utf8");
   assert.match(css, /--per-panel-surface:\s*#464b52/i);
+  assert.match(
+    css,
+    /\.plan-map-wrap \.trimblemaps-canvas-container[\s\S]*height:\s*100%/s
+  );
   assert.match(css, /--per-canvas:\s*#111113/i);
   assert.match(css, /\.plan-drawer \.trips-table tbody tr\s*\{[^}]*background-color:\s*var\(--per-panel\)/si);
   assert.match(css, /\.plan-drawer \.trips-table tbody tr td\s*\{[^}]*var\(--per-panel-row-line\)/si);

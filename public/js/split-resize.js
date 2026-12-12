@@ -184,3 +184,22 @@ export function resizeMapIfReady(map) {
     }
   }
 }
+
+/** After layout or first paint, Trimble/Mapbox can letterbox with a black band until resize runs. */
+export function scheduleMapResize(map) {
+  if (!map) return;
+  resizeMapIfReady(map);
+  requestAnimationFrame(() => {
+    resizeMapIfReady(map);
+    requestAnimationFrame(() => resizeMapIfReady(map));
+  });
+}
+
+export function observeMapContainerResize(container, map) {
+  if (!container || !map || typeof ResizeObserver === "undefined") {
+    return () => {};
+  }
+  const ro = new ResizeObserver(() => scheduleMapResize(map));
+  ro.observe(container);
+  return () => ro.disconnect();
+}
