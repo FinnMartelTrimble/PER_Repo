@@ -1,0 +1,45 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+
+const repoRoot = path.resolve(import.meta.dirname, "../..");
+
+test("Plan footer uses unified secondary Plan (not warning yellow)", () => {
+  const planJs = fs.readFileSync(path.join(repoRoot, "public/js/views/plan.js"), "utf8");
+  assert.match(
+    planJs,
+    /id="btn-plan"[^>]*color="secondary"[^>]*variant="filled"/
+  );
+  assert.doesNotMatch(planJs, /id="btn-plan"[^>]*color="warning"/);
+});
+
+test("last refresh caption lives in Settings panel, not header", () => {
+  const html = fs.readFileSync(path.join(repoRoot, "public/index.html"), "utf8");
+  assert.doesNotMatch(html, /header-last-refresh/);
+  assert.match(html, /id="settings-last-refresh"/);
+  assert.doesNotMatch(html, /Key: runtime by default/);
+
+  const appJs = fs.readFileSync(path.join(repoRoot, "public/js/app.js"), "utf8");
+  assert.match(appJs, /getElementById\("settings-last-refresh"\)/);
+  assert.doesNotMatch(appJs, /header-last-refresh/);
+});
+
+test("Plan drawer heading is Planned Routes", () => {
+  const planJs = fs.readFileSync(path.join(repoRoot, "public/js/views/plan.js"), "utf8");
+  assert.match(planJs, /<h2>Planned Routes<\/h2>/);
+});
+
+test("Unified button tokens present without Plan warning override", () => {
+  const css = fs.readFileSync(path.join(repoRoot, "public/css/app.css"), "utf8");
+  assert.match(css, /--per-primary-btn:\s*#0063a3/i);
+  assert.match(css, /--per-control:\s*#242429/i);
+  assert.doesNotMatch(css, /\.plan-side modus-wc-button#btn-plan/);
+});
+
+test("Header actions use a single row (not stacked caption column)", () => {
+  const css = fs.readFileSync(path.join(repoRoot, "public/css/app.css"), "utf8");
+  const headerActionsBlock = css.match(/\.header-actions\s*\{[^}]+\}/s)?.[0] ?? "";
+  assert.match(headerActionsBlock, /align-items:\s*center/);
+  assert.doesNotMatch(headerActionsBlock, /flex-direction:\s*column/);
+});

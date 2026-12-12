@@ -191,10 +191,10 @@ export function mountReview(root, ctx) {
                 <option value="false">No events</option>
               </select>
             </label>
-            <modus-wc-button id="rv-btn-clear-sel" color="success" variant="filled" size="sm">Show all</modus-wc-button>
+            <modus-wc-button id="rv-btn-clear-sel" class="per-btn-text" color="tertiary" variant="borderless" size="sm">Show all</modus-wc-button>
           </div>
           <div class="review-toolbar-actions">
-            <modus-wc-button id="rv-btn-search" color="primary" size="sm">Search</modus-wc-button>
+            <modus-wc-button id="rv-btn-search" color="primary" variant="filled" size="sm">Search</modus-wc-button>
             <modus-wc-button id="rv-btn-fullscreen" color="tertiary" size="sm" aria-pressed="false">Full screen</modus-wc-button>
           </div>
         </div>

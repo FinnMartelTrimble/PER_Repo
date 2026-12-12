@@ -57,41 +57,52 @@
   /* Plan L-dock: side column meets drawer row with no seam gap. */
   --per-plan-side-gap: 0;
 
+  /* Unified button system (Finn spec) — dark tokens; light uses modus grays + same primary. */
+  --per-canvas: #111113;
+  --per-panel-surface: #18181b;
+  --per-control: #242429;
+  --per-control-hover: color-mix(in srgb, var(--per-control) 82%, #ffffff);
+  --per-border-unified: #323238;
+  --per-primary-btn: #0063a3;
+  --per-primary-btn-hover: color-mix(in srgb, var(--per-primary-btn) 82%, #5eb3f0);
+  --per-btn-radius: 4px;
+  --per-btn-disabled-opacity: 0.42;
+
   /*
-   * Remap Modus Modern yellow secondary → app preference for filled secondary
-   * buttons (Refresh now, Settings, Dispatch, Recalc, etc.).
-   * Light: same Trimble blue + white as primary (Search / Plan).
-   * Dark: Classic Modus secondary (gray-6 + white).
-   * Also set DaisyUI --s/--sc (oklch triples) — filled buttons use those when
-   * oklch is supported, not only --modus-wc-color-secondary.
+   * Modus semantic remap: primary = Trimble blue; secondary = control surface (not yellow).
+   * DaisyUI --s/--sc track filled secondary when oklch is supported.
    */
-  --modus-wc-color-secondary: light-dark(
+  --modus-wc-color-primary: light-dark(
     var(--modus-wc-color-trimble-blue),
-    var(--modus-wc-color-gray-6)
+    var(--per-primary-btn)
   );
-  --modus-wc-color-secondary-content: var(--modus-wc-color-white);
+  --modus-wc-color-primary-content: var(--modus-wc-color-white);
+  --modus-wc-color-secondary: light-dark(
+    var(--modus-wc-color-gray-2),
+    var(--per-control)
+  );
+  --modus-wc-color-secondary-content: light-dark(
+    var(--modus-wc-color-gray-9),
+    var(--modus-wc-color-white)
+  );
   --modus-wc-color-secondary-pale: light-dark(
-    var(--modus-wc-color-blue-pale),
-    var(--modus-wc-color-gray-5)
+    var(--modus-wc-color-gray-1),
+    color-mix(in srgb, var(--per-control) 70%, var(--per-border-unified))
   );
   --fallback-s: var(--modus-wc-color-secondary);
   --fallback-sc: var(--modus-wc-color-secondary-content);
-  /* DaisyUI oklch tracks must follow semantic secondary (Modus --s is yellow). */
-  --s: light-dark(
-    48.6221% 0.128075 247.073947,
-    53.8572% 0.017812 269.820069
-  );
-  --sc: 100% 0 0;
+  --s: light-dark(58.5% 0.012 269.82, 28.5% 0.008 269.82);
+  --sc: light-dark(26% 0.01 269.82, 100% 0 0);
 }
 
 /* modus-wc-styles.css sets yellow --s in this query; app.css loads after. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --modus-wc-color-secondary: var(--modus-wc-color-gray-6);
+    --modus-wc-color-secondary: var(--per-control);
     --modus-wc-color-secondary-content: var(--modus-wc-color-white);
-    --fallback-s: var(--modus-wc-color-gray-6);
+    --fallback-s: var(--per-control);
     --fallback-sc: var(--modus-wc-color-white);
-    --s: 53.8572% 0.017812 269.820069;
+    --s: 28.5% 0.008 269.82;
     --sc: 100% 0 0;
   }
 }
@@ -308,9 +319,8 @@ body {
 
 .header-actions {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.28rem;
+  align-items: center;
+  justify-content: flex-end;
   justify-self: end;
   min-width: 0;
 }
@@ -358,22 +368,38 @@ body {
 }
 
 /*
- * Filled secondary on the glass header/panels: re-assert Trimble blue + white in light
- * mode (Daisy oklch --s can render as low-contrast pale fill otherwise).
+ * Unified button system — Plan / Execute / Review chrome + table row actions.
+ * Choices: table Option A; sidebar footer Option A; review filters Option B (text Show all);
+ * Plan drawer refresh Option B (icon-only secondary); Execute header utilities Option A.
  */
 .app-header modus-wc-button,
 .per-float-card modus-wc-button,
 .plan-side modus-wc-button,
 .plan-drawer modus-wc-button,
 .execute-toolbar modus-wc-button,
-.review-toolbar modus-wc-button {
-  --modus-wc-color-secondary: light-dark(
+.review-toolbar modus-wc-button,
+.trips-table modus-wc-button {
+  --modus-wc-color-primary: light-dark(
     var(--modus-wc-color-trimble-blue),
-    var(--modus-wc-color-gray-6)
+    var(--per-primary-btn)
   );
-  --modus-wc-color-secondary-content: var(--modus-wc-color-white);
-  --s: light-dark(48.6221% 0.128075 247.073947, 53.8572% 0.017812 269.820069);
-  --sc: 100% 0 0;
+  --modus-wc-color-primary-content: var(--modus-wc-color-white);
+  --modus-wc-color-secondary: light-dark(
+    var(--modus-wc-color-gray-2),
+    var(--per-control)
+  );
+  --modus-wc-color-secondary-content: light-dark(
+    var(--modus-wc-color-gray-9),
+    var(--modus-wc-color-white)
+  );
+  --s: light-dark(58.5% 0.012 269.82, 28.5% 0.008 269.82);
+  --sc: light-dark(26% 0.01 269.82, 100% 0 0);
+  border-radius: var(--per-btn-radius);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease;
 }
 
 .app-header modus-wc-button:not([variant="filled"]) {
@@ -390,61 +416,70 @@ body {
   );
 }
 
-/* Plan drawer / actions: semantic action colors (Plan=planned yellow, Dispatch=in-progress blue, Modify=success green). */
-.plan-side modus-wc-button#btn-plan {
-  --modus-wc-color-warning: light-dark(
-    var(--modus-wc-color-yellow),
-    var(--modus-wc-color-yellow-light)
-  );
-  --modus-wc-color-warning-content: light-dark(
-    var(--modus-wc-color-gray-10),
-    var(--modus-wc-color-gray-10)
-  );
-  --wa: light-dark(80.3357% 0.161017 74.410202, 84.7174% 0.139742 78.603787);
-  --wac: 26.1422% 0.009893 268.371081;
+.plan-side modus-wc-button[color="primary"][variant="filled"]:not([disabled]):hover,
+.plan-drawer modus-wc-button[color="primary"][variant="filled"]:not([disabled]):hover,
+.execute-toolbar modus-wc-button[color="primary"][variant="filled"]:not([disabled]):hover,
+.review-toolbar modus-wc-button[color="primary"][variant="filled"]:not([disabled]):hover,
+.trips-table modus-wc-button[color="primary"][variant="filled"]:not([disabled]):hover {
+  --modus-wc-color-primary: var(--per-primary-btn-hover);
 }
 
-.plan-drawer modus-wc-button[data-dispatch],
-.plan-side modus-wc-button#btn-dispatch,
-.plan-drawer modus-wc-button[data-recalc],
-.plan-side modus-wc-button[data-recalc] {
-  --modus-wc-color-primary: var(--modus-wc-color-trimble-blue);
-  --modus-wc-color-primary-content: var(--modus-wc-color-white);
+.plan-side modus-wc-button[color="secondary"][variant="filled"]:not([disabled]):hover,
+.plan-drawer modus-wc-button[color="secondary"][variant="filled"]:not([disabled]):hover,
+.execute-toolbar modus-wc-button[color="secondary"][variant="filled"]:not([disabled]):hover,
+.trips-table modus-wc-button[color="secondary"][variant="filled"]:not([disabled]):hover {
+  --modus-wc-color-secondary: var(--per-control-hover);
 }
 
-.plan-drawer modus-wc-button[data-modify],
-.review-toolbar modus-wc-button#rv-btn-clear-sel {
-  --modus-wc-color-success: var(--modus-wc-color-green);
-  --modus-wc-color-success-content: var(--modus-wc-color-white);
+.plan-side modus-wc-button[disabled],
+.plan-drawer modus-wc-button[disabled],
+.execute-toolbar modus-wc-button[disabled],
+.review-toolbar modus-wc-button[disabled],
+.trips-table modus-wc-button[disabled] {
+  opacity: var(--per-btn-disabled-opacity);
+  cursor: not-allowed;
 }
 
-/* Dark header: softer edge on filled secondary (Refresh / Settings). */
-.app-header modus-wc-button[variant="filled"] {
-  --modus-wc-color-secondary: light-dark(
-    var(--modus-wc-color-trimble-blue),
-    color-mix(in srgb, var(--modus-wc-color-gray-6) 78%, var(--modus-wc-color-gray-5))
-  );
-  --modus-wc-color-secondary-content: light-dark(
-    var(--modus-wc-color-white),
+/* Text / link controls: Clear (destructive hover), Review Show all (Option B). */
+modus-wc-button.per-btn-clear,
+modus-wc-button.per-btn-text {
+  --modus-wc-color-tertiary-content: light-dark(
+    var(--modus-wc-color-gray-7),
     color-mix(in srgb, var(--modus-wc-color-gray-0) 88%, var(--modus-wc-color-gray-3))
   );
+  border: 1px solid transparent;
+  border-radius: var(--per-btn-radius);
+  font-weight: 600;
 }
 
-.header-refresh-caption {
-  margin: 0;
-  font-size: 0.68rem;
-  font-style: italic;
-  font-weight: 400;
-  line-height: 1.2;
-  color: var(--per-muted);
-  text-transform: lowercase;
-  letter-spacing: 0.02em;
-  max-width: min(18rem, 42vw);
-  text-align: right;
+modus-wc-button.per-btn-clear:not([disabled]):hover,
+modus-wc-button.per-btn-clear:not([disabled]):focus-visible {
+  --modus-wc-color-tertiary-content: var(--per-danger);
+  border-color: var(--per-danger);
+  background: color-mix(in srgb, var(--per-danger) 14%, transparent);
 }
 
-.header-refresh-caption.is-error {
-  color: var(--per-danger);
+modus-wc-button.per-btn-text:not([disabled]):hover,
+modus-wc-button.per-btn-text:not([disabled]):focus-visible {
+  --modus-wc-color-tertiary-content: var(--per-ink);
+  background: color-mix(in srgb, var(--per-control) 35%, transparent);
+}
+
+.trips-table .row-actions modus-wc-button.per-btn-clear {
+  border-inline-start: 1px solid var(--per-border-unified);
+  margin-inline-start: 0.2rem;
+  padding-inline-start: 0.55rem;
+  padding-inline-end: 0.35rem;
+}
+
+.plan-drawer-header modus-wc-button#btn-refresh-trips {
+  min-width: 2.1rem;
+  padding-inline: 0.4rem;
+  border: 1px solid var(--per-border-unified);
+}
+
+.stops-heading modus-wc-button.per-btn-clear {
+  margin-inline-start: auto;
 }
 
 #btn-assets.is-active {
@@ -618,13 +653,23 @@ body {
   outline: none;
 }
 
-.settings-hint {
+.settings-last-refresh {
   flex: 1 1 10rem;
   min-width: 8rem;
   margin: 0.85rem 0 0;
+  font-size: 0.68rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.2;
+  text-transform: lowercase;
+  letter-spacing: 0.02em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.settings-last-refresh.is-error {
+  color: var(--per-danger);
 }
 
 .hint {
@@ -2473,7 +2518,7 @@ body {
     padding: 0.45rem 0.75rem 0.55rem;
   }
 
-  .settings-hint {
+  .settings-last-refresh {
     flex-basis: 100%;
     margin-top: 0;
     white-space: normal;
