@@ -5,12 +5,13 @@ import path from "node:path";
 
 const repoRoot = path.resolve(import.meta.dirname, "../..");
 
-test("Plan footer uses unified secondary Plan (not warning yellow)", () => {
+test("Plan footer uses unified secondary Plan with yellow hover class", () => {
   const planJs = fs.readFileSync(path.join(repoRoot, "public/js/views/plan.js"), "utf8");
   assert.match(
     planJs,
-    /id="btn-plan"[^>]*color="secondary"[^>]*variant="filled"/
+    /id="btn-plan"[^>]*class="per-btn-plan"[^>]*color="secondary"[^>]*variant="filled"/
   );
+  assert.match(planJs, /id="btn-dispatch"[^>]*class="per-btn-dispatch"/);
   assert.doesNotMatch(planJs, /id="btn-plan"[^>]*color="warning"/);
 });
 
@@ -107,6 +108,9 @@ test("Unified button tokens present without Plan warning override", () => {
   assert.match(css, /--per-control:\s*#242429/i);
   assert.match(css, /--per-border-unified:\s*#323238/i);
   assert.match(css, /--per-btn-clear-hover-text:/);
+  assert.match(css, /--per-btn-plan-hover-bg:/);
+  assert.match(css, /--per-btn-dispatch-hover-bg:/);
+  assert.match(css, /--per-btn-modify-hover-bg:/);
   assert.doesNotMatch(css, /\.plan-side modus-wc-button#btn-plan/);
 });
 
@@ -166,5 +170,27 @@ test("per-btn-clear hover/focus fill targets inner Modus button (full border box
   assert.doesNotMatch(
     css,
     /modus-wc-button\.per-btn-clear:not\(\[disabled\]\):hover[\s\S]*background:/
+  );
+});
+
+test("Plan action accent buttons rest on unified border; hover uses inner Modus button", () => {
+  const css = fs.readFileSync(path.join(repoRoot, "public/css/app.css"), "utf8");
+  const planJs = fs.readFileSync(path.join(repoRoot, "public/js/views/plan.js"), "utf8");
+  assert.match(
+    css,
+    /modus-wc-button\.per-btn-plan \.modus-wc-btn[\s\S]*border:\s*1px solid var\(--per-border-unified\)/s
+  );
+  assert.match(
+    css,
+    /modus-wc-button\.per-btn-plan:not\(\[disabled\]\) \.modus-wc-btn:hover[\s\S]*--per-btn-plan-hover-bg/
+  );
+  assert.match(
+    css,
+    /modus-wc-button\.per-btn-dispatch:not\(\[disabled\]\) \.modus-wc-btn:focus-visible[\s\S]*--per-btn-dispatch-hover-bg/
+  );
+  assert.match(planJs, /class="per-btn-modify"/);
+  assert.match(
+    css,
+    /modus-wc-button\.per-btn-modify\[data-active="1"\]:not\(\[disabled\]\) \.modus-wc-btn[\s\S]*--per-btn-modify-hover-bg/
   );
 });
