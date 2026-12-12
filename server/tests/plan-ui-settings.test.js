@@ -30,10 +30,15 @@ test("header brand lockup is horizontal without Plan Execute Review tagline", ()
   assert.match(css, /\.rc-product-brand\s*\{[^}]*gap:\s*8px/s);
   assert.match(css, /\.rc-brand-divider\s*\{[^}]*#2e2e34/s);
   assert.match(css, /\.rc-product-name\s*\{[^}]*flex-direction:\s*column/s);
+  assert.match(css, /\.rc-product-name\s*\{[^}]*font-size:\s*1\.25rem/s);
+  const panelToken = css.match(/--per-panel:\s*light-dark\([^;]+;/s)?.[0] ?? "";
+  assert.match(panelToken, /#18181b/i);
+  assert.doesNotMatch(panelToken, /--per-panel-surface/);
   assert.match(
     css,
     /\.app-header\s*\{[^}]*background:\s*light-dark\(var\(--per-glass\),\s*var\(--per-panel-surface\)\)/s
   );
+  assert.match(css, /--per-chrome:[\s\S]*var\(--per-canvas\)/);
   assert.match(css, /@media \(max-width: 767px\)[\s\S]*\.rc-parent-logo[\s\S]*display:\s*none/);
 
   assert.ok(
