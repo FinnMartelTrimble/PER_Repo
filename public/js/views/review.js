@@ -221,6 +221,8 @@ export function mountReview(root, ctx) {
     tablePane: root.querySelector("#review-table-pane"),
   };
 
+  let splitApplyLayout = () => {};
+
   function setTableFullscreen(on) {
     state.tableFullscreen = on;
     els.reviewView?.classList.toggle("is-table-fullscreen", on);
@@ -228,6 +230,7 @@ export function mountReview(root, ctx) {
       els.btnFullscreen.setAttribute("aria-pressed", on ? "true" : "false");
       els.btnFullscreen.textContent = on ? "Exit full screen" : "Full screen";
     }
+    splitApplyLayout();
     resizeMapIfReady(state.map);
   }
 
@@ -603,6 +606,7 @@ export function mountReview(root, ctx) {
     drawerEl: els.tablePane,
     onLayout: () => resizeMapIfReady(state.map),
   });
+  splitApplyLayout = splitTeardown.applyLayout ?? (() => {});
 
   async function onMapStyleChanged() {
     if (!state.map) return;

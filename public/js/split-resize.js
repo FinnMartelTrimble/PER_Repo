@@ -105,6 +105,14 @@ export function mountMapDrawerSplit(viewEl, opts) {
   let drawerPx = readStoredPx(opts.storageKey, defaultDrawerPx);
 
   function apply() {
+    if (viewEl.classList.contains("is-table-fullscreen")) {
+      if (drawerEl) {
+        drawerEl.style.height = "";
+        drawerEl.style.maxHeight = "";
+      }
+      opts.onLayout?.();
+      return;
+    }
     drawerPx = clampDrawerPx(viewEl, drawerPx, { minDrawerPx, minMapPx, minSidePx });
     applyDrawerHeight(viewEl, drawerPx, { drawerEl });
     storePx(opts.storageKey, drawerPx);
@@ -114,9 +122,7 @@ export function mountMapDrawerSplit(viewEl, opts) {
   apply();
 
   const ro = new ResizeObserver(() => {
-    drawerPx = clampDrawerPx(viewEl, drawerPx, { minDrawerPx, minMapPx, minSidePx });
-    applyDrawerHeight(viewEl, drawerPx, { drawerEl });
-    opts.onLayout?.();
+    apply();
   });
   ro.observe(viewEl);
 
@@ -167,12 +173,14 @@ export function mountMapDrawerSplit(viewEl, opts) {
     }
   });
 
-  return () => {
+  const teardown = () => {
     ro.disconnect();
     window.removeEventListener("pointermove", onMove);
     window.removeEventListener("pointerup", endDrag);
     window.removeEventListener("pointercancel", endDrag);
   };
+  teardown.applyLayout = apply;
+  return teardown;
 }
 
 export function resizeMapIfReady(map) {
