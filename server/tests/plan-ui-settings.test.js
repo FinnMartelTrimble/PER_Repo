@@ -5,17 +5,18 @@ import path from "node:path";
 
 const repoRoot = path.resolve(import.meta.dirname, "../..");
 
-test("Plan footer uses unified secondary Plan with yellow hover class", () => {
+test("Plan footer uses Clear-style tertiary borderless accent buttons", () => {
   const planJs = fs.readFileSync(path.join(repoRoot, "public/js/views/plan.js"), "utf8");
   assert.match(
     planJs,
-    /id="btn-plan"[^>]*class="per-btn-plan"[^>]*color="secondary"[^>]*variant="filled"/
+    /id="btn-plan"[^>]*class="per-btn-plan"[^>]*color="tertiary"[^>]*variant="borderless"/
   );
   assert.match(
     planJs,
-    /id="btn-dispatch"[^>]*class="per-btn-dispatch"[^>]*color="secondary"[^>]*variant="filled"/
+    /id="btn-dispatch"[^>]*class="per-btn-dispatch"[^>]*color="tertiary"[^>]*variant="borderless"/
   );
-  assert.doesNotMatch(planJs, /id="btn-plan"[^>]*color="warning"/);
+  assert.doesNotMatch(planJs, /id="btn-plan"[^>]*variant="filled"/);
+  assert.doesNotMatch(planJs, /id="btn-dispatch"[^>]*variant="filled"/);
 });
 
 test("header brand lockup is horizontal without Plan Execute Review tagline", () => {
@@ -176,16 +177,24 @@ test("per-btn-clear hover/focus fill targets inner Modus button (full border box
   );
 });
 
-test("Plan action accent buttons keep unified rest; hover/focus uses inner Modus button", () => {
+test("Plan action accent buttons mirror Clear rest border; hover/focus uses inner Modus button", () => {
   const css = fs.readFileSync(path.join(repoRoot, "public/css/app.css"), "utf8");
   const planJs = fs.readFileSync(path.join(repoRoot, "public/js/views/plan.js"), "utf8");
-  assert.doesNotMatch(
+  assert.match(
     css,
-    /modus-wc-button\.per-btn-plan \.modus-wc-btn[\s\S]*background:\s*var\(--per-control\)/s
+    /modus-wc-button\.per-btn-plan \.modus-wc-btn\s*\{[^}]*border:\s*1px solid var\(--per-btn-plan-accent\)/s
+  );
+  assert.match(
+    css,
+    /modus-wc-button\.per-btn-dispatch \.modus-wc-btn\s*\{[^}]*border:\s*1px solid var\(--per-btn-dispatch-accent\)/s
+  );
+  assert.match(
+    css,
+    /modus-wc-button\.per-btn-modify \.modus-wc-btn\s*\{[^}]*border:\s*1px solid var\(--per-btn-modify-accent\)/s
   );
   assert.doesNotMatch(
     css,
-    /modus-wc-button\.per-btn-dispatch \.modus-wc-btn[\s\S]*background:\s*var\(--per-control\)/s
+    /modus-wc-button\.per-btn-plan \.modus-wc-btn[\s\S]*background:\s*var\(--per-control\)/s
   );
   assert.match(
     css,
@@ -195,7 +204,14 @@ test("Plan action accent buttons keep unified rest; hover/focus uses inner Modus
     css,
     /modus-wc-button\.per-btn-dispatch:not\(\[disabled\]\) \.modus-wc-btn:focus-visible[\s\S]*--per-btn-dispatch-hover-bg/
   );
-  assert.match(planJs, /class="per-btn-modify"/);
+  assert.match(
+    planJs,
+    /class="per-btn-dispatch"[^>]*color="tertiary"[^>]*variant="borderless"[^>]*size="sm"/
+  );
+  assert.match(
+    planJs,
+    /class="per-btn-modify"[^>]*color="tertiary"[^>]*variant="borderless"[^>]*size="sm"/
+  );
   assert.match(
     css,
     /modus-wc-button\.per-btn-modify:not\(\[disabled\]\) \.modus-wc-btn:focus-visible[\s\S]*--per-btn-modify-hover-bg/

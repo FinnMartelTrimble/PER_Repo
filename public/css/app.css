@@ -633,9 +633,68 @@ modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderl
   outline: none;
 }
 
-/* Plan / Dispatch / Modify — rest uses unified filled chrome; accent fill on hover/focus only (Clear hover pattern). */
+/* Plan / Dispatch / Modify — Clear-style: accent border + text at rest, fill on hover/focus. */
+modus-wc-button.per-btn-plan,
+modus-wc-button.per-btn-dispatch,
+modus-wc-button.per-btn-modify {
+  display: inline-flex;
+  vertical-align: middle;
+  box-sizing: border-box;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-weight: 600;
+}
+
+modus-wc-button.per-btn-plan {
+  --modus-wc-color-tertiary-content: var(--per-btn-plan-accent);
+}
+
+modus-wc-button.per-btn-dispatch {
+  --modus-wc-color-tertiary-content: var(--per-btn-dispatch-accent);
+}
+
+modus-wc-button.per-btn-modify {
+  --modus-wc-color-tertiary-content: var(--per-btn-modify-accent);
+}
+
+modus-wc-button.per-btn-plan .modus-wc-btn,
+modus-wc-button.per-btn-dispatch .modus-wc-btn,
+modus-wc-button.per-btn-modify .modus-wc-btn {
+  box-sizing: border-box;
+  min-height: var(--modus-wc-size-sm);
+  border-radius: var(--per-btn-radius);
+  box-shadow: none;
+}
+
+modus-wc-button.per-btn-plan .modus-wc-btn {
+  border: 1px solid var(--per-btn-plan-accent);
+  background: color-mix(in srgb, var(--per-btn-plan-accent) 14%, transparent);
+  color: var(--per-btn-plan-accent);
+}
+
+modus-wc-button.per-btn-dispatch .modus-wc-btn {
+  border: 1px solid var(--per-btn-dispatch-accent);
+  background: color-mix(in srgb, var(--per-btn-dispatch-accent) 14%, transparent);
+  color: var(--per-btn-dispatch-accent);
+}
+
+modus-wc-button.per-btn-modify .modus-wc-btn {
+  border: 1px solid var(--per-btn-modify-accent);
+  background: color-mix(in srgb, var(--per-btn-modify-accent) 14%, transparent);
+  color: var(--per-btn-modify-accent);
+}
+
+.plan-actions modus-wc-button.per-btn-plan .modus-wc-btn,
+.plan-actions modus-wc-button.per-btn-dispatch .modus-wc-btn {
+  min-height: var(--modus-wc-size-md);
+  width: 100%;
+}
+
 modus-wc-button.per-btn-plan:not([disabled]) .modus-wc-btn:hover,
-modus-wc-button.per-btn-plan:not([disabled]) .modus-wc-btn:focus-visible {
+modus-wc-button.per-btn-plan:not([disabled]) .modus-wc-btn:focus-visible,
+modus-wc-button.per-btn-plan:not([disabled]) .modus-wc-btn.modus-wc-btn-borderless:hover,
+modus-wc-button.per-btn-plan:not([disabled]) .modus-wc-btn.modus-wc-btn-borderless:focus-visible {
   background: var(--per-btn-plan-hover-bg);
   border-color: var(--per-btn-plan-hover-border);
   color: var(--per-btn-plan-hover-text);
@@ -644,7 +703,9 @@ modus-wc-button.per-btn-plan:not([disabled]) .modus-wc-btn:focus-visible {
 }
 
 modus-wc-button.per-btn-dispatch:not([disabled]) .modus-wc-btn:hover,
-modus-wc-button.per-btn-dispatch:not([disabled]) .modus-wc-btn:focus-visible {
+modus-wc-button.per-btn-dispatch:not([disabled]) .modus-wc-btn:focus-visible,
+modus-wc-button.per-btn-dispatch:not([disabled]) .modus-wc-btn.modus-wc-btn-borderless:hover,
+modus-wc-button.per-btn-dispatch:not([disabled]) .modus-wc-btn.modus-wc-btn-borderless:focus-visible {
   background: var(--per-btn-dispatch-hover-bg);
   border-color: var(--per-btn-dispatch-hover-border);
   color: var(--per-btn-dispatch-hover-text);
@@ -653,7 +714,10 @@ modus-wc-button.per-btn-dispatch:not([disabled]) .modus-wc-btn:focus-visible {
 }
 
 modus-wc-button.per-btn-modify:not([disabled]) .modus-wc-btn:hover,
-modus-wc-button.per-btn-modify:not([disabled]) .modus-wc-btn:focus-visible {
+modus-wc-button.per-btn-modify:not([disabled]) .modus-wc-btn:focus-visible,
+modus-wc-button.per-btn-modify:not([disabled]) .modus-wc-btn.modus-wc-btn-borderless:hover,
+modus-wc-button.per-btn-modify:not([disabled]) .modus-wc-btn.modus-wc-btn-borderless:focus-visible,
+modus-wc-button.per-btn-modify[data-active="1"]:not([disabled]) .modus-wc-btn {
   background: var(--per-btn-modify-hover-bg);
   border-color: var(--per-btn-modify-hover-border);
   color: var(--per-btn-modify-hover-text);
