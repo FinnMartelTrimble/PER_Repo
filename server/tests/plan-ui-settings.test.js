@@ -113,6 +113,7 @@ test("Unified button tokens present without Plan warning override", () => {
   assert.match(css, /--per-border-unified:\s*#323238/i);
   assert.match(css, /--per-btn-clear-hover-text:/);
   assert.match(css, /--per-btn-plan-hover-bg:/);
+  assert.match(css, /--per-btn-dispatch-rest-accent:/);
   assert.match(css, /--per-btn-dispatch-hover-bg:/);
   assert.match(css, /--per-btn-modify-hover-bg:/);
   assert.doesNotMatch(css, /\.plan-side modus-wc-button#btn-plan/);
@@ -186,7 +187,7 @@ test("Plan action accent buttons mirror Clear rest border; hover/focus uses inne
   );
   assert.match(
     css,
-    /modus-wc-button\.per-btn-dispatch \.modus-wc-btn\s*\{[^}]*border:\s*1px solid var\(--per-btn-dispatch-accent\)/s
+    /modus-wc-button\.per-btn-dispatch \.modus-wc-btn\s*\{[^}]*border:\s*1px solid var\(--per-btn-dispatch-rest-accent\)/s
   );
   assert.match(
     css,
@@ -215,5 +216,9 @@ test("Plan action accent buttons mirror Clear rest border; hover/focus uses inne
   assert.match(
     css,
     /modus-wc-button\.per-btn-modify:not\(\[disabled\]\) \.modus-wc-btn:focus-visible[\s\S]*--per-btn-modify-hover-bg/
+  );
+  assert.match(
+    css,
+    /\.trips-table modus-wc-button\.per-btn-dispatch \.modus-wc-btn[\s\S]*--per-btn-dispatch-rest-accent/s
   );
 });
