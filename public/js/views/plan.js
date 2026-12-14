@@ -235,10 +235,6 @@ export function mountPlan(root, ctx) {
       <aside class="plan-side">
         <div class="plan-side-scroll">
           <div id="plan-search-host" class="plan-search-host" aria-label="Search for a stop"></div>
-          <div>
-            <h1 class="section-title">Plan a trip</h1>
-            <p class="section-sub">Search above or click the map to add stops. First is origin, last is destination.</p>
-          </div>
           <div class="field-stack">
             <modus-wc-text-input id="plan-name" label="Trip name"></modus-wc-text-input>
             <modus-wc-text-input id="plan-start" label="Planned start" type="text" placeholder="${PLAN_START_PLACEHOLDER}"></modus-wc-text-input>
