@@ -250,7 +250,7 @@ export function mountPlan(root, ctx) {
           <div id="plan-summary" class="summary-box" hidden></div>
         </div>
         <div class="plan-actions">
-          <modus-wc-button id="btn-plan" color="secondary" variant="filled" full-width>Plan</modus-wc-button>
+          <modus-wc-button id="btn-plan" color="warning" variant="filled" full-width>Plan</modus-wc-button>
           <modus-wc-button id="btn-dispatch" color="primary" variant="filled" full-width>Dispatch</modus-wc-button>
         </div>
         ${MAP_SPLIT_HANDLE_HTML}
