@@ -5,13 +5,17 @@ import path from "node:path";
 
 const repoRoot = path.resolve(import.meta.dirname, "../..");
 
-test("Plan footer uses unified secondary Plan (not warning yellow)", () => {
+test("Plan footer uses warning filled Plan matching Dispatch footer pattern", () => {
   const planJs = fs.readFileSync(path.join(repoRoot, "public/js/views/plan.js"), "utf8");
   assert.match(
     planJs,
-    /id="btn-plan"[^>]*color="secondary"[^>]*variant="filled"/
+    /id="btn-plan"[^>]*color="warning"[^>]*variant="filled"[^>]*full-width/
   );
-  assert.doesNotMatch(planJs, /id="btn-plan"[^>]*color="warning"/);
+  assert.match(
+    planJs,
+    /id="btn-dispatch"[^>]*color="primary"[^>]*variant="filled"[^>]*full-width/
+  );
+  assert.doesNotMatch(planJs, /id="btn-plan"[^>]*color="secondary"/);
 });
 
 test("header brand lockup is horizontal without Plan Execute Review tagline", () => {
