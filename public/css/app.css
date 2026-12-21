@@ -993,6 +993,283 @@ modus-wc-button.per-btn-clear:not([disabled]) .modus-wc-btn.modus-wc-btn-borderl
   padding-bottom: 0.9rem;
 }
 
+.plan-options-toolbar-host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.plan-options-summary {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--per-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+.plan-toolbar-secondary {
+  align-items: center;
+}
+
+.plan-toolbar-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  flex: 1 1 7rem;
+}
+
+.plan-toolbar-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--per-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.plan-native-select {
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 0.35rem 0.45rem;
+  border: 1px solid var(--per-line);
+  border-radius: 6px;
+  background: light-dark(var(--per-panel), var(--per-panel-surface));
+  color: var(--per-ink);
+  max-width: 100%;
+}
+
+.plan-toolbar-btn {
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--per-line);
+  border-radius: 6px;
+  background: light-dark(
+    color-mix(in srgb, var(--per-panel) 92%, var(--per-ink) 8%),
+    var(--per-panel-surface)
+  );
+  color: var(--per-ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.plan-toolbar-gear::before {
+  content: "⚙ ";
+  opacity: 0.7;
+}
+
+.plan-popover-host {
+  position: relative;
+}
+
+.plan-time-popover {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 16rem;
+  padding: 0.75rem;
+  border: 1px solid var(--per-line);
+  border-radius: 10px;
+  background: var(--per-panel);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+}
+
+.plan-popover-title {
+  margin: 0 0 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.plan-time-modes {
+  border: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+}
+
+.plan-time-pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  margin-bottom: 0.5rem;
+}
+
+.plan-check-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+}
+
+.plan-popover-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.plan-btn-primary,
+.plan-btn-secondary {
+  font: inherit;
+  font-size: 0.78rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.plan-btn-primary {
+  border: none;
+  background: var(--modus-wc-color-primary, #0077c2);
+  color: #fff;
+}
+
+.plan-btn-secondary {
+  border: 1px solid var(--per-line);
+  background: transparent;
+  color: var(--per-ink);
+}
+
+.plan-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2vh 1rem;
+  overflow-y: auto;
+}
+
+.plan-modal {
+  width: min(42rem, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--per-panel);
+  border-radius: 12px;
+  border: 1px solid var(--per-line);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.25);
+  padding: 1rem 1.1rem 1.1rem;
+}
+
+.plan-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.plan-modal-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.plan-modal-close {
+  border: none;
+  background: transparent;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--per-muted);
+}
+
+.plan-modal-hint {
+  font-size: 0.72rem;
+  color: var(--per-muted);
+  margin: 0 0 0.75rem;
+}
+
+.plan-modal-top {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+.plan-accordion {
+  border: 1px solid var(--per-line);
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+  background: light-dark(
+    color-mix(in srgb, var(--per-panel) 96%, #0077c2 4%),
+    var(--per-panel-surface)
+  );
+}
+
+.plan-accordion summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.55rem 0.65rem;
+}
+
+.plan-accordion-body {
+  padding: 0.65rem;
+  border-top: 1px solid color-mix(in srgb, var(--per-line) 55%, transparent);
+}
+
+.plan-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.55rem 0.75rem;
+  font-size: 0.78rem;
+}
+
+.plan-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.plan-form-grid input[type="number"],
+.plan-form-grid input[type="text"] {
+  font: inherit;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--per-line);
+  border-radius: 4px;
+}
+
+.plan-ft-in {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.plan-ft-in input {
+  width: 3rem;
+}
+
+.plan-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--per-line);
+}
+
+.plan-field-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+}
+
 .plan-side-scroll > * + *,
 .execute-side-scroll > * + * {
   padding-top: 0.9rem;

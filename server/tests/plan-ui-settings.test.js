@@ -78,6 +78,13 @@ test("last refresh caption lives in Settings panel, not header", () => {
   assert.doesNotMatch(appJs, /header-last-refresh/);
 });
 
+test("Plan view exposes maps-demos parameter toolbar", () => {
+  const planJs = fs.readFileSync(path.join(repoRoot, "public/js/views/plan.js"), "utf8");
+  assert.match(planJs, /plan-options-toolbar-host/);
+  assert.match(planJs, /buildPlanTripBody/);
+  assert.doesNotMatch(planJs, /id="plan-profile"/);
+});
+
 test("Plan drawer heading is Planned Routes", () => {
   const planJs = fs.readFileSync(path.join(repoRoot, "public/js/views/plan.js"), "utf8");
   assert.match(planJs, /<h2>Planned Routes<\/h2>/);
