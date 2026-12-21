@@ -29,6 +29,8 @@ import {
   stopMarkerLabel,
   labelFromMapFeatures,
 } from "../map.js";
+import { defaultPlanOptions, buildPlanTripBody } from "../plan-options.js";
+import { renderPlanOptionsToolbar, openRouteOptionsModal } from "../plan-options-ui.js";
 
 function defaultTripName() {
   const stamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
@@ -157,6 +159,11 @@ function formatPlanStartLocal(date = new Date()) {
  * @param {string} raw
  * @returns {Date|null}
  */
+function seedPlanOptionTimes(opts, date = new Date()) {
+  opts.timeDate = `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+  opts.timeClock = `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+}
+
 function parsePlanStartInput(raw) {
   const s = String(raw || "").trim();
   if (!s) return null;
@@ -224,6 +231,9 @@ export function mountPlan(root, ctx) {
     modifyEnabled: false,
     overviewTripIds: [],
     routeStatsMarker: null,
+    planOptions: defaultPlanOptions(),
+    toolbarUi: null,
+    autoPlanTimer: null,
   };
 
   root.innerHTML = `
@@ -237,9 +247,8 @@ export function mountPlan(root, ctx) {
           <div id="plan-search-host" class="plan-search-host" aria-label="Search for a stop"></div>
           <div class="field-stack">
             <modus-wc-text-input id="plan-name" label="Trip name"></modus-wc-text-input>
-            <modus-wc-text-input id="plan-start" label="Planned start" type="text" placeholder="${PLAN_START_PLACEHOLDER}"></modus-wc-text-input>
-            <modus-wc-select id="plan-profile" label="Custom routing profile"></modus-wc-select>
           </div>
+          <div id="plan-options-toolbar-host" class="plan-options-toolbar-host"></div>
           <div>
             <div class="stops-heading">
               <strong>Stops</strong>
@@ -276,8 +285,7 @@ export function mountPlan(root, ctx) {
 
   const els = {
     name: root.querySelector("#plan-name"),
-    start: root.querySelector("#plan-start"),
-    profile: root.querySelector("#plan-profile"),
+    optionsToolbar: root.querySelector("#plan-options-toolbar-host"),
     searchHost: root.querySelector("#plan-search-host"),
     mapBack: root.querySelector("#plan-map-back"),
     stopsList: root.querySelector("#stops-list"),
@@ -291,7 +299,55 @@ export function mountPlan(root, ctx) {
   };
 
   els.name.value = defaultTripName();
-  els.start.value = formatPlanStartLocal();
+  seedPlanOptionTimes(state.planOptions);
+
+  function patchPlanOptions(patch) {
+    Object.assign(state.planOptions, patch);
+    state.toolbarUi?.refreshSummary(state.planOptions);
+    if (patch.routingType) {
+      const toolbarRt = root.querySelector("#plan-routing-type");
+      const modalRt = document.querySelector("#ro-routing-type");
+      if (toolbarRt) toolbarRt.value = patch.routingType;
+      if (modalRt) modalRt.value = patch.routingType;
+    }
+  }
+
+  function mountOptionsToolbar() {
+    state.toolbarUi = renderPlanOptionsToolbar(els.optionsToolbar, {
+      opts: state.planOptions,
+      onChange: patchPlanOptions,
+      onOpenRouteOptions: () => {
+        openRouteOptionsModal(
+          root.closest("#app") || root,
+          state.planOptions,
+          (patch, newName) => {
+            patchPlanOptions(patch);
+            if (newName) els.name.value = newName;
+            if (patch.saveAsCustomProfile) {
+              ctx.showToast(
+                "info",
+                "Custom profile",
+                "Save to Account Manager is not wired; inline routing options will be used on Plan."
+              );
+            }
+          },
+          () => els.name.value,
+          state.profiles
+        );
+      },
+    });
+    els.optionsToolbar.addEventListener("plan-run", () => planTrip({ dispatchAfter: false }));
+  }
+
+  function scheduleAutoPlan() {
+    if (!state.planOptions.autoCalculate || state.stops.length < 2 || state.busy) return;
+    clearTimeout(state.autoPlanTimer);
+    state.autoPlanTimer = setTimeout(() => {
+      planTrip({ dispatchAfter: false });
+    }, 900);
+  }
+
+  mountOptionsToolbar();
 
   function setBusy(busy) {
     state.busy = busy;
@@ -360,6 +416,7 @@ export function mountPlan(root, ctx) {
     clearRoutePath(state.map);
     renderStops();
     syncMarkers();
+    scheduleAutoPlan();
   }
 
   function renderSummary(trip) {
@@ -798,31 +855,13 @@ export function mountPlan(root, ctx) {
     setBusy(true);
     try {
       const name = (els.name.value || "").trim() || defaultTripName();
-      const startRaw = (els.start.value || "").trim();
-      let plannedStartTime;
-      if (!startRaw) {
-        plannedStartTime = new Date().toISOString();
-      } else {
-        const parsed = parsePlanStartInput(startRaw);
-        if (!parsed) {
-          ctx.showToast(
-            "warning",
-            "Invalid start time",
-            `Use ${PLAN_START_PLACEHOLDER} (24-hour local).`
-          );
-          return;
-        }
-        plannedStartTime = parsed.toISOString();
-      }
-      const profileId = els.profile.value;
-      const body = {
+      const savedId = (state.planOptions.savedRoutingProfileId || "").trim();
+      const body = buildPlanTripBody(state.planOptions, {
         name,
-        tmsTripId: name,
-        region: "NA",
-        plannedStartTime,
-        stops: state.stops.map((s, i) => toTmStop(s, i, state.stops.length)),
-      };
-      if (profileId) body.routingProfile = { routingProfileId: Number(profileId) || profileId };
+        stops: state.stops,
+        savedProfileId: savedId || undefined,
+        toTmStop,
+      });
 
       // Plan keeps origin for preview/routing. Dispatch (D15) drops origin + sets asset —
       // never put tspDriverId on Plan itself or CoPilot may receive Origin before the drop.
@@ -959,18 +998,8 @@ export function mountPlan(root, ctx) {
       ]);
       state.profiles = normalizeProfiles(profilesRaw);
       state.assets = normalizeAssets(assetsRaw);
-      els.profile.options = [
-        { label: "Account default", value: "" },
-        ...state.profiles.map((p) => ({ label: p.name, value: p.id })),
-      ];
-      els.profile.value = "";
-      const hasTest = state.assets.some((a) => a.id === "Test_PRE");
-      if (!hasTest) {
-        // Still allow typing Test_PRE in dispatch prompts / drawer.
-      }
     } catch (err) {
       ctx.showToast("warning", "Options", `Profiles/assets: ${err.message}`);
-      els.profile.options = [{ label: "Account default", value: "" }];
     }
   }
 
